@@ -81,6 +81,8 @@ function banter(a, b) {
   return [journals[a].quips[n], journals[b].quips[n]];
 }
 function warHome() {
+  if (!s.league.qualified) return leagueHub();
+  inLeague = false;
   if (match) return;
   closePanel();
   inWar = true;
@@ -139,7 +141,17 @@ function captain(i, confirmed = false) {
     money: 5,
     style: k % 3,
   }));
-  war = { clubs, round: 1, paid: [], results: [], drops: [], coins: 0, complete: false };
+  war = {
+    clubs,
+    difficulty: s.difficulty,
+    vault: 0,
+    round: 1,
+    paid: [],
+    results: [],
+    drops: [],
+    coins: 0,
+    complete: false,
+  };
   newRound();
   chime([392, 523, 784]);
   paintWar();
@@ -201,8 +213,10 @@ function recruitCard(c, o) {
     c.board.push(o.id);
   return true;
 }
-function bestBoard(c, extra = null) {
-  let pool = ids.filter((i) => (c.tiers[i] || extra?.id === i) && (c !== me() || canField(i))),
+function bestBoard(c, extra = null, planned = {}) {
+  let pool = ids.filter(
+      (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
+    ),
     best = -1,
     list = [];
   let cap = Math.min(capacity(c), pool.length);
@@ -211,14 +225,22 @@ function bestBoard(c, extra = null) {
     if (a.length !== cap || !a.includes(c.leader)) continue;
     let score = sum(
       a.map((i) => {
-        let t = extra?.id === i ? merged(c, extra) : c.tiers[i],
+        let t = extra?.id === i ? merged(c, extra) : planned[i] || c.tiers[i],
           h = heroes[i];
-        return (h.hp / 7 + h.atk * 1.3) * (1 + 0.18 * (t - 1)) + (c === me() ? s.lv[i] * 0.25 : 0);
+        const own = c === me() && s.league && s.lv[i];
+        const mult = own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1;
+        return (
+          ((h.hp / 7) * (own ? mood(i).hp : 1) + h.atk * 1.3 * mult) *
+          (1 + 0.18 * (t - 1) + (t >= 3 ? 0.07 : 0) + (t === 5 ? 0.09 : 0)) *
+          (own ? (1 + 0.035 * (s.lv[i] - 11)) * (1 + 0.03 * heirlooms(i)) : 1)
+        );
       }),
     );
     for (let j = 0; j < 3; j++)
       if (a.filter((i) => traits[i] === factions[j]).length >= 2)
-        score += a.length * (c.style === j ? 10 : 7);
+        score += a.length * (c.style === j ? 9 : 6) * (traitCount(a, j) === 3 ? 1.45 : 1);
+    if (a.includes(3) && a.includes(8)) score += 10;
+    if (a.some((i) => i === 5 || i === 1) && a.some(medic)) score += 10;
     if (a.some(frontline)) score += 19;
     if (a.some((i) => !frontline(i) && !medic(i))) score += 14;
     if (a.some(medic)) score += cap >= 3 ? 28 : 8;
@@ -229,27 +251,64 @@ function bestBoard(c, extra = null) {
   }
   return { score: best, list: list.sort((a, b) => heroes[b].hp - heroes[a].hp) };
 }
+// Evaluate all affordable subsets of the four offers before buying the first card.
+// Re-plan after each purchase so a manual swap or a carousel never invalidates a queue.
 function optimize(c) {
-  let base = bestBoard(c).score,
-    choice = -1,
-    gain = 0.01;
-  c.shop.forEach((o, j) => {
-    if (!o || c.money < o.cost || c.tiers[o.id] === 5 || (c === me() && !canField(o.id))) return;
-    let g = (bestBoard(c, o).score - base) / o.cost;
-    if (g > gain) {
-      choice = j;
-      gain = g;
+  const mine = c === me(),
+    difficulty = mine ? 2 : (war.difficulty ?? 1);
+  const base = bestBoard(c);
+  let best = base.score,
+    choice = -1;
+  for (let mask = 1; mask < 1 << c.shop.length; mask++) {
+    const extra = {},
+      picks = [];
+    let cost = 0,
+      valid = true;
+    for (let j = 0; j < c.shop.length; j++) {
+      if (!(mask & (1 << j))) continue;
+      const o = c.shop[j];
+      if (!o || c.tiers[o.id] === 5 || (mine && !canField(o.id))) {
+        valid = false;
+        break;
+      }
+      cost += o.cost;
+      if (cost > c.money) {
+        valid = false;
+        break;
+      }
+      extra[o.id] = merged(c, o);
+      picks.push(j);
     }
-  });
+    if (!valid || (!difficulty && picks.length > 1)) continue;
+    const trial = bestBoard(c, null, extra);
+    const score = trial.score - cost * (difficulty === 2 ? 0.7 : 1.5);
+    if (score > best) {
+      best = score;
+      choice = picks[0];
+    }
+  }
   if (choice !== -1) buyCard(c, choice);
-  let chosen = bestBoard(c).list;
+  else if (
+    difficulty === 2 &&
+    c.money >= 6 &&
+    c.rolled !== war.round &&
+    Object.values(c.tiers).filter((t) => t === 5).length < capacity(c)
+  ) {
+    c.rolled = war.round;
+    c.money -= 2;
+    c.shop = offers(c);
+    if (mine) war.hand = c.shop.slice();
+    return -2;
+  }
+  const chosen = choice === -1 ? base.list : bestBoard(c).list;
   if (chosen.length) c.board = chosen;
   return choice;
 }
 function newRound() {
+  war.ready = false;
   war.drops = [];
   for (let c of war.clubs) {
-    if (war.round > 1) c.money += 5 + Math.floor(war.round / 2) + (c.last ? 1 : 2);
+    if (war.round > 1) c.money += 5 + Math.floor(war.round / 2) + (c.last ? 2 : 0);
     c.shop = offers(c);
     if (c !== me()) while (optimize(c) !== -1) {}
     else war.hand = c.shop.slice();
@@ -263,6 +322,7 @@ function buyWar(j) {
   if (!o) return toast("Already recruited");
   let old = c.tiers[o.id],
     fresh = !s.lv[o.id];
+  war.ready = false;
   if (!buyCard(c, j)) return toast(old === 5 ? "Eclipse already reached" : "Not enough war coins");
   delay = 0;
   warSave();
@@ -299,6 +359,7 @@ function buyWar(j) {
 }
 function reroll() {
   if (me().money < 2) return toast("Need 2 war coins");
+  war.ready = false;
   me().money -= 2;
   me().shop = offers(me());
   war.hand = me().shop.slice();
@@ -312,7 +373,8 @@ function unitStats(c, i) {
     l = c === me() ? s.lv[i] : 10 + Math.ceil(war.round * 0.65),
     raw = stats(i, l, c === me());
 
-  let boost = (1 + 0.18 * (t - 1)) * (c === me() && s.boost ? 1.1 : 1);
+  let boost =
+    (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : [0.87, 1, 1.1][war.difficulty ?? 1]);
   let hp = Math.round(raw.hp * boost * traitMultiplier(c.board, 2)),
     atk = Math.round(raw.atk * boost * traitMultiplier(c.board, 1));
   return {
@@ -399,7 +461,8 @@ function inspect(i, bot = false) {
       u.atk +
       " ATK · " +
       u.shield +
-      " shield</p></div></div><p>" +
+      " shield</p></div></div>" +
+      `<div class="leagueIntro"><b>POW · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + " · Mastery " + s.league.rank[i] + "/5</small>"}</div><p>` +
       (other ? "Team bonds · " + other : "") +
       "</p>" +
       action +
@@ -407,6 +470,7 @@ function inspect(i, bot = false) {
   );
 }
 function standings() {
+  if (war.complete && war.finalOrder) return war.finalOrder.map((i) => war.clubs[i]);
   return [...war.clubs].sort(
     (a, b) => b.wins - a.wins || b.margin - a.margin || clubPower(b) - clubPower(a),
   );
@@ -447,6 +511,7 @@ function rules() {
   panel(
     "Arena War",
     `
+ <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Coins and tiers reset. Each tier adds 18% base stats. Tier 3 adds a barrier, tier 4 adds critical chance and tier 5 adds life drain.</p>
@@ -483,16 +548,16 @@ function captainGrid() {
     })
     .join("");
   return `<div class="war-roster"><h2>Choose your captain</h2>
- <p>Seven rival covens. One captain for every battle.</p>
+ <p>Crown Tournament · ${difficultyNames[s.difficulty]} · Seven rounds</p>
  <div class="war-grid">${picks}</div>
  <p>${fmt(s.gold)} gold · Recruits stay in your coven</p></div>`;
 }
 function paintWar() {
   if (!inWar || match) return;
-  const rank = war ? standings().indexOf(me()) + 1 : null;
+  const rank = war ? (war.finalRank ?? standings().indexOf(me())) + 1 : null;
   const head = `<div class="war-head">
  <button onclick="leaveWar()" aria-label="Home">${icon("house")}<span>Home</span></button>
- <div class="war-title">Arena War</div>
+ <div class="war-title">Crown Tournament</div>
  ${war ? `<button onclick="league()" aria-label="Standings, rank ${rank}">${icon("trophy")} ${rank}/8</button>` : ""}
  <button onclick="rules()" aria-label="War guide">${icon("circle-help")}</button></div>`;
   if (!war) {
@@ -502,12 +567,12 @@ function paintWar() {
   if (war.complete) {
     $("war").innerHTML =
       head +
-      `<div class="war-final">
-   <div class="war-label">Final standing</div><h2>${icon("trophy")} #${rank}</h2>
+      `<div class="war-final ${rank <= 3 ? "podium" : ""}">
+   <div class="war-label">${difficultyNames[war.difficulty ?? 1]} · ${rank === 1 ? "Crown champion" : rank <= 3 ? "Podium finish" : "Final standing"}</div><h2>${icon("trophy")} #${rank}</h2>
    <p>${me().wins} wins · +${fmt(war.prize)} gold bonus</p>
-   <small>${war.summary}</small>
+   <small>${war.summary}</small><strong class="vaultSummary">${crownStatus()} · +${war.crystals || 0} crystals · +${war.runes || 0} runes</strong>
    <div class="war-table">${tableHTML()}</div>
-   <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn("New war", "newWar()", true)}</div></div>`;
+   <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn("New tournament", "newWar()", true)}</div></div>`;
     return;
   }
   if (war.carousel) return paintCarousel();
@@ -562,11 +627,14 @@ function scoutWar() {
 function newWar() {
   war = null;
   warSave();
-  paintWar();
+  leaveWar();
+  tournamentGate();
 }
 function auto() {
   s.auto = !s.auto;
+  if (inWar && war) war.ready = false;
   quickReady = !match && !inWar && s.auto;
+  if (quickReady) planTrio();
   delay = 0;
   save();
   if (match) watchHUD();
@@ -583,19 +651,35 @@ function tickAuto(dt) {
   if (!inWar && ($("game").classList.contains("home") || !quickReady)) return;
   delay += dt;
   if (inWar) {
-    $("roundStart").textContent = "Auto · " + Math.ceil(Math.max(0, 1.7 - delay)) + "s";
-    if (delay < 1.7) return;
+    const wait = war.ready ? 3 : 1.15;
+    const label = war.ready ? "Battle · " + Math.ceil(Math.max(0, wait - delay)) + "s" : "Drafting…";
+    if ($("roundStart").textContent !== label) $("roundStart").textContent = label;
+    if (delay < wait) return;
+    if (war.ready) {
+      war.ready = false;
+      return startWar();
+    }
+    const before = me().shop.slice();
     let j = optimize(me());
+    war.ready = j === -1;
+    delay = 0;
     warSave();
     paintWar();
     if (j !== -1) {
-      delay = 1.16;
+      toast(
+        j === -2
+          ? "Auto · Rerolled the shop"
+          : "Auto · " + heroes[before[j].id].name + " · T" + me().tiers[before[j].id],
+      );
       chime([550, 830]);
       return;
     }
-    delay = 0;
-    startWar();
-  } else if (delay > 1.5) {
+    toast("Auto · Formation ready");
+  } else if (delay <= 3) {
+    const b = $("actions").querySelector(".battle");
+    const label = "Battle · " + Math.ceil(Math.max(0, 3 - delay)) + "s";
+    if (b && b.textContent !== label) b.textContent = label;
+  } else {
     delay = 0;
     start();
   }
@@ -620,6 +704,10 @@ function startWar() {
   if (match || !war || war.complete || war.carousel) return;
   checkEnergy();
   delay = 0;
+  if (s.auto) {
+    while (optimize(me()) !== -1) {}
+  }
+  war.ready = false;
   if (me().board.some((i) => !canField(i))) {
     s.auto = false;
     save();
@@ -638,7 +726,13 @@ function startWar() {
     }
   });
   let fighters = makeUnits(me(), opponent());
-  match = { fighters, war: true, formation: s.auto ? null : war.formation || {} };
+  match = {
+    fighters,
+    war: true,
+    difficulty: war.difficulty ?? 1,
+    auto: s.auto,
+    formation: s.auto ? null : war.formation || {},
+  };
   if (s.boost) s.boost--;
   $("game").classList.remove("home", "war");
   $("game").classList.add("fighting");
@@ -650,7 +744,7 @@ function startWar() {
 
 // Offscreen matches run the same clock and rules without touching the live match.
 function simulate(a, b) {
-  const m = { fighters: makeUnits(a, b), sim: true, war: true, t: 0 };
+  const m = { fighters: makeUnits(a, b), sim: true, war: true, difficulty: war.difficulty ?? 1, t: 0 };
   initArena(m);
   while (!m.result) arenaStep(m, arenaTick);
   return (m.result === "win" ? 1 : -1) * Math.max(1, Math.abs(healthMargin(m)));
@@ -670,15 +764,23 @@ function resultOf(a, b, d) {
   l.margin -= Math.abs(d);
   war.results.push(w.name + " beat " + l.name);
 }
-function roundOver(win, quit, m, margin) {
+function roundOver(win, quit, m, margin, gold, gems) {
   let c = me(),
     other = opponent(),
     old = capacity(c);
   war.history ??= {};
   war.history[war.round] = { win, quit, margin };
+  const losses = Object.values(war.history).filter((h) => !h.win).length;
+  war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? 800 : 0);
   war.results = [];
   war.lastReport = {
-    fighters: m.fighters.map(({ id, side, damage, healing }) => ({ id, side, damage, healing })),
+    fighters: m.fighters.map(({ id, side, damage, healing, powUsed }) => ({
+      id,
+      side,
+      damage,
+      healing,
+      powUsed,
+    })),
   };
   resultOf(c, other, quit ? -100 : (win ? 1 : -1) * Math.max(1, Math.abs(margin)));
   for (let j = 1; j <= 3; j++) {
@@ -705,14 +807,22 @@ function roundOver(win, quit, m, margin) {
     " vs " +
     other.name +
     " · +" +
-    (quit ? 0 : win ? 1500 : 600) +
+    gold +
     " gold · +" +
-    (quit ? 0 : win ? 100 : 45) +
+    gems +
     " crystals";
   if (war.round === 7) {
     war.complete = true;
     if (drop !== null) war.summary += " · " + heroes[drop].name + " unlocked";
-    war.prize = (8 - standings().indexOf(c)) * 350;
+    const rank = standings().indexOf(c);
+    war.finalOrder = standings().map((c) => war.clubs.indexOf(c));
+    war.finalRank = rank;
+    war.prize = crownPrize(rank, war.difficulty ?? 1) + war.vault;
+    war.crystals = [600, 350, 200][rank] || 0;
+    war.runes = [3, 2, 1][rank] || 0;
+    s.gems += war.crystals;
+    s.shards += war.runes;
+    if (rank === 0) s.crowns = (s.crowns || 0) + 1;
     s.gold += war.prize;
   } else {
     war.round++;
@@ -722,10 +832,15 @@ function roundOver(win, quit, m, margin) {
       (capacity(c) > old ? "Board expanded · " : "") +
       (drop !== null
         ? heroes[drop].name + " unlocked"
-        : "+" + (5 + Math.floor(war.round / 2) + (win ? 1 : 2)) + " coins");
+        : "+" + (5 + Math.floor(war.round / 2) + (win ? 2 : 0)) + " coins");
     newRound();
   }
   warSave();
   paintWar();
-  chime(win ? [523, 659, 784, 1047] : [440, 370, 290]);
+  if (!win && losses === 3) toast("Third loss · Prize vault shattered");
+  else if (!war.complete && !war.carousel) toast(war.note);
+  if (war.complete && war.finalRank < 3) {
+    chime([392, 523, 659, 784, 1047, 1319, 1568]);
+    if (s.motion) burst(innerWidth * 0.5, innerHeight * 0.27, "#ffd070", 28);
+  } else chime(win ? [523, 659, 784, 1047] : [440, 370, 290]);
 }

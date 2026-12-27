@@ -73,6 +73,7 @@ function profile(i, enemy = -1) {
       "</p><p>" +
       h.bio +
       "</p></div></div>" +
+      `<div class="leagueIntro"><b>POW · ${powers[i][0]}</b><p>${powers[i][1]} Once per battle after damage and healing equal ${Math.round(powers[i][2] * 100)}% of her max HP.</p><small>${mood(i).name} · ${mood(i).text} · Ability rank ${s.league.rank[i]}/5</small></div>` +
       profileNotes(i) +
       (own
         ? '<div class="row between"><small>' +
@@ -151,10 +152,10 @@ function advice(afterFight = false) {
     (!s.team.some(frontline)
       ? "Bring a melee fighter to protect your back line. "
       : !s.team.some(medic)
-        ? "Add a healer or save Mend for your weakest fighter. "
+        ? "Add a healer to benefit from Sanctuary. "
         : afterFight && s.enemy.some(medic)
-          ? "Use Focus to finish a wounded rival before her healer can respond. "
-          : "Cast Guard when the enemy gold bars fill to absorb their signature spells. ") +
+          ? "Try an assassin to break through to the rival healer. "
+          : "Play Bastion as rivals charge their spells to protect the center. ") +
     (bench !== undefined
       ? "Swap " + heroes[low].name + " for " + heroes[bench].name + " to raise your power. "
       : s.lv[low] < 40
@@ -175,10 +176,10 @@ function duelPlan() {
       " into the back column to protect them."
     : "Watch for assassins behind your back line.";
   panel(
-    "Duel formation",
+    inLeague ? "League formation" : "Duel formation",
     `<h3>Your Coven · ${fmt(power())} power</h3><p>${tip}</p><p>${traitText(s.team)}</p><p>${advice()}</p>` +
       btn("Edit team", "team()") +
-      btn("Plan positions", "go(false)", true),
+      btn("Plan positions", inLeague ? "closePanel()" : "go(false)", true),
   );
 }
 function compare() {

@@ -79,6 +79,7 @@ function buildGarden(c, bg, aspect) {
     c.fillStyle = i % 6 ? "#b9deff55" : "#ffefaacc";
     c.fillRect(x, y, rand() * 2, rand() * 2);
   }
+  frameGarden(c, aspect);
   const platform = (inset, y = 0) => [
     [163 + inset, 91 + inset + y],
     [837 - inset, 91 + inset + y],
@@ -531,9 +532,15 @@ function paintGardenLayer(canvas, w, h, ratio) {
   }
   c.drawImage(gardenCache, 0, 0, w, h);
 }
+function frameGarden(c, aspect) {
+  const zoom = aspect < 1 ? 0.94 : 0.88;
+  c.translate(500 * (1 - zoom), 275 * (1 - zoom));
+  c.scale(zoom, zoom);
+}
 function drawGardenLights(c, w, h, t) {
   c.save();
   c.scale(w / 1000, h / 550);
+  frameGarden(c, w / h);
   for (const [x, y, k] of gardenLights) {
     const ally = x < 500,
       col = ally ? iceTeam : sunTeam;

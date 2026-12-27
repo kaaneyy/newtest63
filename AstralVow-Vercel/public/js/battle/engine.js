@@ -52,16 +52,20 @@ function arenaFormation(ids, manual = null) {
 function initArena(m) {
   Object.assign(m, {
     t: 0,
+    difficulty: m.difficulty ?? 1,
     limit: 40,
     result: null,
     count: 0,
     shots: [],
     echoes: [],
     tactics: [false, true].map((side) => ({
-      rushUntil: 0,
-      focusUntil: 0,
+      field: -1,
+      until: 0,
       readyAt: [0, 0, 0, 0],
-      next: side || m.sim ? 1.5 + (m.random || Math.random)() * 0.95 : Infinity,
+      next:
+        side || m.sim
+          ? [2.8, 1.5, 0.7][m.difficulty ?? 1] + (m.random || Math.random)() * 0.65
+          : Infinity,
     })),
     random: m.random || Math.random,
   });
@@ -96,6 +100,8 @@ function initArena(m) {
         ko: null,
         frozenUntil: 0,
         damage: 0,
+        powGoal: Math.ceil(u.max * powers[u.id][2]),
+        powUsed: false,
         healing: 0,
         healReady: 0,
         absorbed: 0,
@@ -160,11 +166,12 @@ function arenaEvent(m, type, from, to, action, amount = 0, crit = false) {
 
 function arenaTarget(m, u, enemies) {
   if (m.t < 2.45 && u.ambush?.hp && !u.ambush.jump) return u.ambush;
-  if (m.t < m.tactics[+u.side].focusUntil || (u.id === 8 && u.charge >= 1)) return arenaWeakest(enemies);
+  if (u.id === 8 && u.charge >= 1) return arenaWeakest(enemies);
   if (m.t > u.next + 1)
     return enemies.reduce((a, b) => (arenaDistance(u, a) <= arenaDistance(u, b) ? a : b));
   // Favor an open lane. A short lock-on bonus prevents oscillation when
   // two opponents are at nearly equal range.
+  const brain = u.side || m.sim ? m.difficulty : m.auto ? 2 : 1;
   let best,
     cost = Infinity;
   for (const v of enemies) {
@@ -174,7 +181,10 @@ function arenaTarget(m, u, enemies) {
     const score =
       arenaDistance(u, v) +
       0.44 * Math.abs(v.y - u.lane) +
-      pressure * (u.reach === 17 ? 11 : 18) +
+      pressure * (brain === 2 ? 2 : brain === 1 ? 9 : 14) -
+      (brain === 2 && arenaDistance(u, v) <= u.reach + 5
+        ? (v.hp < u.atk ? 22 : 0) + ([2, 7].includes(v.id) ? 9 : 0) + (v.action?.special ? 5 : 0)
+        : 0) +
       (v.hp / v.max) * (u.id === 8 ? 30 : 7) -
       (v === u.mark ? 8 : 0) -
       (v.id === 5 ? 4 : 0);
@@ -222,7 +232,7 @@ function arenaPlan(m, u, allies, enemies) {
       : special && (u.id === 0 || u.id === 6)
         ? enemies
         : [target];
-  const haste = m.t < m.tactics[+u.side].rushUntil ? 1.42 : 1;
+  const haste = empoweredTile(m, u, 0) ? 1.12 : 1;
   const start = m.t;
   const release = start + (attack.special ? 0.57 : 0.39) / haste;
   const end = release + (attack.special ? 0.48 : 0.34) / haste;
@@ -235,7 +245,7 @@ function arenaPlan(m, u, allies, enemies) {
   arenaEvent(m, "start", u, target, u.action);
 }
 
-function arenaMove(u, dt) {
+function arenaMove(u, dt, m) {
   const v = u.mark;
   const forward = v.x >= u.x ? 1 : -1;
   const hunt = u.id === 8 && u.charge >= 1;
@@ -257,7 +267,7 @@ function arenaMove(u, dt) {
   }
   let distance = Math.hypot(x - u.x, y - u.y);
   if (distance < 0.42) return;
-  let speed = hunt ? 53 : melee ? 25 : 16;
+  let speed = (hunt ? 53 : melee ? 25 : 16) * (empoweredTile(m, u, 0) ? 1.12 : 1);
   let amount = Math.min(1, (speed * dt) / distance);
   u.x += (x - u.x) * amount;
   u.y += (y - u.y) * amount;
@@ -304,7 +314,10 @@ function arenaShield(m, from, to, value, a) {
 
 function arenaHeal(m, from, to, value, a) {
   if (!to.hp) return;
-  const gain = Math.min(to.max - to.hp, Math.round(value * (m.t >= m.limit - 10 ? 0.45 : 1)));
+  const gain = Math.min(
+    to.max - to.hp,
+    Math.round(value * (empoweredTile(m, to, 2) ? 1.18 : 1) * (m.t >= m.limit - 10 ? 0.45 : 1)),
+  );
   if (!gain) return;
   to.hp += gain;
   if (from) from.healing += gain;
@@ -313,7 +326,7 @@ function arenaHeal(m, from, to, value, a) {
 
 function arenaDamage(m, from, to, value, a, crit = false) {
   if (!to.hp) return 0;
-  const power = Math.round(value);
+  const power = Math.round(value * (empoweredTile(m, to, 1) ? 0.9 : 1));
   const block = Math.min(power, to.shield);
   to.shield -= block;
   to.absorbed += block;
@@ -359,7 +372,7 @@ function arenaContact(m, u, v, a) {
   }
   if (u.pairedAssassin && m.t < 3) damage *= 1.25;
   if (v.id === 5) damage *= 0.87;
-  if (m.t < m.tactics[+u.side].focusUntil) damage *= 1.2;
+
   damage *= 1 + frenzy * 0.19;
   const dealt = arenaDamage(m, u, v, damage, a, crit);
   if (a.special && u.id === 4) arenaFreeze(m, u, v, 1.6, a);
@@ -418,7 +431,7 @@ function arenaStep(m, dt) {
   const releases = [];
   for (const u of grounded) {
     if (!teams[+!u.side].length) continue;
-    u.charge = Math.min(1, u.charge + dt / u.chargeTime);
+    u.charge = Math.min(1, u.charge + (dt * (empoweredTile(m, u, 3) ? 1.22 : 1)) / u.chargeTime);
     if (u.frozenUntil > m.t) continue;
     if (u.action && m.t >= u.action.end) u.action = null;
     if (u.action) {
@@ -427,7 +440,7 @@ function arenaStep(m, dt) {
     }
     u.mark = arenaTarget(m, u, teams[+!u.side]);
     u.dir = u.mark.x > u.x ? 1 : -1;
-    arenaMove(u, dt);
+    arenaMove(u, dt, m);
     if (m.t >= u.next) arenaPlan(m, u, teams[+u.side], teams[+!u.side]);
   }
   separateArena(grounded);
@@ -438,58 +451,175 @@ function arenaStep(m, dt) {
   for (const echo of m.echoes)
     if (echo.end <= m.t && echo.from.hp) arenaContact(m, echo.from, echo.to, echo.a);
   m.echoes = m.echoes.filter((e) => e.end > m.t);
+  for (const u of active) resolvePower(m, u);
   finishArenaIfNeeded(m);
 }
 
-const orderCooldown = [10, 12, 8, 11];
+// A separate once-per-fight meter counts actual HP lost and restored.
+const powers = [
+  ["Meteor Choir", "Strike all enemies with falling stars.", 0.6],
+  ["Forgeheart", "Sunder the closest enemy and gain a barrier.", 0.48],
+  ["Second Spring", "Restore the two most wounded allies.", 0.64],
+  ["Scarlet Encore", "Drain health from the weakest enemy.", 0.55],
+  ["White Silence", "Freeze the two closest enemies for one second.", 0.6],
+  ["First Light", "Shield the team and clear freezes.", 0.34],
+  ["Daybreak", "Pierce the healthiest enemy and scorch the others.", 0.65],
+  ["Rose Chorus", "Restore the team and clear freezes.", 0.62],
+  ["Emerald Dive", "Strike the enemy farthest behind the front.", 0.5],
+];
+function resolvePower(m, u) {
+  if (!u.hp || u.powUsed || u.jump || u.frozenUntil > m.t || u.damage + u.healing < u.powGoal) return;
+  const allies = m.fighters
+    .filter((v) => v.hp && v.side === u.side)
+    .sort((a, b) => a.hp / a.max - b.hp / b.max);
+  const foes = m.fighters
+    .filter((v) => v.hp && !v.jump && v.side !== u.side)
+    .sort((a, b) => arenaDistance(a, u) - arenaDistance(b, u));
+  if (!foes.length) return;
+  const id = u.id;
+  if ((id === 2 || id === 7) && allies[0].hp === allies[0].max) return;
+  u.powUsed = true;
+  u.powTime = m.t;
+  const a = {
+    name: powers[id][0],
+    kind: id === 5 ? "shield" : id === 2 || id === 7 ? "heal" : "bolt",
+    special: true,
+    pow: true,
+  };
+  const power = u.atk * (u.skill || 1);
+  const hit = (v, x) => arenaDamage(m, u, v, power * x, a);
+  arenaEvent(m, "pow", u, u, a);
+  switch (id) {
+    case 0:
+      foes.forEach((v) => hit(v, 1.55 / Math.sqrt(foes.length)));
+      break;
+    case 1:
+      hit(foes[0], 1.45);
+      arenaShield(m, u, u, power * 0.75, a);
+      break;
+    case 2:
+      allies.slice(0, 2).forEach((v) => arenaHeal(m, u, v, power * 1.35, a));
+      break;
+    case 3: {
+      const hp = hit(arenaWeakest(foes), 1.5);
+      arenaHeal(m, u, u, hp * 0.6, a);
+      break;
+    }
+    case 4:
+      foes.slice(0, 2).forEach((v) => {
+        hit(v, 0.65);
+        arenaFreeze(m, u, v, 1, a);
+      });
+      break;
+    case 5:
+      allies.forEach((v) => {
+        v.frozenUntil = 0;
+        arenaShield(m, u, v, (power * 1.65) / Math.sqrt(allies.length), a);
+      });
+      break;
+    case 6:
+      foes.sort((a, b) => b.hp - a.hp).forEach((v, j) => hit(v, j ? 0.36 : 1.5));
+      break;
+    case 7:
+      allies.forEach((v) => {
+        v.frozenUntil = 0;
+        arenaHeal(m, u, v, (power * 1.85) / Math.sqrt(allies.length), a);
+      });
+      break;
+    case 8:
+      hit(foes.sort((a, b) => (u.side ? a.x - b.x : b.x - a.x))[0], 1.95);
+      break;
+  }
+}
+const fields = [
+  {
+    name: "Crosswind",
+    area: "Flanks",
+    text: "+12% speed",
+    detail: "Fighters on the outer lanes move and attack 12% faster.",
+    icon: "zap",
+    color: "#ffbf68",
+  },
+  {
+    name: "Bastion",
+    area: "Center",
+    text: "−10% damage",
+    detail: "Allies in the center strip take 10% less damage.",
+    icon: "shield",
+    color: "#6fdcff",
+  },
+  {
+    name: "Sanctuary",
+    area: "Home",
+    text: "+18% healing",
+    detail: "Allies in the home third receive 18% more healing.",
+    icon: "heart",
+    color: "#64efb4",
+  },
+  {
+    name: "Conduit",
+    area: "Advance",
+    text: "+22% charge",
+    detail: "Allies past midfield gain signature charge 22% faster.",
+    icon: "sparkles",
+    color: "#d9a1ff",
+  },
+];
+function insideField(u, j) {
+  const depth = u.side ? 100 - u.x : u.x;
+  return j === 0
+    ? Math.abs(u.y - 30) >= 10
+    : j === 1
+      ? Math.abs(u.x - 50) <= 15
+      : j === 2
+        ? depth <= 36
+        : depth >= 50;
+}
+function empoweredTile(m, u, j) {
+  const team = m.tactics[+u.side];
+  return team.field === j && team.until > m.t && !u.jump && insideField(u, j);
+}
+const orderCooldown = [12, 13, 12, 14];
 function chooseTactic(m, side) {
-  const allies = m.fighters.filter((u) => u.side === side && u.hp > 0),
-    enemies = m.fighters.filter((u) => u.side !== side && u.hp > 0);
-  const danger = allies.some((u) => u.hp / u.max < 0.62);
-  const pressure = enemies.some(
-    (u) => u.action?.special && u.action.release >= m.t && u.action.kind !== "heal",
-  );
-  const priority = [danger && 2, pressure && 1, enemies.some((u) => u.hp / u.max < 0.46) && 3, 0, 1, 3];
-  return priority.find((i) => i !== false && m.t >= m.tactics[+side].readyAt[i]);
+  const t = m.tactics[+side];
+  if (t.until > m.t) return;
+  const allies = m.fighters.filter((u) => u.side === side && u.hp && !u.jump);
+  const canHeal = allies.some((u) => [2, 3, 7].includes(u.id) || u.tier === 5);
+  const scores = [0, 0, 0, 0];
+  for (const u of allies) {
+    const threat = m.fighters.some((v) => v.hp && v.side !== side && v.mark === u);
+    if (insideField(u, 0)) scores[0] += u.moving ? 1.3 : 0.8;
+    if (insideField(u, 1)) scores[1] += threat ? 1.8 : 0.35;
+    if (canHeal && insideField(u, 2)) scores[2] += Math.min(2, (1 - u.hp / u.max) * 4);
+    if (insideField(u, 3) && u.charge < 0.94) scores[3] += 1 + u.charge;
+  }
+  let choice,
+    best = 0;
+  scores.forEach((v, j) => {
+    if (v > best && m.t >= t.readyAt[j]) {
+      choice = j;
+      best = v;
+    }
+  });
+  return choice;
 }
 function botOrders(m, side) {
   const team = m.tactics[+side];
   if (m.t < team.next) return;
   const j = chooseTactic(m, side);
-  if (j === undefined) {
-    team.next = m.t + 0.25;
-    return;
-  }
+  team.next = m.t + [1.6, 0.6, 0.18][m.difficulty];
+  if (j === undefined) return;
   arenaOrder(m, j, side);
-  // Duel opponents leave a longer window for players learning the four orders.
-  team.next = m.t + (m.war ? 2.8 : 3.7) + m.random() * 0.95;
+  team.next = team.until + [3.5, 1, 0.1][m.difficulty] + m.random() * 0.5;
   if (m.emit) m.emit({ type: "order", side, j });
 }
 function arenaOrder(m, j, side = false) {
-  if (m.result || m.t < m.tactics[+side].readyAt[j]) return "";
-  const allies = m.fighters.filter((u) => u.side === side && u.hp > 0);
   const team = m.tactics[+side];
+  if (m.result || !fields[j] || m.t < team.readyAt[j] || m.t < team.until) return "";
+  team.field = j;
+  team.until = m.t + 5;
   team.readyAt[j] = m.t + orderCooldown[j];
-  if (!allies.length) return "";
-  if (j === 0) {
-    team.rushUntil = m.t + 4;
-    for (const u of allies) if (u.next > m.t) u.next = m.t + (u.next - m.t) * 0.7;
-    return "Haste · 4s";
-  }
-  if (j === 1) {
-    for (const v of allies)
-      arenaShield(m, null, v, 0.16 * v.max, { name: "Guard", kind: "shield", special: true });
-    return "Team shield";
-  }
-  if (j === 2) {
-    const v = arenaWeakest(allies);
-    arenaHeal(m, null, v, 0.28 * v.max, { kind: "heal", name: "Mend", special: true });
-    return "Mend · " + v.h.name;
-  }
-  if (j === 3) {
-    team.focusUntil = m.t + 4;
-    return "Focus · 4s";
-  }
+  return fields[j].name + " · " + fields[j].area + " · 5s";
 }
 
 function arenaWand(m, type, empowered) {

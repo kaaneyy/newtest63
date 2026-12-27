@@ -1,12 +1,4 @@
-// Orders are instant team interventions. A short shared lock separates casts,
-// while each card recharges independently in simulation time.
-const orders = [
-  { name: "Rush", text: "Team haste", icon: "zap", color: "#ffbe63", art: 1 },
-  { name: "Guard", text: "Shield all", icon: "shield", color: "#69cfff", art: 5 },
-  { name: "Mend", text: "Heal lowest", icon: "heart", color: "#59f1bf", art: 2 },
-  { name: "Focus", text: "Hunt weakest", icon: "target", color: "#d1abff", art: 4 },
-];
-
+const orders = fields;
 // The draft and live controls share a four-card hand and the same Auto switch.
 function deckAuto() {
   return `<button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
@@ -97,10 +89,10 @@ function battleCards() {
   return orders
     .map(
       (o, j) => `<button class="tactic handCard" id="card${j}"
-    aria-label="${o.name} · ${o.text}" aria-keyshortcuts="${j + 1}" style="--tone:${o.color}"
+    title="${o.detail} Lasts 5s." aria-label="${o.name} · ${o.detail}" aria-keyshortcuts="${j + 1}" style="--tone:${o.color}"
     onpointerdown="if(event.button===0)order(${j})" onclick="if(!event.detail)order(${j})">
-    ${deckFace(o.art)}<kbd>${j + 1}</kbd>
-    <span class="deckLabel"><b>${icon(o.icon)}${o.name}</b><small>${o.text}</small></span>
+    <span class="fieldArt">${Array.from({ length: 15 }, (_, i) => '<i class="' + (insideField({ x: 12 + 19 * (i % 5), y: 13 + 17 * Math.floor(i / 5) }, j) ? "lit" : "") + '"></i>').join("")}</span><kbd>${j + 1}</kbd>
+    <span class="deckLabel"><b>${icon(o.icon)}${o.name}</b><small>${o.area} · ${o.text}</small></span>
     <span class="refillShade"></span><strong></strong><span class="recharge"></span></button>`,
     )
     .join("");
@@ -118,14 +110,10 @@ function order(j, automatic = false) {
     }
     return;
   }
-  if (j === 2 && !m.fighters.some((u) => !u.side && u.hp > 0 && u.hp < u.max)) {
-    if (!automatic) playNotice(m, icon("heart") + " Allies at full health", card.color, 1, 2);
-    return;
-  }
-
-  m.lockUntil = m.t + 0.75;
-  m.nextAuto = m.t + 2.35;
   let message = arenaOrder(m, j);
+  if (!message) return;
+  m.lockUntil = m.tactics[0].until;
+  m.nextAuto = m.lockUntil + 0.08;
   m.ordersUsed++;
   cardSound(j);
   if (s.motion) {
@@ -145,12 +133,18 @@ function cardsHUD() {
     let b = $("card" + j),
       left = m.readyAt[j] - m.t,
       rest = Math.max(left, m.lockUntil - m.t, 0);
+    const active = m.tactics[0].field === j && m.tactics[0].until > m.t;
+    b.classList.toggle("activeField", active);
     b.classList.toggle("resting", left > 0);
     b.classList.toggle("locked", left <= 0 && rest > 0);
     b.setAttribute("aria-disabled", String(rest > 0));
     if (left > 0) {
       b.style.setProperty("--elapsed", (100 * (1 - left / orderCooldown[j])).toFixed(2) + "%");
-      let label = left < 1 ? left.toFixed(1) : Math.ceil(left).toString();
+      let label = active
+        ? "LIVE " + Math.ceil(m.tactics[0].until - m.t)
+        : left < 1
+          ? left.toFixed(1)
+          : Math.ceil(left).toString();
       let txt = b.querySelector("strong");
       if (txt.textContent !== label) txt.textContent = label;
     }

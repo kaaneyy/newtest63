@@ -73,8 +73,8 @@ function arenaHeader(m) {
  <button class="boardIcon" aria-label="${m ? "Toggle arena sound" : "Home"}" onclick="${m ? "sound();this.innerHTML=icon(s.sound?'volume-2':'volume-x')" : w ? "leaveWar()" : "homePage()"}">${icon(m ? (s.sound ? "volume-2" : "volume-x") : "house")}</button>
  ${boardBanner(m, false)}
  <div class="stageHub">
- <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : "Quick Duel"}</b>
- <small id="modeLabel">${m ? "Combat" : "Planning"}</small>
+ <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : inLeague ? "League" : "Quick Duel"}</b>
+ <small id="modeLabel">${m ? "Combat" : difficultyNames[w ? (war.difficulty ?? 1) : s.difficulty]}</small>
  ${m ? '<b id="secondsLeft"></b><span id="rosterCount"></span>' : ""}</div>
  ${w ? stageTrack() : ""}
  ${m ? '<div class="timeRail"><i id="battleTime"></i></div>' : ""}
@@ -126,7 +126,7 @@ function lineupRows(m, side) {
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
- <span><b>${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)}</small>`}</span>
+ <span><b>${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : (inWar ? "T" : "Lv ") + u.tier}</strong></button>`,
     )
     .join("");
@@ -186,6 +186,7 @@ function arenaFrame(m) {
   </div>`
     : planningField();
   return `<div class="arenaFrame">${arenaHeader(m)}<div class="boardBody">${inWar ? leaderboard() : ""}${stage}${boardRail()}
+  ${inWar && !m ? `<button class="vaultBadge" onclick="rules()">${icon("trophy")}${crownStatus()}</button>` : ""}
   ${inWar && war.lastReport && !m ? `<button class="lastRound" onclick="lastWarReport()" title="${war.note}">${icon("chart-no-axes-column")} Last battle</button>` : ""}</div></div>`;
 }
 function inspectBoardAt(e) {
@@ -222,7 +223,7 @@ function planningField() {
     if (id === undefined)
       return `<button class="dropCell" ${pos} aria-label="${loc}" tabindex="-1"></button>`;
     const grade = inWar ? "T" + me().tiers[id] : "Lv " + s.lv[id];
-    return `<button class="pieceSlot" data-id="${id}" ${pos} title="${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
+    return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>
    <span class="pieceTag"><span><b>${heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");

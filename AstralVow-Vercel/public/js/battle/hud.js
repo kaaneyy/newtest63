@@ -34,13 +34,26 @@ function launchScene() {
   let ally = m.fighters.find((u) => !u.side),
     foe = m.fighters.find((u) => u.side);
   let lines = banter(ally.id, foe.id);
-  m.quotes = [
-    [ally, lines[0]],
-    [foe, lines[1]],
-  ];
+  m.quotes =
+    Math.random() < 0.48
+      ? [
+          [ally, lines[0]],
+          [foe, lines[1]],
+        ]
+      : null;
   playNotice(
     m,
-    icon("swords") + " " + (m.war ? "Arena War · Round " + war.round : "Quick Duel"),
+    icon(m.war ? "trophy" : "swords") +
+      " " +
+      (m.war
+        ? war.round === 7
+          ? "Crown final"
+          : war.round === 1
+            ? "Opening round"
+            : "Crown · Round " + war.round
+        : m.league
+          ? "League"
+          : "Quick Duel"),
     "#ffe1a0",
     1.55,
     2,
@@ -95,13 +108,11 @@ function statusHUD(m) {
   let speaker = m.t < 4.5 ? m.quotes?.[m.t < 2.25 ? 0 : 1] : null;
   let message = speaker
     ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
-    : m.t < m.tactics[0].focusUntil
-      ? "Focus · Targeting weakest"
-      : m.t < m.tactics[0].rushUntil
-        ? "Rush · Team haste"
-        : s.auto
-          ? "Auto · Casting tactics"
-          : "Tap a tactic to cast";
+    : m.t < m.tactics[0].until
+      ? fields[m.tactics[0].field].detail
+      : s.auto
+        ? "Auto · Reading the board"
+        : "Choose a field · 5s";
   if (message !== m.lastLine) {
     line.innerHTML = message;
     m.lastLine = message;
@@ -129,6 +140,12 @@ function playNotice(m, html, color, seconds, priority) {
     );
 }
 function onArenaEvent(m, e) {
+  if (e.type === "pow") {
+    playNotice(m, face(e.from.id) + " POW · " + e.name, e.from.side ? "#ffad72" : "#e5afff", 1.4, 5);
+    sample("bloom", 0.55, 1.3);
+    chime([392, 587, 784]);
+    return;
+  }
   if (e.type === "order") {
     const card = orders[e.j];
     playNotice(m, icon(card.icon) + " Rivals · " + card.name, "#ffa363", 1.2, 2);
@@ -166,7 +183,7 @@ function inspectArena(k) {
   m.paused = true;
   panel(
     u.h.name + " · " + u.role,
-    `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+    `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p><b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
       btn("Resume", "closePanel()", true),
   );
 }
@@ -181,7 +198,7 @@ function matchReport(m) {
    .sort((a, b) => b.damage + b.healing - (a.damage + a.healing))
    .map(
      (u) => `
- <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${face(u.id)}<div><b>${heroes[u.id].name}</b><small>${arenaRole(u.id)}</small>
+ <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${face(u.id)}<div><b>${heroes[u.id].name}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
  <i style="width:${(100 * (u.damage || 0)) / peak}%"></i><i style="width:${(100 * (u.healing || 0)) / peak}%"></i></div>
  <div>${Math.round(u.damage || 0)} ${icon("sword")}<small>${Math.round(u.healing || 0)} ${icon("heart")}</small></div></div>`,
    )

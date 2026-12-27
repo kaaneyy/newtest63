@@ -1,0 +1,183 @@
+// Existing saves keep unlocked modes. Only new profiles need the three placements.
+s.league ??= {
+  games: 0,
+  wins: 0,
+  marks: 0,
+  rank: ids.map(() => 0),
+  qualified: !!(war || s.wins || s.loss || s !== initial),
+};
+s.difficulty ??= 1;
+// Carry unfinished castle visits over to the new, unscored format.
+for (const a of s.friends) {
+  const pending = a.sessions?.findIndex(Boolean);
+  if (pending >= 0 && a.records[pending] !== 3) a.memory ??= pending;
+  delete a.sessions;
+}
+const difficultyNames = ["Relaxed", "Tactical", "Expert"];
+let inLeague = false;
+function difficultyPicker() {
+  return `<div class="difficulty" aria-label="Opponent difficulty">${difficultyNames.map((name, j) => `<button aria-pressed="${s.difficulty === j}" onclick="selectDifficulty(${j})">${name}</button>`).join("")}</div>`;
+}
+function selectDifficulty(j) {
+  if (match || inWar) return;
+  s.difficulty = j;
+  save();
+  landing();
+  if (modal === "league") leagueHub();
+  if (modal === "settings") settings();
+}
+function divisionTrack() {
+  const l = s.league,
+    points = l.games + 2 * l.wins;
+  const tiers = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
+  const index = Math.min(tiers.length - 1, Math.floor(points / 9));
+  return `<div class="divisionTrack"><b>${icon("trophy")} ${tiers[index]}</b><small>${index === tiers.length - 1 ? points + " points" : (points % 9) + " / 9 to " + tiers[index + 1]}</small><progress max="9" value="${index === tiers.length - 1 ? 9 : points % 9}"></progress></div>`;
+}
+function leagueHub() {
+  const l = s.league,
+    left = ids.filter((id) => !s.lv[id]);
+  const recruit = left.length
+    ? `<div class="leaguePrize">${face(left[0])}<div><small>Next recruit · ${2 - (l.games % 2)} match${l.games % 2 ? "" : "es"}</small><h3>${heroes[left[0]].name} · ${arenaRole(left[0])}</h3></div></div>`
+    : "<p>Full roster · Every second match gives 3 extra marks.</p>";
+  panel(
+    "Star League",
+    `<div class="leagueIntro"><small>Season I · ${l.games} matches · ${l.wins} wins</small>
+ ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
+ <p>${l.qualified ? "3v3 battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
+ ${difficultyPicker()}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}
+ <div class="row between"><h3>Ability mastery</h3><b>${l.marks} marks</b></div><small>Each rank permanently adds 6% to base attack, healing and spell strength in every mode.</small>
+ ${ids
+   .filter((i) => s.lv[i])
+   .map((i) => {
+     const r = l.rank[i],
+       cost = 3 + 2 * r;
+     return `<div class="mastery">${face(i)}<div><b>${heroes[i].name} · +${6 * r}%</b><small>${heroes[i].skill} · ${r}/5</small></div>
+ <button class="btn" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : "+1 · " + cost + " marks"}</button></div>`;
+   })
+   .join("")}`,
+    "league",
+  );
+}
+function trainAbility(id) {
+  const l = s.league,
+    rank = l.rank[id],
+    cost = 3 + 2 * rank;
+  if (!s.lv[id] || rank >= 5 || l.marks < cost || match) return;
+  l.marks -= cost;
+  l.rank[id]++;
+  save();
+  chime([523, 659, 880]);
+  render();
+  leagueHub();
+}
+function enterLeague() {
+  if (match || inWar) return;
+  inLeague = true;
+  const step = s.league.games;
+  s.bot = step % bots.length;
+  const teams = [
+    [0, 1, 2],
+    [5, 4, 7],
+    [3, 6, 2],
+    [8, 5, 1],
+    [0, 4, 6],
+    [8, 3, 7],
+    [1, 5, 7],
+  ];
+  s.enemy = [...teams[step % teams.length]];
+  const level = Math.min(
+    30,
+    9 + Math.floor(step / 3) + 2 * Math.min(4, Math.floor((step + 2 * s.league.wins) / 9)),
+  );
+  s.levels = s.enemy.map(() => level);
+  go(false);
+}
+function rewardLeague(win, difficulty) {
+  const l = s.league;
+  const marks = win ? 3 + difficulty : 2;
+  l.games++;
+  l.wins += Number(win);
+  l.marks += marks;
+  let details = "+" + marks + " marks";
+  if (l.games % 2 === 0) {
+    const i = ids.find((i) => !s.lv[i]);
+    if (i !== undefined) {
+      s.lv[i] = 11;
+      details += " · Recruited " + heroes[i].name;
+    } else {
+      l.marks += 3;
+      details += " · +3 roster bonus";
+    }
+  }
+  if (!l.qualified && l.games >= 3) {
+    l.qualified = true;
+    details += " · Tournament & Quick Duel unlocked";
+  }
+  return details;
+}
+function leagueResult(win, quit, m, gold, gems) {
+  const detail = quit ? "No placement credit" : rewardLeague(win, m.difficulty);
+  if (!quit) prepareEncounter();
+  $("game").classList.remove("fighting");
+  homePage();
+  panel(
+    quit ? "League forfeit" : win ? "League victory" : "League defeat",
+    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}<p>+${gold} gold · +${gems} crystals · ${s.league.games} matches</p></div>${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
+  );
+}
+function openDuel() {
+  if (!s.league.qualified) return leagueHub();
+  inLeague = false;
+  scout();
+  go(false);
+}
+function tournamentGate() {
+  if (!s.league.qualified) return leagueHub();
+  if (war) return warHome();
+  panel(
+    "Crown Tournament",
+    `<div class="leagueIntro crownIntro">${icon("trophy")}<small>Seven rounds · Eight covens · ${difficultyNames[s.difficulty]}</small><h3>The Moonveil Crown</h3>
+ <p>Each victory banks 800 gold in the vault. Lose three times and the vault shatters. A loss also costs 24 rating and reduces your next draft budget.</p>
+ <p>Finish first for ${fmt(crownPrize(0, s.difficulty))} bonus gold, 600 crystals and 3 runes. Podium finishes earn crystals and runes. Keep playing all seven rounds even if the vault breaks.</p></div>
+ <small>Difficulty locks when you choose a captain. No entry fee.</small>${btn("Choose captain", "warHome()", true)}`,
+  );
+}
+function crownPrize(rank, difficulty) {
+  return Math.round([10000, 6500, 4000, 2100, 1200, 600, 300, 0][rank] * [0.75, 1, 1.35][difficulty]);
+}
+function crownStatus() {
+  const losses = Object.values(war.history || {}).filter((h) => !h.win).length;
+  return losses >= 3 ? "Vault broken" : fmt(war.vault || 0) + " banked · " + losses + "/3 losses";
+}
+
+// Select a complete team from rested recruits. Respect a manual edit after
+// the recommendation by only doing this once when Auto planning starts.
+function planTrio() {
+  const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
+  if (pool.length < 3) return;
+  let best = -Infinity,
+    choice = s.team;
+  const values = pool.map((id) => stats(id).power);
+  for (let i = 0; i < pool.length - 2; i++)
+    for (let j = i + 1; j < pool.length - 1; j++)
+      for (let k = j + 1; k < pool.length; k++) {
+        const team = [pool[i], pool[j], pool[k]];
+        let score = values[i] + values[j] + values[k];
+        if (team.some(medic)) score += 1300;
+        if (team.some((id) => id === 5 || id === 1)) score += 1050;
+        if (team.some((id) => !frontline(id) && !medic(id))) score += 550;
+        score += sum(
+          [0.3, 0.55, 0.45].map((weight, index) => weight * (traitMultiplier(team, index) - 1) * score),
+        );
+        score += sum(
+          team.map(
+            (id) => (s.team.includes(id) ? 80 : 0) + Math.min(7, s.friends[id].benched || 0) * 12,
+          ),
+        );
+        if (score > best) {
+          best = score;
+          choice = team;
+        }
+      }
+  s.team = choice;
+}

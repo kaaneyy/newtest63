@@ -7,10 +7,22 @@ const vm = require("node:vm");
 const source = ["data/characters.js", "battle/engine.js"]
   .map((path) => readFileSync(join(__dirname, "../public/js", path), "utf8"))
   .join("\n");
-const { heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation } =
-  vm.runInNewContext(
-    source + "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation})",
-  );
+const {
+  heroes,
+  initArena,
+  arenaStep,
+  arenaWand,
+  arenaOrder,
+  arenaTick,
+  arenaFormation,
+  arenaDamage,
+  arenaHeal,
+  chooseTactic,
+  resolvePower,
+} = vm.runInNewContext(
+  source +
+    "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation, arenaDamage, arenaHeal, chooseTactic, resolvePower})",
+);
 function arena(a, b, seed = 15, formation = null) {
   const fighters = [a, b].flatMap((team, i) =>
     team.map((id) => ({
@@ -64,19 +76,48 @@ test("simultaneous lethal strikes both connect on the same tick", () => {
   assert.equal(m.events.filter((e) => e.type === "ko").length, 2);
   assert.equal(m.result, "loss");
 });
-test("orders are instant, side-specific and recharge independently", () => {
+test("fields affect only occupants, have one shared duration and separate cooldowns", () => {
   const m = arena([1, 7], [0, 2]);
-  arenaOrder(m, 1);
-  const shield = m.fighters[0].shield;
-  assert.ok(shield > 0 && m.fighters[1].shield > 0 && !m.fighters[2].shield);
+  const [front, back, rival] = m.fighters;
+  const hit = { kind: "bolt", name: "probe" };
+  assert.ok(arenaOrder(m, 1));
+  assert.equal(arenaOrder(m, 0), "");
+  assert.equal(front.shield, 0);
+  assert.equal(arenaDamage(m, rival, front, 40, hit), 36);
+  assert.equal(arenaDamage(m, rival, back, 40, hit), 40);
+  rival.x = 50;
+  assert.equal(arenaDamage(m, back, rival, 40, hit), 40);
+  m.t = 5;
+  assert.equal(arenaDamage(m, rival, front, 40, hit), 40);
   assert.equal(arenaOrder(m, 1), "");
-  assert.equal(m.fighters[0].shield, shield);
-  m.fighters[1].hp = 1;
-  arenaOrder(m, 2);
-  assert.ok(m.fighters[1].hp > 1);
-  arenaOrder(m, 3, true);
-  assert.equal(m.tactics[1].focusUntil, 4);
-  assert.equal(m.tactics[0].focusUntil, 0);
+  assert.ok(arenaOrder(m, 2));
+  const hp = back.hp;
+  arenaHeal(m, front, back, 20, hit);
+  assert.equal(back.hp - hp, 24);
+  assert.equal(chooseTactic(m, false), undefined);
+});
+test("each fighter earns one automatic POW from damage or effective healing", () => {
+  for (let id = 0; id < 9; id++) {
+    const m = arena([id], [0]);
+    const [u, v] = m.fighters;
+    u.jump = null;
+    u.hp -= 10;
+    const stat = [2, 7].includes(id) ? "healing" : "damage";
+    u[stat] = u.powGoal - 1;
+    resolvePower(m, u);
+    assert.equal(u.powUsed, false);
+    u[stat]++;
+    resolvePower(m, u);
+    resolvePower(m, u);
+    assert.equal(m.events.filter((e) => e.type === "pow").length, 1);
+    assert.equal(u.powUsed, true);
+  }
+  const m = arena([2], [0]);
+  const [u, v] = m.fighters;
+  arenaHeal(m, u, u, 999, { kind: "heal" });
+  v.shield = 500;
+  arenaDamage(m, u, v, 200, { kind: "bolt" });
+  assert.equal(u.damage + u.healing, 0);
 });
 test("wand can interrupt enemies or end an arena immediately", () => {
   const m = arena([0], [3, 4]);

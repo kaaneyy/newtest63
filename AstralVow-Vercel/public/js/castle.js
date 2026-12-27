@@ -66,7 +66,7 @@ function castle() {
             '</span><span class="who"><strong>' +
             heroes[i].name +
             "</strong><small>" +
-            heroes[i].race +
+            mood(i).name +
             "</small></span>" +
             bar(i) +
             (heirlooms(i)
@@ -75,7 +75,7 @@ function castle() {
             "</button>",
         )
         .join("") +
-      "</div><small>Each perfect story earns a keepsake. Each keepsake adds 3% to her HP and attack.<br>Daily visit +3 bond · Battle together +1 · Benched −2 per battle if recruited · Away −3 per day</small>",
+      "</div><small>Conversations appear occasionally after matches or on visits. Both replies earn the same keepsake. Play twice together for Inspired. Three matches benched bring sadness, five bring anger. Visit, give a gift or deploy her to lift her spirits.</small>",
   );
 }
 function visit(i) {
@@ -86,8 +86,13 @@ function visit(i) {
     v = bond(i, 3);
     a.reward = now();
   }
+  if (now() - a.visit >= 3600000) {
+    if (Math.random() < 0.56) offerMemory(i);
+    a.benched = Math.max(0, (a.benched || 0) - 2);
+  }
   a.visit = a.decay = now();
   save();
+  render();
   room(i);
   if (v) toast("Visit · +" + v + " bond");
 }
@@ -119,6 +124,7 @@ function identity(i, short) {
     j.temper +
     "</p>" +
     relationship(i) +
+    `<small>${mood(i).name} · ${mood(i).text}</small>` +
     "</section></div>"
   );
 }
@@ -157,45 +163,8 @@ function room(i, msg = "", mode = "") {
       btn("Buy rare gifts", "shopGifts(" + i + ")", true) +
       "</div>";
   } else {
-    body += '<p class="voice">“' + (msg || j.hello) + "”</p>" + profileNotes(i);
-    body +=
-      '<div class="sceneLinks">' +
-      j.stories
-        .map((st, k) => {
-          let best = a.records[k],
-            locked = k === 1 && a.records[0] < 0,
-            playing = !!a.sessions[k];
-          let subtitle = locked
-            ? "Finish the first story"
-            : playing
-              ? "Continue · " + a.sessions[k].answers.length + " of 3 replies"
-              : best === 3
-                ? st.relic + " · +3% HP & ATK"
-                : best === -1
-                  ? "3 decisions · Tap to talk"
-                  : "Best " + best + "/3 · Try again";
-          return (
-            "<button " +
-            (locked ? "disabled" : "") +
-            ' class="chapter ' +
-            (best === 3 ? "full" : "") +
-            '" onclick="talk(' +
-            i +
-            "," +
-            k +
-            ')"><span>' +
-            (locked ? icon("lock") : best === 3 ? icon("sparkles") : "0" + (k + 1)) +
-            "</span><div><b>" +
-            st.name +
-            "</b><small>" +
-            subtitle +
-            "</small></div>" +
-            icon("chevron-right") +
-            "</button>"
-          );
-        })
-        .join("") +
-      "</div>";
+    body += '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + profileNotes(i);
+    body += memoryLink(i);
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
@@ -206,185 +175,115 @@ function room(i, msg = "", mode = "") {
   }
   panel(h.name + " · " + friends[i][0], body, "room");
 }
-function talk(i, k = 0) {
-  let a = s.friends[i];
-  if (k === 1 && a.records[0] < 0) return;
-  a.sessions[k] ??= { answers: [], choices: shuffle([0, 1, 2]), heard: false };
-  save();
-  conversation(i, k);
+function mood(i) {
+  const a = s.friends[i],
+    n = a.benched || 0;
+  if (n >= 5)
+    return {
+      name: "Angry",
+      attack: 1.05,
+      hp: 0.9,
+      text: "+5% attack · −10% HP",
+      line: journals[i].moods[1],
+    };
+  if (n >= 3 || a.value < 15)
+    return { name: "Sad", attack: 0.94, hp: 1, text: "−6% attack", line: journals[i].moods[0] };
+  if (a.value >= 55 || a.run >= 2) return { name: "Inspired", attack: 1.06, hp: 1, text: "+6% attack" };
+  return { name: "Steady", attack: 1, hp: 1, text: "Base stats" };
+}
+function recordParticipation(party) {
+  ids.forEach((i) => {
+    if (!s.lv[i]) return;
+    const a = s.friends[i],
+      active = party.includes(i);
+    a.benched = active ? 0 : (a.benched || 0) + 1;
+    a.run = active ? (a.run || 0) + 1 : 0;
+    bond(i, active ? 2 : -2);
+  });
+}
+function offerMemory(i) {
+  const a = s.friends[i];
+  if (a.memory != null || (a.heardToday && now() - a.heardToday < 3600000)) return;
+  const k = a.records.findIndex((r) => r !== 3);
+  if (k >= 0) a.memory = k;
+}
+function prepareEncounter() {
+  const choices = ids.filter(
+    (i) =>
+      s.lv[i] &&
+      s.friends[i].records.some((record) => record < 3) &&
+      now() - (s.friends[i].heardToday || 0) >= 3600000,
+  );
+  if (choices.length && !s.friends.some((a) => a.memory != null) && Math.random() < 0.48)
+    offerMemory(pick(choices));
+}
+function encounterLink() {
+  const i = s.friends.findIndex((a) => a.memory != null);
+  if (i < 0) return "";
+  return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} has a moment to talk ${icon("chevron-right")}</button>`;
+}
+function memoryLink(i) {
+  const a = s.friends[i],
+    k = a.memory;
+  return (
+    (k == null
+      ? ""
+      : btn(
+          icon("messages-square") + " " + journals[i].stories[k].name,
+          "conversation(" + i + "," + k + ")",
+          true,
+        )) +
+    journals[i].stories
+      .map((story, j) =>
+        a.records[j] === 3
+          ? btn(
+              icon("sparkles") + " " + story.relic + " · Remember",
+              "conversation(" + i + "," + j + ")",
+            )
+          : "",
+      )
+      .join("")
+  );
 }
 function conversation(i, k) {
-  let a = s.friends[i],
-    v = a.sessions[k],
-    st = journals[i].stories[k];
-  if (!v) return room(i);
-  let step = v.answers.length - (v.heard ? 1 : 0),
-    data = st.steps[step],
-    hit = v.answers[step] === 0;
-  let dots = st.steps
-    .map(
-      (_, n) =>
-        '<i class="' +
-        (n < v.answers.length ? (v.answers[n] === 0 ? "right" : "miss") : n === step ? "now" : "") +
-        '"></i>',
-    )
-    .join("");
-  let body =
-    identity(i, true) + '<div class="stepper">' + dots + "<small>" + (step + 1) + " / 3</small></div>";
-  body +=
-    '<div class="dialog"><small>' +
-    heroes[i].name +
-    "</small><p>“" +
-    data[v.heard ? (hit ? 4 : 5) : 0] +
-    "”</p></div>";
-  if (!v.heard) {
-    body +=
-      '<div class="answers">' +
-      v.choices
-        .map(
-          (x, n) =>
-            '<button onclick="replyTo(' +
-            i +
-            "," +
-            k +
-            "," +
-            step +
-            "," +
-            x +
-            ')"><span>' +
-            "ABC"[n] +
-            "</span>" +
-            data[1 + x] +
-            "</button>",
-        )
-        .join("") +
-      "</div>";
-  } else {
-    body +=
-      '<div class="response ' +
-      (hit ? "yes" : "") +
-      '">' +
-      icon(hit ? "heart" : "messages-square") +
-      "<div><small>" +
-      (hit ? "You understood her" : "A different take") +
-      "</small><p>" +
-      data[v.answers[step] + 1] +
-      "</p></div></div>" +
-      btn(
-        step === 2 ? "Finish story" : "Continue " + icon("chevron-right"),
-        "nextLine(" + i + "," + k + "," + step + ")",
-        true,
-      );
-  }
-  body +=
-    '<div class="row">' + btn("Back to room", "room(" + i + ")") + "<small>Progress saved</small></div>";
-  panel(st.name, body, "room");
-}
-function replyTo(i, k, step, x) {
-  let a = s.friends[i],
-    v = a.sessions[k];
-  if (!v || v.heard || v.answers.length !== step || !v.choices.includes(x)) return;
-  v.answers.push(x);
-  v.heard = true;
-  save();
-  if (x === 0) {
-    chime([523, 659, 880]);
-    sample("bloom", 0.56, 1.65);
-  } else tone(329, 0.17, "triangle", 0.05, 294);
-  conversation(i, k);
-  if (!x && s.motion) {
-    let r = document.querySelector(".response").getBoundingClientRect();
-    burst(r.x + 28, r.y + r.height / 2, "#ff9fcd", 8);
-  }
-}
-function nextLine(i, k, step) {
-  let a = s.friends[i],
-    v = a.sessions[k];
-  if (!v || !v.heard || step !== v.answers.length - 1) return;
-  if (step < 2) {
-    v.heard = false;
-    v.choices = shuffle([0, 1, 2]);
-    save();
-    return conversation(i, k);
-  }
-  let score = v.answers.filter((x) => !x).length,
-    before = a.records[k],
-    gain = Math.max(0, score - Math.max(0, before));
-  let first = score === 3 && before < 3,
-    st = journals[i].stories[k],
-    items = [];
-  a.sessions[k] = null;
-  a.records[k] = Math.max(score, before);
-  if (gain) {
-    let hearts = bond(i, gain * 4 + (first ? 4 : 0));
-    s.gold += gain * 180;
-    s.gems += gain * 15;
-    if (hearts) items.push("+" + hearts + " bond");
-    items.push("+" + gain * 180 + " gold", "+" + gain * 15 + " crystals");
-  }
-  if (first) {
-    s.shards++;
-    items.push("+1 rune");
-  }
-  save();
-  render();
-  let body =
+  const a = s.friends[i],
+    story = journals[i].stories[k];
+  if (a.memory !== k && a.records[k] !== 3) return;
+  panel(
+    story.name,
     identity(i, true) +
-    '<h3 class="storyTitle">' +
-    score +
-    " / 3 · " +
-    (score === 3
-      ? "Perfect understanding"
-      : score === 2
-        ? "Almost there"
-        : score === 1
-          ? "A promising start"
-          : "A second chance") +
-    "</h3>";
-  if (first || score === 3) body += '<p class="voice">“' + st.end + "”</p>";
-  if (score === 3)
-    body +=
-      '<div class="relic">' +
-      icon("sparkles") +
-      "<div><small>" +
-      (first ? "Keepsake earned" : "Keepsake collected") +
-      "</small><h3>" +
-      st.relic +
-      "</h3><p>Permanent +3% HP and attack for " +
-      heroes[i].name +
-      "</p></div></div>";
-  else
-    body +=
-      '<div class="lessons">' +
-      st.steps
-        .map((row, n) =>
-          v.answers[n] === 0 ? "" : "<p>" + icon("messages-square") + " " + row[5] + "</p>",
-        )
-        .join("") +
-      "</div>";
-  body +=
-    '<div class="prizeList">' +
-    items.map((x) => "<b>" + x + "</b>").join("") +
-    "</div><small>" +
-    (score === 3
-      ? "Best score saved. Replays are just for the story."
-      : "Improve your best score for new rewards. A perfect story earns a permanent keepsake and a rune.") +
-    '</small><div class="row">' +
-    btn("Back to room", "room(" + i + ")") +
-    (score < 3
-      ? btn("Try again", "talk(" + i + "," + k + ")", true)
-      : !k
-        ? btn("Next story", "talk(" + i + ",1)", true)
-        : btn("All rooms", "castle()", true)) +
-    "</div>";
-  panel(st.name, body, "room");
-  if (first) {
-    chime([523, 659, 784, 1047, 1319]);
-    let r = document.querySelector(".relic").getBoundingClientRect();
-    burst(r.x + r.width / 2, r.y + 15, "#ffdc8c", 18);
-  } else if (gain) chime([659, 880, 1047]);
+      `<p class="voice">“${story.lines[0]}”</p>` +
+      [1, 3].map((x) => btn(story.lines[x], "replyTo(" + i + "," + k + "," + x + ")")).join("") +
+      btn("Maybe later", "room(" + i + ")"),
+    "room",
+  );
 }
-
+function replyTo(i, k, x) {
+  const a = s.friends[i],
+    story = journals[i].stories[k];
+  const fresh = a.memory === k && a.records[k] !== 3;
+  if (fresh) {
+    a.memory = null;
+    a.heardToday = now();
+    a.records[k] = 3;
+    bond(i, 10);
+    a.benched = 0;
+    s.shards++;
+    save();
+    chime([440, 659, 880]);
+    render();
+  }
+  panel(
+    story.name,
+    identity(i, true) +
+      `<p class="voice">“${story.lines[x + 1]}”</p>` +
+      (fresh
+        ? `<div class="relic">${icon("sparkles")}<div><h3>${story.relic}</h3>+3% HP & attack · +1 rune</div></div>`
+        : "") +
+      btn("Back to room", "room(" + i + ")", true),
+    "room",
+  );
+}
 function giftList(i, shop = false) {
   return gifts
     .map(
@@ -435,6 +334,8 @@ function give(i, j) {
   let fav = j === friends[i][1],
     v = bond(i, fav ? 15 : 8);
   s.gifts[j]--;
+  s.friends[i].benched = 0;
+  render();
   save();
   room(i, fav ? journals[i].thanks : "You thought of me! Thank you for the gift.");
   toast("Gift given · +" + v + " bond");

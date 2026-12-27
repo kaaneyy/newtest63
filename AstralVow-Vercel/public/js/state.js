@@ -41,7 +41,6 @@ s.friends ??= ids.map(() => ({
 }));
 for (let a of s.friends) {
   a.records ??= [-1, -1];
-  a.sessions ??= [null, null];
 }
 let quickReady = false,
   inWar = false,
@@ -62,8 +61,10 @@ const bots = [
 const stats = (i, l = s.lv[i], own = true) => {
   let h = heroes[i],
     factor = own ? 1 + 0.03 * heirlooms(i) : 1,
-    hp = Math.round(h.hp * (1 + l * 0.065) * factor),
-    atk = Math.round(h.atk * (1 + l * 0.07) * factor);
+    hp = Math.round(h.hp * (1 + l * 0.065) * factor * (own ? mood(i).hp : 1)),
+    atk = Math.round(
+      h.atk * (1 + l * 0.07) * factor * (own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1),
+    );
   return { hp, atk, power: hp * 8 + atk * 53 + l * 40 };
 };
 function power(r = false) {

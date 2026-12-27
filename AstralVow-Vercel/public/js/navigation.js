@@ -1,6 +1,11 @@
 function go(town) {
   if (match) return;
   closePanel();
+  if (town) inLeague = false;
+  if (!town && !inLeague && !s.league.qualified) return leagueHub();
+  quickReady = !town && s.auto;
+  delay = 0;
+  if (quickReady) planTrio();
   if (!town) $("game").classList.remove("map");
   $("game").classList.toggle("home", town);
   render();
@@ -15,7 +20,7 @@ function streakText() {
 function townMap() {
   let places = [
     ["Kingdom Castle", "crown", "castle()", 50, 29, 51, 26, "#bd7528"],
-    ["Arena", "swords", "warHome()", 19, 50, 21, 46, "#c0484c"],
+    ["Arena", "swords", "s.league.qualified?tournamentGate():leagueHub()", 19, 50, 21, 46, "#c0484c"],
     ["Store", "store", "market()", 81, 51, 81, 49, "#268785"],
     ["Training", "target", "training()", 25, 84, 25, 82, "#347676"],
     ["Summon", "sparkles", "summon()", 76, 84, 79, 81, "#8046be"],
@@ -48,7 +53,7 @@ function townMap() {
 function guide() {
   panel(
     "Master Sorcerer",
-    "<p>Enter Arena to start a tournament, pick Quick Duel for a single fight, or open Town to explore. Visit each sorceress in the castle. Her likes and dislikes give clues to her two stories. Improve your best score to earn bond and currency. Three good choices earn a rune and a permanent +3% HP and attack for her. Train once per ally daily or summon new allies with crystals.</p><p>Arena War pits your captain against seven bot teams. Recruit from four cards per round. Pair matching traits for bonuses. Drag fighters into position. Put ranged fighters in the back on the left, and melee fighters on the right. Auto positions fighters by role. Melee fighters close in, mages attack from range and healers tend wounded allies. Gold bars fill up to trigger signature skills. Use Rush for speed, Guard to shield your team, Mend for emergency healing or Focus to finish a wounded rival. Auto drafts and directs your squad. Use the speed button to change the pace.</p><p>Win twice in a row to unlock one timed spell next match. Three or more wins empower it. Tap once or enable Auto. Losing or forfeiting breaks your streak.</p><p>Battle spends 1 energy per participant. All energy refills five hours after the first spend. Progress saves locally when available.</p>" +
+    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Recruit a new fighter every two completed League matches and use marks to train her abilities. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation and shop. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
       btn("Back", "closePanel()", true),
   );
 }
@@ -65,23 +70,21 @@ function openMap() {
 }
 function landing() {
   let active = war && !war.complete;
-  let lead = active
-    ? "Round " + war.round + " of 7  ·  Arena War"
-    : "Build your coven. Challenge seven rival teams.";
-  let rec = (n, v, label) => "<span>" + icon(n) + fmt(v) + "<small>" + label + "</small></span>";
-  $("atrium").innerHTML =
-    '<div class="heroArt"></div><div class="gate"><div class="eyebrow">Moonveil Championship</div><h1>Arena War</h1><div class="lead">' +
-    lead +
-    '</div><div class="records">' +
-    rec("trophy", s.rating, "Rating") +
-    "<i></i>" +
-    rec("swords", s.wins, "Wins") +
-    "<i></i>" +
-    rec("flame", s.streak, "Streak") +
-    '</div><div class="gateBtns"><button class="gold primary launch" onclick="warHome()">' +
-    icon("swords") +
-    (active ? "Resume War" : war?.complete ? "War Results" : "Enter Arena") +
-    '</button><button class="secondary" onclick="go(false)">Quick Duel</button></div></div>';
+  const l = s.league;
+  $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
+ <div class="eyebrow">${active ? "Crown Tournament · " + difficultyNames[war.difficulty ?? 1] + " · Round " + war.round + " / 7" : "Season I · Moonveil"}</div><h1>${active ? "Crown Cup" : "Star League"}</h1>
+ <div class="lead">${active ? crownStatus() : l.qualified ? "Recruit allies and master their abilities." : l.games + " / 3 League placements to unlock all modes"}</div>
+ <div class="records">${[
+   ["trophy", s.rating, "Rating"],
+   ["swords", s.wins, "Wins"],
+   ["sparkles", l.marks, "Marks"],
+ ]
+   .map(([ic, n, label]) => `<span>${icon(ic)}${fmt(n)}<small>${label}</small></span>`)
+   .join("<i></i>")}</div>
+ ${difficultyPicker()}
+ <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
+ <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
+ <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
   $("nav").innerHTML = [showHome ? "Home" : "Town", "Castle", "Coven", "Summon", "Store", "Rankings"]
     .map(
@@ -121,7 +124,7 @@ function moreMenu() {
     '<div class="grid">' +
       ["Town", "Store", "Training", "Rankings", "Quick duel", "Settings"]
         .map((n, i) =>
-          btn(n, ["go(true)", "market()", "training()", "ranks()", "go(false)", "settings()"][i]),
+          btn(n, ["go(true)", "market()", "training()", "ranks()", "openDuel()", "settings()"][i]),
         )
         .join("") +
       "</div>",
@@ -165,7 +168,9 @@ function closePanel() {
 function settings() {
   panel(
     "Settings",
-    '<div class="row between item">Sound effects' +
+    "<small>Opponent difficulty · applies to new matches and tournaments</small>" +
+      difficultyPicker() +
+      '<div class="row between item">Sound effects' +
       btn(s.sound ? "On" : "Off", "sound();settings()") +
       '</div><div class="row between item">Arena lighting' +
       btn(s.lighting !== false ? "On" : "Off", "s.lighting=s.lighting===false;save();settings()") +

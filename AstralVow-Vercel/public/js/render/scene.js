@@ -20,8 +20,8 @@ function sizeScene() {
   m.actors = new Map();
   const n = Math.max(...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length));
   m.actorSize = Math.min(
-    w * [0, 0.265, 0.212, 0.197, 0.17, 0.158][n],
-    h * [0, 0.34, 0.3, 0.257, 0.207, 0.192][n],
+    w * [0, 0.31, 0.257, 0.232, 0.196, 0.175][n],
+    h * [0, 0.39, 0.34, 0.286, 0.241, 0.219][n],
   );
   m.labelSize = Math.min(15, Math.max(10, Math.round(Math.min(h * 0.028, w * 0.014))));
   const rail = $("live").querySelector(".synergyRail");
@@ -31,9 +31,9 @@ function sizeScene() {
   m.floorGeometry = {
     minX: Math.max(edge, (ladder?.offsetWidth || 0) + inset + w * 0.01),
     maxX: w - Math.max(edge, rail.offsetWidth + inset + w * 0.01),
-    x: w * (0.152 + 0.041 * clamp(w / h - 0.8)),
-    top: Math.max(0.3 * h, m.actorSize * 0.95 + 0.08 * h + 18),
-    bottom: h * 0.835,
+    x: w * (0.173 + 0.041 * clamp(w / h - 0.8)),
+    top: Math.max(0.3 * h, m.actorSize * 0.98 + Math.max(0.09 * h, w <= 700 && h > w ? 87 : 42) + 20),
+    bottom: h * 0.817,
   };
   m.lastDraw = null;
   paintGardenLayer(canvas, w, h, ratio);
@@ -59,6 +59,8 @@ function actorsForFrame(m, dt) {
     d.z = m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
     d.tx = x;
     d.ty = y;
+    // Stagger crowded portrait rows so opposite health plates remain distinct.
+    if (m.w < m.h && m.fighters.length >= 8 && !u.jump) d.ty += (u.side ? -1 : 1) * d.z * 0.24;
     m.actors.set(u.k, d);
     all.push(d);
     if (u.hp > 0 && !u.jump) alive.push(d);
@@ -81,7 +83,11 @@ function actorsForFrame(m, dt) {
         let rx = Math.abs(dx) / gapX,
           ry = Math.abs(dy) / gapY;
         if (rx >= 1 || ry >= 1) continue;
-        if (rx > ry || (a.u.side !== b.u.side && rx > 0.33)) {
+        if (
+          rx > ry ||
+          (a.u.side !== b.u.side && rx > 0.33) ||
+          (m.w > m.h * 1.4 && a.u.side === b.u.side && ry > 0.65 && rx > 0.14)
+        ) {
           let shift = (dx < 0 ? -1 : 1) * gapX * (1 - rx) * 0.5;
           a.tx += shift;
           b.tx -= shift;
@@ -122,6 +128,7 @@ function drawScene() {
   c.save();
   c.clearRect(0, 0, w, h);
   drawGardenLights(c, w, h, s.motion ? t : 0);
+  drawFields(c, m);
   if (m.light && s.lighting !== false) {
     const { x, y, t: start, side, strength } = m.light;
     const energy = clamp(1 - (t - start) / 0.37) ** 2;
@@ -147,4 +154,44 @@ function drawScene() {
   for (const d of all) if (d.u.hp > 0) arenaPlate(c, m, d);
   for (const v of m.visuals) impactText(c, m, v);
   c.restore();
+}
+
+// Draw a translucent lane under the fighters, with team-colored edges and
+// field-colored interior. Rings identify the units inside the region.
+function drawFields(c, m) {
+  m.tactics.forEach((team, side) => {
+    if (team.until <= m.t) return;
+    const j = team.field;
+    const zones = [
+      [
+        [8, 9, 92, 20],
+        [8, 40, 92, 51],
+      ],
+      [[35, 9, 65, 51]],
+      [[8, 9, 36, 51]],
+      [[50, 9, 92, 51]],
+    ][j];
+    c.save();
+    c.strokeStyle = side ? sunTeam : iceTeam;
+    c.fillStyle = fields[j].color;
+    c.lineWidth = 2;
+    c.setLineDash([7, 5]);
+    if (s.motion) c.lineDashOffset = (side ? 1 : -1) * m.visualTime * 16;
+    for (const [x, y, r, b] of zones) {
+      const path = [
+        [x, y],
+        [r, y],
+        [r, b],
+        [x, b],
+      ].map(([a, d]) => projectWorld(m, side ? 100 - a : a, d));
+      c.beginPath();
+      path.forEach(([a, d]) => c.lineTo(a, d));
+      c.closePath();
+      c.globalAlpha = 0.13;
+      c.fill();
+      c.globalAlpha = 0.7;
+      c.stroke();
+    }
+    c.restore();
+  });
 }

@@ -82,6 +82,22 @@ function shadowAndTell(c, m, d) {
   c.save();
   c.globalAlpha = fade;
   ground(c, u, pose, x, y, z, m.visualTime, true, a?.special);
+  const team = m.tactics[+u.side];
+  if (team.field >= 0 && empoweredTile(m, u, team.field)) {
+    c.strokeStyle = fields[team.field].color;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.ellipse(x, y, z * 0.48, z * 0.112, 0, 0, 2 * pi);
+    c.stroke();
+  }
+  const phase = (m.visualTime - u.powTime) / 0.84;
+  if (phase >= 0 && phase < 1) {
+    c.save();
+    c.globalAlpha = 1 - phase;
+    glow(c, x, y - z * 0.4, z * 0.87, "#d88aff", 0.79);
+    rune(c, x, y - z * 0.5, z * (s.motion ? 0.43 + phase * 0.42 : 0.5), "#f5ccff", m.visualTime);
+    c.restore();
+  }
   if (a && m.visualTime < a.release) {
     let q = clamp((m.visualTime - a.start) / (a.release - a.start));
     let support = a.kind === "heal" || a.kind === "shield";
@@ -179,7 +195,9 @@ function arenaPlate(c, m, d) {
   const { x, y, z, u } = d;
   const width = Math.round(Math.min(89, Math.max(39, z * 0.64)));
   const left = Math.round(x - width / 2);
-  const top = Math.round(Math.max(12, d.py - z * 0.976 - 10));
+  const top = Math.round(
+    Math.max(m.w <= 700 && m.h > m.w ? 89 : Math.min(65, m.h * 0.15), d.py - z * 0.976 - 10),
+  );
   m.textBounds.push({ left, top: top - 10, right: left + width, bottom: top + 10 });
   c.save();
   c.translate(left, top);
@@ -206,6 +224,12 @@ function arenaPlate(c, m, d) {
   c.fillRect(1, 7, width - 2, 2);
   c.fillStyle = "#ffd369";
   c.fillRect(1, 7, (width - 2) * clamp(u.charge), 2);
+  if (!u.powUsed) {
+    c.fillStyle = "#150d28";
+    c.fillRect(0, 10, width, 4);
+    c.fillStyle = "#db91ff";
+    c.fillRect(1, 11, (width - 2) * clamp((u.damage + u.healing) / u.powGoal), 2);
+  }
   const label = u.tier ? "T" + u.tier : "Lv" + u.level;
   c.font = "10px heavy";
   c.textAlign = "center";

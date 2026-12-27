@@ -1,5 +1,6 @@
 function start() {
   if (match) return;
+  if (!inLeague && !s.league.qualified) return leagueHub();
   quickReady = false;
   delay = 0;
   $("game").classList.remove("home");
@@ -25,6 +26,11 @@ function start() {
   let boost = s.boost > 0;
   let fighters = [...s.team, ...s.enemy].map((id, k) => {
     let { hp, atk } = stats(id, k < 3 ? s.lv[id] : s.levels[k - 3], k < 3);
+    if (k >= 3) {
+      const scale = [0.87, 1, 1.1][s.difficulty];
+      hp = Math.round(hp * scale);
+      atk *= scale;
+    }
     if (k < 3 && boost) {
       hp = Math.round(hp * 1.1);
       atk *= 1.1;
@@ -44,7 +50,14 @@ function start() {
       skill: traitMultiplier(team, 0),
     };
   });
-  match = { fighters, war: false, formation: s.auto ? null : s.formation || {} };
+  match = {
+    fighters,
+    war: false,
+    league: inLeague,
+    difficulty: s.difficulty,
+    auto: s.auto,
+    formation: s.auto ? null : s.formation || {},
+  };
   $("game").classList.add("fighting");
   render();
   if (boost) s.boost--;
@@ -61,6 +74,7 @@ function fight(dt) {
     if (m.endDelay <= 0) finish(m.result === "win");
     return;
   }
+  m.auto = s.auto;
   m.acc += dt * s.speed;
   while (m.acc >= arenaTick && !m.result) {
     m.acc -= arenaTick;
@@ -122,14 +136,23 @@ function cast() {
       490,
     );
 }
+function maybeForfeit() {
+  return match.war
+    ? "Forfeit · −24 rating"
+    : match.league
+      ? "Forfeit · No marks"
+      : "Forfeit · −12 rating";
+}
 function pauseBattle() {
   if (!match || match.result) return;
   match.paused = true;
   panel(
     "Battle paused",
-    '<p><b style="color:#48ecff">● Your coven</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Rush speeds attacks for 4s. Guard shields everyone for 16% HP. Mend restores up to 28% HP to the weakest ally. Focus targets the weakest rival and boosts damage by 20% for 4s. Tap a card or press 1–4. Auto plays tactics and casts your spell.</p><p>Two wins unlock one wand prompt. Three empower it. Tap it or press Space. Starfall hits all rivals, Soul Drain also heals your team and Time Rift freezes enemies.</p><p>After 30s, damage rises and healing drops. At 40s the team with the highest sum of remaining health percentages wins. Ties favor the defending team.</p><div class="row">' +
+    '<p><b style="color:#48ecff">● Your coven</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Violet meters fill from damage and healing. POW fires automatically once. Fields cover a region for five seconds and affect only your fighters inside it. ' +
+      fields.map((o) => o.name + " · " + o.detail).join(" ") +
+      ' Tap a card or press 1–4. Auto plays tactics and casts your spell.</p><p>Two wins unlock one wand prompt. Three empower it. Tap it or press Space. Starfall hits all rivals, Soul Drain also heals your team and Time Rift freezes enemies.</p><p>After 30s, damage rises and healing drops. At 40s the team with the highest sum of remaining health percentages wins. Ties favor the defending team.</p><div class="row">' +
       btn("Sound " + (s.sound ? "on" : "off"), "sound();pauseBattle()") +
-      btn("Forfeit · −12 rating", "finish(false,true)") +
+      btn(maybeForfeit(), "finish(false,true)") +
       btn("Resume", "closePanel()", true) +
       "</div>",
   );
@@ -148,18 +171,17 @@ function finish(win, quit = false) {
     );
   s.streak = win ? s.streak + 1 : 0;
   ageBonds();
-  if (!quit)
-    ids.forEach((i) => {
-      if (s.lv[i]) bond(i, party.includes(i) ? 1 : -2);
-    });
-  let gold = quit ? 0 : win ? 1500 : 600,
-    gems = quit ? 0 : win ? 100 : 45;
+  if (!quit) recordParticipation(party);
+  let gold = quit ? 0 : m.war ? (win ? 2300 : 180) : m.league ? (win ? 950 : 450) : win ? 1500 : 600;
+  let gems = quit ? 0 : m.war ? (win ? 140 : 10) : m.league ? (win ? 55 : 25) : win ? 100 : 45;
   s.gold += gold;
   s.gems += gems;
-  s.rating = Math.max(0, s.rating + (win ? 25 : -12));
+  if (!m.league) s.rating = Math.max(0, s.rating + (m.war ? (win ? 38 : -24) : win ? 25 : -12));
   if (win) s.wins++;
   else s.loss++;
-  if (m.war) return roundOver(win, quit, m, margin);
+  if (m.league) return leagueResult(win, quit, m, gold, gems);
+  if (!quit) prepareEncounter();
+  if (m.war) return roundOver(win, quit, m, margin, gold, gems);
   $("game").classList.remove("fighting");
   $("mode").textContent = "Ranked Match";
   render();
@@ -192,6 +214,7 @@ function finish(win, quit = false) {
       "+" +
       gems +
       "</div>" +
+      encounterLink() +
       matchReport(m) +
       "<p>" +
       advice(true) +

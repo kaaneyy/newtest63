@@ -9,7 +9,13 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
-Choose Quick Duel for a three-on-three match or Arena War for a seven-round league against seven bots. Draft a captain and recruit allies from the four offers. Advice suggests a lineup and positions without revealing the next opponent. Auto drafts, starts each War round, issues tactics and casts the wand.
+Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Tournament difficulty locks when you choose a captain.
+
+### Star League
+
+Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Spend marks in League to raise a fighter’s ability mastery by up to five ranks. Each rank adds 6% to her base attack, which also powers healing and spells. Mastery applies across all modes.
+
+Visits and completed matches can trigger optional conversations. Each reply leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give a gift or field her to help her recover.
 
 ### Planning
 
@@ -17,7 +23,9 @@ Drag a fighter onto any of the nine positions, or focus a fighter and use the ar
 
 Planning tags show faction, role and either War tier (T) or Duel level (Lv). Tap a synergy on the right to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
-### Arena War
+### Crown Tournament
+
+Draft a captain and challenge seven rival covens. A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. It completes purchases and sets the formation before starting a three-second countdown.
 
 Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Standings sit on the left on wider screens and open from the trophy on smaller screens. Last battle opens the previous report at the bottom right during planning.
 
@@ -25,9 +33,13 @@ After rounds **3 and 6**, the Celestial Carousel offers a free card to each team
 
 ### Combat
 
-Both modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing.
+All modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing.
 
-Tap the four tactics or press **1–4** for Rush, Guard, Mend and Focus. After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter. The report button shows damage and healing by fighter.
+Violet bars track POW. Every fighter automatically casts her unique POW once per match if she earns enough damage or effective healing. Tap her for the threshold.
+
+Use a card or press **1–4** to activate a five-second field. Each team can have one active field. Crosswind boosts speed on the flanks, Bastion reduces damage at center, Sanctuary improves incoming healing at home, and Conduit accelerates signature charge past midfield. The highlighted cells on each card show its area.
+
+After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter. The report button shows damage and healing by fighter.
 
 At 30 seconds, damage rises and healing falls. At 40 seconds, the greater sum of surviving HP fractions wins. Ties favor the defending team.
 
@@ -47,6 +59,7 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for arena and carousel 
 | `public/js/state.js` | Browser saves, currencies, roster and energy timers |
 | `public/js/battle/` | Card orders, combat rules and in-battle controls |
 | `public/js/render/` | Character animation, camera, effects and lighting |
+| `public/js/league.js` | League progression, mastery, difficulty and tournament entry |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |
 | `public/js/main.js` | Input, startup and game loop |
