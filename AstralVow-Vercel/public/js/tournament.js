@@ -2,7 +2,25 @@ const tierNames = ["", "Dawn", "Azure", "Mystic", "Solar", "Eclipse"],
   tints = ["", "#bdcce6", "#69dfff", "#d397ff", "#ffd16b", "#ff83ac"];
 const traits = ["Star", "Blade", "Bloom", "Blade", "Star", "Bloom", "Star", "Bloom", "Blade"];
 const factions = ["Star", "Blade", "Bloom"],
-  bonuses = ["+22% skill strength", "+16% attack", "+18% health"];
+  traitStats = ["skill strength", "attack", "health"],
+  traitBonuses = [
+    [22, 34],
+    [16, 25],
+    [18, 28],
+  ];
+function traitCount(list, j) {
+  return list.filter((id) => (j === 3 ? assassin(id) : traits[id] === factions[j])).length;
+}
+function traitMultiplier(list, j) {
+  return 1 + (traitBonuses[j][traitCount(list, j) - 2] || 0) / 100;
+}
+function traitBenefit(j, n) {
+  if (j === 3)
+    return n === 1
+      ? "Leap behind the rival back line"
+      : "Both assassins deal +25% damage for the first 3s";
+  return "+" + traitBonuses[j][n - 2] + "% team " + traitStats[j];
+}
 const passives = [
   "",
   "Base form",
@@ -21,10 +39,10 @@ const shuffle = (a) => {
 };
 function traitText(list) {
   return (
-    factions
+    [...factions, "Assassin"]
       .map((n, j) => {
-        let c = list.filter((i) => traits[i] === n).length;
-        return c >= 2 ? n + " " + c + " · " + bonuses[j] : "";
+        const c = traitCount(list, j);
+        return c >= (j === 3 ? 1 : 2) ? n + " " + c + " · " + traitBenefit(j, c) : "";
       })
       .filter(Boolean)
       .join(" / ") || "Pair two matching traits for a bonus"
@@ -66,6 +84,7 @@ function warHome() {
   if (match) return;
   closePanel();
   inWar = true;
+  $("field").replaceChildren();
   // Resume an eligible round from a save made before carousels were added.
   if (war && !war.complete && isCarouselRound(war.round) && war.carouselRound !== war.round) {
     prepareCarousel();
@@ -292,11 +311,18 @@ function unitStats(c, i) {
   let t = c.tiers[i],
     l = c === me() ? s.lv[i] : 10 + Math.ceil(war.round * 0.65),
     raw = stats(i, l, c === me());
-  let has = (x) => c.board.filter((j) => traits[j] === x).length >= 2;
+
   let boost = (1 + 0.18 * (t - 1)) * (c === me() && s.boost ? 1.1 : 1);
-  let hp = Math.round(raw.hp * boost * (has("Bloom") ? 1.18 : 1)),
-    atk = Math.round(raw.atk * boost * (has("Blade") ? 1.16 : 1));
-  return { hp, atk, tier: t, skill: has("Star") ? 1.22 : 1, shield: t >= 3 ? Math.round(hp * 0.13) : 0 };
+  let hp = Math.round(raw.hp * boost * traitMultiplier(c.board, 2)),
+    atk = Math.round(raw.atk * boost * traitMultiplier(c.board, 1));
+  return {
+    hp,
+    atk,
+    tier: t,
+    skill: traitMultiplier(c.board, 0),
+    level: l,
+    shield: t >= 3 ? Math.round(hp * 0.13) : 0,
+  };
 }
 function clubPower(c) {
   return sum(
@@ -312,8 +338,14 @@ function swapWar(i, j) {
   if (!canField(i)) return toast("No energy · Buy Moon Nectar in town");
   if (k >= 0) [a[k], a[j]] = [a[j], a[k]];
   else if (j === a.length) a.push(i);
-  else if (a[j] !== me().leader) a[j] = i;
-  else return toast("The captain stays deployed");
+  else if (a[j] !== me().leader) {
+    if (!s.auto) {
+      const positions = manualSlots();
+      positions[i] = positions[a[j]];
+      delete positions[a[j]];
+    }
+    a[j] = i;
+  } else return toast("The captain stays deployed");
   closePanel();
   warSave();
   paintWar();
@@ -340,13 +372,13 @@ function inspect(i, bot = false) {
           .join("") +
         "</div>"
       : '<div class="row">' +
-        (k ? btn("Move to first slot", "swapWar(" + i + ",0)") : "") +
         ids
           .filter((x) => c.tiers[x] && !c.board.includes(x) && i !== c.leader)
           .map((x) => btn("Swap for " + heroes[x].name, "swapWar(" + x + "," + k + ")"))
           .join("") +
         "</div>";
-  let other = (bot ? me() : opponent()).board
+  let other = c.board
+    .filter((x) => x !== i)
     .map((x) => heroes[x].name + " · " + moods(i, x))
     .join(" / ");
   panel(
@@ -354,9 +386,7 @@ function inspect(i, bot = false) {
     '<div class="row"><div class="portrait">' +
       sprite(i) +
       "</div><div><strong>" +
-      traits[i] +
-      " · " +
-      arenaRole(i) +
+      formationLabel(i) +
       " · " +
       h.skill +
       "</strong><p>" +
@@ -370,7 +400,7 @@ function inspect(i, bot = false) {
       " ATK · " +
       u.shield +
       " shield</p></div></div><p>" +
-      other +
+      (other ? "Team bonds · " + other : "") +
       "</p>" +
       action +
       btn("Back", "closePanel()"),
@@ -409,7 +439,7 @@ function league() {
         ? "<h3>Last round</h3><p>" + war.summary + "</p><p>" + war.results.join("<br>") + "</p>"
         : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
-      (war.complete || match || war.carousel ? "" : btn("Scout matchup", "scoutWar()")) +
+      (war.complete || match || war.carousel ? "" : btn("Formation advice", "scoutWar()")) +
       btn("Close standings", "closePanel()"),
   );
 }
@@ -420,7 +450,7 @@ function rules() {
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Coins and tiers reset. Each tier adds 18% base stats. Tier 3 adds a barrier, tier 4 adds critical chance and tier 5 adds life drain.</p>
- <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health.</p>
+ <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
  <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
       btn("Got it", "closePanel()", true),
   );
@@ -482,7 +512,7 @@ function paintWar() {
   }
   if (war.carousel) return paintCarousel();
   $("war").innerHTML = arenaFrame(null) + warDeck();
-  drawPlanningBoard(performance.now(), true);
+  bindFormation();
 }
 
 function reserve() {
@@ -511,33 +541,19 @@ function reserve() {
   );
 }
 function scoutWar() {
-  const a = me(),
-    b = opponent(),
-    diff = clubPower(a) - clubPower(b),
-    best = bestBoard(a).list;
-  const risk = b.board.find(medic);
-  const advice = best.some((i) => !a.board.includes(i))
-    ? "Try " + best.map((i) => heroes[i].name).join(", ") + "."
-    : a.board.length < capacity(a)
-      ? "Recruit another ally to fill your open slot."
-      : !a.board.some(frontline)
-        ? "Recruit a melee fighter to protect your back line."
-        : risk !== undefined
-          ? "Watch " + heroes[risk].name + "’s healing. Use Focus to finish a wounded rival."
-          : !a.board.some(medic)
-            ? "Draft Sylvie or Mimi for healing. Use Mend to keep your fighters alive."
-            : "Buy duplicates to raise tiers. Use Rush to speed up your fighters.";
+  const c = me(),
+    best = bestBoard(c).list,
+    slots = s.auto ? arenaFormation(c.board) : manualSlots();
+  const exposed = c.board.filter((i) => !frontline(i) && slots[i] % 3 !== 0);
+  const tip = exposed.length
+    ? "Move " + exposed.map((i) => heroes[i].name).join(", ") + " to the back column on the left."
+    : "Keep a melee fighter near your back line to intercept assassins.";
   panel(
-    "Round " + war.round + " · " + b.name,
-    `<p>Your power is ${diff === 0 ? "level" : fmt(Math.abs(diff)) + (diff > 0 ? " ahead" : " behind")}. ${advice}</p>` +
-      [a, b]
-        .map(
-          (c) =>
-            `<h3>${c.name}</h3><p>${c.board.map((i) => heroes[i].name + " · " + arenaRole(i)).join("<br>")}</p><small>${traitText(c.board)}</small>`,
-        )
-        .join("") +
+    "Formation advice",
+    `<p>${tip}</p><p>${traitText(c.board)}</p><h3>Suggested squad</h3><p>${best.map((id) => heroes[id].name + " · " + formationLabel(id)).join("<br>")}</p>` +
+      btn("Placement guide", "positionGuide()") +
       btn(
-        "Optimize lineup",
+        "Use suggested squad",
         "if(bestBoard(me()).list.length)me().board=bestBoard(me()).list;warSave();paintWar();closePanel()",
         true,
       ),
@@ -554,7 +570,7 @@ function auto() {
   delay = 0;
   save();
   if (match) watchHUD();
-  else if (!inWar) $("auto").querySelector("span").classList.toggle("on", s.auto);
+  else if (!inWar) render();
   else paintWar();
   if (match) return;
   toast(!s.auto ? "Auto off" : inWar ? "Auto · Draft, orders and spells" : "Auto · Orders and spells");
@@ -562,7 +578,7 @@ function auto() {
 function tickAuto(dt) {
   if (match || document.hidden || !$("shade").hidden) return;
   if (inWar && war?.carousel) return tickCarousel(dt);
-  if (!s.auto) return;
+  if (!s.auto || draggingFormation) return;
   if (inWar && (!war || war.complete)) return;
   if (!inWar && ($("game").classList.contains("home") || !quickReady)) return;
   delay += dt;
@@ -622,7 +638,7 @@ function startWar() {
     }
   });
   let fighters = makeUnits(me(), opponent());
-  match = { fighters, war: true };
+  match = { fighters, war: true, formation: s.auto ? null : war.formation || {} };
   if (s.boost) s.boost--;
   $("game").classList.remove("home", "war");
   $("game").classList.add("fighting");
@@ -636,7 +652,7 @@ function startWar() {
 function simulate(a, b) {
   const m = { fighters: makeUnits(a, b), sim: true, war: true, t: 0 };
   initArena(m);
-  while (!m.result) arenaStep(m, 1 / 30);
+  while (!m.result) arenaStep(m, arenaTick);
   return (m.result === "win" ? 1 : -1) * Math.max(1, Math.abs(healthMargin(m)));
 }
 function healthMargin(m = match) {

@@ -6,6 +6,7 @@ function launchScene() {
   $("actions").replaceChildren();
   $("war").replaceChildren();
   initArena(m);
+  warmPoses(m.fighters);
   Object.assign(m, {
     readyAt: m.tactics[0].readyAt,
     lockUntil: 0,
@@ -63,18 +64,17 @@ function statusHUD(m) {
       mx += u.max;
       hp += u.hp;
       counts[side] += Number(u.hp > 0);
-      const b = $("actor" + u.k);
-      if (!b) continue;
-      b.classList.toggle("fallen", u.hp <= 0);
-      b.classList.toggle("emitting", !!u.action?.special && u.hp > 0);
-      b.style.setProperty("--vital", (100 * u.hp) / u.max + "%");
-      b.querySelector("strong").textContent = u.hp > 0 ? Math.ceil(u.hp) : "KO";
     }
     $("life" + side).style.width = (100 * hp) / mx + "%";
-    $("units" + side).textContent = Math.ceil(hp) + " HP";
+    const unitLabel = $("units" + side),
+      nextHP = Math.ceil(hp) + " HP";
+    if (unitLabel.textContent !== nextHP) unitLabel.textContent = nextHP;
   }
   let left = Math.max(0, Math.ceil(m.limit - m.t));
-  $("secondsLeft").textContent = "0:" + String(left).padStart(2, "0");
+  if (m.prevSecond !== left) {
+    m.prevSecond = left;
+    $("secondsLeft").textContent = "0:" + String(left).padStart(2, "0");
+  }
   $("battleTime").style.width = (100 * left) / m.limit + "%";
   if (m.lastCount !== counts.join("/")) {
     m.lastCount = counts.join("/");

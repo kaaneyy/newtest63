@@ -9,17 +9,23 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
-Choose Quick Duel for a three-on-three match or Arena War for a seven-round league against seven bots. Draft a captain and recruit allies from the four offers. Scout shows matchup advice and can optimize the lineup. Auto drafts, starts each War round, issues tactics and casts the wand.
+Choose Quick Duel for a three-on-three match or Arena War for a seven-round league against seven bots. Draft a captain and recruit allies from the four offers. Advice suggests a lineup and positions without revealing the next opponent. Auto drafts, starts each War round, issues tactics and casts the wand.
+
+### Planning
+
+Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges by role before combat. Moving a fighter switches Auto off and saves the formation separately for each mode.
+
+Planning tags show faction, role and either War tier (T) or Duel level (Lv). Tap a synergy on the right to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
 ### Arena War
 
-Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Wider screens also show squad information and league standings alongside the board.
+Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Standings sit on the left on wider screens and open from the trophy on smaller screens. Last battle opens the previous report at the bottom right during planning.
 
 After rounds **3 and 6**, the Celestial Carousel offers a free card to each team. Tap a portrait, swipe, or use the arrow keys to rotate through the choices. Confirm one recruit or upgrade without spending war coins. The first carousel offers tier 3 or better, the second tier 4 or better. Auto suggests the strongest fit for your squad and claims the selection after four seconds. Changing the selection resets that timer. The pending draw and the claimed reward are saved locally.
 
 ### Combat
 
-Both modes run continuous combat at 30 simulation steps per second. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing.
+Both modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing.
 
 Tap the four tactics or press **1–4** for Rush, Guard, Mend and Focus. After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter. The report button shows damage and healing by fighter.
 

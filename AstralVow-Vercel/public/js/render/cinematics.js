@@ -1,6 +1,6 @@
 // A local animation track per fighter. Windup and contact keyframes follow
 // each fighter's release time, even when several attacks overlap.
-function actorPose(d, t) {
+function actorPose(d, t, height) {
   const { u, x, y, z } = d,
     a = u.action;
   let pose = "",
@@ -29,8 +29,7 @@ function actorPose(d, t) {
       dy = (by + z * 0.46 - y) / len;
     }
     const leap = a.special && wind > 0.26 && wind < 0.8;
-    pose =
-      wind < 0.76 ? (leap ? "leap" : "wind") : out < 0.61 ? "strike" : out < 0.91 ? "guard" : "";
+    pose = wind < 0.76 ? (leap ? "leap" : "wind") : out < 0.61 ? "strike" : out < 0.91 ? "guard" : "";
     const gap =
       melee && a.target?.screen
         ? Math.hypot(a.target.screen[0] - x, a.target.screen[1] + z * 0.46 - y) / z
@@ -61,6 +60,14 @@ function actorPose(d, t) {
       angle -= recoil * 0.19;
     }
   }
+  if (u.jump) {
+    const q = clamp((t - u.jump.start) / (u.jump.end - u.jump.start));
+    const lift = Math.sin(pi * q);
+    pose = q > 0 ? "leap" : "wind";
+    const clearance = Math.max(z * 0.14, y - z - Math.max(64, height * 0.13));
+    py -= s.motion ? Math.min(clearance, z * 0.94) * lift : z * 0.12 * lift;
+    angle = s.motion ? -0.28 * Math.sin(2 * pi * q) : 0;
+  }
   const fade = u.ko == null ? 1 : clamp(1 - (t - u.ko) / 0.465);
   if (u.ko != null) {
     pose = "hurt";
@@ -74,9 +81,9 @@ function shadowAndTell(c, m, d) {
     a = u.action;
   c.save();
   c.globalAlpha = fade;
-  ground(c, u, pose, x, y, z, m.t, true, a?.special);
-  if (a && m.t < a.release) {
-    let q = clamp((m.t - a.start) / (a.release - a.start));
+  ground(c, u, pose, x, y, z, m.visualTime, true, a?.special);
+  if (a && m.visualTime < a.release) {
+    let q = clamp((m.visualTime - a.start) / (a.release - a.start));
     let support = a.kind === "heal" || a.kind === "shield";
     let color = support ? (a.kind === "heal" ? "#63ffaf" : "#fadd88") : uniform(u);
     let r = z * (0.17 + 0.13 * q);
@@ -93,7 +100,7 @@ function shadowAndTell(c, m, d) {
       c.strokeStyle = color;
       c.lineWidth = 2;
       c.globalAlpha = 0.72;
-      c.rotate(m.t * 1.9);
+      c.rotate(m.visualTime * 1.9);
       for (let i = 0; i < 4; i++) {
         c.rotate(pi / 2);
         c.beginPath();
@@ -108,6 +115,20 @@ function paintActor(c, m, d) {
   const { u, px: x, py: y, z, pose, angle, trail, fade } = d;
   c.save();
   c.globalAlpha = fade;
+  if (u.jump && s.motion && m.visualTime > u.jump.start) {
+    const tail = -u.dir * z * 0.89;
+    const g = c.createLinearGradient(x, y, x + tail, y);
+    g.addColorStop(0, uniform(u));
+    g.addColorStop(1, uniform(u) + "00");
+    c.strokeStyle = g;
+    for (const i of [-1, 0, 1]) {
+      c.lineWidth = i ? 2 : 4;
+      c.beginPath();
+      c.moveTo(x, y - z * 0.46);
+      c.quadraticCurveTo(x + tail * 0.6, y - z * (0.48 + i * 0.18), x + tail, y - z * (0.4 + i * 0.19));
+      c.stroke();
+    }
+  }
   if (trail > 0.1) drawSprite(c, u, pose, x - u.dir * z * 0.16, y, z, angle, 0.28 * trail);
   drawSprite(c, u, pose, x, y, z, angle);
   const cy = y - z * 0.465;
@@ -156,9 +177,9 @@ function paintActor(c, m, d) {
 
 function arenaPlate(c, m, d) {
   const { x, y, z, u } = d;
-  const width = Math.round(Math.min(89, Math.max(45, z * 0.68)));
+  const width = Math.round(Math.min(89, Math.max(39, z * 0.64)));
   const left = Math.round(x - width / 2);
-  const top = Math.round(Math.max(10, y - z * 0.976 - 10));
+  const top = Math.round(Math.max(12, d.py - z * 0.976 - 10));
   m.textBounds.push({ left, top: top - 10, right: left + width, bottom: top + 10 });
   c.save();
   c.translate(left, top);
@@ -185,20 +206,15 @@ function arenaPlate(c, m, d) {
   c.fillRect(1, 7, width - 2, 2);
   c.fillStyle = "#ffd369";
   c.fillRect(1, 7, (width - 2) * clamp(u.charge), 2);
-  const stars = u.tier ?? u.h.stars;
-  const r = Math.min(5, width / 11);
-  c.lineJoin = "round";
-  for (let i = 0; i < stars; i++) {
-    const mid = width / 2 + (i - (stars - 1) / 2) * r * 2;
-    c.beginPath();
-    for (let k = 0; k < 10; k++) {
-      const a = (k * pi) / 5,
-        sz = k % 2 ? r * 0.5 : r;
-      c.lineTo(mid + sz * Math.sin(a), -r - sz * Math.cos(a));
-    }
-    c.closePath();
-    c.stroke();
-    c.fill();
-  }
+  const label = u.tier ? "T" + u.tier : "Lv" + u.level;
+  c.font = "10px heavy";
+  c.textAlign = "center";
+  const w = u.tier ? 18 : 28;
+  c.fillStyle = "#071725";
+  c.beginPath();
+  c.roundRect((width - w) / 2, -12, w, 12, 3);
+  c.fill();
+  c.fillStyle = "#ffe199";
+  c.fillText(label, width / 2, -3);
   c.restore();
 }

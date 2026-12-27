@@ -189,7 +189,7 @@ function spellFlight(c, m, shot) {
     shot.anchor = { x: launch[0] + from.dir * r * 0.3, y: launch[1] - r * 0.085, w: m.w, h: m.h };
   }
   const { x, y } = shot.anchor;
-  let q = clamp((m.t - shot.start) / (shot.end - shot.start));
+  let q = clamp((m.visualTime - shot.start) / (shot.end - shot.start));
   const heal = kind === "heal",
     guard = kind === "shield";
   const tint = heal ? "#51ffaf" : guard ? "#ffdc72" : uniform(from);
@@ -238,7 +238,7 @@ function spellFlight(c, m, shot) {
       c.fill();
     }
   } else {
-    c.rotate(m.t * 7);
+    c.rotate(m.visualTime * 7);
     c.beginPath();
     for (let i = 0; i < 10; i++) {
       let d = (i % 2 ? 0.55 : 1.43) * size;
@@ -252,7 +252,7 @@ function spellFlight(c, m, shot) {
 }
 function contactFx(c, m, v) {
   let { to: u, from: f } = v;
-  const p = clamp((m.t - v.time) / 0.39);
+  const p = clamp((m.visualTime - v.time) / 0.39);
   if (p >= 1 || !u.screen) return;
   const [x, y] = u.screen,
     z = u.screenSize;
@@ -316,8 +316,7 @@ function contactFx(c, m, v) {
       for (let j = 0; j < (power ? 11 : 6); j++) {
         c.rotate(2.39996);
         let near = z * (0.06 + p * 0.41),
-          far =
-            near + z * (power ? 0.37 : 0.24) * (0.47 + 0.53 * Math.sin(j * 1.672) ** 2) * (1 - p);
+          far = near + z * (power ? 0.37 : 0.24) * (0.47 + 0.53 * Math.sin(j * 1.672) ** 2) * (1 - p);
         c.beginPath();
         c.moveTo(near, -z * 0.019);
         c.lineTo(far, 0);
@@ -344,7 +343,7 @@ function impactText(c, m, v) {
           : v.amount === 0
             ? "Block"
             : v.amount + (v.crit ? "!" : "");
-  let q = clamp((m.t - v.time) / v.life);
+  let q = clamp((m.visualTime - v.time) / v.life);
   let color =
     ko || v.crit
       ? "#ffce63"
@@ -370,10 +369,7 @@ function impactText(c, m, v) {
   const half = c.measureText(label).width * 0.5 + 3;
   const X = Math.max(
     half,
-    Math.min(
-      m.w - half,
-      cx + (v.slot === 0 ? 0.06 : v.slot === 1 ? 0.34 : -0.29) * unit.screenSize,
-    ),
+    Math.min(m.w - half, cx + (v.slot === 0 ? 0.06 : v.slot === 1 ? 0.34 : -0.29) * unit.screenSize),
   );
   let Y = Math.max(
     pt,

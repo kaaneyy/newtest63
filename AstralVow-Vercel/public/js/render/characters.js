@@ -34,7 +34,7 @@ function surface(w, h = w) {
 function relief(f, pose, key) {
   let args = sheetCell(f, pose);
   if (!args) return;
-  let n = 240,
+  let n = 176,
     cv = surface(n),
     cx = cv.getContext("2d", { willReadFrequently: true });
   if (pose === "hurt" && f.id === 6) {
@@ -84,7 +84,36 @@ const curve = Float32Array.from({ length: 1024 }, (_, i) => {
   let x = i / 255;
   return Math.min(255, 255 * Math.sqrt((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
 });
+// Bake sprite lighting in idle work, never in the middle of a frame.
+const pendingPoses = new Map();
+function bakeNext() {
+  const item = pendingPoses.entries().next().value;
+  if (!item) return;
+  const [key, { f, pose }] = item;
+  pendingPoses.delete(key);
+  if (s.lighting !== false || pose === "leap") bakeCostume(f, pose);
+  if (pendingPoses.size) schedulePose();
+}
+function schedulePose() {
+  if (window.requestIdleCallback) requestIdleCallback(bakeNext, { timeout: 160 });
+  else setTimeout(bakeNext, 24);
+}
 function costume(f, pose) {
+  const key = f.id + "-" + pose + +f.side;
+  const info = costumes.get(key);
+  if (!info && artReady && !pendingPoses.has(key)) {
+    pendingPoses.set(key, { f: { id: f.id, side: f.side }, pose });
+    if (pendingPoses.size === 1) schedulePose();
+  }
+  return info;
+}
+function warmPoses(fighters) {
+  for (const pose of ["", "wind", "leap", "strike", "hurt", "guard"]) {
+    if (s.lighting === false && pose !== "leap") continue;
+    for (const f of fighters) costume(f, pose);
+  }
+}
+function bakeCostume(f, pose) {
   let tag = f.id + "-" + pose,
     side = +f.side,
     key = tag + side;
@@ -144,13 +173,13 @@ function costume(f, pose) {
   b.filter = "blur(2.8px)";
   b.drawImage(bright, 10, 10);
   let info = { cv, bloom };
-  if (costumes.size > 54) costumes.delete(costumes.keys().next().value);
+  if (costumes.size > 90) costumes.delete(costumes.keys().next().value);
   costumes.set(key, info);
   return info;
 }
 function drawSprite(c, f, pose, x, y, z, ang = 0, alpha = 1) {
   let info = s.lighting === false && pose !== "leap" ? null : costume(f, pose),
-    args = sheetCell(f, pose);
+    args = sheetCell(f, !info && pose === "leap" ? "wind" : pose);
   if (!args) return;
   c.save();
   c.globalAlpha *= alpha;
@@ -177,20 +206,20 @@ function ground(c, u, pose, x, y, z, t, on, active) {
     c.save();
     c.scale(u.dir, -1);
     let alpha = c.globalAlpha;
-    for (let k = 0; k < 7; k++) {
-      let q = k / 7;
+    for (let k = 0; k < 4; k++) {
+      let q = k / 4;
       c.globalAlpha = alpha * 0.31 * (1 - q) ** 1.2;
       let wave = s.motion ? Math.sin(q * 27 + t * 4) * z * 0.012 : 0;
       c.drawImage(
         info.cv,
         0,
-        info.cv.height * (1 - (k + 1) * 0.075),
+        info.cv.height * (1 - (k + 1) * 0.13),
         info.cv.width,
-        info.cv.height * 0.075,
+        info.cv.height * 0.13,
         -z * 0.5 + wave,
-        -z * (k + 1) * 0.04,
+        -z * (k + 1) * 0.07,
         z,
-        z * 0.04 + 0.5,
+        z * 0.07 + 0.5,
       );
     }
     c.restore();

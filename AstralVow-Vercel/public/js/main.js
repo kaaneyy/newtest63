@@ -7,7 +7,7 @@ document.addEventListener(
       if (ac.state === "suspended") ac.resume();
     } catch {}
     let b = e.target.closest("button");
-    if (b?.closest("#commands, #spell")) return;
+    if (b?.closest("#commands, #spell, .formationGrid")) return;
     if (b) {
       tone(280, 0.085, "triangle", 0.13, 90);
       tone(b.matches(".gold,.landmark") ? 880 : 660, 0.14, "sine", 0.065, 900, 0.025);
@@ -47,7 +47,7 @@ function frame(now) {
     fight(dt);
     if (match) drawScene();
   } else if (!match) {
-    if (inWar && war && !war.complete && !war.carousel) drawPlanningBoard(now);
+    if ($("draftArt")) drawPlanningBoard(now);
     tickAuto(dt);
   }
   effects(dt);
@@ -55,7 +55,7 @@ function frame(now) {
 }
 window.addEventListener("resize", () => {
   fit();
-  if (inWar && !match) drawPlanningBoard(performance.now(), true);
+  if ($("draftArt") && !match) drawPlanningBoard(performance.now(), true);
   else if (!match) render();
   else {
     sizeScene();

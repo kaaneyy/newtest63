@@ -66,11 +66,23 @@ const stats = (i, l = s.lv[i], own = true) => {
     atk = Math.round(h.atk * (1 + l * 0.07) * factor);
   return { hp, atk, power: hp * 8 + atk * 53 + l * 40 };
 };
-const power = (r = false) =>
-  Math.round(
-    sum((r ? s.enemy : s.team).map((id, j) => stats(id, r ? s.levels[j] : s.lv[id], !r).power)) *
+function power(r = false) {
+  const team = r ? s.enemy : s.team;
+  const hpBonus = traitMultiplier(team, 2),
+    atkBonus = traitMultiplier(team, 1);
+  const skillWeight = 1 + 0.3 * (traitMultiplier(team, 0) - 1);
+  return Math.round(
+    sum(
+      team.map((id, j) => {
+        const lv = r ? s.levels[j] : s.lv[id];
+        const { hp, atk } = stats(id, lv, !r);
+        return hp * 8 * hpBonus + atk * 53 * atkBonus + lv * 40;
+      }),
+    ) *
+      skillWeight *
       (r || !s.boost ? 1 : 1.1),
   );
+}
 function save() {
   $("streak").innerHTML = icon("flame") + s.streak;
   $("streak").title = streakText();

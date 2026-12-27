@@ -34,7 +34,7 @@ function team(slot = -1) {
         .join("") +
       '</div><div class="row">' +
       btn("Summon", "summon()") +
-      btn("Compare teams", "compare()", true) +
+      btn("Formation advice", "duelPlan()", true) +
       "</div>",
     "team",
   );
@@ -60,11 +60,12 @@ function profile(i, enemy = -1) {
     '<div class="row">' +
       face(i, "big") +
       '<div style="flex:1;min-width:170px" class="stack"><strong>' +
-      "★".repeat(h.stars) +
-      " " +
+      "Rarity " +
+      h.stars +
+      " · " +
       (l ? "Lv. " + l : "Unowned") +
       "</strong><h3>" +
-      arenaRole(i) +
+      formationLabel(i) +
       " · " +
       h.skill +
       "</h3><p>" +
@@ -97,7 +98,7 @@ function profile(i, enemy = -1) {
         : "") +
       '<div class="row">' +
       (!own
-        ? btn("Compare teams", "compare()")
+        ? btn("Formation advice", "duelPlan()")
         : !l
           ? btn("Summon", "summon()", true)
           : btn("Coven", "team()") +
@@ -141,7 +142,7 @@ function scout() {
   );
   render();
 }
-function advice() {
+function advice(afterFight = false) {
   let low = s.team.slice().sort((a, b) => s.lv[a] - s.lv[b])[0],
     bench = ids.find(
       (i) => s.lv[i] && !s.team.includes(i) && stats(i).power > stats(low).power && s.energy[i],
@@ -151,7 +152,7 @@ function advice() {
       ? "Bring a melee fighter to protect your back line. "
       : !s.team.some(medic)
         ? "Add a healer or save Mend for your weakest fighter. "
-        : s.enemy.some(medic)
+        : afterFight && s.enemy.some(medic)
           ? "Use Focus to finish a wounded rival before her healer can respond. "
           : "Cast Guard when the enemy gold bars fill to absorb their signature spells. ") +
     (bench !== undefined
@@ -163,6 +164,21 @@ function advice() {
           (stats(low, s.lv[low] + 1).power - stats(low).power) +
           " power. "
         : "Use a battle charm for +10% power.")
+  );
+}
+function duelPlan() {
+  const places = s.auto ? arenaFormation(s.team) : manualSlots();
+  const exposed = s.team.filter((id) => !frontline(id) && places[id] % 3 !== 0);
+  const tip = exposed.length
+    ? "Drag " +
+      exposed.map((id) => heroes[id].name).join(", ") +
+      " into the back column to protect them."
+    : "Watch for assassins behind your back line.";
+  panel(
+    "Duel formation",
+    `<h3>Your Coven · ${fmt(power())} power</h3><p>${tip}</p><p>${traitText(s.team)}</p><p>${advice()}</p>` +
+      btn("Edit team", "team()") +
+      btn("Plan positions", "go(false)", true),
   );
 }
 function compare() {
@@ -200,13 +216,13 @@ function compare() {
       "</span><strong>" +
       fmt(power(true)) +
       "</strong></div><p>" +
-      advice() +
+      advice(true) +
       "</p><small>Ranked vs bot · 1 energy each · " +
       streakText() +
       '</small><div class="row">' +
       btn("Edit team", "team()") +
-      btn(icon("shuffle") + " New bot", "scout();compare()") +
-      btn("Battle", "start()", true) +
+      btn("Next bot", "scout();closePanel()") +
+      btn("Rematch", "start()", true) +
       "</div>",
   );
 }

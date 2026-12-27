@@ -1,5 +1,5 @@
 // Arena coordinates and time are independent of the viewport and playback speed.
-// Live matches and tournament simulations run the same 30 Hz combat loop.
+// Live matches and tournament simulations run the same 60 Hz combat loop.
 const arenaKit = [
   // Role, normal attack, reach, recovery cycle, seconds to charge a signature spell.
   ["Mage", "Starbolt", 53, 1.76, 7.2],
@@ -13,12 +13,42 @@ const arenaKit = [
   ["Hunter", "Fang", 17, 1.58, 7.1],
 ];
 function arenaRole(id) {
-  return arenaKit[id][0];
+  return assassin(id) ? "Assassin" : arenaKit[id][0];
 }
 const arenaDistance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const arenaWeakest = (group) => group.reduce((a, b) => (a.hp / a.max <= b.hp / b.max ? a : b));
 const arenaBound = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
+// Slots are row-major, from the back column to the front. Both sides use the
+// same formation coordinates, mirrored around the center of the battlefield.
+const arenaTick = 1 / 60;
+const assassin = (id) => id === 3 || id === 8;
+function arenaFormation(ids, manual = null) {
+  const places = {},
+    taken = new Set();
+  if (manual)
+    for (const id of ids) {
+      const slot = manual[id];
+      if (Number.isInteger(slot) && slot >= 0 && slot < 9 && !taken.has(slot)) {
+        places[id] = slot;
+        taken.add(slot);
+      }
+    }
+  for (const id of ids) {
+    if (places[id] !== undefined) continue;
+    const slots = manual
+      ? [5, 2, 8, 4, 1, 7, 3, 0, 6]
+      : assassin(id)
+        ? [1, 7, 4, 2, 8, 5, 0, 6, 3]
+        : arenaKit[id][2] === 17
+          ? [5, 2, 8, 4, 1, 7, 3, 0, 6]
+          : [3, 0, 6, 4, 1, 7, 5, 2, 8];
+    const slot = slots.find((s) => !taken.has(s));
+    places[id] = slot;
+    taken.add(slot);
+  }
+  return places;
+}
 function initArena(m) {
   Object.assign(m, {
     t: 0,
@@ -37,50 +67,83 @@ function initArena(m) {
   });
   for (const side of [false, true]) {
     const team = m.fighters.filter((u) => u.side === side);
-    // Place close-range units up front even when the original team order
-    // contains a healer in its first slot.
-    const front = team.filter((u) => arenaKit[u.id][2] === 17);
-    const rear = team.filter((u) => !front.includes(u));
-    while (rear.length > 3 || (!front.length && rear.length)) {
-      const nearest = rear.reduce((a, b) => (arenaKit[a.id][2] <= arenaKit[b.id][2] ? a : b));
-      front.push(nearest);
-      rear.splice(rear.indexOf(nearest), 1);
-    }
-    for (const row of [front, rear]) {
-      row.forEach((u, i) => {
-        const forward = row === front,
-          dir = side ? -1 : 1;
-        const step = [0, 0, forward ? 26 : 32, 18, 14][row.length];
-        const lane = 30 + (i - (row.length - 1) / 2) * step;
-        const [role, , reach, period, chargeTime] = arenaKit[u.id];
-        Object.assign(u, {
-          role,
-          reach,
-          period,
-          chargeTime,
-          dir,
-          lane,
-          x: 50 - dir * (forward ? 23 : 40),
-          y: lane,
-          moving: false,
-          action: null,
-          ko: null,
-          frozenUntil: 0,
-          damage: 0,
-          healing: 0,
-          healReady: 0,
-          absorbed: 0,
-          shield: u.shield || 0,
-          charge: 0.08 + m.random() * 0.27,
-          next: 0.28 + 0.19 * i + m.random() * 0.42,
-          mark: null,
-        });
+    const slots = arenaFormation(
+      team.map((u) => u.id),
+      side ? null : m.formation,
+    );
+    const pair = team.filter((u) => assassin(u.id)).length === 2;
+    team.forEach((u, i) => {
+      const slot = slots[u.id],
+        lane = 13 + 17 * Math.floor(slot / 3),
+        depth = 17 + 13 * (slot % 3);
+      const [role, , reach, period, chargeTime] = arenaKit[u.id];
+      const x = side ? 100 - depth : depth;
+      Object.assign(u, {
+        role,
+        reach,
+        period,
+        chargeTime,
+        slot,
+        lane,
+        holdLine: !side && !!m.formation,
+        dir: side ? -1 : 1,
+        x,
+        prevX: x,
+        y: lane,
+        prevY: lane,
+        moving: false,
+        action: null,
+        ko: null,
+        frozenUntil: 0,
+        damage: 0,
+        healing: 0,
+        healReady: 0,
+        absorbed: 0,
+        shield: u.shield || 0,
+        charge: 0.08 + m.random() * 0.27,
+        next: 0.28 + 0.1 * i + m.random() * 0.42,
+        mark: null,
+        jump: null,
+        ambush: null,
+        pairedAssassin: pair && assassin(u.id),
       });
-    }
+    });
+  }
+  // Pick both sides' landing targets before anyone starts moving.
+  for (const u of m.fighters.filter((v) => assassin(v.id))) {
+    const dir = u.dir;
+    const cost = (v) => dir * v.x - 0.28 * Math.abs(u.lane - v.lane) - (assassin(v.id) ? 60 : 0);
+    const target = m.fighters.filter((v) => v.side !== u.side).sort((a, b) => cost(b) - cost(a))[0];
+    if (!target) continue;
+    const start = 0.12 + (u.id === 8 ? 0.22 : 0) + (u.side ? 0.13 : 0);
+    u.jump = {
+      x: u.x,
+      y: u.y,
+      landing: assassin(target.id) ? { x: target.x, y: target.y } : target,
+      start,
+      end: start + 0.69,
+    };
+    u.ambush = target;
+    u.next = u.jump.end + 0.11;
+    u.mark = target;
   }
   return m;
 }
-
+function advanceLeap(u, t) {
+  const a = u.jump;
+  const q = arenaBound((t - a.start) / (a.end - a.start), 0, 1);
+  const ease = q * q * (3 - 2 * q);
+  const v = u.ambush;
+  const dx = u.side ? -14 : 14;
+  const destX = arenaBound(a.landing.x + dx, 8, 92);
+  u.x = a.x + (destX - a.x) * ease;
+  u.y = a.y + (a.landing.y - a.y) * ease;
+  if (q === 1) {
+    u.jump = null;
+    u.dir = u.x > v.x ? -1 : 1;
+    u.lane = u.y;
+  }
+}
 function arenaEvent(m, type, from, to, action, amount = 0, crit = false) {
   if (!m.emit) return;
   m.emit({
@@ -96,6 +159,7 @@ function arenaEvent(m, type, from, to, action, amount = 0, crit = false) {
 }
 
 function arenaTarget(m, u, enemies) {
+  if (m.t < 2.45 && u.ambush?.hp && !u.ambush.jump) return u.ambush;
   if (m.t < m.tactics[+u.side].focusUntil || (u.id === 8 && u.charge >= 1)) return arenaWeakest(enemies);
   if (m.t > u.next + 1)
     return enemies.reduce((a, b) => (arenaDistance(u, a) <= arenaDistance(u, b) ? a : b));
@@ -173,7 +237,7 @@ function arenaPlan(m, u, allies, enemies) {
 
 function arenaMove(u, dt) {
   const v = u.mark;
-  const forward = u.side ? -1 : 1;
+  const forward = v.x >= u.x ? 1 : -1;
   const hunt = u.id === 8 && u.charge >= 1;
   const melee = u.reach === 17;
   const d = arenaDistance(u, v);
@@ -184,7 +248,7 @@ function arenaMove(u, dt) {
     y = v.y + arenaBound(u.lane - v.y, melee ? -9 : -16, melee ? 9 : 16);
     const dx = Math.sqrt(Math.max(0, (u.reach - 2.25) ** 2 - (y - v.y) ** 2));
     x = v.x - forward * dx;
-  } else if (d < 25) {
+  } else if (d < 25 && !u.holdLine) {
     x = v.x - forward * 25;
     y = u.lane;
   } else {
@@ -293,6 +357,7 @@ function arenaContact(m, u, v, a) {
     if (u.id === 0 || u.id === 6) damage *= (u.id === 0 ? 2.26 : 2.42) / Math.sqrt(a.targets.length);
     else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3][u.id];
   }
+  if (u.pairedAssassin && m.t < 3) damage *= 1.25;
   if (v.id === 5) damage *= 0.87;
   if (m.t < m.tactics[+u.side].focusUntil) damage *= 1.2;
   damage *= 1 + frenzy * 0.19;
@@ -341,13 +406,18 @@ function arenaStep(m, dt) {
   botOrders(m, true);
   if (m.sim) botOrders(m, false);
   const active = m.fighters.filter((u) => u.hp > 0);
-  const teams = [active.filter((u) => !u.side), active.filter((u) => u.side)];
-  // A complete actor pass occurs before any released hits are resolved.
-  // Two blades connecting on the same tick can both land.
-  const releases = [];
   for (const u of active) {
     u.prevX = u.x;
     u.prevY = u.y;
+    if (u.jump) advanceLeap(u, m.t);
+  }
+  const grounded = active.filter((u) => !u.jump);
+  const teams = [grounded.filter((u) => !u.side), grounded.filter((u) => u.side)];
+  // A complete actor pass occurs before any released hits are resolved.
+  // Two blades connecting on the same tick can both land.
+  const releases = [];
+  for (const u of grounded) {
+    if (!teams[+!u.side].length) continue;
     u.charge = Math.min(1, u.charge + dt / u.chargeTime);
     if (u.frozenUntil > m.t) continue;
     if (u.action && m.t >= u.action.end) u.action = null;
@@ -360,7 +430,7 @@ function arenaStep(m, dt) {
     arenaMove(u, dt);
     if (m.t >= u.next) arenaPlan(m, u, teams[+u.side], teams[+!u.side]);
   }
-  separateArena(active);
+  separateArena(grounded);
   for (const u of active) u.moving = Math.hypot(u.x - u.prevX, u.y - u.prevY) > 0.015;
   for (const [u, a] of releases) arenaRelease(m, u, a);
   for (const shot of m.shots) if (shot.end <= m.t) arenaContact(m, shot.from, shot.to, shot.a);

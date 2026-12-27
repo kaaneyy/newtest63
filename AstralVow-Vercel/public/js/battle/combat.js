@@ -29,9 +29,22 @@ function start() {
       hp = Math.round(hp * 1.1);
       atk *= 1.1;
     }
-    return { id, k, h: heroes[id], side: k >= 3, hp, max: hp, atk };
+    const team = k < 3 ? s.team : s.enemy;
+    hp = Math.round(hp * traitMultiplier(team, 2));
+    atk = Math.round(atk * traitMultiplier(team, 1));
+    return {
+      id,
+      k,
+      h: heroes[id],
+      side: k >= 3,
+      hp,
+      max: hp,
+      atk,
+      level: k < 3 ? s.lv[id] : s.levels[k - 3],
+      skill: traitMultiplier(team, 0),
+    };
   });
-  match = { fighters, war: false };
+  match = { fighters, war: false, formation: s.auto ? null : s.formation || {} };
   $("game").classList.add("fighting");
   render();
   if (boost) s.boost--;
@@ -39,7 +52,7 @@ function start() {
   $("mode").textContent = "Fight!";
   chime([220, 330, 440, 660]);
 }
-const arenaTick = 1 / 30;
+
 function fight(dt) {
   const m = match;
   if (!m || m.paused) return;
@@ -181,12 +194,12 @@ function finish(win, quit = false) {
       "</div>" +
       matchReport(m) +
       "<p>" +
-      advice() +
+      advice(true) +
       "</p><small>Energy remaining · " +
       s.team.map((i) => heroes[i].name + " " + s.energy[i] + "/5").join(" · ") +
       '</small><div class="row">' +
-      btn("Coven", "team()") +
-      btn("Next bot", "scout();compare()") +
+      btn("Compare teams", "compare()") +
+      btn("Next bot", "scout();closePanel()") +
       btn("Rematch", "start()", true) +
       "</div></div>",
   );

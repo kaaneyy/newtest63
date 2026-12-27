@@ -30,7 +30,8 @@ function shopHTML() {
         trait = traits[id],
         owned = c.tiers[id];
       const tier = offer ? merged(c, item) : owned || item.tier;
-      const pair = !owned && c.board.some((i) => traits[i] === trait);
+      const matching = traitCount(c.board, factions.indexOf(trait));
+      const pair = !owned && matching > 0;
       const state = !offer ? "taken" : owned === 5 ? "maxed" : cost > c.money ? "short" : "";
       const status = !offer
         ? "Recruited"
@@ -39,14 +40,16 @@ function shopHTML() {
           : owned
             ? "Upgrade"
             : pair
-              ? "Pair"
+              ? matching === 2
+                ? "Trio"
+                : "Pair"
               : "";
       const title = `${hero.name} · ${tierNames[tier]} · ${trait} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
       return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
       aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Tier ${tier}${offer ? " · " + cost + " coins" : ""}"
       onclick="buyWar(${j})" ${offer ? "" : "disabled"}>
       ${deckFace(id)}
-      <span class="deckRank">${icon("star")} ${tier}</span>
+      <span class="deckRank">T${tier}</span>
       <span class="deckCost">${offer ? warCoin + cost : icon("check")}</span>
       <span class="deckLabel"><b>${hero.name}</b>
         <small>${status ? `<em>${status}</em>` : trait}${offer && owned !== 5 ? `<span class="${pair ? "pairTrait" : ""}"> · ${status ? trait : arenaRole(id)}</span>` : ""}</small>
@@ -66,7 +69,7 @@ function warDeck() {
     </div>
     <div class="draft hand">${shopHTML()}</div>
     <div class="deckSide deckRight">
-      <button onclick="scoutWar()" aria-label="Scout">${icon("target")}<span>Scout</span></button>
+      <button onclick="scoutWar()" aria-label="Formation advice">${icon("target")}<span>Advice</span></button>
       ${deckAuto()}
       <button id="roundStart" onclick="startWar()">${icon("swords")} Battle</button>
     </div>

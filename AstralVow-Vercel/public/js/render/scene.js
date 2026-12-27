@@ -12,52 +12,61 @@ function sizeScene() {
   m.w = w;
   m.h = h;
   if (!w || !h) return;
-  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2200000 / (w * h)));
+  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1550000 / (w * h)));
   canvas.width = Math.round(w * ratio);
   canvas.height = Math.round(h * ratio);
   m.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   m.visuals ??= [];
   m.actors = new Map();
-  const n = Math.max(
-    ...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length),
-  );
+  const n = Math.max(...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length));
   m.actorSize = Math.min(
     w * [0, 0.265, 0.212, 0.197, 0.17, 0.158][n],
     h * [0, 0.34, 0.3, 0.257, 0.207, 0.192][n],
   );
   m.labelSize = Math.min(15, Math.max(10, Math.round(Math.min(h * 0.028, w * 0.014))));
+  const rail = $("live").querySelector(".synergyRail");
+  const ladder = $("live").querySelector(".ladder");
+  const inset = Math.max(m.actorSize * 0.42, 23);
+  const edge = Math.max(w * 0.108, 26);
   m.floorGeometry = {
+    minX: Math.max(edge, (ladder?.offsetWidth || 0) + inset + w * 0.01),
+    maxX: w - Math.max(edge, rail.offsetWidth + inset + w * 0.01),
     x: w * (0.152 + 0.041 * clamp(w / h - 0.8)),
     top: Math.max(0.3 * h, m.actorSize * 0.95 + 0.08 * h + 18),
     bottom: h * 0.835,
   };
   m.lastDraw = null;
+  paintGardenLayer(canvas, w, h, ratio);
+  m.hasSky = !!pictures.battle.naturalWidth;
 }
 function projectWorld(m, x, y) {
   const g = m.floorGeometry;
   const depth = (y - 9) / 42;
   const edge = g.x - depth * m.w * 0.04;
-  return [mix(edge, m.w - edge, (x - 8) / 84), mix(g.top, g.bottom, depth)];
+  return [
+    mix(Math.max(g.minX, edge), Math.min(g.maxX, m.w - edge), (x - 8) / 84),
+    mix(g.top, g.bottom, depth),
+  ];
 }
 function actorsForFrame(m, dt) {
   let alive = [],
     all = [];
   for (const u of m.fighters) {
     if (u.ko != null && m.t - u.ko > 0.47) continue;
-    const [x, y] = projectWorld(m, u.x, u.y);
+    const blend = clamp(m.acc / arenaTick);
+    const [x, y] = projectWorld(m, mix(u.prevX, u.x, blend), mix(u.prevY, u.y, blend));
     const d = m.actors.get(u.k) || { u, x, y };
     d.z = m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
     d.tx = x;
     d.ty = y;
     m.actors.set(u.k, d);
     all.push(d);
-    if (u.hp > 0) alive.push(d);
+    if (u.hp > 0 && !u.jump) alive.push(d);
   }
   // Relax tight knots in screen space only. A portrait display can
   // comfortably fit a vertical stack where a wide display fits a row.
-  const { w, labelSize: L } = m;
-  const minX = Math.max(m.w * 0.108, 26),
-    maxX = w - minX;
+  const { labelSize: L } = m;
+  const { minX, maxX } = m.floorGeometry;
   const minY = m.floorGeometry.top,
     maxY = m.floorGeometry.bottom;
   for (let pass = 0; pass < 9; pass++) {
@@ -89,18 +98,21 @@ function actorsForFrame(m, dt) {
   }
   let blend = dt === null ? 1 : 1 - Math.exp(-dt * 19);
   for (let d of all) {
-    d.x = mix(d.x, d.tx, blend);
-    d.y = mix(d.y, d.ty, blend);
-    actorPose(d, m.t);
+    d.x = d.u.jump ? d.tx : mix(d.x, d.tx, blend);
+    d.y = d.u.jump ? d.ty : mix(d.y, d.ty, blend);
+    actorPose(d, m.visualTime, m.h);
     d.u.screen = [d.px, d.py - d.z * 0.46];
     d.u.screenSize = d.z;
   }
-  return all.sort((a, b) => a.y - b.y);
+  return all.sort((a, b) => Number(!!a.u.jump) - Number(!!b.u.jump) || a.y - b.y);
 }
 function drawScene() {
   const m = match;
   if (!m?.ctx || !m.w || !m.h) return;
-  const { ctx: c, w, h, t } = m;
+  if (!m.hasSky && pictures.battle.naturalWidth) sizeScene();
+  const { ctx: c, w, h } = m;
+  // Animate every display frame, even between fixed simulation updates.
+  const t = (m.visualTime = m.t + (m.result ? 0 : m.acc));
   const dt = m.lastDraw === null ? null : t - m.lastDraw;
   m.lastDraw = t;
   const all = actorsForFrame(m, dt);
@@ -109,7 +121,7 @@ function drawScene() {
 
   c.save();
   c.clearRect(0, 0, w, h);
-  drawBoardBackground(c, w, h, s.motion ? t : 0);
+  drawGardenLights(c, w, h, s.motion ? t : 0);
   if (m.light && s.lighting !== false) {
     const { x, y, t: start, side, strength } = m.light;
     const energy = clamp(1 - (t - start) / 0.37) ** 2;

@@ -39,18 +39,7 @@ function buildGarden(c, bg, aspect) {
     "#d4a564",
     "#645543",
   );
-  const stones = stoneGradient(
-    c,
-    0,
-    30,
-    0,
-    490,
-    "#98b3bd",
-    "#3c5268",
-    "#698a8c",
-    "#406379",
-    "#b7c2b4",
-  );
+  const stones = stoneGradient(c, 0, 30, 0, 490, "#98b3bd", "#3c5268", "#698a8c", "#406379", "#b7c2b4");
   const sky = stoneGradient(c, 0, 0, 0, 550, "#26214c", "#4b66a3", "#265a79", "#10162e");
   c.fillStyle = sky;
   c.fillRect(0, 0, 1000, 550);
@@ -62,15 +51,7 @@ function buildGarden(c, bg, aspect) {
       const skyHeight = Math.min(275, aspect * 142);
       c.drawImage(bg, 0, 0, bg.naturalWidth, bg.naturalHeight * 0.53, 0, 0, 1000, skyHeight);
       if (skyHeight < 275) {
-        c.fillStyle = stoneGradient(
-          c,
-          0,
-          skyHeight * 0.46,
-          0,
-          skyHeight * 0.54,
-          "#19477300",
-          "#265a79",
-        );
+        c.fillStyle = stoneGradient(c, 0, skyHeight * 0.46, 0, skyHeight * 0.54, "#19477300", "#265a79");
         c.fillRect(0, skyHeight * 0.46, 1000, 275);
       }
       c.translate(0, 550);
@@ -524,7 +505,13 @@ const gardenLights = [
   [56, 457, 1.13],
   [944, 457, 1.13],
 ];
-function drawBoardBackground(c, w, h, t = 0) {
+function paintGardenLayer(canvas, w, h, ratio) {
+  const surfaceLayer = $("gardenArt");
+  surfaceLayer.width = canvas.width;
+  surfaceLayer.height = canvas.height;
+  const c = surfaceLayer.getContext("2d");
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+
   if (!w || !h) return;
   const scale = Math.min(2, c.getTransform().a, Math.sqrt(2300000 / (w * h)));
   const width = Math.round(w * scale),
@@ -543,6 +530,8 @@ function drawBoardBackground(c, w, h, t = 0) {
     buildGarden(ctx, bg, w / h);
   }
   c.drawImage(gardenCache, 0, 0, w, h);
+}
+function drawGardenLights(c, w, h, t) {
   c.save();
   c.scale(w / 1000, h / 550);
   for (const [x, y, k] of gardenLights) {
@@ -608,7 +597,7 @@ function drawBoardBackground(c, w, h, t = 0) {
     glow(c, 0, 0, 39, col, 0.16 + 0.09 * Math.sin(t * 2 + x));
     c.restore();
   }
-  for (let i = 0; i < 74; i++) {
+  for (let i = 0; i < 40; i++) {
     const a = t * (0.06 + (i % 5) * 0.007) + i * 1.234;
     const x = ((i * 72.281) % 1000) + 12 * Math.sin(a * 7);
     const y = 550 * (1 - (a % 1));

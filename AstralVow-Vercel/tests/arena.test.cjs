@@ -7,10 +7,11 @@ const vm = require("node:vm");
 const source = ["data/characters.js", "battle/engine.js"]
   .map((path) => readFileSync(join(__dirname, "../public/js", path), "utf8"))
   .join("\n");
-const { heroes, initArena, arenaStep, arenaWand, arenaOrder } = vm.runInNewContext(
-  source + "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder})",
-);
-function arena(a, b, seed = 15) {
+const { heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation } =
+  vm.runInNewContext(
+    source + "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation})",
+  );
+function arena(a, b, seed = 15, formation = null) {
   const fighters = [a, b].flatMap((team, i) =>
     team.map((id) => ({
       id,
@@ -24,12 +25,12 @@ function arena(a, b, seed = 15) {
   fighters.forEach((f, k) => (f.k = k));
   const events = [];
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  return initArena({ fighters, events, random, emit: (event) => events.push(event) });
+  return initArena({ fighters, formation, events, random, emit: (event) => events.push(event) });
 }
-function simulate(m, steps = 1201) {
+function simulate(m, steps = 2401) {
   let concurrent = 0;
   for (let i = 0; i < steps && !m.result; i++) {
-    arenaStep(m, 1 / 30);
+    arenaStep(m, arenaTick);
     concurrent = Math.max(concurrent, m.fighters.filter((u) => u.action).length);
     for (const u of m.fighters) {
       assert.ok(u.x >= 8 && u.x <= 92 && u.y >= 9 && u.y <= 51);
@@ -59,7 +60,7 @@ test("simultaneous lethal strikes both connect on the same tick", () => {
     f.hp = 1;
     f.action = { kind: "melee", targets: [target], target, release: 0, end: 0.5 };
   }
-  arenaStep(m, 1 / 30);
+  arenaStep(m, arenaTick);
   assert.equal(m.events.filter((e) => e.type === "ko").length, 2);
   assert.equal(m.result, "loss");
 });
@@ -113,4 +114,61 @@ test("wins unlock War slots early and every club can catch up by the final", () 
     [1, 2, 3, 4].map((w) => slots(w + 1, w)),
     [3, 4, 4, 5],
   );
+});
+
+test("60 ticks advance one second, regardless of roster size", () => {
+  const m = arena([0, 2, 6], [1]);
+  simulate(m, 60);
+  assert.ok(Math.abs(m.t - 1) < 1e-9);
+});
+test("manual placement preserves positions, repairs stale saves and only Auto sorts by role", () => {
+  const team = [0, 1, 2, 5, 7];
+  const manual = arenaFormation(team, { 0: 0, 1: 0, 2: 99, 6: 3, 5: 7 });
+  assert.deepEqual({ ...manual }, { 0: 0, 1: 5, 2: 2, 5: 7, 7: 8 });
+  assert.deepEqual({ ...arenaFormation([0, 1, 2], {}) }, { 0: 5, 1: 2, 2: 8 });
+  const auto = arenaFormation(team);
+  for (const id of team) assert.equal(auto[id] % 3, [1, 5].includes(id) ? 2 : 0);
+  const m = arena([0, 1, 2], [5], 12, { 0: 5, 1: 0, 2: 6 });
+  const [mage, duelist, healer] = m.fighters;
+  assert.deepEqual([mage.x, mage.y, duelist.x, duelist.y, healer.x, healer.y], [43, 30, 17, 13, 17, 47]);
+  simulate(m, 10);
+  assert.equal(mage.x, 43);
+  assert.ok(duelist.x > 17);
+});
+test("assassins on both teams leap past the deepest grounded rival", () => {
+  const m = arena([3, 0, 1], [8, 6, 5]);
+  const [vesper, mage, , rhea, artillery] = m.fighters;
+  assert.equal(vesper.ambush, artillery);
+  assert.equal(rhea.ambush, mage);
+  simulate(m, 35);
+  assert.ok(vesper.jump && rhea.jump && !vesper.action && !rhea.action);
+  simulate(m, 36);
+  assert.ok(!vesper.jump && !rhea.jump);
+  assert.ok(vesper.x > artillery.x && rhea.x < mage.x);
+  assert.ok(vesper.mark === artillery && rhea.mark === mage);
+});
+test("opposed assassins cross even if both targets are in the air", () => {
+  const m = arena([3], [8]);
+  simulate(m, 72);
+  assert.ok(m.fighters[0].x > 60 && m.fighters[1].x < 40);
+  assert.ok(!m.fighters[0].pairedAssassin);
+  const duo = arena([3, 8], [2]);
+  assert.ok(duo.fighters.slice(0, 2).every((u) => u.pairedAssassin));
+});
+test("each faction has inactive, pair and trio multipliers", () => {
+  const tournament = readFileSync(join(__dirname, "../public/js/tournament.js"), "utf8");
+  const { traitMultiplier, traitCount } = vm.runInNewContext(
+    source + "\n" + tournament + "\n;({traitMultiplier,traitCount})",
+  );
+  const groups = [
+    [0, 4, 6],
+    [1, 3, 8],
+    [2, 5, 7],
+  ];
+  for (const [j, ids] of groups.entries()) {
+    assert.equal(traitMultiplier([ids[0]], j), 1);
+    assert.ok(Math.abs(traitMultiplier(ids.slice(0, 2), j) - [1.22, 1.16, 1.18][j]) < 1e-9);
+    assert.ok(Math.abs(traitMultiplier(ids, j) - [1.34, 1.25, 1.28][j]) < 1e-9);
+  }
+  assert.equal(traitCount([0, 3, 5, 8], 3), 2);
 });
