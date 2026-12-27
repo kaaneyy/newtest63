@@ -176,49 +176,6 @@ function arenaVisual(m, e) {
   }
   effects.push({ ...e, time: m.t, life: e.type === "ko" ? 0.78 : 0.67, slot: recent.length % 3 });
 }
-function arenaMarkings(c, m) {
-  const { w, h, t } = m;
-  const y = (m.floorGeometry.bottom + m.floorGeometry.top) / 2;
-  c.save();
-  c.translate(w * 0.5, y);
-  const color = m.limit - t <= 10 ? "#ffb669" : "#99d5ed";
-  c.strokeStyle = color;
-  c.fillStyle = color;
-  c.lineWidth = 1.25;
-  c.globalAlpha = 0.22;
-  const r = Math.min(w * 0.42, h * 0.67);
-  c.scale(1, Math.min(1, (0.39 * h) / r));
-  for (let a of [1, 0.977, 0.38, 0.35]) {
-    c.beginPath();
-    c.arc(0, 0, r * a, 0, 2 * pi);
-    c.stroke();
-  }
-  for (let i = 0; i < 48; i++) {
-    c.rotate(pi / 24);
-    let major = i % 6 === 0;
-    c.beginPath();
-    c.moveTo(0, r * 0.955);
-    c.lineTo(0, r * (major ? 0.89 : 0.935));
-    c.stroke();
-    if (major) {
-      c.beginPath();
-      c.moveTo(0, r * 1.027);
-      c.lineTo(-r * 0.014, r * 0.99);
-      c.lineTo(0, r * 0.953);
-      c.lineTo(r * 0.014, r * 0.99);
-      c.fill();
-    }
-  }
-  c.beginPath();
-  for (let i = 0; i < 16; i++) {
-    let v = (pi * i) / 8,
-      mag = i % 2 ? 0.09 : i % 4 ? 0.225 : 0.32;
-    c.lineTo(r * mag * Math.cos(v), r * mag * Math.sin(v));
-  }
-  c.closePath();
-  c.stroke();
-  c.restore();
-}
 function spellFlight(c, m, shot) {
   const { from, to, special, kind } = shot;
   if (!to.screen) return;
@@ -359,7 +316,8 @@ function contactFx(c, m, v) {
       for (let j = 0; j < (power ? 11 : 6); j++) {
         c.rotate(2.39996);
         let near = z * (0.06 + p * 0.41),
-          far = near + z * (power ? 0.37 : 0.24) * (0.47 + 0.53 * Math.sin(j * 1.672) ** 2) * (1 - p);
+          far =
+            near + z * (power ? 0.37 : 0.24) * (0.47 + 0.53 * Math.sin(j * 1.672) ** 2) * (1 - p);
         c.beginPath();
         c.moveTo(near, -z * 0.019);
         c.lineTo(far, 0);
@@ -412,13 +370,16 @@ function impactText(c, m, v) {
   const half = c.measureText(label).width * 0.5 + 3;
   const X = Math.max(
     half,
-    Math.min(m.w - half, cx + (v.slot === 0 ? 0.06 : v.slot === 1 ? 0.34 : -0.29) * unit.screenSize),
+    Math.min(
+      m.w - half,
+      cx + (v.slot === 0 ? 0.06 : v.slot === 1 ? 0.34 : -0.29) * unit.screenSize,
+    ),
   );
   let Y = Math.max(
     pt,
     cy - unit.screenSize * 0.29 - (v.slot % 2) * pt - (s.motion ? Math.sqrt(q) * pt * 1.9 : 0),
   );
-  // Reserve space for names and values already painted in this frame.
+  // Reserve space for health bars and values already painted in this frame.
   const left = X - half,
     right = X + half;
   for (let attempt = 0; attempt < 4; attempt++) {

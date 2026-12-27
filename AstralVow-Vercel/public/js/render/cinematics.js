@@ -29,7 +29,8 @@ function actorPose(d, t) {
       dy = (by + z * 0.46 - y) / len;
     }
     const leap = a.special && wind > 0.26 && wind < 0.8;
-    pose = wind < 0.76 ? (leap ? "leap" : "wind") : out < 0.61 ? "strike" : out < 0.91 ? "guard" : "";
+    pose =
+      wind < 0.76 ? (leap ? "leap" : "wind") : out < 0.61 ? "strike" : out < 0.91 ? "guard" : "";
     const gap =
       melee && a.target?.screen
         ? Math.hypot(a.target.screen[0] - x, a.target.screen[1] + z * 0.46 - y) / z
@@ -152,61 +153,52 @@ function paintActor(c, m, d) {
   }
   c.restore();
 }
-const roleMarks = {
-  healer: new Path2D("M-2 -6H2V-2H6V2H2V6H-2V2H-6V-2H-2Z"),
-  magic: new Path2D("M0 -7L1.9 -1.9L6 0L1.9 2L0 7L-2 2L-6 0L-2 -2Z"),
-  sword: new Path2D("M6 -6L5 -2L0 3L1 5L0 6L-2 4L-5 7L-7 5L-4 2L-6 0L-5 -1L-3 0L2 -5Z"),
-  shield: new Path2D("M0 -6L6 -4L5 2L0 7L-5 2L-6 -4Z"),
-};
+
 function arenaPlate(c, m, d) {
-  const { x, y, z, u } = d,
-    L = m.labelSize,
-    col = uniform(u);
-  const low = u.hp / u.max < 0.265;
+  const { x, y, z, u } = d;
+  const width = Math.round(Math.min(89, Math.max(45, z * 0.68)));
+  const left = Math.round(x - width / 2);
+  const top = Math.round(Math.max(10, y - z * 0.976 - 10));
+  m.textBounds.push({ left, top: top - 10, right: left + width, bottom: top + 10 });
   c.save();
-  c.font = L + "px heavy";
-  c.textAlign = "center";
-  const width = Math.max(Math.min(z * 0.8, 112), c.measureText(u.h.name).width + L * 2);
-  const left = Math.max(1, Math.min(m.w - width - 1, x - width * 0.5)),
-    top = y + z * 0.023;
-  const height = 1.32 * L + 10;
-  m.textBounds.push({ left, top, right: left + width, bottom: top + height });
   c.translate(left, top);
-  c.fillStyle = "#030e20f2";
-  c.strokeStyle = low ? "#ff5865" : col + "bb";
-  c.lineWidth = 1.1;
+  c.fillStyle = "#070f1f";
+  c.strokeStyle = "#030a16";
+  c.lineWidth = 1.5;
   c.beginPath();
-  c.roundRect(0, 0, width, height, 5);
+  c.roundRect(0, 0, width, 10, 2);
   c.fill();
   c.stroke();
-  const healer = u.role === "Healer",
-    guard = u.id === 5;
-  c.save();
-  c.translate(L * 0.8, L * 0.67);
-  c.fillStyle = healer ? "#74ffa8" : guard ? "#ffdd78" : col;
-  c.scale(L * 0.077, L * 0.077);
-  c.fill(
-    healer
-      ? roleMarks.healer
-      : guard
-        ? roleMarks.shield
-        : [1, 3, 8].includes(u.id)
-          ? roleMarks.sword
-          : roleMarks.magic,
-  );
-  c.restore();
-  c.fillStyle = "#fff";
-  c.fillText(u.h.name, (width + L) / 2, L * 1.01);
-  let track = width - 7;
-  c.fillStyle = "#2b3953";
-  c.fillRect(3.5, height - 9, track, 5);
-  c.fillStyle = col;
-  c.fillRect(3.5, height - 9, track * clamp(u.hp / u.max), 5);
+  const low = u.hp / u.max < 0.265;
+  c.fillStyle = low ? "#ff4860" : uniform(u);
+  const life = (width - 2) * clamp(u.hp / u.max);
+  c.fillRect(1, 1, life, 5);
+  c.fillStyle = "#ffffff6b";
+  c.fillRect(1, 1, life, 1);
+  c.fillStyle = "#070f1f77";
+  for (let i = 1; i < 5; i++) c.fillRect(Math.round((i * width) / 5), 1, 1, 5);
   if (u.shield) {
-    c.fillStyle = "#ffe99d";
-    c.fillRect(3.5, height - 9, track * clamp(u.shield / u.max), 2);
+    c.fillStyle = "#fff9d6";
+    c.fillRect(1, 1, (width - 2) * clamp(u.shield / u.max), 2);
   }
-  c.fillStyle = "#ffcc6f";
-  c.fillRect(3.5, height - 2.7, track * clamp(u.charge), 1.7);
+  c.fillStyle = "#333448";
+  c.fillRect(1, 7, width - 2, 2);
+  c.fillStyle = "#ffd369";
+  c.fillRect(1, 7, (width - 2) * clamp(u.charge), 2);
+  const stars = u.tier ?? u.h.stars;
+  const r = Math.min(5, width / 11);
+  c.lineJoin = "round";
+  for (let i = 0; i < stars; i++) {
+    const mid = width / 2 + (i - (stars - 1) / 2) * r * 2;
+    c.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = (k * pi) / 5,
+        sz = k % 2 ? r * 0.5 : r;
+      c.lineTo(mid + sz * Math.sin(a), -r - sz * Math.cos(a));
+    }
+    c.closePath();
+    c.stroke();
+    c.fill();
+  }
   c.restore();
 }

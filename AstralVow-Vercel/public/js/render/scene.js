@@ -18,22 +18,26 @@ function sizeScene() {
   m.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   m.visuals ??= [];
   m.actors = new Map();
-  const n = Math.max(...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length));
+  const n = Math.max(
+    ...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length),
+  );
   m.actorSize = Math.min(
-    w * [0, 0.295, 0.225, 0.208, 0.18, 0.171][n],
-    h * [0, 0.418, 0.34, 0.313, 0.268, 0.235][n],
+    w * [0, 0.265, 0.212, 0.197, 0.17, 0.158][n],
+    h * [0, 0.34, 0.3, 0.257, 0.207, 0.192][n],
   );
   m.labelSize = Math.min(15, Math.max(10, Math.round(Math.min(h * 0.028, w * 0.014))));
   m.floorGeometry = {
-    x: Math.max(m.actorSize * 0.48, 30),
-    top: Math.max(0.285 * h, m.actorSize * 0.93 + 0.09 * h),
-    bottom: h * 0.93 - m.labelSize * 1.6 - 10,
+    x: w * (0.152 + 0.041 * clamp(w / h - 0.8)),
+    top: Math.max(0.3 * h, m.actorSize * 0.95 + 0.08 * h + 18),
+    bottom: h * 0.835,
   };
   m.lastDraw = null;
 }
 function projectWorld(m, x, y) {
   const g = m.floorGeometry;
-  return [mix(g.x, m.w - g.x, (x - 8) / 84), mix(g.top, g.bottom, (y - 9) / 42)];
+  const depth = (y - 9) / 42;
+  const edge = g.x - depth * m.w * 0.04;
+  return [mix(edge, m.w - edge, (x - 8) / 84), mix(g.top, g.bottom, depth)];
 }
 function actorsForFrame(m, dt) {
   let alive = [],
@@ -51,8 +55,8 @@ function actorsForFrame(m, dt) {
   }
   // Relax tight knots in screen space only. A portrait display can
   // comfortably fit a vertical stack where a wide display fits a row.
-  const { w, h, labelSize: L } = m;
-  const minX = Math.max(m.actorSize * 0.48, 30),
+  const { w, labelSize: L } = m;
+  const minX = Math.max(m.w * 0.108, 26),
     maxX = w - minX;
   const minY = m.floorGeometry.top,
     maxY = m.floorGeometry.bottom;
@@ -63,8 +67,8 @@ function actorsForFrame(m, dt) {
           b = alive[j];
         let dx = a.tx - b.tx,
           dy = a.ty - b.ty;
-        let gapX = Math.max(L * 5.9, (a.z + b.z) * 0.411);
-        let gapY = (a.z + b.z) * 0.45 + 1.64 * L + 6;
+        let gapX = Math.max(L * 4.95, (a.z + b.z) * 0.417);
+        let gapY = (a.z + b.z) * 0.5 + 24;
         let rx = Math.abs(dx) / gapX,
           ry = Math.abs(dy) / gapY;
         if (rx >= 1 || ry >= 1) continue;
@@ -102,12 +106,27 @@ function drawScene() {
   const all = actorsForFrame(m, dt);
   m.visuals = m.visuals.filter((v) => t - v.time < v.life);
   const strength = s.motion ? clamp(1 - (t - (m.lastShock ?? -2)) / 0.22) : 0;
-  m.kick = strength * 0.07;
+
   c.save();
   c.clearRect(0, 0, w, h);
-  waterStage(m, c, 0.12 + strength * 0.065, 0);
+  drawBoardBackground(c, w, h, s.motion ? t : 0);
+  if (m.light && s.lighting !== false) {
+    const { x, y, t: start, side, strength } = m.light;
+    const energy = clamp(1 - (t - start) / 0.37) ** 2;
+    if (energy) {
+      const [px, py] = projectWorld(m, x * 100, y * 60);
+      glow(
+        c,
+        px,
+        py - m.actorSize * 0.42,
+        m.actorSize * 1.4,
+        side ? sunTeam : iceTeam,
+        energy * strength * 0.75,
+      );
+    }
+  }
   if (strength) c.translate(Math.sin(98 * t) * strength * 2, Math.cos(t * 130) * strength * 1.25);
-  arenaMarkings(c, m);
+
   for (const d of all) shadowAndTell(c, m, d);
   for (const d of all) paintActor(c, m, d);
   for (const shot of m.shots) spellFlight(c, m, shot);

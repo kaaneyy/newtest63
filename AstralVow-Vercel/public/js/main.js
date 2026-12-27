@@ -46,13 +46,17 @@ function frame(now) {
     }
     fight(dt);
     if (match) drawScene();
-  } else if (!match) tickAuto(dt);
+  } else if (!match) {
+    if (inWar && war && !war.complete && !war.carousel) drawPlanningBoard(now);
+    tickAuto(dt);
+  }
   effects(dt);
   requestAnimationFrame(frame);
 }
 window.addEventListener("resize", () => {
   fit();
-  if (!match) render();
+  if (inWar && !match) drawPlanningBoard(performance.now(), true);
+  else if (!match) render();
   else {
     sizeScene();
     drawScene();

@@ -66,6 +66,11 @@ function warHome() {
   if (match) return;
   closePanel();
   inWar = true;
+  // Resume an eligible round from a save made before carousels were added.
+  if (war && !war.complete && isCarouselRound(war.round) && war.carouselRound !== war.round) {
+    prepareCarousel();
+    warSave();
+  }
   $("actions").innerHTML = "";
   $("game").classList.add("home", "war");
   delay = 0;
@@ -163,8 +168,12 @@ function buyCard(c, j) {
   let o = c.shop[j];
   if (!o || c.money < o.cost || c.tiers[o.id] === 5) return false;
   c.money -= o.cost;
-  c.tiers[o.id] = merged(c, o);
   c.shop[j] = null;
+  return recruitCard(c, o);
+}
+// Shop purchases and free carousel rewards use the same unlock and deployment rules.
+function recruitCard(c, o) {
+  c.tiers[o.id] = merged(c, o);
   if (c === me() && !s.lv[o.id]) {
     s.lv[o.id] = 11;
     war.drops.push(o.id);
@@ -226,6 +235,7 @@ function newRound() {
     if (c !== me()) while (optimize(c) !== -1) {}
     else war.hand = c.shop.slice();
   }
+  prepareCarousel();
   warSave();
 }
 function buyWar(j) {
@@ -390,6 +400,7 @@ function tableHTML() {
     .join("");
 }
 function league() {
+  if (match) match.paused = true;
   panel(
     "Arena War",
     tableHTML() +
@@ -398,7 +409,7 @@ function league() {
         ? "<h3>Last round</h3><p>" + war.summary + "</p><p>" + war.results.join("<br>") + "</p>"
         : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
-      (war.complete ? "" : btn("Scout matchup", "scoutWar()")) +
+      (war.complete || match || war.carousel ? "" : btn("Scout matchup", "scoutWar()")) +
       btn("Close standings", "closePanel()"),
   );
 }
@@ -407,6 +418,7 @@ function rules() {
     "Arena War",
     `
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
+ <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Coins and tiers reset. Each tier adds 18% base stats. Tier 3 adds a barrier, tier 4 adds critical chance and tier 5 adds life drain.</p>
  <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health.</p>
  <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
@@ -445,72 +457,6 @@ function captainGrid() {
  <div class="war-grid">${picks}</div>
  <p>${fmt(s.gold)} gold · Recruits stay in your coven</p></div>`;
 }
-function shopHTML() {
-  const c = me();
-  return c.shop
-    .map((o, j) => {
-      const item = o || war.hand?.[j];
-      if (!item) return '<button class="offer" disabled>Recruited</button>';
-      const { id, tier, cost } = item,
-        owned = c.tiers[id],
-        upgrade = merged(c, item);
-      const paired = !owned && c.board.some((i) => traits[i] === traits[id]);
-      const status = !o
-        ? "Recruited"
-        : owned === 5
-          ? "Max tier"
-          : owned
-            ? "↑ Tier " + upgrade
-            : paired
-              ? "Pair · " + traits[id]
-              : tierNames[tier] + " · " + traits[id];
-      return `<button class="offer ${!o ? "taken" : cost > c.money ? "short" : ""}" style="--tone:${tints[owned ? upgrade : tier]}" onclick="buyWar(${j})" ${o ? "" : "disabled"}
-     title="${heroes[id].skill} · ${heroes[id].desc}">
-     <span class="war-photo">${face(id)}</span>
-     <span class="war-label">${status}</span>
-     <b>${heroes[id].name}</b>
-     <span class="war-role">${arenaRole(id)}</span>
-     <span class="war-price">${o ? "◆ " + cost : icon("check")}</span>
-   </button>`;
-    })
-    .join("");
-}
-function rowHTML(c) {
-  const enemy = c !== me(),
-    count = capacity(c);
-  const units = Array.from({ length: count }, (_, j) => {
-    const i = c.board[j],
-      t = c.tiers[i];
-    if (i === undefined)
-      return enemy
-        ? ""
-        : `<button class="war-slot" onclick="${Object.keys(c.tiers).length > c.board.length ? "reserve()" : "toast('Tap a card below to recruit')"}">${icon("plus")}Draft ally</button>`;
-    return `<button class="war-unit" onclick="inspect(${i},${enemy})" style="--tone:${tints[t]};--lag:-${j * 0.63}s">
-     <span class="war-plinth">${avatar(i, t)}</span>
-     <span class="war-name">${i === c.leader ? icon("crown") : ""}${heroes[i].name} <em>${t}</em></span>
-     <span class="war-role">${arenaRole(i)}</span></button>`;
-  }).join("");
-  return `<div class="war-team ${enemy ? "rivals" : ""}">
-   <div class="war-teamname"><b>${c.name}</b><span>${icon("swords")} ${fmt(clubPower(c))}</span></div>
-   <div class="war-lineup" style="--slots:${count}">${units}</div>
-   <span class="war-bonus">${traitText(c.board)}</span></div>`;
-}
-function warDock() {
-  const c = me();
-  return `<div class="war-dock">
- <div class="war-tools">
-   <strong>◆ ${c.money}<span> coins</span></strong>
-   <button onclick="reroll()" aria-label="Reroll for 2 coins">${icon("refresh-cw")}<span>Reroll</span> ◆ 2</button>
-   <button onclick="reserve()">Reserve · ${Object.keys(c.tiers).length - c.board.length}</button>
-   <button onclick="scoutWar()">${icon("target")} Scout</button>
-   <small>${streakText()}</small>
- </div>
- <div class="draft">${shopHTML()}</div>
- <div class="war-go">
- <button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>
- <button class="btn gold" id="roundStart" onclick="startWar()">${icon("swords")} Battle</button>
- </div></div>`;
-}
 function paintWar() {
   if (!inWar || match) return;
   const rank = war ? standings().indexOf(me()) + 1 : null;
@@ -534,17 +480,9 @@ function paintWar() {
    <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn("New war", "newWar()", true)}</div></div>`;
     return;
   }
-  const track = war.clubs
-    .slice(1)
-    .map((_, j) => `<i class="${j + 1 === war.round ? "active" : j < war.round ? "passed" : ""}"></i>`)
-    .join("");
-  $("war").innerHTML =
-    head +
-    `
- <div class="war-round"><div class="war-track">${track}</div>
- <b>Round ${war.round} / 7</b>
- ${war.lastReport ? `<button onclick="lastWarReport()">${war.note} ${icon("chart-no-axes-column")}</button>` : "<span>Tap a draft card to recruit</span>"}</div>
- <div class="war-stage">${rowHTML(me())}<span class="war-vs">VS</span>${rowHTML(opponent())}</div>${warDock()}`;
+  if (war.carousel) return paintCarousel();
+  $("war").innerHTML = arenaFrame(null) + warDeck();
+  drawPlanningBoard(performance.now(), true);
 }
 
 function reserve() {
@@ -622,7 +560,9 @@ function auto() {
   toast(!s.auto ? "Auto off" : inWar ? "Auto · Draft, orders and spells" : "Auto · Orders and spells");
 }
 function tickAuto(dt) {
-  if (match || !s.auto || document.hidden || !$("shade").hidden) return;
+  if (match || document.hidden || !$("shade").hidden) return;
+  if (inWar && war?.carousel) return tickCarousel(dt);
+  if (!s.auto) return;
   if (inWar && (!war || war.complete)) return;
   if (!inWar && ($("game").classList.contains("home") || !quickReady)) return;
   delay += dt;
@@ -661,7 +601,7 @@ function makeUnits(a, b) {
 }
 
 function startWar() {
-  if (match || !war || war.complete) return;
+  if (match || !war || war.complete || war.carousel) return;
   checkEnergy();
   delay = 0;
   if (me().board.some((i) => !canField(i))) {
@@ -718,6 +658,8 @@ function roundOver(win, quit, m, margin) {
   let c = me(),
     other = opponent(),
     old = capacity(c);
+  war.history ??= {};
+  war.history[war.round] = { win, quit, margin };
   war.results = [];
   war.lastReport = {
     fighters: m.fighters.map(({ id, side, damage, healing }) => ({ id, side, damage, healing })),

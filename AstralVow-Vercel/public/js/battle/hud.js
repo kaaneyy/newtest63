@@ -1,14 +1,3 @@
-function squadStrip(m, side) {
-  const name = side ? (m.war ? opponent().name : bots[s.bot]) : "Your Coven",
-    index = +side;
-  const group = m.fighters.filter((f) => f.side === side);
-  return `<div class="squadStrip ${side ? "rivalStrip" : ""}">
-    <div class="sideTitle"><b>${name}</b><small id="units${index}"></small></div>
-    <div class="teamStrip"><i id="life${index}"></i></div>
-    <div class="teamFaces">${group.map((u) => `<button title="${u.h.name} · ${u.role}" aria-label="Inspect ${u.h.name}" id="actor${u.k}" onclick="inspectArena(${u.k})">${face(u.id)}<i></i></button>`).join("")}</div>
-   </div>`;
-}
-
 function launchScene() {
   let m = match;
   if (!m || m.ctx) return;
@@ -33,29 +22,8 @@ function launchScene() {
     paused: false,
     emit: (e) => onArenaEvent(m, e),
   });
-  $("live").innerHTML = `
-  <div class="scoreboard">
-    ${squadStrip(m, false)}
-    <div class="matchClock"><small id="modeLabel">${m.war ? "Round " + war.round + "/7" : "Ranked"}</small>
-      <b id="secondsLeft"></b><span id="rosterCount"></span>
-    </div>${squadStrip(m, true)}
-  </div>
-  <div id="playfield">
-    <canvas id="battleArt"></canvas>
-    <div id="caption" class="actionRibbon" role="status"></div>
-    <div id="finalCall" hidden></div>
-    <button id="spell" class="castPrompt" hidden onpointerdown="cast()" onclick="cast()"></button>
-  </div>
-  <section id="combatDock">
-   <div class="matchTools">
-    <button aria-label="Pause" onclick="pauseBattle()">${icon("pause")}</button>
-    <button aria-label="Playback speed" id="pace" onclick="pace()">${s.speed}×</button>
-    <button aria-label="Battle report" onclick="openReport()">${icon("chart-no-axes-column")}</button>
-    <div id="commentary"></div>
-    <button id="auto" onclick="auto()">Auto <span class="switch"></span></button>
-   </div>
-   <div id="commands">${battleCards()}</div>
-  </section>`;
+  $("live").innerHTML = arenaFrame(m) + combatDeck();
+  $("playfield").addEventListener("click", inspectBoardAt);
   m.ctx = $("battleArt").getContext("2d");
   sizeScene();
   watchHUD();
@@ -96,15 +64,18 @@ function statusHUD(m) {
       hp += u.hp;
       counts[side] += Number(u.hp > 0);
       const b = $("actor" + u.k);
+      if (!b) continue;
       b.classList.toggle("fallen", u.hp <= 0);
       b.classList.toggle("emitting", !!u.action?.special && u.hp > 0);
       b.style.setProperty("--vital", (100 * u.hp) / u.max + "%");
+      b.querySelector("strong").textContent = u.hp > 0 ? Math.ceil(u.hp) : "KO";
     }
     $("life" + side).style.width = (100 * hp) / mx + "%";
     $("units" + side).textContent = Math.ceil(hp) + " HP";
   }
   let left = Math.max(0, Math.ceil(m.limit - m.t));
   $("secondsLeft").textContent = "0:" + String(left).padStart(2, "0");
+  $("battleTime").style.width = (100 * left) / m.limit + "%";
   if (m.lastCount !== counts.join("/")) {
     m.lastCount = counts.join("/");
     $("rosterCount").innerHTML = `<i>${counts[0]}</i> ${icon("swords")} <i>${counts[1]}</i>`;

@@ -7,18 +7,102 @@ const orders = [
   { name: "Focus", text: "Hunt weakest", icon: "target", color: "#d1abff", art: 4 },
 ];
 
+// The draft and live controls share a four-card hand and the same Auto switch.
+function deckAuto() {
+  return `<button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
+}
+
+const warCoin = '<i class="warCoin" aria-hidden="true"></i>';
+
+// Keep the eyes in frame even on the shallowest landscape cards.
+function deckFace(id) {
+  return face(id, [3, 5, 6, 8].includes(id) ? "highPortrait" : "");
+}
+
+function shopHTML() {
+  const c = me();
+  return c.shop
+    .map((offer, j) => {
+      const item = offer || war.hand?.[j];
+      if (!item) return '<button class="offer handCard" disabled>Recruited</button>';
+      const { id, cost } = item;
+      const hero = heroes[id],
+        trait = traits[id],
+        owned = c.tiers[id];
+      const tier = offer ? merged(c, item) : owned || item.tier;
+      const pair = !owned && c.board.some((i) => traits[i] === trait);
+      const state = !offer ? "taken" : owned === 5 ? "maxed" : cost > c.money ? "short" : "";
+      const status = !offer
+        ? "Recruited"
+        : owned === 5
+          ? "Max tier"
+          : owned
+            ? "Upgrade"
+            : pair
+              ? "Pair"
+              : "";
+      const title = `${hero.name} · ${tierNames[tier]} · ${trait} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
+      return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
+      aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Tier ${tier}${offer ? " · " + cost + " coins" : ""}"
+      onclick="buyWar(${j})" ${offer ? "" : "disabled"}>
+      ${deckFace(id)}
+      <span class="deckRank">${icon("star")} ${tier}</span>
+      <span class="deckCost">${offer ? warCoin + cost : icon("check")}</span>
+      <span class="deckLabel"><b>${hero.name}</b>
+        <small>${status ? `<em>${status}</em>` : trait}${offer && owned !== 5 ? `<span class="${pair ? "pairTrait" : ""}"> · ${status ? trait : arenaRole(id)}</span>` : ""}</small>
+      </span></button>`;
+    })
+    .join("");
+}
+
+function warDeck() {
+  const c = me(),
+    count = Object.keys(c.tiers).length - c.board.length;
+  return `<section class="commandDeck" aria-label="Draft">
+    <div class="deckSide deckLeft">
+      <strong class="warBalance">${warCoin}${c.money} <span>War coins</span></strong>
+      <button onclick="reroll()" aria-label="Reroll for 2 coins">${icon("refresh-cw")}<span>Reroll</span> ${warCoin}2</button>
+      <button onclick="reserve()" aria-label="Reserve · ${count}">${icon("users-round")}<span>Reserve</span> ${count}</button>
+    </div>
+    <div class="draft hand">${shopHTML()}</div>
+    <div class="deckSide deckRight">
+      <button onclick="scoutWar()" aria-label="Scout">${icon("target")}<span>Scout</span></button>
+      ${deckAuto()}
+      <button id="roundStart" onclick="startWar()">${icon("swords")} Battle</button>
+    </div>
+  </section>`;
+}
+
+function combatDeck() {
+  return `<section id="combatDock" class="commandDeck" aria-label="Battle controls">
+    <div class="matchTools">
+      <div class="deckSide deckLeft">
+        <button aria-label="Pause" onclick="pauseBattle()">${icon("pause")}<span>Pause</span></button>
+        <button aria-label="Playback speed" id="pace" onclick="pace()">${s.speed}×</button>
+        <button aria-label="Battle report" onclick="openReport()">${icon("chart-no-axes-column")}<span>Stats</span></button>
+      </div>
+      <div class="deckSide deckRight">
+        <div id="commentary"></div>
+        ${deckAuto()}
+      </div>
+    </div>
+    <div id="commands" class="hand">${battleCards()}</div>
+  </section>`;
+}
+
 function battleCards() {
   return orders
     .map(
-      (
-        o,
-        j,
-      ) => `<button class="tactic" id="card${j}" aria-label="${o.name} · ${o.text}" style="--tone:${o.color}" onpointerdown="if(event.button===0)order(${j})" onclick="if(!event.detail)order(${j})">
-    ${face(o.art)}<span class="tacticLabel"><b>${o.name}</b><small>${o.text}</small></span>
-    <i>${icon(o.icon)}</i><span class="refillShade"></span><strong></strong><span class="recharge"></span></button>`,
+      (o, j) => `<button class="tactic handCard" id="card${j}"
+    aria-label="${o.name} · ${o.text}" aria-keyshortcuts="${j + 1}" style="--tone:${o.color}"
+    onpointerdown="if(event.button===0)order(${j})" onclick="if(!event.detail)order(${j})">
+    ${deckFace(o.art)}<kbd>${j + 1}</kbd>
+    <span class="deckLabel"><b>${icon(o.icon)}${o.name}</b><small>${o.text}</small></span>
+    <span class="refillShade"></span><strong></strong><span class="recharge"></span></button>`,
     )
     .join("");
 }
+
 function order(j, automatic = false) {
   let m = match,
     card = orders[j];
