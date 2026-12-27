@@ -1,0 +1,413 @@
+/* Individual training */
+.leagueActions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+}
+#panel:has(#trainingRoom) {
+  width: min(790px, 100%);
+  padding: clamp(12px, 2.5vh, 24px);
+  background: linear-gradient(160deg, #243052, #10162b 75%);
+}
+#panel:has(#trainingRoom) > .stack {
+  gap: 10px;
+}
+#trainingRoom {
+  display: grid;
+  gap: 10px;
+  position: relative;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.trainingRoster {
+  display: flex;
+  overflow-x: auto;
+  gap: 6px;
+  position: relative;
+  scrollbar-width: thin;
+  padding-bottom: 3px;
+}
+.trainingRoster button {
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 68px;
+  padding: 6px 3px;
+  background: #0b14268f;
+  border: 1px solid #95c4ed30;
+  border-radius: 10px;
+}
+.trainingRoster b {
+  font: 12px heavy;
+}
+.trainingRoster small {
+  font-size: 11px;
+}
+.trainingRoster button[aria-pressed="true"] {
+  border-color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 22%, #0a1525);
+}
+.trainingRoster .likeness,
+.drillTarget .likeness {
+  border-radius: 50%;
+  width: clamp(34px, 5vh, 56px);
+  aspect-ratio: 1;
+}
+.practiceStage {
+  background:
+    linear-gradient(90deg, #0b17302b 10%, #0c102898 44%, #10162ced 74%),
+    url(../assets/scenes/battle.webp) center 58% / cover;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  min-height: clamp(152px, 24vh, 238px);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px #c3cede38;
+  overflow: hidden;
+}
+.practiceActor {
+  width: min(41%, 30vh);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--hue) 45%, transparent));
+}
+.drillStats {
+  width: 46%;
+  display: grid;
+  gap: 4px;
+  text-shadow: 0 1px 4px #060a22;
+  font-size: clamp(12px, 1.6vh, 16px);
+}
+#trainingRoom h3 {
+  font: clamp(24px, 4vh, 38px) / 1 royal;
+  margin: 0 0 3px;
+  color: #ffefc5;
+}
+.drillStats small,
+.drillStats strong {
+  font: 1em heavy;
+  color: white;
+}
+.drillStats svg,
+.practiceHead svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: middle;
+  color: var(--hue);
+}
+.xpRail,
+.drillTarget > i {
+  display: block;
+  border-radius: 10px;
+  background: #02091c;
+  overflow: hidden;
+  height: 8px;
+  width: 92%;
+  box-shadow: 0 0 0 1px #fff2;
+}
+.xpRail i,
+.drillTarget > i:after {
+  display: block;
+  content: "";
+  height: 100%;
+  background: linear-gradient(90deg, var(--hue), #fff);
+  width: var(--pct);
+}
+.practiceHead,
+.drillFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.practiceHead b {
+  font: clamp(14px, 2.3vh, 20px) heavy;
+  color: white;
+}
+.practiceHead small {
+  font-size: 12px;
+}
+.practiceHead svg {
+  margin-right: 6px;
+}
+#trainingRoom .practiceCue {
+  margin: 0;
+  color: #ceedff;
+  line-height: 1.2;
+  font-size: clamp(14px, 1.9vh, 18px);
+}
+.targets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+.targets .drillTarget {
+  padding: 10px 4px;
+  border: 1px solid #aabbdd66;
+  background: linear-gradient(#293254, #131e3c);
+  border-radius: 12px;
+  flex-direction: column;
+  min-width: 0;
+  gap: 6px;
+  opacity: 1;
+}
+.drillTarget > span {
+  display: flex;
+}
+.drillTarget b {
+  font: clamp(12px, 1.9vh, 17px) heavy;
+  color: #f6faff;
+}
+.drillTarget > i {
+  height: 4px;
+  width: 72%;
+}
+.targets .directHit,
+.targets button:enabled:hover {
+  box-shadow: inset 0 0 24px #5cf8d949;
+  border-color: #8cffe2;
+}
+.targets .missed {
+  border-color: #fd827b;
+  background: #411f36;
+}
+.practiceFeedback,
+.trainingHint {
+  text-align: center;
+  color: #b6c6e2;
+}
+.practiceFeedback {
+  color: #97ffda;
+  font: clamp(11px, 1.6vh, 15px) heavy;
+}
+.practiceShot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 8px var(--hue),
+    0 0 23px 7px var(--hue);
+  background: #fff;
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+.drillFoot {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #fff2;
+  background: #070d234d;
+}
+.drillFoot > div {
+  display: grid;
+  gap: 1px;
+}
+.drillFoot .btn {
+  padding: 8px;
+  font-size: 13px;
+}
+.drillFoot button:disabled {
+  opacity: 0.6;
+}
+.drillResult {
+  padding: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  background: #09162b;
+}
+.drillResult strong {
+  color: #ffdb80;
+  font: 1.25em heavy;
+}
+.drillResult p {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  #trainingRoom {
+    gap: 8px;
+  }
+  .trainingRoster button {
+    min-width: 62px;
+  }
+  .trainingRoster b {
+    font-size: 11px;
+  }
+  .drillFoot b {
+    font-size: 13px;
+  }
+  .drillFoot small,
+  .trainingHint {
+    font-size: 11px;
+  }
+  .practiceHead small {
+    font-size: 10px;
+  }
+  .drillStats small {
+    font-size: 11px;
+  }
+  .leagueActions button {
+    font-size: 13px;
+    padding: 9px 7px;
+  }
+}
+@media (max-height: 565px) and (orientation: landscape) {
+  #trainingRoom {
+    grid-template-columns: 39% 1fr;
+    gap: 5px 14px;
+  }
+  .trainingRoster,
+  .drillFoot,
+  .trainingHint {
+    grid-column: 1/-1;
+  }
+  .trainingRoster button {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .trainingRoster small {
+    display: none;
+  }
+  .practiceStage {
+    grid-row: 2/6;
+    grid-column: 1;
+  }
+  .practiceActor {
+    width: 42%;
+  }
+  .targets .drillTarget {
+    padding: 5px;
+    gap: 3px;
+  }
+  .drillResult {
+    grid-row: 3/6;
+    grid-column: 2;
+  }
+}
+#combatDock .deckRight:not(:has(#auto)) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.callUp {
+  max-width: 100%;
+  text-align: left;
+  min-height: 43px;
+  justify-content: start;
+}
+.callUp > span:nth-child(2) {
+  display: grid;
+  gap: 3px;
+}
+.callUp small {
+  color: #aae9df;
+  font: 13px body;
+}
+.callOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.callOptions button {
+  background: #192944;
+  border: 1px solid #5f8192;
+  border-radius: 10px;
+  padding: 10px;
+  flex-direction: column;
+}
+.callOptions .likeness {
+  width: 50px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.draftNotice {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: clamp(58px, 9%, 92px);
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 24px 7px 10px;
+  pointer-events: none;
+  border-radius: 14px;
+  border: 1px solid var(--noticeColor, #ffde83);
+  background: linear-gradient(105deg, #0b252bfa, #0d142eee);
+  box-shadow:
+    0 5px 26px #041224b3,
+    inset 0 0 20px #fff1;
+  white-space: nowrap;
+}
+.draftNotice .likeness,
+.draftFly .likeness {
+  width: clamp(33px, 5vh, 60px);
+  aspect-ratio: 1;
+  display: block;
+  border-radius: 50%;
+  border: 2px solid var(--noticeColor, #ffde83);
+}
+.draftNotice b {
+  font: clamp(16px, 1.55vw, 24px) heavy;
+  color: var(--noticeColor);
+}
+.draftNotice small {
+  display: block;
+  color: white;
+  font: clamp(11px, 1vw, 16px) body;
+}
+.draftHistory {
+  color: #ffdf89;
+  border-color: #efbb5266;
+}
+.draftFly {
+  position: fixed;
+  translate: -50% -50%;
+  z-index: 6;
+  pointer-events: none;
+  filter: drop-shadow(0 0 10px #ffdb73);
+}
+#war .hand .deckRank {
+  font-size: clamp(10px, 0.94vw, 16px);
+  padding: 0 0.3em;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .draftNotice {
+    top: 72px;
+    padding: 5px 12px 5px 6px;
+    gap: 6px;
+  }
+  .draftNotice b {
+    font-size: 14px;
+  }
+  .draftNotice small {
+    font-size: 11px;
+  }
+  #war .draft .deckRank {
+    top: 3px;
+    left: 2px;
+    font-size: 10px;
+  }
+  #war .draft .deckCost {
+    top: 3px;
+    right: 2px;
+    font-size: 10px;
+    padding: 0 3px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .draftNotice {
+    top: 37px;
+    padding: 4px 10px;
+    gap: 6px;
+  }
+  .draftNotice .likeness {
+    width: 28px;
+  }
+  .draftNotice b {
+    font-size: 13px;
+  }
+  .draftNotice small {
+    font-size: 10px;
+  }
+}

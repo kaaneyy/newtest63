@@ -170,30 +170,29 @@ function canField(i) {
 const frontline = (i) => [1, 3, 5, 8].includes(i);
 const medic = (i) => i === 2 || i === 7;
 function offers(c) {
-  let pool = shuffle(ids),
-    r = war.round,
-    peak = [0, 1, 2, 2, 3, 3, 4, 5][r];
+  let pool = shuffle(ids.filter((id) => c.tiers[id] !== 5)),
+    r = war.round;
   if (r === 1) {
     const allies = pool.filter((i) => i !== c.leader && (c !== me() || canField(i)));
     const partner = allies.find((i) => frontline(i) !== frontline(c.leader));
     const pair = allies.find((i) => traits[i] === traits[c.leader]);
     pool = [...new Set([partner, pair, ...allies, ...pool].filter((i) => i !== undefined))];
   }
-  if (r > 1 && Math.random() < 0.7) pool = [c.leader, ...pool.filter((i) => i !== c.leader)];
-  let list = pool.slice(0, 4).map((id, j) => {
-    let tier =
-      j === 0
-        ? peak
-        : Math.min(
-            5,
-            Math.max(1, peak - Math.floor(Math.random() * 3) + (Math.random() < 0.18 ? 1 : 0)),
-          );
+  if (r > 1) {
+    // Offer at least one upgrade for a deployed fighter whenever possible.
+    const carry = pool.find((id) => c.board.includes(id));
+    const recruit = pool.find((id) => !c.tiers[id]);
+    pool = [...new Set([carry, recruit, ...pool].filter((id) => id !== undefined))];
+  }
+  const cards = pool.slice(0, 4).map((id) => {
+    const tier = merged(c, { id });
     return { id, tier, cost: tier + 1 };
   });
-  return shuffle(list);
+  return shuffle(cards).concat(Array(4 - cards.length).fill(null));
 }
+// A copy always advances one event level, including legacy offers with higher tiers.
 function merged(c, o) {
-  return Math.min(5, Math.max(o.tier, (c.tiers[o.id] || 0) + 1));
+  return Math.min(5, (c.tiers[o.id] || 0) + 1);
 }
 function buyCard(c, j) {
   let o = c.shop[j];
@@ -213,6 +212,9 @@ function recruitCard(c, o) {
     c.board.push(o.id);
   return true;
 }
+function tournamentMood(c, id) {
+  return c === me() && s.friends && s.lv[id] ? mood(id) : { hp: 1, attack: 1 };
+}
 function bestBoard(c, extra = null, planned = {}) {
   let pool = ids.filter(
       (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
@@ -227,12 +229,10 @@ function bestBoard(c, extra = null, planned = {}) {
       a.map((i) => {
         let t = extra?.id === i ? merged(c, extra) : planned[i] || c.tiers[i],
           h = heroes[i];
-        const own = c === me() && s.league && s.lv[i];
-        const mult = own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1;
+        const spirit = tournamentMood(c, i);
         return (
-          ((h.hp / 7) * (own ? mood(i).hp : 1) + h.atk * 1.3 * mult) *
-          (1 + 0.18 * (t - 1) + (t >= 3 ? 0.07 : 0) + (t === 5 ? 0.09 : 0)) *
-          (own ? (1 + 0.035 * (s.lv[i] - 11)) * (1 + 0.03 * heirlooms(i)) : 1)
+          ((h.hp / 7) * spirit.hp + h.atk * 1.3 * spirit.attack) *
+          (1 + 0.18 * (t - 1) + (t >= 3 ? 0.07 : 0) + (t === 5 ? 0.09 : 0))
         );
       }),
     );
@@ -305,6 +305,7 @@ function optimize(c) {
   return choice;
 }
 function newRound() {
+  war.draftLog = [];
   war.ready = false;
   war.drops = [];
   for (let c of war.clubs) {
@@ -369,20 +370,20 @@ function reroll() {
   tone(260, 0.24, "triangle", 0.1, 810);
 }
 function unitStats(c, i) {
-  let t = c.tiers[i],
-    l = c === me() ? s.lv[i] : 10 + Math.ceil(war.round * 0.65),
-    raw = stats(i, l, c === me());
-
+  const t = c.tiers[i],
+    raw = heroes[i],
+    spirit = tournamentMood(c, i);
+  // Event stats use the fighter's base kit. Only temporary effects carry across.
   let boost =
     (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : [0.87, 1, 1.1][war.difficulty ?? 1]);
-  let hp = Math.round(raw.hp * boost * traitMultiplier(c.board, 2)),
-    atk = Math.round(raw.atk * boost * traitMultiplier(c.board, 1));
+  let hp = Math.round(raw.hp * spirit.hp * boost * traitMultiplier(c.board, 2)),
+    atk = Math.round(raw.atk * spirit.attack * boost * traitMultiplier(c.board, 1));
   return {
     hp,
     atk,
     tier: t,
     skill: traitMultiplier(c.board, 0),
-    level: l,
+    level: t,
     shield: t >= 3 ? Math.round(hp * 0.13) : 0,
   };
 }
@@ -444,7 +445,7 @@ function inspect(i, bot = false) {
     .map((x) => heroes[x].name + " · " + moods(i, x))
     .join(" / ");
   panel(
-    h.name + " · " + tierNames[u.tier],
+    h.name + " · Lv " + u.level + " / 5 · " + tierNames[u.tier],
     '<div class="row"><div class="portrait">' +
       sprite(i) +
       "</div><div><strong>" +
@@ -462,7 +463,7 @@ function inspect(i, bot = false) {
       " ATK · " +
       u.shield +
       " shield</p></div></div>" +
-      `<div class="leagueIntro"><b>POW · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + " · Mastery " + s.league.rank[i] + "/5</small>"}</div><p>` +
+      `<div class="leagueIntro"><b>POW · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + "</small>"}</div><p>` +
       (other ? "Team bonds · " + other : "") +
       "</p>" +
       action +
@@ -514,7 +515,7 @@ function rules() {
  <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
- <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Coins and tiers reset. Each tier adds 18% base stats. Tier 3 adds a barrier, tier 4 adds critical chance and tier 5 adds life drain.</p>
+ <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
  <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
  <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
       btn("Got it", "closePanel()", true),
@@ -550,7 +551,7 @@ function captainGrid() {
   return `<div class="war-roster"><h2>Choose your captain</h2>
  <p>Crown Tournament · ${difficultyNames[s.difficulty]} · Seven rounds</p>
  <div class="war-grid">${picks}</div>
- <p>${fmt(s.gold)} gold · Recruits stay in your coven</p></div>`;
+ <p>Start at Lv 1 · Duplicate cards level up to Lv 5 · ${fmt(s.gold)} gold</p></div>`;
 }
 function paintWar() {
   if (!inWar || match) return;
@@ -595,6 +596,9 @@ function reserve() {
                 avatar(i, me().tiers[i]) +
                 heroes[i].name +
                 "<small>" +
+                "Lv " +
+                me().tiers[i] +
+                " · " +
                 tierNames[me().tiers[i]] +
                 " · " +
                 traits[i] +
@@ -631,6 +635,7 @@ function newWar() {
   tournamentGate();
 }
 function auto() {
+  if (!inWar && !inLeague) return;
   s.auto = !s.auto;
   if (inWar && war) war.ready = false;
   quickReady = !match && !inWar && s.auto;
@@ -643,15 +648,25 @@ function auto() {
   if (match) return;
   toast(!s.auto ? "Auto off" : inWar ? "Auto · Draft, orders and spells" : "Auto · Orders and spells");
 }
+function draftRecord(id, from, cost) {
+  return {
+    id,
+    from: from || 0,
+    to: me().tiers[id],
+    reserve: !me().board.includes(id),
+    cost,
+    free: cost === 0,
+  };
+}
 function tickAuto(dt) {
   if (match || document.hidden || !$("shade").hidden) return;
   if (inWar && war?.carousel) return tickCarousel(dt);
-  if (!s.auto || draggingFormation) return;
+  if (!autoEnabled() || draggingFormation) return;
   if (inWar && (!war || war.complete)) return;
   if (!inWar && ($("game").classList.contains("home") || !quickReady)) return;
   delay += dt;
   if (inWar) {
-    const wait = war.ready ? 3 : 1.15;
+    const wait = war.ready ? 3 : war.draftLog?.length ? 2.05 : 1.15;
     const label = war.ready ? "Battle · " + Math.ceil(Math.max(0, wait - delay)) + "s" : "Drafting…";
     if ($("roundStart").textContent !== label) $("roundStart").textContent = label;
     if (delay < wait) return;
@@ -659,22 +674,22 @@ function tickAuto(dt) {
       war.ready = false;
       return startWar();
     }
-    const before = me().shop.slice();
-    let j = optimize(me());
+    const offers = me().shop.slice(),
+      prior = { ...me().tiers };
+    const j = optimize(me());
     war.ready = j === -1;
+    const event =
+      j === -1
+        ? null
+        : j === -2
+          ? { reroll: true }
+          : draftRecord(offers[j].id, prior[offers[j].id], offers[j].cost);
+    if (event) (war.draftLog ??= []).push(event);
     delay = 0;
     warSave();
     paintWar();
-    if (j !== -1) {
-      toast(
-        j === -2
-          ? "Auto · Rerolled the shop"
-          : "Auto · " + heroes[before[j].id].name + " · T" + me().tiers[before[j].id],
-      );
-      chime([550, 830]);
-      return;
-    }
-    toast("Auto · Formation ready");
+    if (event) highlightDraft(event, j);
+    else toast("Auto · Formation ready");
   } else if (delay <= 3) {
     const b = $("actions").querySelector(".battle");
     const label = "Battle · " + Math.ceil(Math.max(0, 3 - delay)) + "s";
@@ -704,9 +719,6 @@ function startWar() {
   if (match || !war || war.complete || war.carousel) return;
   checkEnergy();
   delay = 0;
-  if (s.auto) {
-    while (optimize(me()) !== -1) {}
-  }
   war.ready = false;
   if (me().board.some((i) => !canField(i))) {
     s.auto = false;
@@ -794,7 +806,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
     if (pool.length && (war.round % 2 === 0 || Math.random() < 0.32)) {
       drop = pick(pool);
       s.lv[drop] = 11;
-      c.tiers[drop] = Math.min(5, 1 + Math.floor(war.round / 2));
+      c.tiers[drop] = 1;
     }
   }
   delay = 0;

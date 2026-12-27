@@ -13,23 +13,33 @@ Start in **Star League**. Finish three matches to unlock Quick Duel and the Crow
 
 ### Star League
 
-Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Spend marks in League to raise a fighter’s ability mastery by up to five ranks. Each rank adds 6% to her base attack, which also powers healing and spells. Mastery applies across all modes.
+Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Spend marks in League to raise a fighter’s ability mastery by up to five ranks. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
 Visits and completed matches can trigger optional conversations. Each reply leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give a gift or field her to help her recover.
 
+After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. You can also defer the request.
+
+### Training Grounds
+
+Open Training from Town, League or the Coven. Choose an unlocked fighter and practice five casts. Read her cue and pick one of three targets. Sylvie heals the ally with the lowest HP, while Yuki freezes the rival with the most spell charge.
+
+Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP adds a permanent level up to Lv 40. You can also spend League marks on ability ranks here.
+
 ### Planning
 
-Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges by role before combat. Moving a fighter switches Auto off and saves the formation separately for each mode.
+Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 
-Planning tags show faction, role and either War tier (T) or Duel level (Lv). Tap a synergy on the right to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
+Planning tags show faction, role and the level used for that fight. Tap a synergy on the right to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
 ### Crown Tournament
 
-Draft a captain and challenge seven rival covens. A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. It completes purchases and sets the formation before starting a three-second countdown.
+Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Recruits stay unlocked after the tournament, and their tournament levels reset on the next run.
+
+A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. Watch the highlighted card and fighter to see what changed. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 
 Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Standings sit on the left on wider screens and open from the trophy on smaller screens. Last battle opens the previous report at the bottom right during planning.
 
-After rounds **3 and 6**, the Celestial Carousel offers a free card to each team. Tap a portrait, swipe, or use the arrow keys to rotate through the choices. Confirm one recruit or upgrade without spending war coins. The first carousel offers tier 3 or better, the second tier 4 or better. Auto suggests the strongest fit for your squad and claims the selection after four seconds. Changing the selection resets that timer. The pending draw and the claimed reward are saved locally.
+After rounds **3 and 6**, the Celestial Carousel offers a free card to each team. Tap a portrait, swipe, or use the arrow keys to rotate through the choices. Confirm one recruit or upgrade without spending war coins. The same Lv 1 recruitment and single-level upgrade rules apply. Auto suggests the strongest fit for your squad and claims the selection after four seconds. Changing the selection resets that timer. The pending draw and the claimed reward are saved locally.
 
 ### Combat
 
@@ -47,7 +57,7 @@ At 30 seconds, damage rises and healing falls. At 40 seconds, the greater sum of
 
 From `AstralVow-Vercel/`, run `python3 -m http.server 8000 --directory public` and visit <http://localhost:8000/>. Use HTTP so the browser can load the SVG icon sheet and audio.
 
-Run `node --test tests/*.test.cjs` with Node 18 or later for arena and carousel checks.
+Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression, training and draft checks.
 
 ## Project layout
 
@@ -60,6 +70,7 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for arena and carousel 
 | `public/js/battle/` | Card orders, combat rules and in-battle controls |
 | `public/js/render/` | Character animation, camera, effects and lighting |
 | `public/js/league.js` | League progression, mastery, difficulty and tournament entry |
+| `public/js/training.js` | Individual practice, targeting drills and permanent XP |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |
 | `public/js/main.js` | Input, startup and game loop |

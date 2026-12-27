@@ -61,10 +61,11 @@ function launchScene() {
 }
 function watchHUD() {
   const b = $("auto");
-  if (!match || !b) return;
-  b.setAttribute("aria-pressed", s.auto);
-  b.querySelector("span").classList.toggle("on", s.auto);
-  $("live").classList.toggle("watching", s.auto);
+  if (!match) return;
+  $("live").classList.toggle("watching", autoEnabled());
+  if (!b) return;
+  b.setAttribute("aria-pressed", autoEnabled());
+  b.querySelector("span").classList.toggle("on", autoEnabled());
 }
 function statusHUD(m) {
   const counts = [];
@@ -110,7 +111,7 @@ function statusHUD(m) {
     ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until
       ? fields[m.tactics[0].field].detail
-      : s.auto
+      : autoEnabled()
         ? "Auto · Reading the board"
         : "Choose a field · 5s";
   if (message !== m.lastLine) {

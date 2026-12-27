@@ -230,10 +230,10 @@ function arenaPlate(c, m, d) {
     c.fillStyle = "#db91ff";
     c.fillRect(1, 11, (width - 2) * clamp((u.damage + u.healing) / u.powGoal), 2);
   }
-  const label = u.tier ? "T" + u.tier : "Lv" + u.level;
+  const label = "Lv" + u.level;
   c.font = "10px heavy";
   c.textAlign = "center";
-  const w = u.tier ? 18 : 28;
+  const w = u.tier ? 23 : 28;
   c.fillStyle = "#071725";
   c.beginPath();
   c.roundRect((width - w) / 2, -12, w, 12, 3);

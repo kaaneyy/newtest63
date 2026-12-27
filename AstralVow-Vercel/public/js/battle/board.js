@@ -28,7 +28,7 @@ function roundMap() {
         history = war.history?.[r];
       const prize = war.picks?.[r];
       const reward = isCarouselRound(r)
-        ? `<div class="rewardLine">${icon("gift")} ${prize ? "Carousel · " + heroes[prize.id].name + " · Tier " + prize.tier : r < war.round ? "Carousel complete" : "Free pick · Tier " + carouselTier(r) + "+"}</div>`
+        ? `<div class="rewardLine">${icon("gift")} ${prize ? "Carousel · " + heroes[prize.id].name + " · Lv " + prize.tier : r < war.round ? "Carousel complete" : "Free pick · Recruit or level up"}</div>`
         : "";
       const status = history
         ? history.quit
@@ -57,8 +57,10 @@ function roundMap() {
 function boardBanner(m, side) {
   const w = m ? m.war : inWar,
     club = w ? (side ? opponent() : me()) : null;
+  if (!m && side && w && war.draftLog?.length)
+    return `<button class="positionHelp draftHistory" onclick="draftHistory()">${icon("sparkles")} Auto log · ${war.draftLog.length}</button>`;
   if (!m && side)
-    return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${s.auto ? "Auto formation" : "Drag to position"}</span></button>`;
+    return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Drag to position"}</span></button>`;
   const name = club ? club.name : side ? bots[s.bot] : "Your Coven";
   const id = club ? club.leader : (side ? s.enemy : s.team)[0];
   return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup">
@@ -127,7 +129,7 @@ function lineupRows(m, side) {
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
  <span><b>${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
- <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : (inWar ? "T" : "Lv ") + u.tier}</strong></button>`,
+ <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
     .join("");
 }
@@ -160,7 +162,7 @@ function scoutClub(j) {
   panel(
     club.name,
     `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
- <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Tier ${club.tiers[id]}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
+ <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${club.tiers[id]}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
       btn(match ? "Resume" : "Back", "closePanel()", true),
   );
 }
@@ -169,7 +171,7 @@ function positionGuide() {
     "Formation",
     `<p>Drag a fighter onto any position, or use the arrow keys while she is selected. Dropping her on a teammate swaps them. Tap a fighter to inspect her.</p>
  <p>Front is on the right, closest to the enemy. Place mages, artillery and healers in back. Vesper and Rhea can leap behind the back line, so keep a protector nearby.</p>
- <p>Auto places fighters by role. Moving a fighter turns Auto off and saves your layout.</p>` +
+ <p>${inWar || inLeague ? "Auto places fighters by role. Moving a fighter turns Auto off and saves your layout." : "Choose your formation, cast fields and use the wand manually in Quick Duel."}</p>` +
       btn("Got it", "closePanel()", true),
   );
 }
@@ -214,7 +216,7 @@ function manualSlots() {
 }
 function planningField() {
   const roster = planTeam(),
-    placements = s.auto ? arenaFormation(roster) : manualSlots();
+    placements = autoEnabled() ? arenaFormation(roster) : manualSlots();
   const bench = inWar ? ids.filter((i) => me().tiers[i] && !roster.includes(i)) : [];
   const positions = Array.from({ length: 9 }, (_, slot) => {
     const id = roster.find((i) => placements[i] === slot);
@@ -222,7 +224,7 @@ function planningField() {
     const loc = ["Back", "Middle", "Front"][slot % 3] + ", row " + (1 + Math.floor(slot / 3));
     if (id === undefined)
       return `<button class="dropCell" ${pos} aria-label="${loc}" tabindex="-1"></button>`;
-    const grade = inWar ? "T" + me().tiers[id] : "Lv " + s.lv[id];
+    const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>
    <span class="pieceTag"><span><b>${heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
@@ -230,7 +232,7 @@ function planningField() {
   return `<div class="planningField ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
  <div class="formationGrid">${["Back", "Middle", "Front"].map((label, col) => `<div class="laneTitle" style="--col:${col}">${label}${col === 2 ? icon("chevron-right") : ""}</div>`).join("")}
  ${positions}</div>
- ${bench.length ? `<div class="benchStrip"><small>Reserve</small>${bench.map((id) => `<button onclick="inspect(${id})" title="${heroes[id].name}">${face(id)}</button>`).join("")}</div>` : ""}
+ ${bench.length ? `<div class="benchStrip"><small>Reserve</small>${bench.map((id) => `<button data-reserve="${id}" onclick="inspect(${id})" title="${heroes[id].name}">${face(id)}</button>`).join("")}</div>` : ""}
  </div>`;
 }
 function redrawPlan() {
@@ -242,14 +244,15 @@ function redrawPlan() {
 function movePiece(from, to) {
   const roster = planTeam();
   const owner = inWar ? war : s;
-  const slots = s.auto ? arenaFormation(roster) : manualSlots();
+  const slots = autoEnabled() ? arenaFormation(roster) : manualSlots();
   const id = roster.find((i) => slots[i] === from),
     other = roster.find((i) => slots[i] === to);
   if (id === undefined || from === to || to < 0 || to > 8) return;
   if (other !== undefined) slots[other] = from;
   slots[id] = to;
   owner.formation = slots;
-  s.auto = quickReady = false;
+  if (inWar || inLeague) s.auto = false;
+  quickReady = false;
   delay = 0;
   redrawPlan();
   chime([440, 659]);
@@ -350,4 +353,103 @@ function drawPlanningBoard(now, resize = false) {
   canvas.stamp = now;
   c.clearRect(0, 0, width, height);
   drawGardenLights(c, width, height, s.motion ? now / 1000 : 0);
+}
+
+function draftSummary(event) {
+  if (event.reroll) return { title: "Shop refreshed", detail: "Four new offers · 2 coins" };
+  const { id, from, to } = event;
+  const name = heroes[id].name;
+  return {
+    title: name + (from ? " · Lv " + from + " → " + to : " · Lv 1"),
+    detail: [
+      event.free ? "Free pick" : event.cost + " coins",
+      from ? passives[to] : "Recruited",
+      event.reserve ? "Reserve" : "Deployed",
+    ].join(" · "),
+  };
+}
+function draftHistory() {
+  const events = war.draftLog || [];
+  panel(
+    "Round " + war.round + " · Auto draft",
+    events
+      .slice()
+      .reverse()
+      .map((event) => {
+        const action = draftSummary(event);
+        return `<div class="mastery">${event.reroll ? icon("refresh-cw") : face(event.id)}<div><b>${action.title}</b><small>${action.detail}</small></div></div>`;
+      })
+      .join("") +
+      btn("Formation guide", "positionGuide()") +
+      btn("Resume", "closePanel()", true),
+  );
+}
+function highlightDraft(event, index) {
+  const field = document.querySelector("#war .planningField");
+  if (!field) return;
+  $("toast").hidden = true;
+  const { title, detail } = draftSummary(event);
+  const banner = document.createElement("div");
+  banner.className = "draftNotice";
+  banner.setAttribute("role", "status");
+  banner.innerHTML = `${event.reroll ? icon("refresh-cw") : face(event.id)}<span><b>${title}</b><small>${detail}</small></span>`;
+  field.append(banner);
+  const card = $("war").querySelectorAll(".draft .offer")[index];
+  const piece = field.querySelector('[data-id="' + event.id + '"]');
+  const reserve = field.querySelector('[data-reserve="' + event.id + '"]');
+  const color = event.from ? "#ffda75" : "#74ffdd";
+  banner.style.setProperty("--noticeColor", color);
+  if (event.reroll) {
+    chime([330, 490]);
+    return;
+  }
+  sample(event.from ? "steel" : "draw", 0.6, 1.38);
+  chime(event.from ? [523, 659, 784, 1047] : [440, 660]);
+  if (!s.motion) return;
+  banner.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.05 }, { scale: 1 }], 280);
+  card?.animate(
+    [
+      { filter: "brightness(2.8)", scale: 1.05 },
+      { filter: "brightness(1)", scale: 1 },
+    ],
+    600,
+  );
+  if (!piece) {
+    reserve?.animate([{ scale: 1.6, filter: "brightness(2)" }, { scale: 1 }], 650);
+    return;
+  }
+  const target = piece.querySelector(".miniature");
+  target.animate(
+    [
+      { filter: "brightness(1)" },
+      { filter: "brightness(1.75) drop-shadow(0 0 12px " + color + ")", scale: 1.16 },
+      { scale: 1 },
+    ],
+    { delay: 280, duration: 800 },
+  );
+  const r = target.getBoundingClientRect();
+  if (card) {
+    const from = card.getBoundingClientRect(),
+      fly = document.createElement("div");
+    fly.className = "draftFly";
+    fly.innerHTML = face(event.id);
+    $("war").append(fly);
+    const dx = r.left + r.width / 2 - from.left - from.width / 2,
+      dy = r.top + r.height / 2 - from.top - from.height / 2;
+    fly.style.left = from.left + from.width / 2 + "px";
+    fly.style.top = from.top + from.height / 2 + "px";
+    fly.animate(
+      [
+        { transform: "scale(.6)" },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(1.35)", offset: 0.84 },
+        { transform: "translate(" + dx + "px," + dy + "px) scale(1.7)", opacity: 0 },
+      ],
+      500,
+    ).onfinish = () => fly.remove();
+  }
+  const label = piece.querySelector("em");
+  label.animate([{ color, scale: 1.7 }, { color, scale: 1.3 }, { scale: 1 }], {
+    delay: 400,
+    duration: 900,
+  });
 }

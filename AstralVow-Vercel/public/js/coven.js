@@ -33,6 +33,7 @@ function team(slot = -1) {
         })
         .join("") +
       '</div><div class="row">' +
+      btn("Training", "training()") +
       btn("Summon", "summon()") +
       btn("Formation advice", "duelPlan()", true) +
       "</div>",
@@ -44,6 +45,7 @@ function replace(i) {
   let j = s.team.indexOf(i);
   if (j >= 0) s.team[j] = s.team[swap];
   s.team[swap] = i;
+  if (!s.team.includes(s.promised)) delete s.promised;
   render();
   team();
   chime([660, 990]);
@@ -102,7 +104,8 @@ function profile(i, enemy = -1) {
         ? btn("Formation advice", "duelPlan()")
         : !l
           ? btn("Summon", "summon()", true)
-          : btn("Coven", "team()") +
+          : btn("Train", "training(" + i + ")") +
+            btn("Coven", "team()") +
             (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
             (l < 40
               ? btn(
@@ -125,6 +128,7 @@ function deploy(i) {
   );
 }
 function upgrade(i) {
+  if (!s.lv[i] || s.lv[i] >= 40) return;
   if (s.shards) s.shards--;
   else if (s.gold >= s.lv[i] * 95) s.gold -= s.lv[i] * 95;
   else return toast("Earn more gold in battle");
@@ -168,7 +172,7 @@ function advice(afterFight = false) {
   );
 }
 function duelPlan() {
-  const places = s.auto ? arenaFormation(s.team) : manualSlots();
+  const places = autoEnabled() ? arenaFormation(s.team) : manualSlots();
   const exposed = s.team.filter((id) => !frontline(id) && places[id] % 3 !== 0);
   const tip = exposed.length
     ? "Drag " +

@@ -200,6 +200,7 @@ function recordParticipation(party) {
     a.run = active ? (a.run || 0) + 1 : 0;
     bond(i, active ? 2 : -2);
   });
+  considerRequest(party);
 }
 function offerMemory(i) {
   const a = s.friends[i];
@@ -218,6 +219,7 @@ function prepareEncounter() {
     offerMemory(pick(choices));
 }
 function encounterLink() {
+  if (s.request != null) return requestLink();
   const i = s.friends.findIndex((a) => a.memory != null);
   if (i < 0) return "";
   return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} has a moment to talk ${icon("chevron-right")}</button>`;
@@ -341,42 +343,77 @@ function give(i, j) {
   toast("Gift given · +" + v + " bond");
   chime([440, 659, 880]);
 }
-function training() {
-  panel(
-    "Training Grounds",
-    "<p>Train each recruited ally once every 24 hours for a free level. Training costs no energy.</p>" +
-      ids
-        .filter((i) => s.lv[i])
-        .map((i) => {
-          let left = Math.ceil((s.friends[i].trained + day - now()) / 3600000);
-          return (
-            '<div class="item row"><span class="portrait" style="width:60px">' +
-            sprite(i) +
-            '</span><div style="flex:1">' +
-            heroes[i].name +
-            " · Lv." +
-            s.lv[i] +
-            "<br><small>" +
-            heroes[i].skill +
-            "</small></div>" +
-            (s.lv[i] >= 40
-              ? "Max level"
-              : left > 0
-                ? "<small>Ready in " + left + "h</small>"
-                : btn("Train +1", "train(" + i + ")", true)) +
-            "</div>"
-          );
-        })
+
+// A request is separate from a castle memory. Visiting or sending a gift can
+// improve mood without counting as a match played.
+const requests = [
+  "I’ve mapped a new path through their defenses. Take me into the next fight?",
+  "My sword’s sharp. I’d rather test it in the ring than polish it again. Put me in?",
+  "I miss tending to the team out there. Can I come along next time?",
+  "I’ve spent long enough in the wings. May I have the next entrance?",
+  "I’ve been practicing a freeze that lasts a heartbeat longer. Let me try it out there?",
+  "The gate can spare me for a while. Shall I carry the shield next match?",
+  "I can see the whole arena from this balcony. I’d like to see it from the field again.",
+  "I’ve written a new chorus for the team. Can I sing it from the front row next fight?",
+  "I’ve been grounded long enough. Give me the next dive, will you?",
+];
+function considerRequest(party) {
+  const round = (s.played = (s.played || 0) + 1);
+  for (const i of ids) {
+    if (!s.lv[i]) continue;
+    const a = s.friends[i];
+    a.absent = party.includes(i) ? 0 : (a.absent ?? Math.max(0, a.benched - 1)) + 1;
+  }
+  if (party.includes(s.request)) delete s.request;
+  if (party.includes(s.promised)) delete s.promised;
+  if (s.request != null || s.promised != null || round < (s.requestAfter || 0)) return;
+  const waiting = ids
+    .filter((i) => s.lv[i] && s.friends[i].absent >= 3 && round >= (s.friends[i].askAfter || 0))
+    .sort((i, j) => s.friends[j].absent - s.friends[i].absent);
+  if (waiting.length && (s.friends[waiting[0]].absent >= 6 || Math.random() < 0.38)) {
+    s.request = waiting[0];
+    s.requestAfter = round + 3;
+  }
+}
+function requestLink() {
+  const id = s.request;
+  if (id == null) return "";
+  return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${heroes[id].name} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
+}
+function readRequest() {
+  const id = s.request;
+  if (id == null || match || inWar) return;
+  const swapOptions = s.team.includes(id)
+    ? btn("Keep her in the lineup", "replyRequest(" + id + ",true)", true)
+    : '<small>Choose who rests for the next League match</small><div class="callOptions">' +
+      s.team
+        .map(
+          (other, k) =>
+            `<button onclick="replyRequest(${id},true,${k})">${face(other)}${heroes[other].name}</button>`,
+        )
         .join("") +
-      btn("Enhance in Coven", "team()"),
+      "</div>";
+  panel(
+    "A word before battle",
+    identity(id, true) +
+      `<p class="voice">“${requests[id]}”</p>` +
+      (s.energy[id] ? swapOptions : btn("Restore energy in the store", "market()")) +
+      btn("Maybe later", "replyRequest(" + id + ",false)"),
   );
 }
-function train(i) {
-  if (s.lv[i] >= 40 || now() - s.friends[i].trained < day) return;
-  s.lv[i]++;
-  s.friends[i].trained = now();
+function replyRequest(id, accept, slot) {
+  if (id !== s.request || match || inWar) return;
+  if (accept) {
+    if (!s.energy[id] || !s.lv[id]) return;
+    if (!s.team.includes(id)) {
+      if (!Number.isInteger(slot) || slot < 0 || slot >= s.team.length) return;
+      s.team[slot] = id;
+    }
+    s.promised = id;
+  }
+  s.friends[id].askAfter = s.played + 6;
+  delete s.request;
+  closePanel();
   render();
-  training();
-  chime([392, 523, 784]);
-  toast(heroes[i].name + " reached level " + s.lv[i]);
+  toast(accept ? heroes[id].name + " will join your lineup" : heroes[id].name + " will wait");
 }

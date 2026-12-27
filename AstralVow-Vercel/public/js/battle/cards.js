@@ -1,7 +1,8 @@
 const orders = fields;
 // The draft and live controls share a four-card hand and the same Auto switch.
-function deckAuto() {
-  return `<button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
+function deckAuto(style = "") {
+  if (!inWar && !inLeague) return "";
+  return `<button class="${style}" id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
 }
 
 const warCoin = '<i class="warCoin" aria-hidden="true"></i>';
@@ -16,7 +17,7 @@ function shopHTML() {
   return c.shop
     .map((offer, j) => {
       const item = offer || war.hand?.[j];
-      if (!item) return '<button class="offer handCard" disabled>Recruited</button>';
+      if (!item) return '<button class="offer handCard" disabled>Sold out</button>';
       const { id, cost } = item;
       const hero = heroes[id],
         trait = traits[id],
@@ -26,9 +27,11 @@ function shopHTML() {
       const pair = !owned && matching > 0;
       const state = !offer ? "taken" : owned === 5 ? "maxed" : cost > c.money ? "short" : "";
       const status = !offer
-        ? "Recruited"
+        ? owned > 1
+          ? "Upgraded"
+          : "Recruited"
         : owned === 5
-          ? "Max tier"
+          ? "Max level"
           : owned
             ? "Upgrade"
             : pair
@@ -38,10 +41,10 @@ function shopHTML() {
               : "";
       const title = `${hero.name} · ${tierNames[tier]} · ${trait} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
       return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
-      aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Tier ${tier}${offer ? " · " + cost + " coins" : ""}"
+      aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Level ${tier}${offer ? " · " + cost + " coins" : ""}"
       onclick="buyWar(${j})" ${offer ? "" : "disabled"}>
       ${deckFace(id)}
-      <span class="deckRank">T${tier}</span>
+      <span class="deckRank">Lv ${offer && owned && owned < 5 ? owned + " → " : ""}${tier}</span>
       <span class="deckCost">${offer ? warCoin + cost : icon("check")}</span>
       <span class="deckLabel"><b>${hero.name}</b>
         <small>${status ? `<em>${status}</em>` : trait}${offer && owned !== 5 ? `<span class="${pair ? "pairTrait" : ""}"> · ${status ? trait : arenaRole(id)}</span>` : ""}</small>

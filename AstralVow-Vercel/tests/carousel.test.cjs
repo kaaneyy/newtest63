@@ -32,6 +32,9 @@ function fixture(round = 4) {
     inWar: true,
     match: null,
     chime() {},
+    highlightDraft(event) {
+      game.lastEvent = event;
+    },
     save() {},
     shade,
   });
@@ -50,7 +53,7 @@ test("the two free draws open at round setup and cannot be skipped by starting b
     }
     const { choices } = game.war.carousel;
     assert.equal(new Set(choices.map((o) => o.id)).size, 5);
-    assert.ok(choices.every((o) => o.tier === (round === 4 ? 3 : 4)));
+    assert.ok(choices.every((o) => o.tier === (game.war.clubs[0].tiers[o.id] || 0) + 1));
     game.startWar();
     assert.equal(game.match, null);
     game.claimCarousel();
@@ -70,7 +73,11 @@ test("reload preserves pending and claimed picks, including one free reward per 
   game.claimCarousel();
   assert.equal(game.s.lv[id], 11);
   assert.deepEqual(game.war.drops, [id]);
-  assert.ok(game.war.clubs.every((c) => c.money === 7 && Object.values(c.tiers).includes(3)));
+  assert.ok(
+    game.war.clubs.every(
+      (c) => c.money === 7 && Object.values(c.tiers).reduce((sum, level) => sum + level, 0) === 2,
+    ),
+  );
   const saved = JSON.stringify(game.s.war);
   game.war = JSON.parse(saved);
   game.prepareCarousel();
@@ -111,5 +118,8 @@ test("Auto counts only visible, unpaused seconds and never spends draft coins", 
   game.tickAuto(0.2);
   assert.equal(game.war.carousel, undefined);
   assert.equal(game.delay, 0);
+  assert.equal(game.lastEvent.free, true);
+  assert.equal(game.lastEvent.to, game.lastEvent.from + 1);
+  assert.equal(game.war.draftLog[0], game.lastEvent);
   assert.equal(game.war.clubs[0].money, 7);
 });

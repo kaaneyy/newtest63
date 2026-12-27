@@ -55,8 +55,8 @@ function start() {
     war: false,
     league: inLeague,
     difficulty: s.difficulty,
-    auto: s.auto,
-    formation: s.auto ? null : s.formation || {},
+    auto: autoEnabled(),
+    formation: autoEnabled() ? null : s.formation || {},
   };
   $("game").classList.add("fighting");
   render();
@@ -74,12 +74,12 @@ function fight(dt) {
     if (m.endDelay <= 0) finish(m.result === "win");
     return;
   }
-  m.auto = s.auto;
+  m.auto = autoEnabled();
   m.acc += dt * s.speed;
   while (m.acc >= arenaTick && !m.result) {
     m.acc -= arenaTick;
     arenaStep(m, arenaTick);
-    if (!m.result && s.auto) autoOrders(m);
+    if (!m.result && autoEnabled()) autoOrders(m);
   }
   if (!m.result) updateWand(m, dt);
   if (m.t >= m.nextHUD || m.result) {
@@ -118,7 +118,7 @@ function updateWand(m, dt) {
   $("spell").style.setProperty("--remaining", (100 * m.prompt) / 3.2 + "%");
   $("spell").querySelector("span").textContent = m.prompt.toFixed(1) + "s";
   if (!m.prompt) $("spell").hidden = true;
-  else if (s.auto && m.prompt < 2.65) cast();
+  else if (autoEnabled() && m.prompt < 2.65) cast();
 }
 function cast() {
   const m = match;
@@ -150,7 +150,11 @@ function pauseBattle() {
     "Battle paused",
     '<p><b style="color:#48ecff">● Your coven</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Violet meters fill from damage and healing. POW fires automatically once. Fields cover a region for five seconds and affect only your fighters inside it. ' +
       fields.map((o) => o.name + " · " + o.detail).join(" ") +
-      ' Tap a card or press 1–4. Auto plays tactics and casts your spell.</p><p>Two wins unlock one wand prompt. Three empower it. Tap it or press Space. Starfall hits all rivals, Soul Drain also heals your team and Time Rift freezes enemies.</p><p>After 30s, damage rises and healing drops. At 40s the team with the highest sum of remaining health percentages wins. Ties favor the defending team.</p><div class="row">' +
+      " Tap a card or press 1–4. " +
+      (match.war || match.league
+        ? "Auto plays tactics and casts your spell."
+        : "Quick Duel uses manual field and wand controls.") +
+      '</p><p>Two wins unlock one wand prompt. Three empower it. Tap it or press Space. Starfall hits all rivals, Soul Drain also heals your team and Time Rift freezes enemies.</p><p>After 30s, damage rises and healing drops. At 40s the team with the highest sum of remaining health percentages wins. Ties favor the defending team.</p><div class="row">' +
       btn("Sound " + (s.sound ? "on" : "off"), "sound();pauseBattle()") +
       btn(maybeForfeit(), "finish(false,true)") +
       btn("Resume", "closePanel()", true) +

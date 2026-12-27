@@ -1,9 +1,13 @@
+// Keep the saved League and tournament preference when entering a manual duel.
+function autoEnabled() {
+  return (inWar || inLeague) && s.auto;
+}
 function go(town) {
   if (match) return;
   closePanel();
   if (town) inLeague = false;
   if (!town && !inLeague && !s.league.qualified) return leagueHub();
-  quickReady = !town && s.auto;
+  quickReady = !town && autoEnabled();
   delay = 0;
   if (quickReady) planTrio();
   if (!town) $("game").classList.remove("map");
@@ -53,7 +57,7 @@ function townMap() {
 function guide() {
   panel(
     "Master Sorcerer",
-    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Recruit a new fighter every two completed League matches and use marks to train her abilities. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation and shop. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
+    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Recruit a new fighter every two completed League matches and use marks to train her abilities. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
       btn("Back", "closePanel()", true),
   );
 }
@@ -140,9 +144,7 @@ function controls() {
     '<button class="battle gold" onclick="start()">' +
     icon("swords") +
     " Battle</button>" +
-    '<button class="btn" id="auto" onclick="auto()">Auto <span class="switch ' +
-    (s.auto ? "on" : "") +
-    '"></span></button>';
+    deckAuto("btn");
 }
 function panel(title, body, key = "") {
   $("toast").hidden = true;

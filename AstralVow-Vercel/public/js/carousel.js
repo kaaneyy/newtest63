@@ -2,15 +2,14 @@ function isCarouselRound(round) {
   return round === 4 || round === 7;
 }
 
-const carouselTier = (round) => (round === 4 ? 3 : 4);
-
-// Every club gets a separate draw with the same tier floor and one free pick.
+// Every club gets a separate draw with one free recruit or one level.
 function carouselOffers(c) {
   const pool = shuffle(ids.filter((id) => c.tiers[id] !== 5));
   // Prefer usable fighters, but a resting recruit can still be unlocked permanently.
   if (c === me()) pool.sort((a, b) => Number(canField(b)) - Number(canField(a)));
-  const tier = carouselTier(war.round);
-  return pool.slice(0, 5).map((id) => ({ id, tier }));
+  const first = pool.find((id) => c.board.includes(id) && (c !== me() || canField(id)));
+  if (first !== undefined) pool.unshift(...pool.splice(pool.indexOf(first), 1));
+  return pool.slice(0, 5).map((id) => ({ id, tier: merged(c, { id }) }));
 }
 
 function carouselBest(c, choices) {
@@ -50,13 +49,17 @@ function claimCarousel() {
     id = card.id;
   const fresh = !s.lv[id],
     upgrade = !!me().tiers[id];
+  const prior = me().tiers[id];
   recruitCard(me(), card);
+  const event = s.auto ? draftRecord(id, prior, 0) : null;
+  if (event) (war.draftLog ??= []).push(event);
   war.picks ??= {};
   war.picks[war.round] = { id, tier: me().tiers[id] };
   delete war.carousel;
   delay = 0;
   warSave();
   paintWar();
+  if (event) return highlightDraft(event);
   chime([523, 784, 988, 1319]);
   const status = fresh
     ? "Unlocked forever"
@@ -88,7 +91,7 @@ function showCarouselChoice() {
   const note = !canField(id)
     ? "Resting · Reserve only"
     : old
-      ? "Tier " + old + " → " + tier
+      ? "Lv " + old + " → " + tier
       : !s.lv[id]
         ? "Permanent unlock"
         : me().board.length < capacity(me())
@@ -125,8 +128,8 @@ function paintCarousel() {
     .map((o, i) => {
       const t = merged(me(), o);
       return `<button class="orbit-card" style="--pos-index:${i};--tier:${tints[t]}"
-      aria-label="${heroes[o.id].name}, ${traits[o.id]}, tier ${t}">
-      ${face(o.id)}<b>${heroes[o.id].name}</b><small>${me().tiers[o.id] ? "↑ " : ""}Tier ${t}</small>
+      aria-label="${heroes[o.id].name}, ${traits[o.id]}, level ${t}">
+      ${face(o.id)}<b>${heroes[o.id].name}</b><small>${me().tiers[o.id] ? "↑ " : ""}Lv ${t}</small>
     </button>`;
     })
     .join("");
@@ -138,7 +141,7 @@ function paintCarousel() {
       <button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span><span id="orbit-time"></span></button>
     </div>
     <div class="orbit-intro"><h2 id="orbit-title">Celestial Carousel</h2>
-      <p>Choose one free card before battle.</p></div>
+      <p>Recruit at Lv 1 or gain one level for free.</p></div>
     <div id="orbit-stage" role="group" aria-label="Choose a card" data-turn="${selected}" style="--turn:${selected};--count:${n}">
       <div class="orbit-dial" aria-hidden="true"><i></i></div>
       <div class="orbit-jewel" aria-hidden="true">✦</div>

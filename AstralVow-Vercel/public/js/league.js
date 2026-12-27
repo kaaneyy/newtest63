@@ -44,8 +44,8 @@ function leagueHub() {
     `<div class="leagueIntro"><small>Season I · ${l.games} matches · ${l.wins} wins</small>
  ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
  <p>${l.qualified ? "3v3 battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
- ${difficultyPicker()}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}
- <div class="row between"><h3>Ability mastery</h3><b>${l.marks} marks</b></div><small>Each rank permanently adds 6% to base attack, healing and spell strength in every mode.</small>
+ ${difficultyPicker()}<div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
+ <div class="row between"><h3>Ability mastery</h3><b>${l.marks} marks</b></div><small>Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
@@ -68,7 +68,8 @@ function trainAbility(id) {
   save();
   chime([523, 659, 880]);
   render();
-  leagueHub();
+  if (modal === "training") showPractice();
+  else leagueHub();
 }
 function enterLeague() {
   if (match || inWar) return;
@@ -139,7 +140,7 @@ function tournamentGate() {
     `<div class="leagueIntro crownIntro">${icon("trophy")}<small>Seven rounds · Eight covens · ${difficultyNames[s.difficulty]}</small><h3>The Moonveil Crown</h3>
  <p>Each victory banks 800 gold in the vault. Lose three times and the vault shatters. A loss also costs 24 rating and reduces your next draft budget.</p>
  <p>Finish first for ${fmt(crownPrize(0, s.difficulty))} bonus gold, 600 crystals and 3 runes. Podium finishes earn crystals and runes. Keep playing all seven rounds even if the vault breaks.</p></div>
- <small>Difficulty locks when you choose a captain. No entry fee.</small>${btn("Choose captain", "warHome()", true)}`,
+ <small>Every recruit starts at Lv 1. Duplicates add one level up to Lv 5. Your permanent levels and mastery stay in League and Quick Duel.</small>${btn("Choose captain", "warHome()", true)}`,
   );
 }
 function crownPrize(rank, difficulty) {
@@ -155,6 +156,8 @@ function crownStatus() {
 function planTrio() {
   const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
   if (pool.length < 3) return;
+  // Respect both the promised fighter and the teammate chosen to rest.
+  if (s.team.includes(s.promised) && s.team.every((id) => pool.includes(id))) return;
   let best = -Infinity,
     choice = s.team;
   const values = pool.map((id) => stats(id).power);
@@ -162,6 +165,7 @@ function planTrio() {
     for (let j = i + 1; j < pool.length - 1; j++)
       for (let k = j + 1; k < pool.length; k++) {
         const team = [pool[i], pool[j], pool[k]];
+        if (pool.includes(s.promised) && !team.includes(s.promised)) continue;
         let score = values[i] + values[j] + values[k];
         if (team.some(medic)) score += 1300;
         if (team.some((id) => id === 5 || id === 1)) score += 1050;
