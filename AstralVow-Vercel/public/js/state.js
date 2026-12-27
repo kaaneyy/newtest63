@@ -29,7 +29,8 @@ try {
 const day = 86400000,
   now = () => Date.now();
 s.streak ??= 0;
-s.gifts ??= [0, 0, 0];
+s.gifts = gifts.map((_, j) => s.gifts?.[j] || 0);
+s.shards ??= 0;
 s.friends ??= ids.map(() => ({
   value: 30,
   decay: now(),
@@ -113,3 +114,34 @@ function checkEnergy() {
     );
 }
 setInterval(checkEnergy, 1000);
+
+// A personal rune stays with its fighter. Spend it before touching the shared supply.
+function runeCount(id) {
+  return s.shards + (s.friends[id].runes || 0);
+}
+function spendRunes(id, cost) {
+  if (runeCount(id) < cost) return false;
+  const f = s.friends[id],
+    personal = Math.min(cost, f.runes || 0);
+  f.runes = (f.runes || 0) - personal;
+  s.shards -= cost - personal;
+  return true;
+}
+function advanceLevel(id) {
+  if (s.lv[id] >= 40) return;
+  s.lv[id]++;
+  if (s.lv[id] === 40) s.friends[id].xp = 0;
+}
+function exchangeButton() {
+  return `<button class="btn" onclick="exchangeRune()" ${s.league.marks < 3 ? "disabled" : ""}>Trade 3 League marks for 1 rune</button>`;
+}
+function exchangeRune() {
+  if (match || inWar || s.league.marks < 3) return;
+  s.league.marks -= 3;
+  s.shards++;
+  render();
+  if (modal === "league") leagueHub();
+  else market();
+  chime([620, 830, 1046]);
+  toast("Shared rune acquired");
+}

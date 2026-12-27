@@ -13,9 +13,9 @@ Start in **Star League**. Finish three matches to unlock Quick Duel and the Crow
 
 ### Star League
 
-Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Spend marks in League to raise a fighter’s ability mastery by up to five ranks. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
+Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Trade three marks for a shared rune in League or the store. Permanent levels cost one rune each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
-Visits and completed matches can trigger optional conversations. Each reply leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give a gift or field her to help her recover.
+Visits and completed matches can trigger optional conversations. Each reply leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
 After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. You can also defer the request.
 
@@ -23,7 +23,19 @@ After three matches on the bench, a fighter may ask to play. Check the home or r
 
 Open Training from Town, League or the Coven. Choose an unlocked fighter and practice five casts. Read her cue and pick one of three targets. Sylvie heals the ally with the lowest HP, while Yuki freezes the rival with the most spell charge.
 
-Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP adds a permanent level up to Lv 40. You can also spend League marks on ability ranks here.
+Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP earns one personal rune for that fighter. Spend it on a permanent level up to Lv 40 or on ability mastery. Personal runes are used before shared runes.
+
+### Star Summon
+
+Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 11. An owned fighter gains one level via an automatically applied personal rune. At Lv 40 a duplicate grants a shared rune instead.
+
+Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 55% Common (blue), 35% Epic (purple) and 10% Ultra rare (gold), with equal odds inside each rarity. The game saves rewards before the reveal. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
+
+### Arcane Store and gifts
+
+Shop for energy, shared runes, battle charms, crystals or nine illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
+
+Each Coven profile includes a five-point chart of her natural aptitudes. The fourth point averages Force and Discipline and lists both scores in the key. These ratings describe her fighting style. Combat still uses the level, attack, health and abilities shown in the profile.
 
 ### Planning
 
@@ -70,6 +82,8 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression
 | `public/js/battle/` | Card orders, combat rules and in-battle controls |
 | `public/js/render/` | Character animation, camera, effects and lighting |
 | `public/js/league.js` | League progression, mastery, difficulty and tournament entry |
+| `public/js/market.js` | Store, purchases and inventory artwork |
+| `public/js/summon.js` | Daily and crystal summons, odds, rewards and reveal sequences |
 | `public/js/training.js` | Individual practice, targeting drills and permanent XP |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |

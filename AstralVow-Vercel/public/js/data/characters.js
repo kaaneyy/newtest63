@@ -109,20 +109,40 @@ const heroes = [
     bio: "A dragon knight who collects seashells instead of treasure.",
   },
 ];
-// Each entry holds the room name and the favorite gift index.
+// Saved inventories use the gift index. Keep the first three in their original order.
+const gifts = [
+  ["Moonstone", 1600, "Twin stars shimmer when you hold it to the night sky."],
+  ["Eternal Rose", 1400, "One cutting can fill a whole garden with blooms."],
+  ["Siren’s Locket", 1800, "Hum a melody and it sings the harmony back."],
+  ["Ember Hammer", 1250, "Stamps a smith’s signature into warm steel."],
+  ["Velvet Masque", 1750, "An opera house relic, still scented with stage smoke."],
+  ["Aurora Prism", 1350, "Turns a single snowflake into a tiny rainbow."],
+  ["Dawn Letter", 1050, "Write at dusk. Your words glow at first light."],
+  ["Sunseeker", 1850, "Brass field scope with a lens for a double sunset."],
+  ["Tide Shell", 1150, "Put it to your ear to hear the reef at low tide."],
+];
+// Room and secret favorite. Only show the answer after a successful gift.
 const friends = [
   ["Observatory", 0],
-  ["Forge Loft", 1],
+  ["Forge Loft", 3],
   ["Garden Suite", 1],
-  ["Velvet Stage", 2],
-  ["Snow Gallery", 0],
-  ["Sky Chapel", 1],
-  ["Sun Tower", 0],
+  ["Velvet Stage", 4],
+  ["Snow Gallery", 5],
+  ["Sky Chapel", 6],
+  ["Sun Tower", 7],
   ["Music Hall", 2],
-  ["Tide Chamber", 2],
+  ["Tide Chamber", 8],
 ];
-const gifts = [
-  ["moon", "Moonstone", 1600],
-  ["flower-2", "Eternal Rose", 1400],
-  ["music", "Siren’s Locket", 1800],
+// Strength, intelligence, charisma, force, discipline, agility (out of 10).
+// Force and discipline share the lower-left spoke, which plots their mean.
+const aptitudes = [
+  [4, 10, 7, 9, 9, 5],
+  [10, 5, 7, 8, 9, 7],
+  [3, 8, 9, 6, 7, 8],
+  [7, 8, 10, 9, 4, 9],
+  [4, 9, 7, 8, 5, 10],
+  [9, 7, 6, 8, 10, 4],
+  [6, 10, 5, 10, 7, 6],
+  [3, 7, 10, 7, 5, 9],
+  [9, 6, 4, 8, 8, 10],
 ];

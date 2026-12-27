@@ -1,0 +1,401 @@
+#panel:has(.boutique, .summonHall, .revealView, .drawList) {
+  width: min(860px, 100%);
+  background: linear-gradient(155deg, #252448, #100e25 78%);
+  border-color: #d7bd8259;
+  padding: clamp(12px, 2vw, 22px);
+}
+#panel:has(.boutique, .summonHall, .revealView, .drawList) > .stack {
+  gap: 10px;
+}
+#panel:has(.boutique, .summonHall, .revealView, .drawList) > .stack > .row:first-child {
+  background: #242342;
+  top: 0;
+  padding: 4px 8px;
+  border-radius: 14px;
+  box-shadow: 0 0 12px #242342;
+}
+#panel h2 {
+  font-size: clamp(21px, 4vw, 26px);
+}
+.boutique,
+.summonHall,
+.drawList {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.boutique > small,
+.summonHall > small {
+  text-align: center;
+}
+.treasure {
+  display: block;
+  aspect-ratio: 1;
+  background: url(../assets/ui/treasures.webp) var(--item) / 400% 400%;
+  mix-blend-mode: screen;
+  flex: none;
+}
+.purse {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(14px, 4vw, 32px);
+  font-size: clamp(13px, 2.7vw, 16px);
+}
+.purse span,
+.storePrice,
+.drawButtons span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.purse .currency,
+.storePrice .currency,
+.drawButtons .currency {
+  font-size: 12px;
+}
+.purse .treasure {
+  width: 26px;
+}
+.shelfTabs,
+.drawButtons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.shelfTabs {
+  padding: 4px;
+  background: #0f0e22;
+  border-radius: 14px;
+}
+.shelfTabs button,
+.drawButtons button {
+  min-height: 42px;
+  border-radius: 10px;
+  color: #d2ccea;
+  font: 15px heavy;
+}
+.shelfTabs [aria-pressed="true"] {
+  background: linear-gradient(#52416e, #322c58);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px #fedaa45e;
+}
+.counterBanner,
+.recipient {
+  padding: 4px 14px 4px 4px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #e7bd745e;
+  border-radius: 16px;
+  background:
+    linear-gradient(95deg, #110b23, #452b51e0 85%),
+    url(../assets/scenes/room.webp) center/cover;
+  text-align: left;
+  gap: 12px;
+}
+.counterBanner span:not(.likeness),
+.recipient p {
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.counterBanner b {
+  display: block;
+  color: var(--gold);
+  font: 19px royal;
+}
+.counterBanner .treasure,
+.counterBanner .likeness,
+.recipient .likeness {
+  width: 76px;
+  border-radius: 12px;
+}
+.counterBanner svg {
+  color: #ffd88b;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.keeps {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ware {
+  padding: 0 10px 12px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 15px;
+  gap: 9px;
+  text-align: center;
+  border: 1px solid #b598ef49;
+  background: linear-gradient(#161832, #25213d);
+  overflow: hidden;
+}
+.wareArt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin: 0 -10px;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 75%, #553369, #141330 72%);
+  border-bottom: 1px solid #a38fce41;
+}
+.ware:nth-child(3n + 1) .wareArt {
+  background: radial-gradient(ellipse at 50% 75%, #215467, #10132c 72%);
+}
+.ware:nth-child(3n) .wareArt {
+  background: radial-gradient(ellipse at 50% 75%, #72442f, #18122a 72%);
+}
+.wareArt small {
+  padding: 3px 9px;
+  background: #131025df;
+  color: #ffdfa1;
+  border-radius: 12px;
+  position: absolute;
+  bottom: 4px;
+  font-size: 11px;
+}
+.wareArt .treasure {
+  width: min(126px, 90%);
+  margin: 4px 0 19px;
+  transition: transform 0.26s;
+}
+.ware:hover .treasure {
+  transform: translateY(-4px) rotate(-5deg);
+}
+.ware h3 {
+  font: clamp(15px, 2vw, 19px) heavy;
+  color: #fff3d8;
+}
+.ware p {
+  font-size: 14px;
+  line-height: 1.32;
+  margin: 4px 0;
+  color: #cfc6e6;
+}
+.storePrice {
+  font: 15px heavy;
+  margin-top: auto;
+  min-height: 41px;
+  background: linear-gradient(#ffe8a4, #e4a652);
+  border-radius: 10px;
+  color: #361c16;
+  border: 1px solid #ffeeae;
+  gap: 7px;
+  box-shadow: inset 0 -3px #a75e2a52;
+}
+.storePrice span {
+  padding-left: 9px;
+  border-left: 1px solid #9a511b66;
+}
+.giftBag,
+.giveItem span,
+.aptitudes > div {
+  display: grid;
+  gap: 6px;
+}
+.giveItem {
+  text-align: left;
+  justify-content: flex-start;
+  border: 1px solid #ffffff21;
+  background: #101027;
+  padding: 4px 14px 4px 5px;
+  border-radius: 12px;
+}
+.giveItem .treasure {
+  width: 60px;
+}
+.giveItem strong {
+  margin-left: auto;
+}
+.giveItem b {
+  font: 16px heavy;
+}
+.aptitudes {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 12px;
+  border: 1px solid #fff2;
+  border-radius: 16px;
+  background: linear-gradient(105deg, #191432, #0d1129);
+  padding: 12px;
+}
+.aptitudes svg {
+  width: min(38%, 185px);
+  height: auto;
+  overflow: visible;
+  font: 14px heavy;
+}
+.aptitudes > div > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.aptitudes i {
+  font: 11px heavy;
+  color: #120d21;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.aptitudes strong {
+  margin-left: auto;
+  font: 15px heavy;
+}
+.runeActions {
+  flex-wrap: wrap;
+}
+#trainingRoom .runeActions .btn {
+  font-size: 12px;
+  padding: 6px 9px;
+  min-height: 37px;
+}
+#nav button {
+  position: relative;
+}
+#freeBadge {
+  background: linear-gradient(#fff4ab, #ffc055);
+  border-radius: 8px;
+  padding: 1px 5px 0;
+  font: 10px heavy;
+  color: #50210a;
+  position: absolute;
+  top: 5%;
+  left: 43%;
+  box-shadow: 0 2px 6px #1a091e;
+}
+@media (max-width: 680px) {
+  .shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ware {
+    padding: 0 8px 8px;
+    gap: 6px;
+  }
+  .wareArt .treasure {
+    width: min(26vw, 115px);
+  }
+  .ware p {
+    font-size: 12px;
+  }
+  .storePrice {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .counterBanner span:not(.likeness),
+  .recipient p {
+    font-size: 12px;
+  }
+  .counterBanner .treasure,
+  .recipient .likeness,
+  .counterBanner .likeness {
+    width: 56px;
+  }
+  .counterBanner b {
+    font-size: 16px;
+  }
+  .recipient {
+    gap: 5px;
+    padding-right: 4px;
+  }
+  .recipient .btn {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+  .aptitudes {
+    gap: 8px;
+    padding: 12px 4px;
+  }
+  .aptitudes > div > div {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .aptitudes h3 {
+    font-size: 16px;
+  }
+  .aptitudes strong {
+    font-size: 13px;
+  }
+  .runeActions > div {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  #freeBadge {
+    top: 0;
+    font-size: 9px;
+  }
+}
+@media (max-width: 355px) {
+  .aptitudes {
+    flex-direction: column;
+  }
+  .aptitudes svg {
+    width: 48%;
+  }
+}
+.giftReaction {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 14px 3px 5px;
+  border-radius: 13px;
+  border: 1px solid #ed829250;
+  background: #361e32;
+  color: #ffbdc8;
+}
+.giftReaction.delighted {
+  background: linear-gradient(110deg, #432d29, #292037);
+  color: #ffdd92;
+  border-color: #ffce656e;
+}
+.giftReaction .treasure {
+  width: 56px;
+}
+.giftReaction svg {
+  margin-left: auto;
+}
+.giftReaction b {
+  font: 16px heavy;
+}
+.giftReaction small {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reacting .treasure {
+    animation: giftShake 0.4s ease-out;
+  }
+  .delighted.reacting .treasure {
+    animation: giftPop 0.65s ease-out;
+  }
+}
+@keyframes giftShake {
+  20%,
+  60% {
+    rotate: -10deg;
+  }
+  40%,
+  80% {
+    rotate: 10deg;
+  }
+}
+@keyframes giftPop {
+  0% {
+    scale: 0.7;
+  }
+  35% {
+    filter: brightness(1.8);
+    scale: 1.3;
+  }
+  100% {
+    scale: 1;
+  }
+}

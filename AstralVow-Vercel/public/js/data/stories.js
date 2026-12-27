@@ -40,7 +40,7 @@ const journals = [
     likes: "Honest sparring, pepper buns, helping apprentices",
     dislikes: "Empty praise",
     hello: "I made my first sword the year I chose my name. Now an apprentice wants to make hers.",
-    thanks: "You remembered the rose. I press the petals into my sword grip.",
+    thanks: "A maker’s hammer! Come to the forge tonight. You get to stamp the first blade.",
     quips: ["Last one standing buys buns!", "Mind your footwork.", "All that swagger and no guard."],
     stories: [
       {
@@ -109,7 +109,7 @@ const journals = [
     likes: "Unscripted encores, velvet, candid criticism",
     dislikes: "Royal protocol",
     hello: "I abdicated for a stage the size of a carriage. Excellent acoustics. Dreadful curtains.",
-    thanks: "A locket with a song inside. Finally, a jewel with some talent.",
+    thanks: "Velvet against my cheek again. You’ve just earned a seat in the royal box.",
     quips: ["Try not to steal my scene.", "Darling, you missed your cue.", "I’ve buried better acts."],
     stories: [
       {
@@ -144,7 +144,7 @@ const journals = [
     dislikes: "Spoiled surprises",
     hello:
       "The Pride parade starts tomorrow. I need a rainbow that survives noon and a secret you can keep.",
-    thanks: "Moonstone splits a summer moon into six little moons. Seven if you squint.",
+    thanks: "You found a prism! Quick, stand in the snow. I’m giving you rainbow antlers.",
     quips: ["Snowball fight after this?", "Don’t blink. I cheat.", "Your reflexes froze first."],
     stories: [
       {
@@ -178,7 +178,7 @@ const journals = [
     likes: "Dawn walks, handwritten notes, shared duties",
     dislikes: "Grand ceremonies",
     hello: "My wife is on night watch again. I’d trade every medal for one quiet breakfast together.",
-    thanks: "An Eternal Rose. I’ll tuck it in the book we read on watch.",
+    thanks: "An enchanted letter. I’ll leave a note for my wife where the sun hits the gate.",
     quips: ["After you, old friend.", "Guard up. This is a test.", "You won’t pass this gate."],
     stories: [
       {
@@ -212,7 +212,7 @@ const journals = [
     likes: "Field experiments, strong coffee, open horizons",
     dislikes: "Taking claims on faith",
     hello: "Two shadows at noon. Everyone says it’s a miracle. I’ve packed a measuring rod.",
-    thanks: "A Moonstone lens! Now I can look for the smaller sun at dusk.",
+    thanks: "A solar scope! Hold my coffee. The smaller sun sets in three minutes.",
     quips: ["Let’s test that theory!", "I’ve calculated your reach.", "Your theory just collapsed."],
     stories: [
       {
@@ -280,7 +280,7 @@ const journals = [
     likes: "Sea glass, low tide, comfortable silence",
     dislikes: "Treasure hunters",
     hello: "The court wants a dragon’s hoard. Fine. I’ll show them a beach.",
-    thanks: "A locket shaped like a shell. I’ll keep it under my armor.",
+    thanks: "I know this shell. Listen, that’s the cove where I learned to swim.",
     quips: ["Last one in buys breakfast.", "Your flank is open.", "You’re bait."],
     stories: [
       {
@@ -308,4 +308,44 @@ const journals = [
     ],
     moods: ["I walked the reef alone today.", "If you want me ashore, at least say why."],
   },
+];
+
+// Each visitor has her own clue and response to a mismatched gift.
+const giftVoices = [
+  [
+    "My wife and I used to carry the night sky in our pockets.",
+    "I can chart its orbit straight into the cupboard. What am I meant to do with it?",
+  ],
+  [
+    "My apprentice is ready to leave her mark on her first blade.",
+    "What the fuck am I gonna do with this? I work with red-hot steel.",
+  ],
+  [
+    "I’d love something I can grow from a single stem.",
+    "Oh. Can I plant it? No? Then I’m a little lost.",
+  ],
+  [
+    "I miss the feel of velvet against my face before the curtain rises.",
+    "Darling, what the hell am I supposed to do with this on stage?",
+  ],
+  [
+    "Give me one ray of light. I want to turn it into seven.",
+    "You know what’s fun about this? Neither do I.",
+  ],
+  [
+    "I’d like to leave a few words for my wife as the night watch ends.",
+    "I appreciate the thought. But what am I meant to do with this on watch?",
+  ],
+  [
+    "I need a closer look at the second sun before dusk.",
+    "What on earth am I going to measure with this?",
+  ],
+  [
+    "I wish I could carry a second voice around my neck.",
+    "Is it supposed to sing? Because so far it’s terrible at it.",
+  ],
+  [
+    "There’s a little spiral on the shore that remembers the sound of home.",
+    "What the hell am I meant to do with this? Give me something the sea left behind.",
+  ],
 ];

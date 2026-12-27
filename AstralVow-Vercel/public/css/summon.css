@@ -1,0 +1,554 @@
+#panel:has(.summonHall, .revealView, .drawList) {
+  width: min(710px, 100%);
+  background: linear-gradient(155deg, #242342, #110e25);
+}
+.summonHall {
+  gap: 9px;
+  --tier: #ecbe78;
+}
+.summonStage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 17px;
+  border: 1px solid #ffda9a50;
+  height: clamp(190px, 36dvh, 360px);
+  background:
+    linear-gradient(#100e33cd, #28205a8f, #0e0a24 100%),
+    url(../assets/scenes/stage.webp) center/cover;
+}
+.gateDial {
+  position: absolute;
+  color: var(--tier);
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  width: auto;
+  height: 120%;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.animating .gateDial,
+.casting .gateDial {
+  animation: gateSpin 52s linear infinite;
+}
+.gateHeroes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gateHeroes .sprite {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  width: min(53%, 32dvh, 310px);
+  top: 7%;
+  filter: drop-shadow(0 0 12px #b48cfa7d);
+}
+.gateHeroes .sprite:first-child {
+  right: 52%;
+  transform: rotate(-7deg);
+}
+.gateHeroes .sprite:last-child {
+  left: 52%;
+  transform: rotate(7deg);
+}
+.gateHeroes .sprite:nth-child(2) {
+  scale: 1.09;
+  z-index: 1;
+  top: 6%;
+  filter: drop-shadow(0 0 12px #fed58180);
+}
+.animating .gateHeroes .sprite {
+  animation: gateHover 4s ease-in-out infinite alternate;
+}
+.animating .gateHeroes .sprite:nth-child(2) {
+  animation-delay: -2s;
+}
+.summonTitle {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 9% 6px 12px;
+  text-align: center;
+  background: linear-gradient(transparent, #0f0b22dc 56%, #100e26);
+  z-index: 2;
+}
+.summonTitle h3 {
+  font: clamp(20px, 5vw, 33px) royal;
+  color: #fff0ce;
+  text-shadow: 0 1px 8px #0b0623;
+}
+.summonTitle small {
+  font-size: 12px;
+}
+.odds {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: center;
+}
+.odds span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 14px heavy;
+  white-space: nowrap;
+}
+.odds b {
+  font: inherit;
+}
+.odds .treasure {
+  width: 32px;
+}
+.dailyBox {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 8px 13px 8px 8px;
+  border-radius: 15px;
+  background: linear-gradient(105deg, #69432c70, #331a4166);
+  border: 1px solid #efba6759;
+}
+.dailyBox small {
+  font-size: 13px;
+  line-height: 1.32;
+}
+#dailyPull {
+  flex: none;
+  min-height: 48px;
+  font: 16px heavy;
+  border-radius: 11px;
+  padding: 6px 16px;
+  color: #40200a;
+  background: linear-gradient(#fff3b8, #ffb551);
+  box-shadow: inset 0 -3px #9f47094d;
+}
+#dailyPull:disabled {
+  background: #211c34;
+  color: var(--gold);
+  opacity: 1;
+  font-size: 14px;
+  box-shadow: none;
+}
+.drawButtons button {
+  background: linear-gradient(#65479a, #443075);
+  border: 1px solid #bc99f29e;
+  box-shadow: inset 0 -3px #150f424f;
+  color: white;
+  gap: 12px;
+  padding: 6px;
+}
+.drawButtons span {
+  color: #ffe3ff;
+}
+.summonLinks {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.summonLinks .btn {
+  flex: 1;
+}
+.unveiling {
+  height: clamp(338px, 68dvh, 680px);
+  background:
+    radial-gradient(
+      ellipse at 50% 36%,
+      color-mix(in srgb, var(--tier) 52%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(#090a23ba, #100922d1),
+    url(../assets/scenes/room.webp) center/cover;
+  border-color: var(--tier);
+}
+.unveiling .gateDial {
+  height: auto;
+  top: 42%;
+  width: min(111%, 62dvh);
+  opacity: 0.88;
+}
+.ghostPortrait {
+  position: absolute;
+  right: -20%;
+  top: -22%;
+  width: 115%;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(110deg, transparent 17%, black 75%);
+}
+.halo {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  translate: -50% -50%;
+  width: 165%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(var(--tier) 0deg, transparent 7deg, transparent 15deg);
+  opacity: 0.29;
+  mask-image: radial-gradient(black 10%, transparent 61%);
+}
+.summonStone,
+.risingStar,
+.flashLine,
+.stardust {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  translate: -50% -50%;
+}
+.risingStar {
+  width: min(98%, 55dvh, 580px);
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--tier) 63%, transparent));
+}
+.summonStone {
+  width: min(64%, 35vh);
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.stardust {
+  width: min(45%, 26vh);
+  aspect-ratio: 1;
+}
+.stardust i {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(50% + var(--y));
+  background: white;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  width: 12px;
+  aspect-ratio: 1;
+}
+.stardust i:nth-child(odd) {
+  width: 22px;
+  background: var(--tier);
+}
+.flashLine {
+  width: 120%;
+  height: 14%;
+  background: radial-gradient(ellipse, white, var(--tier) 15%, transparent 70%);
+  opacity: 0;
+}
+.unveiling .summonTitle {
+  padding: 13% 5px 5%;
+  background: linear-gradient(transparent, #100b25e8 33%, #0b0a1e 88%);
+}
+.unveiling .summonTitle b {
+  display: block;
+  color: var(--tier);
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  font: 15px heavy;
+  text-shadow: 0 0 12px currentColor;
+}
+.unveiling h3 {
+  font: clamp(33px, 7vh, 64px) / 1.15 royal;
+  margin: 6px 0 0;
+}
+.unveiling p {
+  font-size: clamp(12px, 2vh, 16px);
+}
+.unveiling strong {
+  display: inline-block;
+  color: var(--tier);
+  margin-top: 10px;
+  border-block: 1px solid color-mix(in srgb, var(--tier) 55%, transparent);
+  padding: 6px 20px;
+  font: clamp(15px, 2.55vh, 20px) heavy;
+}
+.revealChoices {
+  margin-top: 12px;
+}
+.revealChoices .btn {
+  flex: 1;
+}
+.drawList button {
+  justify-content: flex-start;
+  text-align: left;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tier) 24%, #111128), #16132a 78%);
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--tier) 50%, transparent);
+  padding: 7px 10px;
+}
+.drawList .likeness {
+  width: clamp(49px, 11vh, 85px);
+}
+.drawList button strong {
+  margin-left: auto;
+  text-align: right;
+}
+.drawList small,
+.drawList strong {
+  color: var(--tier);
+}
+.casting .summonStone {
+  animation: stoneBurst 880ms ease-in-out both;
+}
+.casting .gateDial {
+  animation:
+    openGate 1.35s ease-out both,
+    gateSpin 38s 1.34s linear infinite;
+}
+.casting .ghostPortrait {
+  animation: ghostRise 1.15s 0.76s ease-out both;
+}
+.casting .halo {
+  animation: gateSpin 25s linear infinite reverse;
+}
+.casting .flashLine {
+  animation: gateFlash 0.6s 0.67s ease-out both;
+}
+.casting .risingStar {
+  animation:
+    starArrival 0.9s 0.75s cubic-bezier(0.16, 0.85, 0.24, 1) both,
+    gateHover 2.6s 1.65s infinite alternate ease-in-out;
+}
+.casting .stardust i {
+  animation: glints 1.45s calc(0.75s + var(--wait)) ease-out both;
+}
+.casting .summonTitle {
+  animation: starText 0.45s 1.02s ease-out both;
+}
+@keyframes gateSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes gateHover {
+  to {
+    margin-top: -9px;
+  }
+}
+@keyframes stoneBurst {
+  0% {
+    opacity: 0;
+    scale: 0.12;
+    rotate: -18deg;
+  }
+  50%,
+  70% {
+    opacity: 1;
+    scale: 1;
+    filter: brightness(1.5);
+  }
+  82% {
+    scale: 0.78;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.5;
+    filter: brightness(3);
+  }
+}
+@keyframes openGate {
+  0% {
+    opacity: 0;
+    rotate: -170deg;
+    scale: 0.5;
+  }
+  48% {
+    opacity: 1;
+    scale: 1.25;
+  }
+  58% {
+    scale: 0.72;
+  }
+  78% {
+    scale: 1.12;
+  }
+  100% {
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@keyframes ghostRise {
+  from {
+    opacity: 0;
+    transform: translateX(20%);
+  }
+}
+@keyframes gateFlash {
+  0% {
+    opacity: 0;
+    scale: 0;
+  }
+  21% {
+    opacity: 0.97;
+    scale: 1.2 2;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.6 0.05;
+  }
+}
+@keyframes starArrival {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+    filter: brightness(4);
+  }
+  34% {
+    opacity: 1;
+    scale: 1.16;
+    filter: brightness(1.5);
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes glints {
+  0% {
+    left: 50%;
+    top: 50%;
+    opacity: 0;
+    scale: 0;
+  }
+  24% {
+    opacity: 1;
+    scale: 1.6;
+  }
+  100% {
+    opacity: 0;
+    rotate: 125deg;
+  }
+}
+@keyframes starText {
+  from {
+    opacity: 0;
+    transform: translateY(22%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summonHall.animating * {
+    animation: none !important;
+  }
+}
+@media (max-width: 560px) {
+  .summonStage:not(.unveiling) {
+    height: clamp(177px, 30dvh, 257px);
+  }
+  .summonHall {
+    gap: 7px;
+  }
+  .dailyBox {
+    display: grid;
+    gap: 5px;
+    text-align: center;
+    padding: 6px;
+  }
+  .dailyBox small {
+    font-size: 12px;
+  }
+  .drawButtons button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .odds {
+    gap: 8px;
+  }
+  .odds span {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .odds .treasure {
+    width: 21px;
+  }
+  .summonTitle small {
+    font-size: 11px;
+  }
+  .unveiling {
+    height: clamp(320px, 63dvh, 570px);
+  }
+  .unveiling .gateDial {
+    top: 38%;
+  }
+  .risingStar,
+  .summonStone {
+    top: 37%;
+  }
+  .ghostPortrait {
+    top: -8%;
+    width: 144%;
+  }
+  .drawList h3 {
+    font: 16px heavy;
+  }
+  .drawList strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .odds .treasure {
+    display: none;
+  }
+  .drawButtons button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 525px) and (min-width: 630px) {
+  #panel:has(.summonHall, .revealView) {
+    padding: 6px;
+  }
+  .summonHall {
+    grid-template-columns: 42% 1fr;
+    gap: 6px;
+  }
+  .summonHall .summonStage {
+    grid-row: 1/7;
+    grid-column: 1;
+    height: 100%;
+  }
+  .gateHeroes .sprite {
+    width: 58%;
+    top: 13%;
+  }
+  .gateHeroes .sprite:nth-child(2) {
+    top: 10%;
+  }
+  .summonTitle h3 {
+    font-size: 18px;
+  }
+  .odds {
+    gap: 8px;
+  }
+  .odds span,
+  .dailyBox small,
+  .summonTitle small {
+    font-size: 11px;
+  }
+  .odds .treasure {
+    width: 22px;
+  }
+  #dailyPull {
+    font-size: 13px;
+    padding: 3px 8px;
+  }
+  .drawButtons button {
+    font-size: 13px;
+  }
+  .summonLinks button.btn {
+    min-height: 32px;
+  }
+  .unveiling {
+    height: 60vh;
+  }
+  .unveiling .gateDial,
+  .unveiling .risingStar,
+  .unveiling .summonStone {
+    top: 50%;
+    left: 25%;
+  }
+  .unveiling .summonTitle {
+    left: 47%;
+    bottom: 50%;
+    translate: 0 50%;
+    padding: 10px 3px;
+    width: 53%;
+    background: #100b25da;
+  }
+}

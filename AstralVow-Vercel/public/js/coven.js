@@ -55,15 +55,13 @@ function profile(i, enemy = -1) {
     own = enemy < 0,
     l = own ? s.lv[i] : s.levels[enemy],
     j = s.team.indexOf(i),
-    st = stats(i, l, own),
-    cost = l * 95;
+    st = stats(i, l, own);
   panel(
     h.name + " · " + h.race,
     '<div class="row">' +
       face(i, "big") +
       '<div style="flex:1;min-width:170px" class="stack"><strong>' +
-      "Rarity " +
-      h.stars +
+      tierOf(i).name +
       " · " +
       (l ? "Lv. " + l : "Unowned") +
       "</strong><h3>" +
@@ -76,6 +74,7 @@ function profile(i, enemy = -1) {
       h.bio +
       "</p></div></div>" +
       `<div class="leagueIntro"><b>POW · ${powers[i][0]}</b><p>${powers[i][1]} Once per battle after damage and healing equal ${Math.round(powers[i][2] * 100)}% of her max HP.</p><small>${mood(i).name} · ${mood(i).text} · Ability rank ${s.league.rank[i]}/5</small></div>` +
+      attributes(i) +
       profileNotes(i) +
       (own
         ? '<div class="row between"><small>' +
@@ -107,13 +106,7 @@ function profile(i, enemy = -1) {
           : btn("Train", "training(" + i + ")") +
             btn("Coven", "team()") +
             (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
-            (l < 40
-              ? btn(
-                  "Enhance · " + (s.shards ? "1 rune (" + s.shards + " left)" : fmt(cost) + " gold"),
-                  "upgrade(" + i + ")",
-                  true,
-                )
-              : "Max level")) +
+            levelButton(i)) +
       "</div>",
   );
 }
@@ -127,16 +120,50 @@ function deploy(i) {
       "</div>",
   );
 }
+function levelButton(id) {
+  if (s.lv[id] >= 40) return "<small>Max level</small>";
+  const n = runeCount(id);
+  return n
+    ? btn("Level up · 1 rune (" + n + " owned)", "upgrade(" + id + ")", true)
+    : btn("Get runes", "market()", true);
+}
 function upgrade(i) {
-  if (!s.lv[i] || s.lv[i] >= 40) return;
-  if (s.shards) s.shards--;
-  else if (s.gold >= s.lv[i] * 95) s.gold -= s.lv[i] * 95;
-  else return toast("Earn more gold in battle");
-  s.lv[i]++;
+  if (modal === "training" && practice?.busy) return;
+  if (match || inWar || !s.lv[i] || s.lv[i] >= 40 || !spendRunes(i, 1)) return;
+  advanceLevel(i);
   render();
-  profile(i);
+  if (modal === "training") showPractice();
+  else {
+    const scroll = $("panel").scrollTop;
+    profile(i);
+    $("panel").scrollTop = scroll;
+  }
   chime([440, 660, 880]);
   toast(heroes[i].name + " reached level " + s.lv[i]);
+}
+// A fighter’s aptitude chart describes her style. Combat power is shown separately.
+function attributes(i) {
+  const [str, int, cha, force, disc, agi] = aptitudes[i];
+  const numbers = [str, int, cha, (force + disc) / 2, agi];
+  const point = (k, r) => {
+    const angle = (k * 2 * Math.PI) / 5;
+    return [100 + Math.sin(angle) * r, 100 - Math.cos(angle) * r].map((x) => x.toFixed(2)).join(",");
+  };
+  const outline = (radius) => numbers.map((_, k) => point(k, radius)).join(" ");
+  const tips = numbers.map((n, k) => point(k, n * 8.8));
+  return `<section class="aptitudes" style="--accent:${heroes[i].color}"><svg viewBox="0 0 200 200" role="img" aria-label="Five-point aptitude chart">
+ <g fill="none" stroke="#b6c6f947">${[22, 44, 66, 88].map((r) => `<polygon points="${outline(r)}"/>`).join("")}
+ <polygon points="${[0, 2, 4, 1, 3].map((k) => point(k, 88)).join(" ")}" stroke="var(--accent)" opacity=".55"/>
+ ${numbers.map((_, k) => `<path d="M100,100 L${point(k, 88)}"/>`).join("")}</g>
+ <polygon points="${tips.join(" ")}" fill="var(--accent)" fill-opacity=".34" stroke="var(--accent)" stroke-width="3"/>
+ ${tips
+   .map((xy, k) => {
+     const [x, y] = xy.split(","),
+       [labelX, labelY] = point(k, 100).split(",");
+     return `<circle cx="${x}" cy="${y}" r="4" fill="#fff"/><text x="${labelX}" y="${Number(labelY) + 5}" fill="#fff" text-anchor="middle">${k + 1}</text>`;
+   })
+   .join("")}</svg>
+ <div><h3>Aptitudes <small>/ 10</small></h3>${["Strength", "Intelligence", "Charisma", "Force · Discipline", "Agility"].map((label, k) => `<div><i>${k + 1}</i>${label}<strong>${k === 3 ? force + " · " + disc : numbers[k]}</strong></div>`).join("")}</div></section>`;
 }
 function scout() {
   s.bot = (s.bot + 1) % bots.length;

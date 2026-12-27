@@ -142,28 +142,21 @@ function profileNotes(i) {
     "</b><span>" +
     icon("gift") +
     " Favorite</span><b>" +
-    gifts[friends[i][1]][1] +
+    (s.friends[i].favoriteKnown ? gifts[friends[i][1]][0] : "Undiscovered") +
     "</b></div>"
   );
 }
-function room(i, msg = "", mode = "") {
+function room(i, msg = "", mode = "", reaction = "") {
   let a = s.friends[i],
     j = journals[i],
     h = heroes[i];
   let giftsMode = mode === "give",
     body = identity(i, giftsMode);
   if (giftsMode) {
-    body +=
-      '<p class="story">Favorite gift · ' +
-      gifts[friends[i][1]][1] +
-      "</p>" +
-      giftList(i) +
-      '<div class="row">' +
-      btn("Back to room", "room(" + i + ")") +
-      btn("Buy rare gifts", "shopGifts(" + i + ")", true) +
-      "</div>";
+    body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}<div class="row">${btn("Back to room", "room(" + i + ")")}${btn("Browse gifts", "shopGifts(" + i + ")", true)}</div>`;
   } else {
-    body += '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + profileNotes(i);
+    body +=
+      '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + reaction + profileNotes(i);
     body += memoryLink(i);
     body +=
       '<div class="row">' +
@@ -286,64 +279,49 @@ function replyTo(i, k, x) {
     "room",
   );
 }
-function giftList(i, shop = false) {
-  return gifts
-    .map(
-      ([ic, n, c], j) =>
-        '<div class="row item">' +
-        icon(ic) +
-        '<div style="flex:1"><strong>' +
-        n +
-        "</strong><br><small>" +
-        s.gifts[j] +
-        " owned</small></div>" +
-        (shop
-          ? btn(coin + fmt(c), "buyGift(" + j + "," + i + ")")
-          : s.gifts[j]
-            ? btn("Give +" + (j === friends[i][1] ? 15 : 8), "give(" + i + "," + j + ")", true)
-            : "<small>None</small>") +
-        "</div>",
+function giftList(i) {
+  const items = gifts
+    .map(([name], j) =>
+      !s.gifts[j]
+        ? ""
+        : `<button class="giveItem" onclick="give(${i},${j})">${itemArt(j + 4)}<span><b>${name}</b><small>${s.gifts[j]} owned ${giftNote(i, j)}</small></span><strong>Give</strong></button>`,
     )
     .join("");
+  return items
+    ? `<small>Give one item. Only her favorite earns bond.</small><div class="giftBag">${items}</div>`
+    : "<p>Your gift bag is empty. Browse the gift shop for ideas.</p>";
 }
-function shopGifts(i = -1) {
-  panel(
-    "Rare gifts",
-    balance() +
-      "<p>Give gifts in the castle for +8 bond, or +15 for a favorite.</p>" +
-      giftList(i, true) +
-      '<div class="row">' +
-      btn("Store", "market()") +
-      (i < 0
-        ? btn("Castle", "castle()")
-        : btn("Return to " + heroes[i].name, "room(" + i + ",0,'give')", true)) +
-      "</div>",
-  );
-}
-function buyGift(j, i) {
-  let cost = gifts[j][2];
-  if (s.gold < cost) return toast("Earn more gold in the arena");
-  s.gold -= cost;
-  s.gifts[j]++;
-  save();
-  shopGifts(i);
-  chime([784, 988]);
-  toast(gifts[j][1] + " acquired");
+function giftNote(i, j) {
+  if (i < 0) return "";
+  const f = s.friends[i];
+  if (f.favoriteKnown && friends[i][1] === j) return " · Favorite";
+  return f.rejected?.includes(j) ? " · Disliked" : "";
 }
 function give(i, j) {
-  if (!s.gifts[j]) return;
-  if (s.friends[i].value === 100) return toast("Bond is already full");
-  let fav = j === friends[i][1],
-    v = bond(i, fav ? 15 : 8);
+  if (match || inWar || !s.gifts[j] || !s.friends[i]) return;
+  const f = s.friends[i],
+    correct = j === friends[i][1];
+  if (correct && f.favoriteKnown && f.value === 100) return toast("Bond is already full");
   s.gifts[j]--;
-  s.friends[i].benched = 0;
+  const discovered = f.favoriteKnown;
+  let gained = 0;
+  if (correct) {
+    f.favoriteKnown = true;
+    f.benched = 0;
+    gained = bond(i, 15);
+  } else {
+    f.rejected ??= [];
+    if (!f.rejected.includes(j)) f.rejected.push(j);
+  }
   render();
-  save();
-  room(i, fav ? journals[i].thanks : "You thought of me! Thank you for the gift.");
-  toast("Gift given · +" + v + " bond");
-  chime([440, 659, 880]);
+  const result = correct
+    ? (discovered ? "Favorite gift" : "Favorite discovered") + " · +" + gained + " bond"
+    : "Gift used · Bond unchanged";
+  const reaction = `<div class="giftReaction ${correct ? "delighted" : ""} ${s.motion ? "reacting" : ""}" role="status">${itemArt(j + 4)}<div><b>${gifts[j][0]}</b><small>${result}</small></div>${icon(correct ? "heart" : "x")}</div>`;
+  room(i, correct ? journals[i].thanks : giftVoices[i][1], "", reaction);
+  if (correct) chime([440, 659, 880, 1319]);
+  else chime([330, 247, 196]);
 }
-
 // A request is separate from a castle memory. Visiting or sending a gift can
 // improve mood without counting as a match played.
 const requests = [

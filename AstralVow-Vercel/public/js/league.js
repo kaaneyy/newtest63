@@ -45,14 +45,14 @@ function leagueHub() {
  ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
  <p>${l.qualified ? "3v3 battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
  ${difficultyPicker()}<div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
- <div class="row between"><h3>Ability mastery</h3><b>${l.marks} marks</b></div><small>Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
+ <div class="row between"><h3>Ability mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>Use personal runes first, then shared runes. Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
      const r = l.rank[i],
-       cost = 3 + 2 * r;
-     return `<div class="mastery">${face(i)}<div><b>${heroes[i].name} · +${6 * r}%</b><small>${heroes[i].skill} · ${r}/5</small></div>
- <button class="btn" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : "+1 · " + cost + " marks"}</button></div>`;
+       cost = r + 1;
+     return `<div class="mastery">${face(i)}<div><b>${heroes[i].name} · +${6 * r}%</b><small>${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
+ <button class="btn" ${r >= 5 || runeCount(i) < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + (cost === 1 ? " rune" : " runes")}</button></div>`;
    })
    .join("")}`,
     "league",
@@ -61,9 +61,8 @@ function leagueHub() {
 function trainAbility(id) {
   const l = s.league,
     rank = l.rank[id],
-    cost = 3 + 2 * rank;
-  if (!s.lv[id] || rank >= 5 || l.marks < cost || match) return;
-  l.marks -= cost;
+    cost = rank + 1;
+  if (!s.lv[id] || rank >= 5 || match || inWar || !spendRunes(id, cost)) return;
   l.rank[id]++;
   save();
   chime([523, 659, 880]);
