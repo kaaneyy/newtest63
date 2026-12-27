@@ -213,3 +213,36 @@ test("each faction has inactive, pair and trio multipliers", () => {
   }
   assert.equal(traitCount([0, 3, 5, 8], 3), 2);
 });
+
+test("split strikes are occasional, use distinct opponents and stop after two per caster", () => {
+  const m = arena([1, 4, 8, 5], [1, 4, 8, 5]);
+  for (const f of m.fighters) f.hp = f.max = 100000;
+  let triples = 0;
+  for (let tick = 0; tick < 2400 && !m.result; tick++) {
+    arenaStep(m, arenaTick);
+    for (const u of m.fighters) {
+      const a = u.action;
+      if (!a?.volley || a.start !== m.t) continue;
+      assert.ok([1, 4, 8].includes(u.id));
+      assert.equal(a.special, false);
+      assert.ok(a.targets.length >= 2 && a.targets.length <= 3);
+      assert.equal(new Set(a.targets).size, a.targets.length);
+      assert.ok(a.targets.every((v) => v.side !== u.side));
+      if (a.targets.length === 3) triples++;
+    }
+  }
+  assert.ok(triples > 0);
+  for (const f of m.fighters) {
+    const starts = m.events.filter((e) => e.type === "start" && e.from === f);
+    assert.equal(starts.filter((e) => e.volley).length, f.volleys);
+    assert.ok(f.volleys <= 2 && f.volleys < starts.length / 2);
+    if (f.id === 5) assert.equal(f.volleys, 0);
+  }
+  assert.ok(m.fighters.some((f) => f.volleys === 2));
+  assert.ok(m.events.some((e) => e.type === "hit" && e.volley));
+});
+test("split strikes cannot trigger against a lone rival", () => {
+  const m = arena([4], [1]);
+  simulate(m);
+  assert.ok(!m.events.some((e) => e.volley));
+});

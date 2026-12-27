@@ -65,9 +65,11 @@ After rounds **3 and 6**, the Celestial Carousel offers a free card to each team
 
 All modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing. On phones tap either side’s portraits to inspect health and abilities. Directional arrows show attack targets, and the strip below the arena shows your synergies.
 
+Kaia’s Ember Fan, Yuki’s Ice Shards and Rhea’s Thorn Burst can split an ordinary attack across up to three rivals. The main target takes normal damage and the extra strikes have 62% power. Each fighter can trigger at most two split strikes in a match. Watch for the branching aim lines and tap the fighter for her count.
+
 Violet bars track POW. Every fighter automatically casts her unique POW once per match if she earns enough damage or effective healing. Tap her for the threshold.
 
-Use a card or press **1–4** to activate a five-second field. Each team can have one active field. Crosswind boosts speed on the flanks, Bastion reduces damage at center, Sanctuary improves incoming healing at home, and Conduit accelerates signature charge past midfield. The highlighted cells on each card show its area.
+Use a card or press **1–4** to activate a five-second field. Each team can have one active field. Crosswind boosts speed on the flanks, Bastion reduces damage at center, Sanctuary improves incoming healing at home, and Conduit accelerates signature charge past midfield. The highlighted cells on each card show its area. Look for golden wind trails, blue crystal panels, green ripples or violet lightning on the field. Matching effects follow the allies receiving the bonus.
 
 After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter. The report button shows damage and healing by fighter.
 

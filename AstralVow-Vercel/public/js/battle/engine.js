@@ -84,6 +84,9 @@ function initArena(m) {
       const x = side ? 100 - depth : depth;
       Object.assign(u, {
         role,
+        volleys: 0,
+        volleyAt: heroes[u.id].volley ? 2.4 + m.random() * 3.1 : Infinity,
+        drift: 0,
         reach,
         period,
         chargeTime,
@@ -161,6 +164,7 @@ function arenaEvent(m, type, from, to, action, amount = 0, crit = false) {
     amount,
     special: action.special,
     crit,
+    volley: action.volley ? action.targets.length : 0,
   });
 }
 
@@ -180,7 +184,7 @@ function arenaTarget(m, u, enemies) {
     ).length;
     const score =
       arenaDistance(u, v) +
-      0.44 * Math.abs(v.y - u.lane) +
+      0.44 * Math.abs(v.y - u.lane - u.drift) +
       pressure * (brain === 2 ? 2 : brain === 1 ? 9 : 14) -
       (brain === 2 && arenaDistance(u, v) <= u.reach + 5
         ? (v.hp < u.atk ? 22 : 0) + ([2, 7].includes(v.id) ? 9 : 0) + (v.action?.special ? 5 : 0)
@@ -232,14 +236,31 @@ function arenaPlan(m, u, allies, enemies) {
       : special && (u.id === 0 || u.id === 6)
         ? enemies
         : [target];
+  // Occasionally branch a basic strike. Roll once per attack, never per frame.
+  if (!special && u.volleys < 2 && m.t >= u.volleyAt && enemies.length > 1 && m.random() < 0.48) {
+    const nearby = enemies.filter(
+      (v) => v !== target && arenaDistance(target, v) < (u.id === 4 ? 54 : 36),
+    );
+    while (nearby.length && targets.length < 3) {
+      targets.push(nearby.splice(Math.floor(m.random() * nearby.length), 1)[0]);
+    }
+    if (targets.length > 1) {
+      attack.volley = true;
+      attack.name = heroes[u.id].volley;
+      u.volleys++;
+      u.volleyAt = m.t + 6 + m.random() * 4;
+    }
+  }
   const haste = empoweredTile(m, u, 0) ? 1.12 : 1;
   const start = m.t;
-  const release = start + (attack.special ? 0.57 : 0.39) / haste;
+  const release = start + (attack.special ? 0.57 : attack.volley ? 0.51 : 0.39) / haste;
   const end = release + (attack.special ? 0.48 : 0.34) / haste;
   u.action = { ...attack, target, targets, start, release, end, released: false };
   if (attack.special) u.charge = 0;
   if (attack.kind === "heal") u.healReady = start + (u.id === 2 ? 2.45 : 3.35);
-  u.next = start + (u.period * (0.93 + m.random() * 0.14) + (attack.special ? 0.22 : 0)) / haste;
+  // Change angle between attacks without pulling manually placed casters out of lane.
+  if (!u.holdLine || u.reach === 17) u.drift = (m.random() - 0.5) * 17;
+  u.next = start + (u.period * (0.84 + m.random() * 0.32) + (attack.special ? 0.22 : 0)) / haste;
   if (target !== u) u.dir = target.x > u.x ? 1 : -1;
   m.count++;
   arenaEvent(m, "start", u, target, u.action);
@@ -255,15 +276,15 @@ function arenaMove(u, dt, m) {
     y = u.y;
   if (melee || d > u.reach - 3) {
     // On approach, retain the home lane until the target is within striking distance.
-    y = v.y + arenaBound(u.lane - v.y, melee ? -9 : -16, melee ? 9 : 16);
+    y = v.y + arenaBound(u.lane + u.drift - v.y, melee ? -9 : -16, melee ? 9 : 16);
     const dx = Math.sqrt(Math.max(0, (u.reach - 2.25) ** 2 - (y - v.y) ** 2));
     x = v.x - forward * dx;
   } else if (d < 25 && !u.holdLine) {
     x = v.x - forward * 25;
-    y = u.lane;
+    y = u.lane + u.drift;
   } else {
     // Keep range and slowly re-form between casts.
-    y = u.lane;
+    y = u.lane + u.drift;
   }
   let distance = Math.hypot(x - u.x, y - u.y);
   if (distance < 0.42) return;
@@ -370,6 +391,7 @@ function arenaContact(m, u, v, a) {
     if (u.id === 0 || u.id === 6) damage *= (u.id === 0 ? 2.26 : 2.42) / Math.sqrt(a.targets.length);
     else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3][u.id];
   }
+  if (a.volley && v !== a.target) damage *= 0.62;
   if (u.pairedAssassin && m.t < 3) damage *= 1.25;
   if (v.id === 5) damage *= 0.87;
 
@@ -384,7 +406,7 @@ function arenaRelease(m, u, a) {
   a.released = true;
   for (const v of a.targets) {
     if (!v.hp) continue;
-    if (a.kind === "melee" || v === u) {
+    if ((a.kind === "melee" && v === a.target) || v === u) {
       arenaContact(m, u, v, a);
       if (u.id === 3 && a.special) m.echoes.push({ from: u, to: v, end: m.t + 0.21, a });
       continue;
@@ -393,7 +415,7 @@ function arenaRelease(m, u, a) {
     m.shots.push({
       from: u,
       to: v,
-      kind: a.kind,
+      kind: a.volley ? "bolt" : a.kind,
       start: m.t,
       end: m.t + duration,
       x0: u.x,

@@ -84,6 +84,7 @@ function shadowAndTell(c, m, d) {
   ground(c, u, pose, x, y, z, m.visualTime, true, a?.special);
   const team = m.tactics[+u.side];
   if (team.field >= 0 && empoweredTile(m, u, team.field)) {
+    fieldAura(c, m, d, team.field);
     c.strokeStyle = fields[team.field].color;
     c.lineWidth = 2;
     c.beginPath();
@@ -196,15 +197,20 @@ function paintActor(c, m, d) {
 function telegraphAction(c, m, d) {
   const { u } = d;
   const a = u.action;
-  if (!a || a.released || !a.target?.hp || !a.target.screen || a.target === u) return;
+  if (!a || a.released) return;
+  for (const target of a.volley ? a.targets : [a.target]) {
+    if (target?.hp && target.screen && target !== u) drawAim(c, m, d, u, a, target);
+  }
+}
+function drawAim(c, m, d, u, a, target) {
   const [x, y] = u.screen;
-  const [tx, ty] = a.target.screen;
+  const [tx, ty] = target.screen;
   const length = Math.hypot(tx - x, ty - y);
   const start = d.z * 0.28,
-    end = length - a.target.screenSize * 0.26;
+    end = length - target.screenSize * 0.26;
   if (end - start < 13) return;
   const q = clamp((m.visualTime - a.start) / (a.release - a.start));
-  const color = a.kind === "heal" ? "#62ffac" : uniform(u);
+  const color = a.kind === "heal" ? "#62ffac" : a.volley ? u.h.color : uniform(u);
   c.save();
   c.translate(x, y);
   c.rotate(Math.atan2(ty - y, tx - x));

@@ -32,7 +32,8 @@ function sizeScene() {
   m.hudEdge = m.portrait
     ? Math.max(91, headerEnd, h * 0.15)
     : Math.max(headerEnd, Math.min(53, h * 0.12));
-  const floorEnd = m.portrait ? h - Math.max(50, h * 0.106) : h * 0.817;
+  const depth = h * gardenZoom(w / h, m.portrait);
+  const floorEnd = m.portrait ? Math.min(h - 50, h / 2 + 0.375 * depth) : h * 0.817;
   if (m.portrait) {
     const rows = n > 2 ? 3 : 2;
     m.actorSize = Math.min(m.actorSize, Math.max(39, (floorEnd - m.hudEdge) / rows - 26));
@@ -47,7 +48,7 @@ function sizeScene() {
     maxX: w - (m.portrait ? edge : Math.max(edge, (rail?.offsetWidth || 0) + inset + w * 0.01)),
     x: m.portrait ? w * 0.11 : w * (0.173 + 0.041 * clamp(w / h - 0.8)),
     top: m.portrait
-      ? m.actorSize + m.hudEdge + 28
+      ? Math.max(m.actorSize + m.hudEdge + 28, h / 2 - 0.23 * depth)
       : Math.max(0.3 * h, m.actorSize * 0.98 + Math.max(0.09 * h, 42) + 20),
     bottom: floorEnd,
   };
@@ -182,44 +183,4 @@ function drawScene() {
   // Keep small floating values off the roster and out of spell labels.
   for (let i = m.visuals.length - 1; i >= 0; i--) impactText(c, m, m.visuals[i]);
   c.restore();
-}
-
-// Draw a translucent lane under the fighters, with team-colored edges and
-// field-colored interior. Rings identify the units inside the region.
-function drawFields(c, m) {
-  m.tactics.forEach((team, side) => {
-    if (team.until <= m.t) return;
-    const j = team.field;
-    const zones = [
-      [
-        [8, 9, 92, 20],
-        [8, 40, 92, 51],
-      ],
-      [[35, 9, 65, 51]],
-      [[8, 9, 36, 51]],
-      [[50, 9, 92, 51]],
-    ][j];
-    c.save();
-    c.strokeStyle = side ? sunTeam : iceTeam;
-    c.fillStyle = fields[j].color;
-    c.lineWidth = 2;
-    c.setLineDash([7, 5]);
-    if (s.motion) c.lineDashOffset = (side ? 1 : -1) * m.visualTime * 16;
-    for (const [x, y, r, b] of zones) {
-      const path = [
-        [x, y],
-        [r, y],
-        [r, b],
-        [x, b],
-      ].map(([a, d]) => projectWorld(m, side ? 100 - a : a, d));
-      c.beginPath();
-      path.forEach(([a, d]) => c.lineTo(a, d));
-      c.closePath();
-      c.globalAlpha = 0.13;
-      c.fill();
-      c.globalAlpha = 0.7;
-      c.stroke();
-    }
-    c.restore();
-  });
 }

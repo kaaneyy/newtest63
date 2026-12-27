@@ -72,6 +72,9 @@ function profile(i, enemy = -1) {
       h.skill +
       "</h3><p>" +
       h.desc +
+      (h.volley
+        ? `</p><p><b>${h.volley}</b> · Occasional split strike against up to 3 rivals, twice per fight at most.`
+        : "") +
       "</p><p>" +
       h.bio +
       "</p></div></div>" +

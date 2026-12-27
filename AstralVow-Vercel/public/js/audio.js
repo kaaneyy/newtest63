@@ -221,6 +221,7 @@ function arenaAudio(m, e) {
     m.soundTimes[key] = ac.currentTime + seconds;
     return true;
   };
+  if (type === "start" && e.volley) chime([392, 587, 988]);
   if (type === "start" && ready(special ? "skill" : "wind", 0.21)) {
     windSound({
       f: from,

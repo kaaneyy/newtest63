@@ -192,8 +192,10 @@ function spellFlight(c, m, shot) {
   let q = clamp((m.visualTime - shot.start) / (shot.end - shot.start));
   const heal = kind === "heal",
     guard = kind === "shield";
-  const tint = heal ? "#51ffaf" : guard ? "#ffdc72" : uniform(from);
-  const height = Math.min(0.16 * m.h, Math.hypot(end[0] - x, end[1] - y) * (heal ? 0.31 : 0.215));
+  const tint = heal ? "#51ffaf" : guard ? "#ffdc72" : shot.a.volley ? from.h.color : uniform(from);
+  const height = shot.a.volley
+    ? r * (0.36 + 0.24 * shot.a.targets.indexOf(to))
+    : Math.min(0.16 * m.h, Math.hypot(end[0] - x, end[1] - y) * (heal ? 0.31 : 0.215));
   const point = (t) => [mix(x, end[0], t), mix(y, end[1], t) - height * 4 * t * (1 - t)];
   const size = Math.max(4, Math.min(12, r * 0.067)) * (special ? 1.34 : 1);
   let [px, py] = point(q);

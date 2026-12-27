@@ -15,6 +15,7 @@ const heroes = [
   {
     id: 1,
     name: "Kaia",
+    volley: "Ember Fan",
     race: "Human",
     skill: "Ember Slash",
     desc: "Burns one rival for triple damage.",
@@ -51,6 +52,7 @@ const heroes = [
   {
     id: 4,
     name: "Yuki",
+    volley: "Ice Shards",
     race: "Snow kitsune",
     skill: "Frostbite",
     desc: "Freezes a rival, delaying her next attack.",
@@ -99,6 +101,7 @@ const heroes = [
   {
     id: 8,
     name: "Rhea",
+    volley: "Thorn Burst",
     race: "Jade drake",
     skill: "Jade Fang",
     desc: "Assassin · Leaps behind enemy lines at the start. Jade Fang hunts the weakest rival for triple damage.",

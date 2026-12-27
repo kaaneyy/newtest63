@@ -186,6 +186,8 @@ function onArenaEvent(m, e) {
   const label = from ? from.h.name : "Master";
   if (type === "ko") {
     playNotice(m, icon("swords") + " " + label + " <span>defeated</span> " + to.h.name, c, 1.5, 4);
+  } else if (type === "start" && e.volley) {
+    playNotice(m, face(from.id) + " " + label + " <span>" + name + "</span> ×" + e.volley, c, 1.12, 3);
   } else if (type === "start" && special) {
     playNotice(
       m,
@@ -218,7 +220,7 @@ function inspectArena(k) {
   m.paused = true;
   panel(
     u.h.name + " · " + u.role,
-    `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p><b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+    `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}<b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
       attributes(u.id, u.level, !u.side, m.war) +
       btn("Resume", "closePanel()", true),
   );

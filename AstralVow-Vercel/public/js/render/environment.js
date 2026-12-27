@@ -48,7 +48,7 @@ function buildGarden(c, bg, aspect, wideFloor) {
     // beneath the levitating platform.
     c.save();
     for (let i = 0; i < 2; i++) {
-      const skyHeight = Math.min(275, aspect * 142);
+      const skyHeight = wideFloor ? 275 : Math.min(275, aspect * 142);
       c.drawImage(bg, 0, 0, bg.naturalWidth, bg.naturalHeight * 0.53, 0, 0, 1000, skyHeight);
       if (skyHeight < 275) {
         c.fillStyle = stoneGradient(c, 0, skyHeight * 0.46, 0, skyHeight * 0.54, "#19477300", "#265a79");
@@ -79,7 +79,8 @@ function buildGarden(c, bg, aspect, wideFloor) {
     c.fillStyle = i % 6 ? "#b9deff55" : "#ffefaacc";
     c.fillRect(x, y, rand() * 2, rand() * 2);
   }
-  frameGarden(c, aspect, wideFloor);
+  const zoom = frameGarden(c, aspect, wideFloor);
+  if (wideFloor) aspect *= 1.15 / zoom;
   const platform = (inset, y = 0) => [
     [163 + inset, 91 + inset + y],
     [837 - inset, 91 + inset + y],
@@ -91,7 +92,7 @@ function buildGarden(c, bg, aspect, wideFloor) {
     [119 + inset, 120 + inset + y],
   ];
   for (const [inset, y, fill, line] of [
-    [12, 100, "#09132b", "#09132b"],
+    [12, 100, stoneGradient(c, 0, 540, 0, 52, "#09132b", "#09132b00"), null],
     [8, 56, "#314252", "#17202c"],
     [4, 43, "#594c49", gold],
     [2, 39, "#253448", "#101829"],
@@ -178,8 +179,8 @@ function buildGarden(c, bg, aspect, wideFloor) {
   c.fillStyle = tile;
   c.fillRect(0, 0, 1000, 550);
   // Project the hex corners individually, including the shared edges.
-  const cols = aspect < 1 ? 7 : aspect > 2.6 ? 13 : 10;
-  const rows = aspect < 1 ? 9 : 6;
+  const cols = wideFloor ? 7 : aspect < 1 ? 7 : aspect > 2.6 ? 13 : 10;
+  const rows = wideFloor ? 6 : aspect < 1 ? 9 : 6;
   const project = (x, y) => [500 + x * (700 + 176 * y), 117 + 345 * y + 12 * y * y];
   for (let i = -1; i <= rows + 1; i++) {
     for (let j = -cols / 2 - 1; j <= cols / 2 + 1; j++) {
@@ -534,22 +535,27 @@ function paintGardenLayer(canvas, w, h, ratio, wideFloor = false) {
   }
   c.drawImage(gardenCache, 0, 0, w, h);
 }
+// Cap the stone platform independently of the sky on tall displays.
+function gardenZoom(aspect, wideFloor) {
+  return wideFloor ? Math.min(0.94, aspect * 1.18) : aspect < 1 ? 0.94 : 0.88;
+}
 function frameGarden(c, aspect, wideFloor) {
-  const zoom = aspect < 1 ? 0.94 : 0.88;
+  const zoom = gardenZoom(aspect, wideFloor);
   const span = wideFloor ? 1.15 : zoom;
   c.translate(500 * (1 - span), 275 * (1 - zoom));
   c.scale(span, zoom);
+  return zoom;
 }
 function drawGardenLights(c, w, h, t, wideFloor = false) {
   c.save();
   c.scale(w / 1000, h / 550);
-  frameGarden(c, w / h, wideFloor);
+  const zoom = frameGarden(c, w / h, wideFloor);
   for (const [x, y, k] of gardenLights) {
     const ally = x < 500,
       col = ally ? iceTeam : sunTeam;
     c.save();
     c.translate(x, y);
-    c.scale(k, k * Math.min(1.35, (w / h) * 0.56));
+    c.scale(k, k * Math.min(1.35, (w / h) * 0.56 * (wideFloor ? 1.15 / zoom : 1)));
     glow(c, 0, -13, 66, col, 0.34);
     c.translate(0, -42 + 3 * Math.sin(t * 2 + x));
     const facets = ally
