@@ -9,13 +9,19 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
+New saves begin with Lyra and Kaia. Name your team in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**.
+
 Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Tournament difficulty locks when you choose a captain.
 
 ### Star League
 
-Play 3v3 matches to earn division points and marks. Every second completed match unlocks a new fighter or pays three bonus marks once the roster is full. Trade three marks for a shared rune in League or the store. Permanent levels cost one rune each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
+Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
 
-Visits and completed matches can trigger optional conversations. Each reply leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
+A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion recruits a random unowned fighter or pays three bonus marks if the roster is full. Rival levels rise from Bronze (9–11) through Silver (14–16), Gold (20–22), Platinum (27–29) and Astral (34–40).
+
+Trade three marks for a shared rune in League or the store. Permanent levels cost two runes each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
+
+Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
 After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. You can also defer the request.
 
@@ -23,19 +29,19 @@ After three matches on the bench, a fighter may ask to play. Check the home or r
 
 Open Training from Town, League or the Coven. Choose an unlocked fighter and practice five casts. Read her cue and pick one of three targets. Sylvie heals the ally with the lowest HP, while Yuki freezes the rival with the most spell charge.
 
-Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP earns one personal rune for that fighter. Spend it on a permanent level up to Lv 40 or on ability mastery. Personal runes are used before shared runes.
+Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP earns one personal rune for that fighter. Combine runes for permanent levels up to Lv 40 or spend them on ability mastery. Personal runes are used before shared runes.
 
 ### Star Summon
 
-Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 11. An owned fighter gains one level via an automatically applied personal rune. At Lv 40 a duplicate grants a shared rune instead.
+Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 11. An owned fighter gains one level with both runes covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
 
-Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 55% Common (blue), 35% Epic (purple) and 10% Ultra rare (gold), with equal odds inside each rarity. The game saves rewards before the reveal. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
+Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 55% Common (blue), 35% Epic (purple) and 10% Ultra rare (gold), with equal odds inside each rarity. The card under the center marker at the final stop is the reward. The game saves the result before animating the reel, so skipping the spin or reloading cannot change it. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
 
 ### Arcane Store and gifts
 
 Shop for energy, shared runes, battle charms, crystals or nine illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
 
-Each Coven profile includes a five-point chart of her natural aptitudes. The fourth point averages Force and Discipline and lists both scores in the key. These ratings describe her fighting style. Combat still uses the level, attack, health and abilities shown in the profile.
+The five-point aptitude chart shows ratings out of 100, updated for level, mood, mastery and keepsakes. Tournament charts use event levels and omit permanent upgrades. The fourth point averages Force and Discipline and lists both scores in the key. These ratings describe her fighting style. Combat still uses the level, attack, health and abilities shown in the profile.
 
 ### Planning
 
@@ -45,7 +51,7 @@ Planning tags show faction, role and the level used for that fight. Tap a synerg
 
 ### Crown Tournament
 
-Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Recruits stay unlocked after the tournament, and their tournament levels reset on the next run.
+Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose a captain from your permanent roster. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
 
 A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. Watch the highlighted card and fighter to see what changed. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 

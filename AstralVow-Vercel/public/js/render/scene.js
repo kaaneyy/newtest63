@@ -19,10 +19,9 @@ function sizeScene() {
   m.visuals ??= [];
   m.actors = new Map();
   const n = Math.max(...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length));
-  m.actorSize = Math.min(
-    w * [0, 0.31, 0.257, 0.232, 0.196, 0.175][n],
-    h * [0, 0.39, 0.34, 0.286, 0.241, 0.219][n],
-  );
+  m.actorSize =
+    0.89 *
+    Math.min(w * [0, 0.31, 0.257, 0.232, 0.196, 0.175][n], h * [0, 0.39, 0.34, 0.286, 0.241, 0.219][n]);
   m.labelSize = Math.min(15, Math.max(10, Math.round(Math.min(h * 0.028, w * 0.014))));
   const rail = $("live").querySelector(".synergyRail");
   const ladder = $("live").querySelector(".ladder");

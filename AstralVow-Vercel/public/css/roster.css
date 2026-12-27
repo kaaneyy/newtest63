@@ -1,0 +1,188 @@
+/* Native scroll stays on the sheet. Formation cells use their own drag gestures. */
+#shade {
+  min-height: 0;
+  min-width: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+}
+#panel,
+.war-roster,
+.war-final,
+.orbit {
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-block: 64px 16px;
+}
+#panel {
+  max-height: min(94dvh, 100%);
+  touch-action: pan-x pan-y pinch-zoom;
+}
+#panel > .stack {
+  min-width: 0;
+  justify-content: flex-start;
+}
+#panel > .stack > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+#panel > .stack > .row.between:first-child {
+  top: 0;
+  background: #21233f;
+  border-radius: 12px;
+  box-shadow: 0 0 10px #171930;
+  flex-wrap: nowrap;
+  padding: 4px 7px;
+}
+#panel h2 {
+  overflow-wrap: anywhere;
+}
+#panel .row button {
+  white-space: normal;
+}
+.trainingChart {
+  grid-column: 1/-1;
+  font: 14px body;
+}
+.trainingChart summary {
+  cursor: pointer;
+  color: #bfdaff;
+  text-align: center;
+  padding: 7px;
+}
+.trainingChart .aptitudes h3 {
+  font: 17px heavy !important;
+}
+#nav button {
+  width: min(31vw, 255px);
+}
+#town #freeBadge {
+  top: -8px;
+  right: 4px;
+  left: auto;
+  line-height: 1.4;
+}
+.arenaFrame .flagBody b,
+.clanRow span {
+  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.eyebrow {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.miniature .sprite {
+  scale: 1;
+}
+.renameForm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  border-radius: 15px;
+  background: #131630;
+  padding: 14px;
+}
+.renameForm label,
+.renameForm small {
+  grid-column: 1/-1;
+}
+.renameForm label {
+  font: 18px heavy;
+}
+.renameForm input {
+  min-width: 0;
+  background: #090d25;
+  border: 1px solid #65709a;
+  font: 16px body;
+  color: white;
+  border-radius: 10px;
+  padding: 10px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.renameForm .btn {
+  min-height: 43px;
+}
+#nameError {
+  color: #ffaa99;
+}
+#nameError:empty {
+  display: none;
+}
+.restedGrid,
+.storyChoices {
+  display: grid;
+  gap: 8px;
+}
+.restedGrid button {
+  padding: 7px 14px 7px 8px;
+  gap: 10px;
+  background: #171b35;
+  border-radius: 12px;
+  border: 1px solid #72789866;
+  text-align: left;
+}
+.restedGrid .likeness {
+  width: 54px;
+  border-radius: 10px;
+}
+.restedGrid strong {
+  margin-left: auto;
+}
+.restedGrid small {
+  display: block;
+}
+.storyChoices button {
+  min-height: 48px;
+  white-space: normal;
+}
+.deferStory {
+  min-height: 36px;
+  font-size: 14px;
+  color: var(--dim);
+}
+@media (pointer: coarse) {
+  #panel button:hover {
+    filter: none;
+  }
+  #panel,
+  .war-roster,
+  .war-final {
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 680px) {
+  #panel {
+    max-height: calc(100% - max(9px, env(safe-area-inset-top)));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .renameForm {
+    grid-template-columns: 100%;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #game.home:not(.war):not(.map) #atrium {
+    overflow-y: auto;
+    align-items: flex-start;
+    overscroll-behavior: contain;
+  }
+  .gate {
+    padding-top: calc(var(--head) + 6px);
+    padding-bottom: calc(var(--foot) + 6px);
+    margin-bottom: 0;
+  }
+  .gate > * {
+    flex-shrink: 0;
+  }
+}
+.war-grid .pick:disabled {
+  opacity: 0.48;
+  cursor: default;
+}

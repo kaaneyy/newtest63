@@ -2,7 +2,7 @@ const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
   ["Moon Nectar", 850, "Refresh every fighter by 1 energy, up to 5."],
-  ["Enhancement Rune", 900, "Add a permanent level or improve an ability."],
+  ["Enhancement Rune", 900, "Two runes add a level. Also used for ability ranks."],
   ["Battle Charm", 1200, "Boost HP and attack by 10% in your next fight."],
   ["160 Crystals", 2000, "Open the gate for one Star Summon."],
 ];
@@ -21,7 +21,7 @@ function shopGifts(i = -1) {
 }
 function showBoutique(isGift, i = -1) {
   const who = i >= 0 ? heroes[i].name : "";
-  const needsEnergy = s.energy.some((e, k) => s.lv[k] && e < 5);
+  const needsEnergy = s.energy.some((e) => e < 5);
   const status = [
     needsEnergy ? "Instant" : "Fully charged",
     s.shards + " shared",
@@ -64,8 +64,7 @@ function purchase(index, isGift, recipient = -1) {
     item = items[index];
   if (!item || match || inWar) return;
   if (s.gold < item[1]) return toast("Earn more gold in the arena");
-  if (!isGift && index === 0 && !s.energy.some((e, k) => s.lv[k] && e < 5))
-    return toast("All fighters are rested");
+  if (!isGift && index === 0 && !s.energy.some((e) => e < 5)) return toast("All fighters are rested");
   const scroll = $("panel").scrollTop;
   s.gold -= item[1];
   if (isGift) s.gifts[index]++;
@@ -97,7 +96,7 @@ function buyGift(index, recipient = -1) {
 }
 function ranks() {
   let list = bots.map((n, j) => [n, [1010, 1170, 940, 1060, 855, 1300, 1450, 965][j]]);
-  list.push(["Your Coven", s.rating]);
+  list.push([teamName(), s.rating]);
   list.sort((a, b) => b[1] - a[1]);
   panel(
     "Arena Rankings",
@@ -110,7 +109,7 @@ function ranks() {
         .map(
           ([n, v], j) =>
             '<div class="row item between ' +
-            (n === "Your Coven" ? "selected" : "") +
+            (n === teamName() ? "selected" : "") +
             '"><span>' +
             (j + 1) +
             ". &nbsp; " +

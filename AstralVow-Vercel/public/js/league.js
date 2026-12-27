@@ -26,24 +26,31 @@ function selectDifficulty(j) {
   if (modal === "league") leagueHub();
   if (modal === "settings") settings();
 }
-function divisionTrack() {
+const divisions = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
+function leagueStanding() {
   const l = s.league,
     points = l.games + 2 * l.wins;
-  const tiers = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
-  const index = Math.min(tiers.length - 1, Math.floor(points / 9));
-  return `<div class="divisionTrack"><b>${icon("trophy")} ${tiers[index]}</b><small>${index === tiers.length - 1 ? points + " points" : (points % 9) + " / 9 to " + tiers[index + 1]}</small><progress max="9" value="${index === tiers.length - 1 ? 9 : points % 9}"></progress></div>`;
+  const index = Math.min(divisions.length - 1, Math.floor(points / 9));
+  // Each division starts above the last division's maximum, even after losing streaks.
+  const level = Math.min(40, [9, 14, 20, 27, 34][index] + Math.floor((points - index * 9) / 3));
+  return { index, points, level };
+}
+function divisionTrack() {
+  const { index, points, level } = leagueStanding();
+  const last = index === divisions.length - 1;
+  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisions[index]} · Lv ${level} rivals</b><small>${last ? points + " points" : (points % 9) + " / 9 to " + divisions[index + 1]}</small><progress max="9" value="${last ? 9 : points % 9}"></progress></div>`;
 }
 function leagueHub() {
-  const l = s.league,
-    left = ids.filter((id) => !s.lv[id]);
-  const recruit = left.length
-    ? `<div class="leaguePrize">${face(left[0])}<div><small>Next recruit · ${2 - (l.games % 2)} match${l.games % 2 ? "" : "es"}</small><h3>${heroes[left[0]].name} · ${arenaRole(left[0])}</h3></div></div>`
-    : "<p>Full roster · Every second match gives 3 extra marks.</p>";
+  const l = s.league;
+  const recruit =
+    leagueStanding().index < divisions.length - 1
+      ? `<p>${icon("gift")} Next promotion · ${s.lv.includes(0) ? "One random unowned fighter" : "3 bonus marks"}</p>`
+      : "<p>Top division · Find more fighters through Star Summon.</p>";
   panel(
     "Star League",
     `<div class="leagueIntro"><small>Season I · ${l.games} matches · ${l.wins} wins</small>
  ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
- <p>${l.qualified ? "3v3 battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
+ <p>${l.qualified ? "Battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
  ${difficultyPicker()}<div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
  <div class="row between"><h3>Ability mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>Use personal runes first, then shared runes. Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
  ${ids
@@ -73,6 +80,10 @@ function trainAbility(id) {
 function enterLeague() {
   if (match || inWar) return;
   inLeague = true;
+  setLeagueRivals();
+  go(false);
+}
+function setLeagueRivals() {
   const step = s.league.games;
   s.bot = step % bots.length;
   const teams = [
@@ -84,26 +95,26 @@ function enterLeague() {
     [8, 3, 7],
     [1, 5, 7],
   ];
-  s.enemy = [...teams[step % teams.length]];
-  const level = Math.min(
-    30,
-    9 + Math.floor(step / 3) + 2 * Math.min(4, Math.floor((step + 2 * s.league.wins) / 9)),
-  );
+  s.enemy = teams[step % teams.length].slice(0, s.team.length);
+  const { level } = leagueStanding();
   s.levels = s.enemy.map(() => level);
-  go(false);
 }
 function rewardLeague(win, difficulty) {
   const l = s.league;
   const marks = win ? 3 + difficulty : 2;
+  const previous = leagueStanding().index;
   l.games++;
   l.wins += Number(win);
   l.marks += marks;
   let details = "+" + marks + " marks";
-  if (l.games % 2 === 0) {
-    const i = ids.find((i) => !s.lv[i]);
-    if (i !== undefined) {
-      s.lv[i] = 11;
-      details += " · Recruited " + heroes[i].name;
+  const promoted = leagueStanding().index;
+  if (promoted > previous) {
+    details += " · Promoted to " + divisions[promoted];
+    const missing = ids.filter((id) => !s.lv[id]);
+    if (missing.length) {
+      const id = pick(missing);
+      unlockFighter(id);
+      details += " · Recruited " + heroes[id].name;
     } else {
       l.marks += 3;
       details += " · +3 roster bonus";

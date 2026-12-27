@@ -71,8 +71,9 @@ test("reload preserves pending and claimed picks, including one free reward per 
   game.prepareCarousel();
   assert.equal(JSON.stringify(game.war), pending);
   game.claimCarousel();
-  assert.equal(game.s.lv[id], 11);
-  assert.deepEqual(game.war.drops, [id]);
+  assert.equal(game.s.lv[id], 0);
+  assert.equal(game.war.clubs[0].tiers[id], 1);
+  assert.deepEqual(game.war.drops, []);
   assert.ok(
     game.war.clubs.every(
       (c) => c.money === 7 && Object.values(c.tiers).reduce((sum, level) => sum + level, 0) === 2,

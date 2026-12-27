@@ -109,30 +109,16 @@ function warSave() {
   s.war = war;
   save();
 }
-function captain(i, confirmed = false) {
+function captain(i) {
   if (war || match) return;
-  let price = s.lv[i] || i < 3 ? 0 : 2000;
-  if (s.gold < price) return toast("Need " + fmt(price) + " gold");
+  if (!s.lv[i]) return toast("Unlock this captain through Summon or League promotion");
   if (!s.energy[i]) return toast("Out of energy · Visit the store for Moon Nectar");
-  if (price && !confirmed)
-    return panel(
-      "Recruit " + heroes[i].name,
-      '<div class="stack center">' +
-        avatar(i) +
-        "<p>Spend 2,000 gold to permanently unlock " +
-        heroes[i].name +
-        " and lead this war?</p>" +
-        btn("Recruit captain", "captain(" + i + ",true)", true) +
-        "</div>",
-    );
   closePanel();
   s.captains ??= {};
   s.captains[i] = true;
-  s.gold -= price;
-  s.lv[i] ||= 12;
   let queue = shuffle(ids.filter((j) => j !== i));
   let clubs = [i, ...queue.slice(0, 7)].map((id, k) => ({
-    name: k ? bots[k - 1] : "Your Coven",
+    name: k ? bots[k - 1] : teamName(),
     leader: id,
     board: [id],
     tiers: { [id]: 1 },
@@ -148,7 +134,6 @@ function captain(i, confirmed = false) {
     round: 1,
     paid: [],
     results: [],
-    drops: [],
     coins: 0,
     complete: false,
   };
@@ -201,13 +186,9 @@ function buyCard(c, j) {
   c.shop[j] = null;
   return recruitCard(c, o);
 }
-// Shop purchases and free carousel rewards use the same unlock and deployment rules.
+// Both shops and free picks grant tournament-only recruits.
 function recruitCard(c, o) {
   c.tiers[o.id] = merged(c, o);
-  if (c === me() && !s.lv[o.id]) {
-    s.lv[o.id] = 11;
-    war.drops.push(o.id);
-  }
   if (c.board.length < capacity(c) && !c.board.includes(o.id) && (c !== me() || canField(o.id)))
     c.board.push(o.id);
   return true;
@@ -307,7 +288,6 @@ function optimize(c) {
 function newRound() {
   war.draftLog = [];
   war.ready = false;
-  war.drops = [];
   for (let c of war.clubs) {
     if (war.round > 1) c.money += 5 + Math.floor(war.round / 2) + (c.last ? 2 : 0);
     c.shop = offers(c);
@@ -322,7 +302,7 @@ function buyWar(j) {
     o = c.shop[j];
   if (!o) return toast("Already recruited");
   let old = c.tiers[o.id],
-    fresh = !s.lv[o.id];
+    fresh = !old && !s.lv[o.id];
   war.ready = false;
   if (!buyCard(c, j)) return toast(old === 5 ? "Eclipse already reached" : "Not enough war coins");
   delay = 0;
@@ -350,7 +330,7 @@ function buyWar(j) {
     heroes[o.id].name +
       " · " +
       (fresh
-        ? "Unlocked forever"
+        ? "Tournament recruit"
         : old
           ? tierNames[c.tiers[o.id]] + " upgrade"
           : c.board.includes(o.id)
@@ -466,6 +446,7 @@ function inspect(i, bot = false) {
       `<div class="leagueIntro"><b>POW · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + "</small>"}</div><p>` +
       (other ? "Team bonds · " + other : "") +
       "</p>" +
+      attributes(i, u.level, !bot, true) +
       action +
       btn("Back", "closePanel()"),
   );
@@ -515,7 +496,7 @@ function rules() {
  <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
- <p>Tap a draft card to recruit or upgrade. Recruits stay in your coven after the war. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
+ <p>Tap a draft card to recruit or upgrade. Drafted fighters are only recruited for this tournament. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
  <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
  <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
       btn("Got it", "closePanel()", true),
@@ -541,8 +522,8 @@ function lastWarReport() {
 function captainGrid() {
   const picks = ids
     .map((i) => {
-      const price = !s.energy[i] ? "Resting" : s.lv[i] || i < 3 ? "Select" : "2,000 gold";
-      return `<button class="pick" onclick="captain(${i})" style="--tone:${heroes[i].color}">
+      const price = !s.lv[i] ? "Locked" : !s.energy[i] ? "Resting" : "Select";
+      return `<button class="pick" ${!s.lv[i] ? "disabled" : ""} onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
    <span class="war-label">${traits[i]} · ${arenaRole(i)}</span>
    <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
@@ -551,7 +532,7 @@ function captainGrid() {
   return `<div class="war-roster"><h2>Choose your captain</h2>
  <p>Crown Tournament · ${difficultyNames[s.difficulty]} · Seven rounds</p>
  <div class="war-grid">${picks}</div>
- <p>Start at Lv 1 · Duplicate cards level up to Lv 5 · ${fmt(s.gold)} gold</p></div>`;
+ <p>Unlock captains through summons or League promotions. Drafts last one tournament.</p></div>`;
 }
 function paintWar() {
   if (!inWar || match) return;
@@ -724,11 +705,7 @@ function startWar() {
     s.auto = false;
     save();
     paintWar();
-    return panel(
-      "Rest needed",
-      "<p>Buy Moon Nectar in the store or wait for the next energy refill. Your war is saved.</p>" +
-        btn("Visit store", "leaveWar();market()", true),
-    );
+    return energySwap();
   }
   me().board.forEach((i) => {
     if (!war.paid.includes(i)) {
@@ -800,15 +777,6 @@ function roundOver(win, quit, m, margin, gold, gems) {
       b = war.clubs[1 + ((war.round - 1 - j + 7) % 7)];
     resultOf(a, b, simulate(a, b));
   }
-  let drop = null;
-  if (!quit) {
-    let pool = ids.filter((i) => !s.lv[i]);
-    if (pool.length && (war.round % 2 === 0 || Math.random() < 0.32)) {
-      drop = pick(pool);
-      s.lv[drop] = 11;
-      c.tiers[drop] = 1;
-    }
-  }
   delay = 0;
   closePanel();
   $("actions").innerHTML = "";
@@ -825,7 +793,6 @@ function roundOver(win, quit, m, margin, gold, gems) {
     " crystals";
   if (war.round === 7) {
     war.complete = true;
-    if (drop !== null) war.summary += " · " + heroes[drop].name + " unlocked";
     const rank = standings().indexOf(c);
     war.finalOrder = standings().map((c) => war.clubs.indexOf(c));
     war.finalRank = rank;
@@ -842,9 +809,9 @@ function roundOver(win, quit, m, margin, gold, gems) {
       (quit ? "Forfeit" : win ? "Victory" : "Defeat") +
       " · " +
       (capacity(c) > old ? "Board expanded · " : "") +
-      (drop !== null
-        ? heroes[drop].name + " unlocked"
-        : "+" + (5 + Math.floor(war.round / 2) + (win ? 2 : 0)) + " coins");
+      "+" +
+      (5 + Math.floor(war.round / 2) + (win ? 2 : 0)) +
+      " coins";
     newRound();
   }
   warSave();

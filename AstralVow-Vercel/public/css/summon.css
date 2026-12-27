@@ -32,41 +32,6 @@
 .casting .gateDial {
   animation: gateSpin 52s linear infinite;
 }
-.gateHeroes {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.gateHeroes .sprite {
-  position: absolute;
-  height: auto;
-  aspect-ratio: 1;
-  width: min(53%, 32dvh, 310px);
-  top: 7%;
-  filter: drop-shadow(0 0 12px #b48cfa7d);
-}
-.gateHeroes .sprite:first-child {
-  right: 52%;
-  transform: rotate(-7deg);
-}
-.gateHeroes .sprite:last-child {
-  left: 52%;
-  transform: rotate(7deg);
-}
-.gateHeroes .sprite:nth-child(2) {
-  scale: 1.09;
-  z-index: 1;
-  top: 6%;
-  filter: drop-shadow(0 0 12px #fed58180);
-}
-.animating .gateHeroes .sprite {
-  animation: gateHover 4s ease-in-out infinite alternate;
-}
-.animating .gateHeroes .sprite:nth-child(2) {
-  animation-delay: -2s;
-}
 .summonTitle {
   position: absolute;
   bottom: 0;
@@ -498,18 +463,6 @@
     grid-template-columns: 42% 1fr;
     gap: 6px;
   }
-  .summonHall .summonStage {
-    grid-row: 1/7;
-    grid-column: 1;
-    height: 100%;
-  }
-  .gateHeroes .sprite {
-    width: 58%;
-    top: 13%;
-  }
-  .gateHeroes .sprite:nth-child(2) {
-    top: 10%;
-  }
   .summonTitle h3 {
     font-size: 18px;
   }
@@ -550,5 +503,181 @@
     padding: 10px 3px;
     width: 53%;
     background: #100b25da;
+  }
+}
+/* The pointer and the strip share the same center. One transform unit is
+   exactly one card width, including its gutter, at every viewport size. */
+#panel:has(.reelScene) {
+  width: min(790px, 100%);
+  padding: clamp(10px, 2vw, 20px);
+  background: linear-gradient(155deg, #252448, #100e25 78%);
+}
+.reelScene {
+  --tone: #ffdc8f;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #dac29568;
+  border-radius: 16px;
+  background:
+    linear-gradient(#0f0d29c9, #20183797, #0c0a21e8),
+    url(../assets/scenes/stage.webp) center/cover;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center;
+  align-content: center;
+  gap: 10px;
+  padding: clamp(16px, 4dvh, 42px) 0;
+  color: #f8d494;
+}
+.preview {
+  padding: 14px 0;
+  gap: 6px;
+}
+.reelScene .gateDial {
+  z-index: -1;
+  opacity: 0.35;
+  filter: none;
+  height: 165%;
+  color: var(--tone);
+}
+.reelScene h3 {
+  font: clamp(20px, 4vw, 31px) royal;
+  color: #ffe5b3;
+}
+.reelWindow {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 16px 0;
+}
+.reelStrip {
+  position: relative;
+  left: 50%;
+  width: clamp(89px, min(26vw, 20vh), 148px);
+  display: flex;
+  transform: translate3d(calc(var(--offset) * 100%), 0, 0);
+  will-change: transform;
+}
+.reelCell {
+  flex: 0 0 100%;
+  padding-inline: 3px;
+  min-width: 0;
+}
+.reelCell > div {
+  background: #13122a;
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid var(--tone);
+  border-bottom-width: 4px;
+}
+.reelCell .likeness {
+  width: 100%;
+  aspect-ratio: 0.78;
+  background-size: auto 305%;
+}
+.reelCell span:not(.likeness) {
+  display: grid;
+  background: linear-gradient(transparent, #0c0a1def 50%, color-mix(in srgb, var(--tone) 24%, #0a0b1f));
+  position: absolute;
+  inset: auto 0 0;
+  padding: 25% 2px 6px;
+}
+.reelCell small {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--tone);
+  font: clamp(9px, 1.4vw, 11px) heavy;
+}
+.reelCell b {
+  font: clamp(15px, 2.5vw, 22px) heavy;
+}
+.reelWindow:before {
+  content: "";
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #090820ed, transparent 22%, transparent 78%, #090820ed);
+  pointer-events: none;
+}
+.needle,
+.needle:before,
+.needle:after {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: #ffe094;
+}
+.needle {
+  width: 2px;
+  z-index: 2;
+  top: 5px;
+  bottom: 5px;
+  box-shadow: 0 0 8px #ffaf49;
+  background: linear-gradient(#fff3b6, transparent 34%, transparent 68%, #ffdd84);
+}
+.needle:before,
+.needle:after {
+  content: "";
+  width: 23px;
+  height: 20px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  top: -5px;
+}
+.needle:after {
+  top: auto;
+  bottom: -5px;
+  rotate: 180deg;
+}
+.reelResult {
+  font: clamp(13px, 2.8vw, 16px) body;
+  min-height: 30px;
+  line-height: 30px;
+  color: var(--tone);
+}
+.reelResult b {
+  font: 19px heavy;
+}
+.landed .reelCell:not(.winner) {
+  opacity: 0.45;
+  filter: saturate(0.6);
+}
+.landed .winner > div {
+  box-shadow: 0 0 18px var(--tone);
+  scale: 1.055;
+}
+.landed .needle {
+  background: none;
+  box-shadow: none;
+}
+@media (max-width: 560px) {
+  .reelScene small:not(.reelCell small) {
+    font-size: 11px;
+  }
+  .reelScene .gateDial {
+    max-width: 120%;
+  }
+  .reelWindow {
+    padding-block: 13px;
+  }
+  .reelCell .likeness {
+    aspect-ratio: 0.7;
+  }
+}
+@media (max-height: 525px) and (min-width: 630px) {
+  .summonHall .reelScene {
+    grid-column: 1;
+    grid-row: 1/7;
+  }
+  .reelScene h3 {
+    font-size: 19px;
+  }
+  .reelScene {
+    padding: 10px 0;
+    gap: 2px;
+  }
+  .reelStrip {
+    width: 90px;
   }
 }

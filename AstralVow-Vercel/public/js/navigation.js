@@ -50,6 +50,7 @@ function townMap() {
         icon(ic) +
         "</i>" +
         n +
+        (j === 4 ? '<sup id="freeBadge" ' + (dailyReady() ? "" : "hidden") + ">FREE</sup>" : "") +
         "</button>",
     )
     .join("");
@@ -57,7 +58,7 @@ function townMap() {
 function guide() {
   panel(
     "Master Sorcerer",
-    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Recruit a new fighter every two completed League matches and exchange three marks for a rune to level up or improve an ability. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
+    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Summon fighters in town or earn a random fighter on League promotion. Trade three marks for a rune. Each permanent level costs two runes. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
       btn("Back", "closePanel()", true),
   );
 }
@@ -76,7 +77,7 @@ function landing() {
   let active = war && !war.complete;
   const l = s.league;
   $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
- <div class="eyebrow">${active ? "Crown Tournament · " + difficultyNames[war.difficulty ?? 1] + " · Round " + war.round + " / 7" : "Season I · Moonveil"}</div><h1>${active ? "Crown Cup" : "Star League"}</h1>
+ <div class="eyebrow">${active ? "Crown Tournament · " + difficultyNames[war.difficulty ?? 1] + " · Round " + war.round + " / 7" : s.teamName || "Season I · Moonveil"}</div><h1>${active ? "Crown Cup" : "Star League"}</h1>
  <div class="lead">${active ? crownStatus() : l.qualified ? "Recruit allies and master their abilities." : l.games + " / 3 League placements to unlock all modes"}</div>
  <div class="records">${[
    ["trophy", s.rating, "Rating"],
@@ -90,21 +91,14 @@ function landing() {
  <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
  <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
-  $("nav").innerHTML = [showHome ? "Home" : "Town", "Castle", "Coven", "Summon", "Store", "Rankings"]
+  $("nav").innerHTML = [
+    [showHome ? "Home" : "Town", showHome ? "homePage()" : "openMap()", 0],
+    ["Coven", "team()", 2],
+    ["Rankings", "ranks()", 5],
+  ]
     .map(
-      (name, i) =>
-        '<button onclick="' +
-        [showHome ? "homePage()" : "openMap()", "castle()", "team()", "summon()", "market()", "ranks()"][
-          i
-        ] +
-        '"><span class="navArt" style="--at:' +
-        (i % 3) * 50 +
-        "% " +
-        (i > 2 ? 100 : 0) +
-        '%"></span>' +
-        name +
-        (i === 3 ? '<i id="freeBadge" ' + (dailyReady() ? "" : "hidden") + ">FREE</i>" : "") +
-        "</button>",
+      ([name, action, art]) =>
+        `<button onclick="${action}"><span class="navArt" style="--at:${(art % 3) * 50}% ${art > 2 ? 100 : 0}%"></span>${name}</button>`,
     )
     .join("");
 }
@@ -148,6 +142,7 @@ function controls() {
     deckAuto("btn");
 }
 function panel(title, body, key = "") {
+  const top = key === modal && ["league", "settings", "team"].includes(key) ? $("panel").scrollTop : 0;
   $("toast").hidden = true;
   modal = key;
   $("shade").hidden = false;
@@ -159,7 +154,7 @@ function panel(title, body, key = "") {
     "</button></div>" +
     body +
     "</div>";
-  $("panel").scrollTop = 0;
+  $("panel").scrollTop = top;
   checkEnergy();
 }
 function closePanel() {
@@ -171,7 +166,12 @@ function closePanel() {
 function settings() {
   panel(
     "Settings",
-    "<small>Opponent difficulty · applies to new matches and tournaments</small>" +
+    `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
+    <label for="teamName">Team name</label><small>${s.teamName ? "Change for " + fmt(renameCost) + " gold" : "First name free · Later changes cost " + fmt(renameCost) + " gold"}</small>
+    <input id="teamName" autocomplete="off" maxlength="18" required placeholder="Your Coven" value="${s.teamName || ""}">
+    <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Name team"}</button>
+    <small role="alert" id="nameError"></small></form>` +
+      "<small>Opponent difficulty · applies to new matches and tournaments</small>" +
       difficultyPicker() +
       '<div class="row between item">Sound effects' +
       btn(s.sound ? "On" : "Off", "sound();settings()") +
@@ -182,5 +182,18 @@ function settings() {
       "</div>" +
       btn(icon("book-open") + " How to play", "guide()") +
       "<small>Astral Vow • Offline edition • All purchases use earned currency.</small>",
+    "settings",
   );
+}
+function submitName() {
+  if (match || inWar || modal !== "settings") return;
+  const error = nameTeam($("teamName").value);
+  if (error) {
+    $("nameError").textContent = error;
+    return;
+  }
+  render();
+  settings();
+  chime([440, 659, 880]);
+  toast("Team name saved");
 }

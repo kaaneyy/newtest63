@@ -9,6 +9,7 @@ const source = [
   "data/stories",
   "state",
   "battle/engine",
+  "battle/combat",
   "castle",
   "tournament",
   "league",
@@ -41,7 +42,7 @@ test("League placements and permanent mastery, with access retained for veterans
   assert.equal(s.league.qualified, false);
   c.rewardLeague(false, 1);
   c.rewardLeague(true, 1);
-  assert.equal(s.lv[3], 11);
+  assert.equal(s.lv.filter(Boolean).length, 2);
   assert.equal(s.league.qualified, false);
   c.rewardLeague(false, 1);
   assert.equal(s.league.qualified, true);
@@ -120,6 +121,7 @@ test("each fighter has a distinct drill and independent permanent training progr
   const rules = vm.runInContext("drills", c);
   assert.equal(new Set(rules.map((r) => r[0])).size, s.lv.length);
   s.lv.fill(11);
+  s.shards = 10;
   for (let id = 0; id < s.lv.length; id++) {
     assert.equal(s.lv[id], 11);
     for (let j = 0; j < 5; j++) {
@@ -133,7 +135,7 @@ test("each fighter has a distinct drill and independent permanent training progr
     assert.equal(s.friends[id].runes, 1);
     c.upgrade(id);
     assert.equal(s.friends[id].runes, 0);
-    assert.equal(s.shards, 2);
+    assert.equal(s.shards, 9 - id);
     assert.equal(s.lv[id], 12);
     assert.equal(s.friends[id].xp, 0);
     assert.equal(c.awardPractice(id), 5);
@@ -178,7 +180,8 @@ test("old high-tier offers give a single event level and ignore permanent stats"
 test("a benched fighter requests a place, Auto honors the swap and deployment clears the promise", () => {
   const c = fixture(),
     s = c.player;
-  s.lv[3] = 11;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
   for (let i = 0; i < 6; i++) c.recordParticipation([0, 1, 2]);
   assert.equal(s.request, 3);
   vm.runInContext("closePanel=toast=()=>{}", c);
@@ -205,7 +208,10 @@ test("Quick Duel ignores Auto without disabling the saved preference", () => {
 test("the daily gift unlocks, upgrades that same fighter and converts capped copies", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("randomFighter=()=>8; this.time=86400000*500-1; Date.now=()=>time;", c);
+  vm.runInContext(
+    "spinStrip=()=>({cards:[8],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
+    c,
+  );
   const { gems, shards } = s;
   assert.equal(c.drawSummons(5, true).length, 0);
   assert.equal(c.drawSummons(1, true).length, 1);
@@ -228,7 +234,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
 test("crystal batches charge once and grant one rune for each duplicate, including repeats", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("randomFighter=()=>6", c);
+  vm.runInContext("spinStrip=()=>({cards:[6],landing:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
   assert.equal(s.lv[6], 11);
   assert.equal(s.shards, 6);
@@ -255,6 +261,10 @@ test("gold and marks cannot directly level or rank up a fighter", () => {
   s.shards = 1;
   c.upgrade(8);
   assert.equal(s.shards, 1);
+  c.upgrade(0);
+  assert.equal(s.lv[0], 12);
+  assert.equal(s.shards, 1);
+  s.shards++;
   c.upgrade(0);
   assert.equal(s.lv[0], 13);
   assert.equal(s.shards, 0);
@@ -292,4 +302,114 @@ test("old gift inventory is preserved when expanding the catalog", () => {
   });
   vm.runInContext(source + "\nthis.inventory=s.gifts", c);
   assert.deepEqual([...c.inventory], [2, 4, 6, 0, 0, 0, 0, 0, 0]);
+});
+
+test("two starters, matched sides, tougher rivals and one unowned drop per promotion", () => {
+  const c = fixture(),
+    s = c.player;
+  assert.deepEqual([...s.team], [0, 1]);
+  c.setLeagueRivals();
+  assert.equal(s.enemy.length, 2);
+  assert.equal(s.lv.filter(Boolean).length, 2);
+  let prev = 0;
+  for (let i = 0; i < 12; i++) {
+    c.rewardLeague(true, 1);
+    c.setLeagueRivals();
+    const { index, level } = c.leagueStanding();
+    assert.equal(index, Math.floor((i + 1) / 3));
+    assert.equal(s.lv.filter(Boolean).length, 2 + index);
+    assert.equal(s.enemy.length, s.team.length);
+    assert.equal(s.team.length, index ? 3 : 2);
+    assert.ok(s.levels.every((l) => l === level && l > prev));
+    prev = level;
+  }
+});
+test("a permanent recruit fills an empty third slot without replacing either starter", () => {
+  const c = fixture(),
+    s = c.player;
+  vm.runInContext("inLeague=true", c);
+  c.setLeagueRivals();
+  c.summonReward(5, false);
+  c.summonReward(5, false);
+  c.summonReward(6, false);
+  assert.deepEqual([...s.team], [0, 1, 5]);
+  assert.equal(s.enemy.length, 3);
+  assert.equal(s.levels.length, 3);
+});
+test("team name pricing is free once and keeps an ongoing tournament in sync", () => {
+  const c = fixture(),
+    s = c.player;
+  const before = s.gold;
+  assert.equal(c.nameTeam("  Scarlet   Dawn "), "");
+  assert.equal(s.teamName, "Scarlet Dawn");
+  assert.equal(s.gold, before);
+  vm.runInContext("war={clubs:[{}]}", c);
+  assert.ok(c.nameTeam("<bad>"));
+  assert.ok(c.nameTeam("Scarlet Dawn"));
+  assert.equal(c.nameTeam("Moonrise"), "");
+  assert.equal(vm.runInContext("me().name", c), "Moonrise");
+  assert.equal(s.gold, before - 1000);
+  s.gold = 999;
+  assert.ok(c.nameTeam("Another"));
+  assert.equal(c.teamName(), "Moonrise");
+});
+test("replacement keeps the cell and rejects duplicate, locked and exhausted fighters", () => {
+  const c = fixture(),
+    s = c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  s.energy[1] = s.energy[3] = 0;
+  s.formation = { 0: 2, 1: 4, 2: 7 };
+  for (const i of [0, 3, 4]) assert.equal(c.substitute(1, i), false);
+  s.energy[3] = 1;
+  assert.ok(c.substitute(1, 3));
+  assert.deepEqual([...s.team], [0, 3, 2]);
+  assert.equal(s.formation[3], 4);
+  assert.equal(s.formation[1], undefined);
+});
+test("the reel awards its actual stopping card and shows every rarity", () => {
+  const c = fixture(),
+    s = c.player;
+  s.gems = 100000;
+  for (let i = 0; i < 20; i++) {
+    const [{ spin, id }] = c.drawSummons(1);
+    assert.equal(id, spin.cards[Math.round(spin.landing)]);
+    assert.ok(Math.abs(spin.landing - Math.round(spin.landing)) <= 0.34);
+    const strip = spin.cards.slice(0, 40);
+    assert.deepEqual(
+      [3, 4, 5].map((stars) => strip.filter((x) => c.units[x].stars === stars).length),
+      [22, 14, 4],
+    );
+  }
+});
+test("pentagrams reflect level, mood and mastery without altering arena stats", () => {
+  const c = fixture(),
+    s = c.player;
+  const first = c.currentAptitudes(0).scores;
+  c.upgrade(0);
+  const second = c.currentAptitudes(0).scores;
+  assert.ok(second.every((n, i) => n > first[i]));
+  s.friends[0].benched = 3;
+  assert.ok(c.currentAptitudes(0).scores[0] < second[0]);
+  s.friends[0].benched = 0;
+  s.league.rank[0] = 1;
+  assert.ok(c.currentAptitudes(0).scores[0] > second[0]);
+  assert.ok(c.attributes(0).includes("Lv 13"));
+});
+
+test("wand empowerment requires three wins even on a two-fighter team", () => {
+  const c = fixture();
+  const el = { style: { setProperty() {} }, querySelector: () => ({}) };
+  c.document.getElementById = () => el;
+  c.player.motion = false;
+  vm.runInContext("playNotice=thump=()=>{};arenaWand=(m,spell,empowered)=>{m.empowered=empowered}", c);
+  for (const wins of [2, 3]) {
+    c.player.streak = wins;
+    const m = vm.runInContext("match={t:4,offerAt:4,casts:0}", c);
+    c.updateWand(m, 0.01);
+    assert.equal(el.innerHTML.includes("Empowered"), wins === 3);
+    c.cast();
+    assert.equal(m.empowered, wins === 3);
+    assert.equal(m.casts, 1);
+  }
 });

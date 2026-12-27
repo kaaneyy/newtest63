@@ -158,6 +158,7 @@ function room(i, msg = "", mode = "", reaction = "") {
     body +=
       '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + reaction + profileNotes(i);
     body += memoryLink(i);
+    if (s.lv[i]) body += attributes(i);
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
@@ -248,8 +249,14 @@ function conversation(i, k) {
     story.name,
     identity(i, true) +
       `<p class="voice">“${story.lines[0]}”</p>` +
-      [1, 3].map((x) => btn(story.lines[x], "replyTo(" + i + "," + k + "," + x + ")")).join("") +
-      btn("Maybe later", "room(" + i + ")"),
+      '<div class="storyChoices">' +
+      shuffle([1, 3])
+        .map((x) => btn(story.lines[x], "replyTo(" + i + "," + k + "," + x + ")"))
+        .join("") +
+      "</div>" +
+      '<button class="deferStory" onclick="room(' +
+      i +
+      ')">Maybe later</button>',
     "room",
   );
 }
@@ -362,7 +369,7 @@ function readRequest() {
   const id = s.request;
   if (id == null || match || inWar) return;
   const swapOptions = s.team.includes(id)
-    ? btn("Keep her in the lineup", "replyRequest(" + id + ",true)", true)
+    ? btn("Keep her in the lineup", "replyRequest(" + id + ",true)")
     : '<small>Choose who rests for the next League match</small><div class="callOptions">' +
       s.team
         .map(
@@ -385,7 +392,7 @@ function replyRequest(id, accept, slot) {
     if (!s.energy[id] || !s.lv[id]) return;
     if (!s.team.includes(id)) {
       if (!Number.isInteger(slot) || slot < 0 || slot >= s.team.length) return;
-      s.team[slot] = id;
+      if (!substitute(slot, id)) return;
     }
     s.promised = id;
   }

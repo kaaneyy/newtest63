@@ -1,16 +1,16 @@
 const initial = {
   gold: 12500,
   gems: 1280,
-  team: [0, 1, 2],
-  lv: [12, 14, 11, 0, 0, 0, 0, 0, 0],
+  team: [0, 1],
+  lv: [12, 14, 0, 0, 0, 0, 0, 0, 0],
   energy: ids.map(() => 5),
   refill: 0,
   rating: 1000,
   wins: 0,
   loss: 0,
-  enemy: [3, 5, 4],
+  enemy: [3, 5],
   bot: 0,
-  levels: [13, 12, 11],
+  levels: [13, 12],
   auto: false,
   sound: true,
   motion: true,
@@ -48,6 +48,39 @@ let quickReady = false,
   delay = 0,
   war = s.war || null;
 s.pairs ??= {};
+const levelCost = 2;
+const renameCost = 1000;
+function teamName() {
+  return s.teamName || "Your Coven";
+}
+function nameTeam(raw) {
+  const name = raw.trim().replace(/\s+/gu, " ");
+  if (!name || name.length > 18 || /[<>&"\u0000-\u001f]/u.test(name))
+    return "Use 1–18 characters without <, >, & or double quotes.";
+  if (name === teamName()) return "Enter a different name.";
+  if (bots.some((bot) => bot.toLowerCase() === name.toLowerCase()))
+    return "That name belongs to a rival.";
+  const fee = s.teamName ? renameCost : 0;
+  if (s.gold < fee) return "You need " + fmt(fee) + " gold.";
+  s.gold -= fee;
+  s.teamName = name;
+  if (war) war.clubs[0].name = name;
+  save();
+  return "";
+}
+function unlockFighter(id) {
+  if (s.lv[id]) return;
+  s.lv[id] = 11;
+  if (s.team.length < 3 && !s.team.includes(id)) {
+    s.team.push(id);
+    if (inLeague) setLeagueRivals();
+    else if (s.enemy.length < s.team.length) {
+      s.enemy.push(pick(ids.filter((i) => !s.enemy.includes(i) && !s.team.includes(i))));
+      s.levels.push(s.levels[0]);
+    }
+  }
+}
+
 s.speed ??= 1;
 const bots = [
   "Nightshade",
@@ -103,6 +136,7 @@ function checkEnergy() {
     toast("All sorceresses recharged");
     if (!match) render();
     if (modal === "team") team(swap);
+    if (modal === "energy") closePanel();
   }
   document
     .querySelectorAll(".remain")

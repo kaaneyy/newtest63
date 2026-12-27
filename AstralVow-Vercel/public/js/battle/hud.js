@@ -185,6 +185,7 @@ function inspectArena(k) {
   panel(
     u.h.name + " · " + u.role,
     `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p><b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+      attributes(u.id, u.level, !u.side, m.war) +
       btn("Resume", "closePanel()", true),
   );
 }
@@ -193,7 +194,7 @@ function matchReport(m) {
   return `<div class="matchReport">${[false, true]
     .map(
       (side) => `<section>
- <strong>${side ? "Rivals" : "Your Coven"}</strong>
+ <strong>${side ? "Rivals" : teamName()}</strong>
  ${m.fighters
    .filter((u) => u.side === side)
    .sort((a, b) => b.damage + b.healing - (a.damage + a.healing))

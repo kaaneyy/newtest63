@@ -5,7 +5,7 @@ function isCarouselRound(round) {
 // Every club gets a separate draw with one free recruit or one level.
 function carouselOffers(c) {
   const pool = shuffle(ids.filter((id) => c.tiers[id] !== 5));
-  // Prefer usable fighters, but a resting recruit can still be unlocked permanently.
+  // Prefer usable fighters, but a resting recruit can still join the reserve.
   if (c === me()) pool.sort((a, b) => Number(canField(b)) - Number(canField(a)));
   const first = pool.find((id) => c.board.includes(id) && (c !== me() || canField(id)));
   if (first !== undefined) pool.unshift(...pool.splice(pool.indexOf(first), 1));
@@ -47,7 +47,7 @@ function claimCarousel() {
   const { choices, selected } = war.carousel;
   const card = choices[selected],
     id = card.id;
-  const fresh = !s.lv[id],
+  const fresh = !s.lv[id] && !me().tiers[id],
     upgrade = !!me().tiers[id];
   const prior = me().tiers[id];
   recruitCard(me(), card);
@@ -62,7 +62,7 @@ function claimCarousel() {
   if (event) return highlightDraft(event);
   chime([523, 784, 988, 1319]);
   const status = fresh
-    ? "Unlocked forever"
+    ? "Tournament recruit"
     : upgrade
       ? "Upgraded"
       : me().board.includes(id)
@@ -87,13 +87,13 @@ function showCarouselChoice() {
     h = heroes[id],
     tier = merged(me(), o);
   const old = me().tiers[id];
-  const action = old ? "Upgrade" : s.lv[id] ? "Recruit" : "Unlock";
+  const action = old ? "Upgrade" : "Recruit";
   const note = !canField(id)
     ? "Resting · Reserve only"
     : old
       ? "Lv " + old + " → " + tier
       : !s.lv[id]
-        ? "Permanent unlock"
+        ? "Tournament only"
         : me().board.length < capacity(me())
           ? "Joins lineup"
           : "Joins reserve";

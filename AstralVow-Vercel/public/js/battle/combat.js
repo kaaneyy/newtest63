@@ -5,48 +5,36 @@ function start() {
   delay = 0;
   $("game").classList.remove("home");
   checkEnergy();
-  if (s.team.some((i) => !s.energy[i])) {
-    panel(
-      "Recharge needed",
-      "<p>" +
-        s.team
-          .filter((i) => !s.energy[i])
-          .map((i) => heroes[i].name)
-          .join(", ") +
-        ' out of energy. Full refill in <span class="remain"></span>. Swap in another fighter or buy Moon Nectar.</p><div class="row">' +
-        btn("Swap fighters", "team()") +
-        btn("Market", "market()", true) +
-        "</div>",
-    );
-    return;
-  }
+  if (s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();
   s.team.forEach((i) => s.energy[i]--);
   s.refill ||= Date.now() + 18000000;
   let boost = s.boost > 0;
-  let fighters = [...s.team, ...s.enemy].map((id, k) => {
-    let { hp, atk } = stats(id, k < 3 ? s.lv[id] : s.levels[k - 3], k < 3);
-    if (k >= 3) {
+  const count = s.team.length,
+    rivals = s.enemy.slice(0, count);
+  let fighters = [...s.team, ...rivals].map((id, k) => {
+    let { hp, atk } = stats(id, k < count ? s.lv[id] : s.levels[k - count], k < count);
+    if (k >= count) {
       const scale = [0.87, 1, 1.1][s.difficulty];
       hp = Math.round(hp * scale);
       atk *= scale;
     }
-    if (k < 3 && boost) {
+    if (k < count && boost) {
       hp = Math.round(hp * 1.1);
       atk *= 1.1;
     }
-    const team = k < 3 ? s.team : s.enemy;
+    const team = k < count ? s.team : rivals;
     hp = Math.round(hp * traitMultiplier(team, 2));
     atk = Math.round(atk * traitMultiplier(team, 1));
     return {
       id,
       k,
       h: heroes[id],
-      side: k >= 3,
+      side: k >= count,
       hp,
       max: hp,
       atk,
-      level: k < 3 ? s.lv[id] : s.levels[k - 3],
+      level: k < count ? s.lv[id] : s.levels[k - count],
       skill: traitMultiplier(team, 0),
     };
   });
@@ -148,7 +136,9 @@ function pauseBattle() {
   match.paused = true;
   panel(
     "Battle paused",
-    '<p><b style="color:#48ecff">● Your coven</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Violet meters fill from damage and healing. POW fires automatically once. Fields cover a region for five seconds and affect only your fighters inside it. ' +
+    '<p><b style="color:#48ecff">● ' +
+      teamName() +
+      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Violet meters fill from damage and healing. POW fires automatically once. Fields cover a region for five seconds and affect only your fighters inside it. ' +
       fields.map((o) => o.name + " · " + o.detail).join(" ") +
       " Tap a card or press 1–4. " +
       (match.war || match.league
@@ -195,7 +185,9 @@ function finish(win, quit = false) {
     win ? "Victory!" : quit ? "Match forfeited" : "Defeat",
     '<div class="stack center"><div style="font-size:52px;color:var(--gold)">' +
       icon(win ? "trophy" : "shield") +
-      "</div><h3>Your Coven vs " +
+      "</div><h3>" +
+      teamName() +
+      " vs " +
       bots[s.bot] +
       "</h3><strong>" +
       s.streak +

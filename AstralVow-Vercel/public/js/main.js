@@ -6,33 +6,50 @@ document.addEventListener(
       initSound();
       if (ac.state === "suspended") ac.resume();
     } catch {}
-    let b = e.target.closest("button");
-    if (b?.closest("#commands, #spell, .formationGrid")) return;
-    if (b) {
-      tone(280, 0.085, "triangle", 0.13, 90);
-      tone(b.matches(".gold,.landmark") ? 880 : 660, 0.14, "sine", 0.065, 900, 0.025);
-      tone(1320, 0.12, "sine", 0.024, 1580, 0.05);
-      b.animate(
-        [{ transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
-        225,
-      );
-    } else tone(560, 0.07, "sine", 0.024, 640);
-    if (!s.motion) return;
-    let el = document.createElement("div");
-    el.id = "tap";
-    el.style.left = e.clientX + "px";
-    el.style.top = e.clientY + "px";
-    $("game").append(el);
-    el.animate(
-      [
-        { opacity: 1, scale: 0.2 },
-        { opacity: 0, scale: 1.7 },
-      ],
-      { duration: 300, fill: "forwards" },
-    ).onfinish = () => el.remove();
+    if (e.pointerType === "touch" && e.target.closest("#panel, .war-roster, .war-final")) return;
+    tapFeedback(e);
   },
   true,
 );
+// Only play feedback on a completed touch tap inside scrollable sheets.
+document.addEventListener(
+  "click",
+  (e) => {
+    if (
+      (e.pointerType === "touch" || e.sourceCapabilities?.firesTouchEvents) &&
+      e.target.closest("#panel, .war-roster, .war-final") &&
+      e.target.closest("button")
+    )
+      tapFeedback(e);
+  },
+  true,
+);
+function tapFeedback(e) {
+  let b = e.target.closest("button");
+  if (b?.closest("#commands, #spell, .formationGrid")) return;
+  if (b) {
+    tone(280, 0.085, "triangle", 0.13, 90);
+    tone(b.matches(".gold,.landmark") ? 880 : 660, 0.14, "sine", 0.065, 900, 0.025);
+    tone(1320, 0.12, "sine", 0.024, 1580, 0.05);
+    b.animate(
+      [{ transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
+      225,
+    );
+  } else tone(560, 0.07, "sine", 0.024, 640);
+  if (!s.motion) return;
+  let el = document.createElement("div");
+  el.id = "tap";
+  el.style.left = e.clientX + "px";
+  el.style.top = e.clientY + "px";
+  $("game").append(el);
+  el.animate(
+    [
+      { opacity: 1, scale: 0.2 },
+      { opacity: 0, scale: 1.7 },
+    ],
+    { duration: 300, fill: "forwards" },
+  ).onfinish = () => el.remove();
+}
 
 let last = performance.now();
 function frame(now) {

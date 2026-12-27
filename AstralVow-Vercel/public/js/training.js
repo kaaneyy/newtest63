@@ -70,6 +70,7 @@ function showPractice() {
     cost = r + 1;
   const active = practice.busy ? "disabled" : "";
   room.style.setProperty("--hue", hero.color);
+  const chartOpen = room.querySelector(".trainingChart")?.open;
   room.innerHTML = `<div class="trainingRoster">${ids
     .filter((i) => s.lv[i])
     .map(
@@ -98,6 +99,7 @@ function showPractice() {
  <div class="drillFoot runeActions"><div><b>${a.runes || 0} personal · ${s.shards} shared</b><small>100 XP earns 1 personal rune</small></div>
  ${levelButton(id)}
  <button class="btn" ${r >= 5 || runeCount(id) < cost || active ? "disabled" : ""} onclick="trainAbility(${id})">${r >= 5 ? "Max rank" : "Rank " + r + "/5 · " + cost + (cost === 1 ? " rune" : " runes")}</button></div>
+ <details class="trainingChart" ${chartOpen ? "open" : ""}><summary>View aptitudes · Lv ${lv} · ${mood(id).name}</summary>${attributes(id)}</details>
  <small class="trainingHint">Personal runes are spent first. Levels and ability ranks apply in League and Quick Duel.</small>`;
   const selected = room.querySelector('[aria-pressed="true"]');
   const rail = room.querySelector(".trainingRoster");

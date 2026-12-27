@@ -61,12 +61,12 @@ function boardBanner(m, side) {
     return `<button class="positionHelp draftHistory" onclick="draftHistory()">${icon("sparkles")} Auto log · ${war.draftLog.length}</button>`;
   if (!m && side)
     return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Drag to position"}</span></button>`;
-  const name = club ? club.name : side ? bots[s.bot] : "Your Coven";
+  const name = club ? club.name : side ? bots[s.bot] : teamName();
   const id = club ? club.leader : (side ? s.enemy : s.team)[0];
   return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup">
  <span class="flagPortrait">${face(id)}</span>
  <span class="flagBody"><span><b>${name}</b><strong id="units${+side}">${m ? "" : icon("swords") + " " + fmt(club ? clubPower(club) : power())}</strong></span>
- ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : "3/3"} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
+ ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length + "/" + s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
  </span></button>`;
 }
 function arenaHeader(m) {
@@ -138,7 +138,7 @@ function openLineup(side) {
   const w = inWar;
   const club = w ? (side ? opponent() : me()) : null;
   panel(
-    club ? club.name : side ? bots[s.bot] : "Your Coven",
+    club ? club.name : side ? bots[s.bot] : teamName(),
     `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
       btn(match ? "Resume" : "Back", "closePanel()", true),
   );
