@@ -23,7 +23,7 @@ function stoneGradient(c, x, y, dx, dy, ...colors) {
   colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
   return g;
 }
-function buildGarden(c, bg, aspect) {
+function buildGarden(c, bg, aspect, wideFloor) {
   let seed = 98538;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const gold = stoneGradient(
@@ -79,7 +79,7 @@ function buildGarden(c, bg, aspect) {
     c.fillStyle = i % 6 ? "#b9deff55" : "#ffefaacc";
     c.fillRect(x, y, rand() * 2, rand() * 2);
   }
-  frameGarden(c, aspect);
+  frameGarden(c, aspect, wideFloor);
   const platform = (inset, y = 0) => [
     [163 + inset, 91 + inset + y],
     [837 - inset, 91 + inset + y],
@@ -506,7 +506,7 @@ const gardenLights = [
   [56, 457, 1.13],
   [944, 457, 1.13],
 ];
-function paintGardenLayer(canvas, w, h, ratio) {
+function paintGardenLayer(canvas, w, h, ratio, wideFloor = false) {
   const surfaceLayer = $("gardenArt");
   surfaceLayer.width = canvas.width;
   surfaceLayer.height = canvas.height;
@@ -522,25 +522,28 @@ function paintGardenLayer(canvas, w, h, ratio) {
     !gardenCache ||
     gardenCache.width !== width ||
     gardenCache.height !== height ||
+    gardenCache.wideFloor !== wideFloor ||
     gardenCache.sky !== bg?.naturalWidth
   ) {
     gardenCache = surface(width, height);
     gardenCache.sky = bg?.naturalWidth;
+    gardenCache.wideFloor = wideFloor;
     const ctx = gardenCache.getContext("2d");
     ctx.scale(width / 1000, height / 550);
-    buildGarden(ctx, bg, w / h);
+    buildGarden(ctx, bg, w / h, wideFloor);
   }
   c.drawImage(gardenCache, 0, 0, w, h);
 }
-function frameGarden(c, aspect) {
+function frameGarden(c, aspect, wideFloor) {
   const zoom = aspect < 1 ? 0.94 : 0.88;
-  c.translate(500 * (1 - zoom), 275 * (1 - zoom));
-  c.scale(zoom, zoom);
+  const span = wideFloor ? 1.15 : zoom;
+  c.translate(500 * (1 - span), 275 * (1 - zoom));
+  c.scale(span, zoom);
 }
-function drawGardenLights(c, w, h, t) {
+function drawGardenLights(c, w, h, t, wideFloor = false) {
   c.save();
   c.scale(w / 1000, h / 550);
-  frameGarden(c, w / h);
+  frameGarden(c, w / h, wideFloor);
   for (const [x, y, k] of gardenLights) {
     const ally = x < 500,
       col = ally ? iceTeam : sunTeam;

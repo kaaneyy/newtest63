@@ -191,54 +191,96 @@ function paintActor(c, m, d) {
   c.restore();
 }
 
+// Only draw during windup. Follow the real target, including allied heals.
+// A moving arrowhead makes the direction legible when both sides cast at once.
+function telegraphAction(c, m, d) {
+  const { u } = d;
+  const a = u.action;
+  if (!a || a.released || !a.target?.hp || !a.target.screen || a.target === u) return;
+  const [x, y] = u.screen;
+  const [tx, ty] = a.target.screen;
+  const length = Math.hypot(tx - x, ty - y);
+  const start = d.z * 0.28,
+    end = length - a.target.screenSize * 0.26;
+  if (end - start < 13) return;
+  const q = clamp((m.visualTime - a.start) / (a.release - a.start));
+  const color = a.kind === "heal" ? "#62ffac" : uniform(u);
+  c.save();
+  c.translate(x, y);
+  c.rotate(Math.atan2(ty - y, tx - x));
+  c.globalAlpha = (0.55 + 0.4 * q) * (a.special ? 1 : 0.8);
+  c.beginPath();
+  c.moveTo(start, 0);
+  c.lineTo(end, 0);
+  c.lineWidth = 4;
+  c.strokeStyle = "#081524";
+  c.stroke();
+  c.lineWidth = a.special ? 2.5 : 1.5;
+  c.strokeStyle = color;
+  c.stroke();
+  c.translate(mix(start + 7, end, s.motion ? q : 0.74), 0);
+  c.beginPath();
+  c.moveTo(2, 0);
+  c.lineTo(-7, -5);
+  c.lineTo(-5, 0);
+  c.lineTo(-7, 5);
+  c.closePath();
+  c.strokeStyle = "#07121f";
+  c.fillStyle = color;
+  c.stroke();
+  c.fill();
+  c.restore();
+}
+
 function arenaPlate(c, m, d) {
-  const { x, y, z, u } = d;
-  const width = Math.round(Math.min(89, Math.max(39, z * 0.64)));
+  const { x, y, z, u, plateWidth: width } = d;
   const left = Math.round(x - width / 2);
-  const top = Math.round(
-    Math.max(m.w <= 700 && m.h > m.w ? 89 : Math.min(65, m.h * 0.15), d.py - z * 0.976 - 10),
-  );
-  m.textBounds.push({ left, top: top - 10, right: left + width, bottom: top + 10 });
+  // Follow movement, but keep the label steady through attacks and recoil.
+  const top = Math.round(Math.max(m.hudEdge + 14, (u.jump ? d.py : y) - z * 0.98 - 12));
+  const team = uniform(u);
+  m.textBounds.push({ left, top: top - 14, right: left + width, bottom: top + 13 });
   c.save();
   c.translate(left, top);
-  c.fillStyle = "#070f1f";
-  c.strokeStyle = "#030a16";
-  c.lineWidth = 1.5;
+  c.fillStyle = "#061124f2";
   c.beginPath();
-  c.roundRect(0, 0, width, 10, 2);
+  c.roundRect(0, -14, width, 27, 4);
   c.fill();
-  c.stroke();
-  const low = u.hp / u.max < 0.265;
-  c.fillStyle = low ? "#ff4860" : uniform(u);
-  const life = (width - 2) * clamp(u.hp / u.max);
-  c.fillRect(1, 1, life, 5);
-  c.fillStyle = "#ffffff6b";
-  c.fillRect(1, 1, life, 1);
-  c.fillStyle = "#070f1f77";
-  for (let i = 1; i < 5; i++) c.fillRect(Math.round((i * width) / 5), 1, 1, 5);
-  if (u.shield) {
-    c.fillStyle = "#fff9d6";
-    c.fillRect(1, 1, (width - 2) * clamp(u.shield / u.max), 2);
-  }
-  c.fillStyle = "#333448";
-  c.fillRect(1, 7, width - 2, 2);
-  c.fillStyle = "#ffd369";
-  c.fillRect(1, 7, (width - 2) * clamp(u.charge), 2);
-  if (!u.powUsed) {
-    c.fillStyle = "#150d28";
-    c.fillRect(0, 10, width, 4);
-    c.fillStyle = "#db91ff";
-    c.fillRect(1, 11, (width - 2) * clamp((u.damage + u.healing) / u.powGoal), 2);
-  }
-  const label = "Lv" + u.level;
+  const badge = u.level > 9 ? 17 : 13;
+  c.fillStyle = team;
+  c.beginPath();
+  c.roundRect(u.side ? width - badge : 0, -14, badge, 13, 3);
+  c.fill();
   c.font = "10px heavy";
   c.textAlign = "center";
-  const w = u.tier ? 23 : 28;
-  c.fillStyle = "#071725";
-  c.beginPath();
-  c.roundRect((width - w) / 2, -12, w, 12, 3);
-  c.fill();
-  c.fillStyle = "#ffe199";
-  c.fillText(label, width / 2, -3);
+  c.fillStyle = "#07142a";
+  c.fillText(u.level, u.side ? width - badge / 2 : badge / 2, -4);
+  c.fillStyle = "#fff";
+  c.font = (width >= 64 ? 12 : 11) + "px heavy";
+  c.fillText(u.h.name, (width + (u.side ? -badge : badge)) / 2, -4, width - badge - 5);
+  // White trailing damage segment gives even a short hit a readable duration.
+  const life = (width - 4) * clamp(u.hp / u.max);
+  const elapsed = Math.max(0, m.visualTime - (d.lastLifeTime ?? m.visualTime));
+  d.lastLifeTime = m.visualTime;
+  d.trailHP = Math.max(life, (d.trailHP ?? life) - elapsed * width * 0.5);
+  c.fillStyle = "#2d3850";
+  c.fillRect(2, 0, width - 4, 5);
+  c.fillStyle = "#ffebd1";
+  c.fillRect(2, 0, d.trailHP, 5);
+  c.fillStyle = u.hp / u.max < 0.23 ? "#ff5265" : team;
+  c.fillRect(2, 0, life, 5);
+  c.fillStyle = "#ffffff70";
+  c.fillRect(2, 0, life, 1);
+  if (u.shield) {
+    c.fillStyle = "#ffefad";
+    c.fillRect(2, 0, (width - 4) * clamp(u.shield / u.max), 2);
+  }
+  c.fillStyle = "#34364e";
+  c.fillRect(2, 6, width - 4, 2);
+  c.fillStyle = "#ffd369";
+  c.fillRect(2, 6, (width - 4) * clamp(u.charge), 2);
+  if (!u.powUsed) {
+    c.fillStyle = "#db91ff";
+    c.fillRect(2, 9, (width - 4) * clamp((u.damage + u.healing) / u.powGoal), 2);
+  }
   c.restore();
 }

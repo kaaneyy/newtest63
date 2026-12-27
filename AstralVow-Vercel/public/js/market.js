@@ -57,6 +57,7 @@ function showBoutique(isGift, i = -1) {
  }
  </div>`,
     "store",
+    () => showBoutique(isGift, i),
   );
 }
 function purchase(index, isGift, recipient = -1) {

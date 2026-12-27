@@ -1,0 +1,168 @@
+#mapBack {
+  display: none;
+}
+#game.map .logo {
+  display: none;
+}
+#game.map #mapBack,
+.returnBtn {
+  display: inline-flex;
+  white-space: nowrap;
+  min-height: 38px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  align-items: center;
+  background: #10142deb;
+  border: 1px solid #97bbfe66;
+  border-radius: 12px;
+  color: #cfe8ff;
+  font: 14px heavy;
+}
+#game.map #mapBack {
+  margin-right: auto;
+}
+#panel > .stack > .row:first-child h2 {
+  flex: 1;
+  text-align: center;
+  font-size: clamp(16px, 4.4vw, 23px);
+}
+#panel > .stack > .row:first-child {
+  gap: 6px;
+}
+#town .placeTag,
+#town #freeBadge {
+  position: absolute;
+  top: -12px;
+  right: 5px;
+  left: auto;
+  background: linear-gradient(#fff6c5, #ffc764);
+  color: #462009;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font: clamp(10px, 2.5vw, 12px) / 1.2 heavy;
+  box-shadow: 0 2px 7px #0b052e99;
+  white-space: nowrap;
+}
+#town .placeTag {
+  background: linear-gradient(#c5ffee, #65eace);
+  color: #082336;
+}
+#town #placeTag1 {
+  background: linear-gradient(#ffe4f2, #ff94c8);
+  color: #411938;
+}
+.guideCard {
+  display: grid;
+  width: min(100%, 495px);
+  margin: auto;
+  gap: 14px;
+}
+#panel:has(.guideCard) {
+  max-width: 540px;
+}
+.guideHero {
+  display: flex;
+  gap: 17px;
+  align-items: center;
+  background:
+    linear-gradient(105deg, #8352a065, #24326380),
+    url("../assets/scenes/lobby.webp") center 26% / cover;
+  border-radius: 16px;
+  padding: 16px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+}
+.guideHero:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(90deg, #150c3355, #100e2fd9);
+  z-index: -1;
+}
+.guideHero .likeness {
+  width: 84px;
+  border-radius: 50%;
+  outline: 2px solid #ffe6a0;
+}
+.guideHero small {
+  color: #fff0ab;
+  letter-spacing: 2px;
+  font: 12px heavy;
+}
+.guideHero h2 {
+  font: clamp(24px, 6vw, 32px) royal;
+}
+.guideCard p {
+  line-height: 1.55;
+  margin: 0;
+  color: #f1efff;
+  font-size: 16px;
+}
+.guideCard .later {
+  color: #c3cdec;
+  min-height: 34px;
+  font-size: 14px;
+}
+.practicePair {
+  display: flex;
+  gap: 16px;
+  position: relative;
+}
+.practicePair:after {
+  pointer-events: none;
+  position: absolute;
+  content: "⇄";
+  background: #212343;
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-size: 24px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.practicePair button {
+  flex: 1;
+  gap: 5px;
+  flex-direction: column;
+  background: #101434;
+  border: 1px solid #79aaf260;
+  border-radius: 12px;
+  padding: 9px;
+}
+.practicePair .likeness {
+  width: 68px;
+  border-radius: 12px;
+}
+.signals {
+  display: grid;
+  background: #100e27aa;
+  border-radius: 12px;
+  gap: 14px;
+  padding: 15px;
+}
+.signals div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  color: #e3e9ff;
+}
+.signals b {
+  color: #ffd075;
+}
+.signals div:nth-child(2) b {
+  color: #d79aff;
+}
+.signals div:last-child b {
+  color: #8edaff;
+}
+@media (max-width: 540px) {
+  #game.map #location,
+  #game.map #streak {
+    display: none;
+  }
+  #game.map #mapBack,
+  .returnBtn {
+    padding: 0 7px;
+    font-size: 13px;
+  }
+}

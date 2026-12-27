@@ -378,12 +378,19 @@ function impactText(c, m, v) {
   // Reserve space for health bars and values already painted in this frame.
   const left = X - half,
     right = X + half;
+  const overlaps = (b) => left < b.right && right > b.left && Y + 3 > b.top && Y - pt < b.bottom;
   for (let attempt = 0; attempt < 4; attempt++) {
-    const block = m.textBounds.find(
-      (b) => left < b.right && right > b.left && Y + 3 > b.top && Y - pt < b.bottom,
-    );
-    if (!block || block.top < pt + 5) break;
+    const block = m.textBounds.find(overlaps);
+    if (!block) break;
     Y = block.top - 4;
+  }
+  if (Y - pt < m.hudEdge || m.textBounds.some(overlaps)) {
+    // If the top lane is already full, try just below the fighter.
+    Y = cy + unit.screenSize * 0.57 + pt;
+    if (Y > m.floorGeometry.bottom + 4 || m.textBounds.some(overlaps)) {
+      c.restore();
+      return;
+    }
   }
   m.textBounds.push({ left, right, top: Y - pt, bottom: Y + 3 });
   c.strokeText(label, X, Y);

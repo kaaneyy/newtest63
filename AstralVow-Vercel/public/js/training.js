@@ -50,7 +50,10 @@ function awardPractice(id) {
 function training(id = s.team[0]) {
   if (match || inWar || !s.lv[id]) return;
   practice = { id, hits: 0, reps: 0, earned: 0, startLevel: s.lv[id], ...trainingWave(id) };
-  panel("Training Grounds", '<div id="trainingRoom"></div>', "training");
+  openPractice();
+}
+function openPractice() {
+  panel("Training Grounds", '<div id="trainingRoom"></div>', "training", openPractice);
   showPractice();
 }
 function showPractice() {
@@ -173,7 +176,7 @@ function castPractice(j) {
   }
   setTimeout(
     () => {
-      if (p !== practice || modal !== "training") return;
+      if (p !== practice) return;
       p.busy = false;
       Object.assign(p, trainingWave(p.id));
       showPractice();

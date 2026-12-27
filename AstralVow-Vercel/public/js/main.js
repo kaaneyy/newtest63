@@ -85,8 +85,7 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener("keydown", (e) => {
   if (match && !e.repeat && /^[1-4]$/.test(e.key)) order(+e.key - 1);
   if (e.key === "Escape") {
-    if (!$("shade").hidden) closePanel();
-    else if (match) pauseBattle();
+    gameBack();
   }
   if (e.code === "Space" && match && match.prompt) {
     e.preventDefault();
@@ -98,4 +97,5 @@ ageBonds();
 initFX();
 checkEnergy();
 render();
+if (s === initial) welcome();
 requestAnimationFrame(frame);

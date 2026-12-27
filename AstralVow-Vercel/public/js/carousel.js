@@ -49,9 +49,15 @@ function claimCarousel() {
     id = card.id;
   const fresh = !s.lv[id] && !me().tiers[id],
     upgrade = !!me().tiers[id];
-  const prior = me().tiers[id];
+  const prior = me().tiers[id],
+    before = me().board.slice(),
+    stats = prior ? unitStats(me(), id) : null;
   recruitCard(me(), card);
-  const event = s.auto ? draftRecord(id, prior, 0) : null;
+  if (s.auto) {
+    const lineup = bestBoard(me()).list;
+    if (lineup.length) me().board = lineup;
+  }
+  const event = s.auto ? draftRecord(id, prior, 0, before, stats) : null;
   if (event) (war.draftLog ??= []).push(event);
   war.picks ??= {};
   war.picks[war.round] = { id, tier: me().tiers[id] };
@@ -136,7 +142,7 @@ function paintCarousel() {
   $("war").innerHTML =
     `<section class="orbit ${s.motion ? "" : "orbit-still"}" aria-labelledby="orbit-title">
     <div class="orbit-bar">
-      <button onclick="leaveWar()" aria-label="Home">${icon("house")}</button>
+      <button onclick="gameBack()" aria-label="Go back">←</button>
       <b><span>Arena War · </span>Round ${war.round}</b>
       <button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span><span id="orbit-time"></span></button>
     </div>

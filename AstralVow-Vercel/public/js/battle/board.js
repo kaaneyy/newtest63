@@ -69,10 +69,20 @@ function boardBanner(m, side) {
  ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length + "/" + s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
  </span></button>`;
 }
+// Keep every fighter inspectable even during a melee.
+function battleRoster(m, side) {
+  return `<div class="battleRoster ${side ? "foe" : ""}">${m.fighters
+    .filter((u) => u.side === side)
+    .map(
+      (u) =>
+        `<button id="fighterPin${u.k}" onclick="inspectArena(${u.k})" aria-label="Inspect ${side ? "rival" : "ally"} ${u.h.name}">${face(u.id)}<i></i></button>`,
+    )
+    .join("")}</div>`;
+}
 function arenaHeader(m) {
   const w = m ? m.war : inWar;
   return `<div class="arenaHeader ${w ? "leagueMode" : "quickMode"}">
- <button class="boardIcon" aria-label="${m ? "Toggle arena sound" : "Home"}" onclick="${m ? "sound();this.innerHTML=icon(s.sound?'volume-2':'volume-x')" : w ? "leaveWar()" : "homePage()"}">${icon(m ? (s.sound ? "volume-2" : "volume-x") : "house")}</button>
+ <button class="boardIcon arenaBack" aria-label="Go back" onclick="gameBack()">←</button>
  ${boardBanner(m, false)}
  <div class="stageHub">
  <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : inLeague ? "League" : "Quick Duel"}</b>
@@ -83,6 +93,7 @@ function arenaHeader(m) {
  </div>
  ${boardBanner(m, true)}
  <button class="boardIcon" aria-label="${w ? "Standings" : "Duel information"}" onclick="${w ? "league()" : m ? "pauseBattle()" : "positionGuide()"}">${icon(w ? "trophy" : "circle-help")}</button>
+ ${m ? battleRoster(m, false) + battleRoster(m, true) : ""}
  </div>`;
 }
 const crestIcons = ["sparkles", "sword", "flower-2", "moon"];
@@ -182,7 +193,6 @@ function arenaFrame(m) {
   const stage = m
     ? `<div id="playfield">
     <canvas id="gardenArt"></canvas><canvas id="battleArt"></canvas>
-    <div id="caption" class="actionRibbon" role="status"></div>
     <div id="finalCall" hidden></div>
     <button id="spell" class="castPrompt" hidden onpointerdown="cast()" onclick="cast()"></button>
   </div>`
@@ -356,16 +366,22 @@ function drawPlanningBoard(now, resize = false) {
 }
 
 function draftSummary(event) {
-  if (event.reroll) return { title: "Shop refreshed", detail: "Four new offers · 2 coins" };
+  if (event.reroll)
+    return {
+      title: event.title || "Shop refreshed",
+      detail: event.detail || "Four new offers · 2 coins",
+    };
   const { id, from, to } = event;
   const name = heroes[id].name;
   return {
-    title: name + (from ? " · Lv " + from + " → " + to : " · Lv 1"),
-    detail: [
-      event.free ? "Free pick" : event.cost + " coins",
-      from ? passives[to] : "Recruited",
-      event.reserve ? "Reserve" : "Deployed",
-    ].join(" · "),
+    title: event.title || name + (from ? " · Lv " + from + " → " + to : " · Lv 1"),
+    detail:
+      event.detail ||
+      [
+        event.free ? "Free pick" : event.cost + " coins",
+        from ? passives[to] : "Recruited",
+        event.reserve ? "Reserve" : "Deployed",
+      ].join(" · "),
   };
 }
 function draftHistory() {

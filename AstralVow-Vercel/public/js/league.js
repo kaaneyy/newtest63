@@ -15,16 +15,26 @@ for (const a of s.friends) {
 }
 const difficultyNames = ["Relaxed", "Tactical", "Expert"];
 let inLeague = false;
+function difficultyLocked() {
+  return !!(
+    match ||
+    inLeague ||
+    inWar ||
+    (war && !war.complete) ||
+    !$("game").classList.contains("home")
+  );
+}
 function difficultyPicker() {
+  if (difficultyLocked())
+    return `<small>Difficulty locked · ${difficultyNames[war && !war.complete ? (war.difficulty ?? 1) : s.difficulty]} · Finish your game to change it.</small>`;
   return `<div class="difficulty" aria-label="Opponent difficulty">${difficultyNames.map((name, j) => `<button aria-pressed="${s.difficulty === j}" onclick="selectDifficulty(${j})">${name}</button>`).join("")}</div>`;
 }
 function selectDifficulty(j) {
-  if (match || inWar) return;
+  if (modal !== "settings" || difficultyLocked() || !Number.isInteger(j) || !difficultyNames[j]) return;
   s.difficulty = j;
   save();
   landing();
-  if (modal === "league") leagueHub();
-  if (modal === "settings") settings();
+  settings();
 }
 const divisions = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
 function leagueStanding() {
@@ -51,7 +61,7 @@ function leagueHub() {
     `<div class="leagueIntro"><small>Season I · ${l.games} matches · ${l.wins} wins</small>
  ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
  <p>${l.qualified ? "Battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
- ${difficultyPicker()}<div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
+ <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
  <div class="row between"><h3>Ability mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>Use personal runes first, then shared runes. Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
@@ -87,7 +97,7 @@ function setLeagueRivals() {
   const step = s.league.games;
   s.bot = step % bots.length;
   const teams = [
-    [0, 1, 2],
+    [5, 6, 2],
     [5, 4, 7],
     [3, 6, 2],
     [8, 5, 1],

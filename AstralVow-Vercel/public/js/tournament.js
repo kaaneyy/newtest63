@@ -234,7 +234,7 @@ function bestBoard(c, extra = null, planned = {}) {
 }
 // Evaluate all affordable subsets of the four offers before buying the first card.
 // Re-plan after each purchase so a manual swap or a carousel never invalidates a queue.
-function optimize(c) {
+function chooseOffer(c) {
   const mine = c === me(),
     difficulty = mine ? 2 : (war.difficulty ?? 1);
   const base = bestBoard(c);
@@ -268,25 +268,34 @@ function optimize(c) {
       choice = picks[0];
     }
   }
-  if (choice !== -1) buyCard(c, choice);
-  else if (
+  if (choice !== -1) return choice;
+  if (
     difficulty === 2 &&
     c.money >= 6 &&
     c.rolled !== war.round &&
     Object.values(c.tiers).filter((t) => t === 5).length < capacity(c)
   ) {
+    return -2;
+  }
+  return -1;
+}
+function optimize(c) {
+  const choice = chooseOffer(c);
+  if (choice >= 0) buyCard(c, choice);
+  if (choice === -2) {
     c.rolled = war.round;
     c.money -= 2;
     c.shop = offers(c);
-    if (mine) war.hand = c.shop.slice();
+    if (c === me()) war.hand = c.shop.slice();
     return -2;
   }
-  const chosen = choice === -1 ? base.list : bestBoard(c).list;
+  const chosen = bestBoard(c).list;
   if (chosen.length) c.board = chosen;
   return choice;
 }
 function newRound() {
   war.draftLog = [];
+  war.readySwap = "";
   war.ready = false;
   for (let c of war.clubs) {
     if (war.round > 1) c.money += 5 + Math.floor(war.round / 2) + (c.last ? 2 : 0);
@@ -538,7 +547,7 @@ function paintWar() {
   if (!inWar || match) return;
   const rank = war ? (war.finalRank ?? standings().indexOf(me())) + 1 : null;
   const head = `<div class="war-head">
- <button onclick="leaveWar()" aria-label="Home">${icon("house")}<span>Home</span></button>
+ <button onclick="gameBack()" aria-label="Go back">← <span>Back</span></button>
  <div class="war-title">Crown Tournament</div>
  ${war ? `<button onclick="league()" aria-label="Standings, rank ${rank}">${icon("trophy")} ${rank}/8</button>` : ""}
  <button onclick="rules()" aria-label="War guide">${icon("circle-help")}</button></div>`;
@@ -620,18 +629,138 @@ function auto() {
   s.auto = !s.auto;
   if (inWar && war) war.ready = false;
   quickReady = !match && !inWar && s.auto;
-  if (quickReady) planTrio();
+  if (quickReady) autoLineup();
   delay = 0;
   save();
   if (match) watchHUD();
   else if (!inWar) render();
   else paintWar();
   if (match) return;
-  toast(!s.auto ? "Auto off" : inWar ? "Auto · Draft, orders and spells" : "Auto · Orders and spells");
+  if (!s.auto) toast("Auto off · You control the lineup");
 }
-function draftRecord(id, from, cost) {
+// A plan is only a preview. Re-evaluate at purchase time after any player intervention.
+let leagueBefore = [];
+function autoLineup() {
+  leagueBefore = s.team.slice();
+  planTrio();
+}
+
+function teamChange(before, after) {
+  const added = after.filter((i) => !before.includes(i));
+  const removed = before.filter((i) => !after.includes(i));
+  const swaps = added.map((id, j) =>
+    removed[j] === undefined
+      ? heroes[id].name + " joins"
+      : heroes[removed[j]].name + " → " + heroes[id].name,
+  );
+  return { added, removed, swaps };
+}
+function roleReason(id) {
+  if (medic(id)) return "Heals injured allies";
+  if (id === 3 || id === 8) return "Leaps to the enemy rear";
+  if (frontline(id)) return "Guards the front line";
+  return "Casts from range";
+}
+function newBonus(before, after) {
+  for (let j = 0; j < factions.length; j++) {
+    const n = traitCount(after, j);
+    if (n >= 2 && n > traitCount(before, j))
+      return factions[j] + " ×" + n + " · +" + traitBonuses[j][n - 2] + "% " + ["skill", "ATK", "HP"][j];
+  }
+  if (after.includes(3) && after.includes(8) && !(before.includes(3) && before.includes(8)))
+    return "Assassins · +25% opening damage";
+  return "";
+}
+function prepareCoach(field) {
+  field.dataset.coached = "1";
+  let banner = field.querySelector(".draftNotice");
+  const roster = inWar ? me().board : s.team;
+  const change = teamChange(inWar ? roster : leagueBefore, roster);
+  const next = inWar && !war.ready ? chooseOffer(me()) : -1;
+  const offer = next >= 0 ? me().shop[next] : null;
+  const target = offer
+    ? $("war").querySelectorAll(".draft .offer")[next]
+    : next === -2
+      ? $("war").querySelector('[onclick="reroll()"]')
+      : null;
+  if (target) {
+    target.classList.add("autoTarget");
+    target.dataset.plan = offer ? (me().tiers[offer.id] ? "Upgrade" : "Recruit") : "Refresh";
+  }
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.className = "draftNotice";
+    banner.setAttribute("role", "status");
+    let portrait = inWar ? me().leader : (change.added[0] ?? roster[0]);
+    let title, detail;
+    if (!inWar) {
+      title = change.swaps.length ? "Auto · Lineup change" : "Auto · Formation ready";
+      const guard = roster.find((i) => frontline(i) && i !== 3 && i !== 8);
+      const ranged = roster.find((i) => !frontline(i));
+      detail =
+        change.swaps.join(" · ") ||
+        (s.promised != null && roster.includes(s.promised)
+          ? heroes[s.promised].name + " stays as promised"
+          : guard !== undefined && ranged !== undefined
+            ? heroes[guard].name + " guards " + heroes[ranged].name
+            : roleReason(portrait));
+      for (const id of change.added)
+        field.querySelector('[data-id="' + id + '"]')?.classList.add("autoJoined");
+    } else if (war.ready) {
+      const events = war.draftLog || [];
+      const levels = events.filter((e) => e.from).length;
+      const recruits = events.filter((e) => !e.reroll && !e.from).length;
+      title = "Ready · " + roster.length + "/" + capacity(me()) + " deployed";
+      detail = [
+        levels ? levels + " upgrade" + (levels > 1 ? "s" : "") : "",
+        recruits ? recruits + " new" : "",
+        me().money + " coins left",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      if (war.readySwap) detail = war.readySwap;
+      chime([660, 880, 1047]);
+    } else if (offer) {
+      portrait = offer.id;
+      title = "Auto · " + (me().tiers[portrait] ? "Upgrade " : "Recruit ") + heroes[portrait].name;
+      detail =
+        offer.cost +
+        " coins · " +
+        (me().tiers[portrait] ? passives[merged(me(), offer)] : roleReason(portrait));
+    } else {
+      title = next === -2 ? "Auto · Refresh shop" : "Auto · Checking lineup";
+      detail = next === -2 ? "2 coins for new choices" : "Comparing roles and traits";
+    }
+    banner.innerHTML = face(portrait) + "<span><b>" + title + "</b><small>" + detail + "</small></span>";
+    field.append(banner);
+  }
+}
+function coachProgress(wait) {
+  const field = $("draftArt")?.parentElement;
+  if (!field) return;
+  if (!field.dataset.coached) prepareCoach(field);
+  field
+    .querySelector(".draftNotice")
+    ?.style.setProperty("--coach", Math.min(1, delay / wait).toFixed(2));
+}
+function draftRecord(id, from, cost, before, previousStats) {
+  const c = me(),
+    now = c.tiers[id];
+  const delta = teamChange(before, c.board);
+  const status = cost ? cost + " coins" : "Free";
+  const stats = unitStats(c, id);
+  const signed = (n) => (n > 0 ? "+" : "") + n;
+  const gain = previousStats
+    ? signed(stats.hp - previousStats.hp) + " HP · " + signed(stats.atk - previousStats.atk) + " ATK"
+    : "";
+  const extra = delta.removed.length ? delta.swaps.join(" · ") : newBonus(before, c.board);
+  const benefit = !c.board.includes(id)
+    ? "Reserve"
+    : extra || (from ? (now === 2 ? gain : passives[now]) : roleReason(id));
   return {
     id,
+    title: heroes[id].name + (from ? " · Lv " + from + " → " + now : " recruited"),
+    detail: status + " · " + benefit,
     from: from || 0,
     to: me().tiers[id],
     reserve: !me().board.includes(id),
@@ -647,7 +776,8 @@ function tickAuto(dt) {
   if (!inWar && ($("game").classList.contains("home") || !quickReady)) return;
   delay += dt;
   if (inWar) {
-    const wait = war.ready ? 3 : war.draftLog?.length ? 2.05 : 1.15;
+    const wait = war.ready ? 3 : war.draftLog?.length ? 2.4 : 1.5;
+    coachProgress(wait);
     const label = war.ready ? "Battle · " + Math.ceil(Math.max(0, wait - delay)) + "s" : "Drafting…";
     if ($("roundStart").textContent !== label) $("roundStart").textContent = label;
     if (delay < wait) return;
@@ -656,22 +786,25 @@ function tickAuto(dt) {
       return startWar();
     }
     const offers = me().shop.slice(),
-      prior = { ...me().tiers };
+      prior = { ...me().tiers },
+      before = me().board.slice(),
+      stats = offers.map((o) => (o && prior[o.id] ? unitStats(me(), o.id) : null));
     const j = optimize(me());
     war.ready = j === -1;
+    war.readySwap = war.ready ? teamChange(before, me().board).swaps.join(" · ") : "";
     const event =
       j === -1
         ? null
         : j === -2
-          ? { reroll: true }
-          : draftRecord(offers[j].id, prior[offers[j].id], offers[j].cost);
+          ? { reroll: true, detail: "2 coins · Seeking a better fit" }
+          : draftRecord(offers[j].id, prior[offers[j].id], offers[j].cost, before, stats[j]);
     if (event) (war.draftLog ??= []).push(event);
     delay = 0;
     warSave();
     paintWar();
     if (event) highlightDraft(event, j);
-    else toast("Auto · Formation ready");
   } else if (delay <= 3) {
+    coachProgress(3);
     const b = $("actions").querySelector(".battle");
     const label = "Battle · " + Math.ceil(Math.max(0, 3 - delay)) + "s";
     if (b && b.textContent !== label) b.textContent = label;

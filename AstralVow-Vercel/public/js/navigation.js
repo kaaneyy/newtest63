@@ -9,7 +9,7 @@ function go(town) {
   if (!town && !inLeague && !s.league.qualified) return leagueHub();
   quickReady = !town && autoEnabled();
   delay = 0;
-  if (quickReady) planTrio();
+  if (quickReady) autoLineup();
   if (!town) $("game").classList.remove("map");
   $("game").classList.toggle("home", town);
   render();
@@ -20,6 +20,38 @@ function streakText() {
     : s.streak === 2
       ? "One wand spell ready"
       : "One empowered spell ready";
+}
+function refreshLandmarks() {
+  const owned = ids.filter((i) => s.lv[i]);
+  const visits = owned.filter((i) => now() - s.friends[i].reward >= day).length;
+  const bonus = owned.reduce((n, i) => n + (s.lv[i] < 40 ? bonusReps(i) : 0), 0);
+  const tags = [
+    s.friends.some((a) => a.memory != null) ? "NEW STORY" : visits ? visits + " VISITS" : "",
+    war && !war.complete
+      ? "ROUND " + war.round
+      : war?.complete
+        ? "RESULTS"
+        : s.league.qualified
+          ? "CROWN CUP"
+          : s.league.games + "/3 PLAYED",
+    owned.some((i) => !s.energy[i])
+      ? "NECTAR"
+      : s.league.marks >= 3
+        ? "TRADE MARKS"
+        : s.gifts.some(Boolean)
+          ? "GIFTS"
+          : s.gold >= 900
+            ? "RUNES"
+            : "",
+    bonus ? bonus + " XP BOOSTS" : "",
+  ];
+  tags.forEach((text, i) => {
+    const badge = $("placeTag" + i);
+    if (badge) {
+      badge.textContent = text;
+      badge.hidden = !text;
+    }
+  });
 }
 function townMap() {
   let places = [
@@ -50,7 +82,9 @@ function townMap() {
         icon(ic) +
         "</i>" +
         n +
-        (j === 4 ? '<sup id="freeBadge" ' + (dailyReady() ? "" : "hidden") + ">FREE</sup>" : "") +
+        (j === 4
+          ? '<sup id="freeBadge" ' + (dailyReady() ? "" : "hidden") + ">FREE</sup>"
+          : `<sup class="placeTag" id="placeTag${j}" hidden></sup>`) +
         "</button>",
     )
     .join("");
@@ -59,7 +93,7 @@ function guide() {
   panel(
     "Master Sorcerer",
     "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Summon fighters in town or earn a random fighter on League promotion. Trade three marks for a rune. Each permanent level costs two runes. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
-      btn("Back", "closePanel()", true),
+      btn("Back", "gameBack()", true),
   );
 }
 
@@ -74,6 +108,7 @@ function openMap() {
   go(true);
 }
 function landing() {
+  refreshLandmarks();
   let active = war && !war.complete;
   const l = s.league;
   $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
@@ -86,7 +121,6 @@ function landing() {
  ]
    .map(([ic, n, label]) => `<span>${icon(ic)}${fmt(n)}<small>${label}</small></span>`)
    .join("<i></i>")}</div>
- ${difficultyPicker()}
  <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
  <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
  <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
@@ -141,13 +175,41 @@ function controls() {
     " Battle</button>" +
     deckAuto("btn");
 }
-function panel(title, body, key = "") {
+// Only store view constructors. Back never replays a purchase, visit or random reward.
+let pathStack = [],
+  currentView = null;
+function gameBack() {
+  if (!$("shade").hidden) {
+    const prev = pathStack.pop();
+    if (!prev) return closePanel();
+    currentView = null;
+    prev.open();
+    $("panel").scrollTop = prev.top;
+    return;
+  }
+  if (match) return pauseBattle();
+  if (inWar) return leaveWar();
+  if (inLeague) {
+    homePage();
+    return leagueHub();
+  }
+  homePage();
+}
+function panel(title, body, key = "", reopen = null) {
+  const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
+  const id = key || title;
+  if (currentView && currentView.id !== id && currentView.open) {
+    pathStack.push({ ...currentView, top: $("panel").scrollTop });
+  }
+  const prior = pathStack.findIndex((v) => v.id === id);
+  if (prior >= 0) pathStack.length = prior;
+  currentView = { id, open };
   const top = key === modal && ["league", "settings", "team"].includes(key) ? $("panel").scrollTop : 0;
   $("toast").hidden = true;
   modal = key;
   $("shade").hidden = false;
   $("panel").innerHTML =
-    '<div class="stack"><div class="row between"><h2>' +
+    '<div class="stack"><div class="row between"><button class="returnBtn" aria-label="Go back" onclick="gameBack()">← Back</button><h2>' +
     title +
     '</h2><button aria-label="Close" class="circle" onclick="closePanel()">' +
     icon("x") +
@@ -158,6 +220,8 @@ function panel(title, body, key = "") {
   checkEnergy();
 }
 function closePanel() {
+  currentView = null;
+  pathStack = [];
   if (match) match.paused = false;
   modal = "";
   $("shade").hidden = true;
@@ -180,6 +244,7 @@ function settings() {
       '</div><div class="row between item">Motion &amp; sparks' +
       btn(s.motion ? "On" : "Off", "s.motion=!s.motion;save();settings()") +
       "</div>" +
+      btn("Meet your guide", "welcome()") +
       btn(icon("book-open") + " How to play", "guide()") +
       "<small>Astral Vow • Offline edition • All purchases use earned currency.</small>",
     "settings",

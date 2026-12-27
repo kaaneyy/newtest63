@@ -1,0 +1,128 @@
+/* The gold outline announces the next action. The portrait ribbon records the previous one. */
+#war .hand .autoTarget,
+#war .deckSide .autoTarget {
+  border-color: #ffe995;
+  box-shadow:
+    inset 0 0 0 1px #ffe995,
+    0 0 12px #ffcb507a;
+  position: relative;
+}
+#war .hand .autoTarget::after {
+  content: "› " attr(data-plan);
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  translate: -50% -50%;
+  font: clamp(10px, 1vw, 16px) / 1.2 heavy;
+  padding: 0.25em 0.5em;
+  background: linear-gradient(#fff3be, #ffcb66);
+  color: #321b02;
+  box-shadow: 0 2px 9px #1f0c0299;
+  white-space: nowrap;
+  border-radius: 0.45em;
+  z-index: 3;
+}
+.planningField .draftNotice {
+  --noticeColor: #8ff9dc;
+  top: max(68px, 8cqh);
+  z-index: 3;
+  border-radius: 14px;
+  padding: 6px 16px 8px 8px;
+  min-width: min(265px, 94%);
+  max-width: 94%;
+  white-space: normal;
+  overflow: hidden;
+  background: linear-gradient(107deg, #0a2831, #09192bfd);
+  box-shadow:
+    0 5px 16px #020d1e88,
+    inset 0 0 9px #64cbd81f;
+}
+.planningField .draftNotice span {
+  min-width: 0;
+}
+.planningField .draftNotice .likeness {
+  flex: none;
+}
+.planningField .draftNotice::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--noticeColor);
+  transform-origin: left center;
+  transform: scaleX(var(--coach, 0));
+}
+.planningField[data-coached] .formationGrid {
+  top: max(145px, 22%);
+}
+.planningField[data-coached] .autoJoined .pieceTag {
+  border-color: #a6fae4;
+  box-shadow: 0 0 13px #79fdcfaa;
+}
+@media (orientation: portrait) and (max-width: 720px) {
+  .planningField .draftNotice {
+    top: calc(max(5px, env(safe-area-inset-top)) + 73px);
+    gap: 7px;
+    padding: 4px 10px 6px 5px;
+    max-width: 96%;
+    min-width: min(90vw, 340px);
+  }
+  .planningField .draftNotice .likeness {
+    width: 34px;
+  }
+  .planningField .draftNotice b {
+    font-size: 14px;
+  }
+  .planningField .draftNotice small {
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .planningField[data-coached] .formationGrid {
+    top: calc(max(5px, env(safe-area-inset-top)) + 150px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .planningField .draftNotice {
+    top: 41px;
+    min-width: 0;
+    padding: 3px 8px 5px;
+    gap: 6px;
+  }
+  .planningField .draftNotice .likeness {
+    width: 23px;
+  }
+  .planningField .draftNotice b,
+  .planningField .draftNotice small {
+    display: inline;
+    font-size: 11px;
+  }
+  .planningField .draftNotice small {
+    margin-left: 8px;
+  }
+  .planningField[data-coached] .formationGrid {
+    top: 77px;
+  }
+  .planningField[data-coached] .laneTitle {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moving .autoJoined .miniature {
+    animation: coachJoin 0.68s ease-out;
+  }
+  @keyframes coachJoin {
+    from {
+      scale: 0.72;
+      filter: brightness(2);
+    }
+    55% {
+      scale: 1.12;
+      filter: brightness(1.4);
+    }
+    to {
+      scale: 1;
+      filter: brightness(1);
+    }
+  }
+}

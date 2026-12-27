@@ -76,6 +76,7 @@ function castle() {
         )
         .join("") +
       "</div><small>Conversations appear occasionally after matches or on visits. Both replies earn the same keepsake. Play twice together for Inspired. Three matches benched bring sadness, five bring anger. Visit, give a gift or deploy her to lift her spirits.</small>",
+    "castle",
   );
 }
 function visit(i) {
@@ -167,7 +168,7 @@ function room(i, msg = "", mode = "", reaction = "") {
       h.bio +
       "</small>";
   }
-  panel(h.name + " · " + friends[i][0], body, "room");
+  panel(h.name + " · " + friends[i][0], body, mode === "give" ? "bag" : "room", () => room(i, "", mode));
 }
 function mood(i) {
   const a = s.friends[i],
@@ -257,7 +258,7 @@ function conversation(i, k) {
       '<button class="deferStory" onclick="room(' +
       i +
       ')">Maybe later</button>',
-    "room",
+    "memory",
   );
 }
 function replyTo(i, k, x) {
@@ -283,7 +284,7 @@ function replyTo(i, k, x) {
         ? `<div class="relic">${icon("sparkles")}<div><h3>${story.relic}</h3>+3% HP & attack · +1 rune</div></div>`
         : "") +
       btn("Back to room", "room(" + i + ")", true),
-    "room",
+    "memory",
   );
 }
 function giftList(i) {

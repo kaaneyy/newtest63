@@ -15,6 +15,7 @@ function dailyText() {
     : "Next free draw · " + new Date(day - (now() % day)).toISOString().slice(11, 19);
 }
 function refreshDaily() {
+  if ($("game").classList.contains("map")) refreshLandmarks();
   const badge = $("freeBadge");
   if (badge) badge.hidden = !dailyReady();
   const free = $("dailyPull");

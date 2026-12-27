@@ -9,9 +9,11 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
-New saves begin with Lyra and Kaia. Name your team in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**.
+New saves begin with Lyra and Kaia. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, boosted training casts and the free daily summon.
 
-Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Tournament difficulty locks when you choose a captain.
+Use the top-left back arrow or Escape to retrace menus. Back during combat pauses the match. Leaving tournament planning saves the run.
+
+Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Choose difficulty in **Settings** before entering a match. It locks during planning, combat and an entire tournament, including while the tournament is suspended.
 
 ### Star League
 
@@ -53,7 +55,7 @@ Planning tags show faction, role and the level used for that fight. Tap a synerg
 
 Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose a captain from your permanent roster. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
 
-A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. Watch the highlighted card and fighter to see what changed. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
+A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 
 Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Standings sit on the left on wider screens and open from the trophy on smaller screens. Last battle opens the previous report at the bottom right during planning.
 
@@ -61,7 +63,7 @@ After rounds **3 and 6**, the Celestial Carousel offers a free card to each team
 
 ### Combat
 
-All modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing.
+All modes run continuous combat at 60 simulation steps per second with interpolated rendering. Frontline fighters close distance, backline casters launch projectiles, healers prioritize injured allies and guardians shield the team. Gold meters indicate signature ability charge. Blue marks your coven and orange marks opponents. Green numbers show healing. On phones tap either side’s portraits to inspect health and abilities. Directional arrows show attack targets, and the strip below the arena shows your synergies.
 
 Violet bars track POW. Every fighter automatically casts her unique POW once per match if she earns enough damage or effective healing. Tap her for the threshold.
 
@@ -93,6 +95,7 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression
 | `public/js/training.js` | Individual practice, targeting drills and permanent XP |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |
+| `public/js/welcome.js` | First-time naming and interactive formation guide |
 | `public/js/main.js` | Input, startup and game loop |
 | `public/assets/` | Character sheets, scenes, UI artwork, audio and fonts |
 | `public/vendor/` and `public/licenses/` | Local Three.js r160 and third-party licenses |

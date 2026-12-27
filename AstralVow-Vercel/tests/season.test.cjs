@@ -413,3 +413,46 @@ test("wand empowerment requires three wins even on a two-fighter team", () => {
     assert.equal(m.casts, 1);
   }
 });
+
+test("difficulty changes only from idle Settings and freezes through a suspended tournament", () => {
+  const c = fixture();
+  c.document.getElementById = () => ({ classList: { contains: () => true } });
+  vm.runInContext("settings=landing=()=>{};", c);
+  c.selectDifficulty(2);
+  assert.equal(c.player.difficulty, 1);
+  vm.runInContext("modal='settings'", c);
+  c.selectDifficulty(2);
+  assert.equal(c.player.difficulty, 2);
+  for (const state of [
+    "inLeague=true",
+    "inLeague=false; match={}",
+    "match=null; inWar=true",
+    "inWar=false;war={complete:false}",
+  ]) {
+    vm.runInContext(state, c);
+    c.selectDifficulty(0);
+    assert.equal(c.player.difficulty, 2);
+  }
+  vm.runInContext("war.complete=true", c);
+  c.selectDifficulty(0);
+  assert.equal(c.player.difficulty, 0);
+});
+
+test("Back reopens the parent view at the same scroll position", () => {
+  const c = fixture(),
+    elements = { shade: { hidden: true }, panel: { scrollTop: 0 }, toast: {} };
+  c.document.getElementById = (id) => elements[id];
+  let calls = 0;
+  const open = () => {
+    calls++;
+    c.panel("Parent", "", "parent", open);
+  };
+  open();
+  elements.panel.scrollTop = 115;
+  c.panel("Child", "", "child");
+  c.gameBack();
+  assert.equal(calls, 2);
+  assert.equal(elements.panel.scrollTop, 115);
+  c.gameBack();
+  assert.equal(elements.shade.hidden, true);
+});

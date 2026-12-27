@@ -22,6 +22,9 @@
     <link rel="stylesheet" href="css/boutique.css" />
     <link rel="stylesheet" href="css/summon.css" />
     <link rel="stylesheet" href="css/roster.css" />
+    <link rel="stylesheet" href="css/paths.css" />
+    <link rel="stylesheet" href="css/war-mobile.css" />
+    <link rel="stylesheet" href="css/auto-coach.css" />
     <script defer src="vendor/three.min.js"></script>
     <script defer src="js/core.js"></script>
     <script defer src="js/data/characters.js"></script>
@@ -48,6 +51,7 @@
     <script defer src="js/render/scene.js"></script>
     <script defer src="js/league.js"></script>
     <script defer src="js/training.js"></script>
+    <script defer src="js/welcome.js"></script>
     <script defer src="js/main.js"></script>
   </head>
   <body>
@@ -58,6 +62,7 @@
       <main id="town"></main>
       <div id="world"></div>
       <header>
+        <button id="mapBack" onclick="gameBack()" aria-label="Go back">← Back</button>
         <button class="logo" onclick="if($('game').classList.contains('map'))homePage();else guide()">
           <svg viewBox="0 0 64 64">
             <defs>

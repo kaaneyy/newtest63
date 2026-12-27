@@ -110,6 +110,8 @@ function profile(i, enemy = -1) {
             (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
             levelButton(i)) +
       "</div>",
+    "profile",
+    () => profile(i, enemy),
   );
 }
 function deploy(i) {

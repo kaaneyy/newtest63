@@ -23,7 +23,12 @@ function launchScene() {
     paused: false,
     emit: (e) => onArenaEvent(m, e),
   });
-  $("live").innerHTML = arenaFrame(m) + combatDeck();
+  $("live").innerHTML =
+    arenaFrame(m) + combatDeck() + '<div id="caption" class="actionRibbon" role="status"></div>';
+  m.pins = m.fighters.map((u) => $("fighterPin" + u.k));
+  fields.forEach((field, index) => {
+    $("card" + index).querySelector("small").innerHTML = `<span>${field.area}</span>${field.text}`;
+  });
   $("playfield").addEventListener("click", inspectBoardAt);
   m.ctx = $("battleArt").getContext("2d");
   sizeScene();
@@ -76,7 +81,15 @@ function statusHUD(m) {
     counts[side] = 0;
     for (let u of group) {
       mx += u.max;
-      hp += u.hp;
+      hp += Math.max(u.hp, 0);
+      const pin = m.pins[u.k];
+      const health = Math.max(0, Math.ceil((100 * u.hp) / u.max));
+      if (pin.dataset.hp !== String(health)) {
+        pin.dataset.hp = health;
+        pin.style.setProperty("--hp", health + "%");
+        pin.classList.toggle("out", health === 0);
+        pin.classList.toggle("critical", health > 0 && health <= 25);
+      }
       counts[side] += Number(u.hp > 0);
     }
     $("life" + side).style.width = (100 * hp) / mx + "%";
@@ -110,7 +123,7 @@ function statusHUD(m) {
   let message = speaker
     ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until
-      ? fields[m.tactics[0].field].detail
+      ? (autoEnabled() ? "Auto · " : "") + fields[m.tactics[0].field].detail
       : autoEnabled()
         ? "Auto · Reading the board"
         : "Choose a field · 5s";
@@ -141,8 +154,23 @@ function playNotice(m, html, color, seconds, priority) {
     );
 }
 function onArenaEvent(m, e) {
+  if (e.from && (e.type === "pow" || (e.type === "start" && e.special)) && s.motion) {
+    m.pins[e.from.k].animate(
+      [
+        { filter: "brightness(1.85)", scale: 1.16 },
+        { filter: "brightness(1)", scale: 1 },
+      ],
+      430,
+    );
+  }
   if (e.type === "pow") {
-    playNotice(m, face(e.from.id) + " POW · " + e.name, e.from.side ? "#ffad72" : "#e5afff", 1.4, 5);
+    playNotice(
+      m,
+      face(e.from.id) + " " + e.from.h.name + " · POW <span>" + e.name + "</span>",
+      e.from.side ? "#ffad72" : "#e5afff",
+      1.4,
+      5,
+    );
     sample("bloom", 0.55, 1.3);
     chime([392, 587, 784]);
     return;
@@ -161,7 +189,13 @@ function onArenaEvent(m, e) {
   } else if (type === "start" && special) {
     playNotice(
       m,
-      face(from.id) + " " + label + " <span>" + (name || from.h.skill) + "</span>",
+      face(from.id) +
+        " " +
+        label +
+        " <span>" +
+        (name || from.h.skill) +
+        "</span>" +
+        (to && to !== from ? " → " + to.h.name : ""),
       c,
       1.34,
       2,
