@@ -48,7 +48,7 @@ function townMap() {
 function guide() {
   panel(
     "Master Sorcerer",
-    "<p>Enter Arena to start a tournament, pick Quick Duel for a single fight, or open Town to explore. Visit each sorceress in the castle. Her likes and dislikes give clues to her two stories. Improve your best score to earn bond and currency. Three good choices earn a rune and a permanent +3% HP and attack for her. Train once per ally daily or summon new allies with crystals.</p><p>Arena War pits your captain against seven bot teams. Recruit from four cards per round. Pair matching traits and move a durable fighter to the lead. For classic duels open Coven and choose Compare teams. Tap a card to command your next fighter. Tap Guard when it lights up to parry an incoming attack. Chain three orders for a special skill. Auto plays the cards for you. Use the speed button to change the pace.</p><p>Win twice in a row to unlock one timed spell next match. Three or more wins empower it. Tap once or enable Auto. Losing or forfeiting breaks your streak.</p><p>Battle spends 1 energy per participant. All energy refills five hours after the first spend. Progress saves locally when available.</p>" +
+    "<p>Enter Arena to start a tournament, pick Quick Duel for a single fight, or open Town to explore. Visit each sorceress in the castle. Her likes and dislikes give clues to her two stories. Improve your best score to earn bond and currency. Three good choices earn a rune and a permanent +3% HP and attack for her. Train once per ally daily or summon new allies with crystals.</p><p>Arena War pits your captain against seven bot teams. Recruit from four cards per round. Pair matching traits for bonuses. Fighters position themselves by role. Melee fighters close in, mages attack from range and healers tend wounded allies. Gold bars fill up to trigger signature skills. Use Rush for speed, Guard to shield your team, Mend for emergency healing or Focus to finish a wounded rival. Auto drafts and directs your squad. Use the speed button to change the pace.</p><p>Win twice in a row to unlock one timed spell next match. Three or more wins empower it. Tap once or enable Auto. Losing or forfeiting breaks your streak.</p><p>Battle spends 1 energy per participant. All energy refills five hours after the first spend. Progress saves locally when available.</p>" +
       btn("Back", "closePanel()", true),
   );
 }
@@ -109,65 +109,20 @@ function render() {
   }
   if (!match) $("mode").textContent = "Ranked · " + s.streak + " win streak";
   save();
-  let narrow = innerWidth <= innerHeight,
-    coords = narrow
-      ? [
-          [17, 45],
-          [34, 61],
-          [16, 78],
-        ]
-      : [
-          [13, 44],
-          [36, 58],
-          [20, 76],
-        ];
-  let out = '<button id="vs" aria-label="Compare teams" onclick="compare()">VS</button>';
-  for (let r of [0, 1]) {
-    let team = r ? s.enemy : s.team,
-      cl = "side " + (r ? "red" : "");
-    out +=
-      '<button onclick="compare()" class="ribbon ' +
-      cl +
-      '"><span class="crest">' +
-      icon(r ? "flame" : "sparkles") +
-      "</span><span><b>" +
-      (r ? bots[s.bot] : "Your Coven") +
-      '</b><span class="power">' +
-      icon("swords") +
-      fmt(power(r)) +
-      "</span></span></button>";
-    team.forEach((i, j) => {
-      let [x, y] = coords[j],
-        h = heroes[i],
-        k = r * 3 + j;
-      out +=
-        '<button id="f' +
-        k +
-        '" class="fighter ' +
-        cl +
-        (j === 1 ? " front" : "") +
-        '" style="--x:' +
-        (r ? 100 - x : x) +
-        "%;--y:" +
-        y +
-        "%;--delay:-" +
-        k * 0.47 +
-        's" onclick="profile(' +
-        i +
-        "," +
-        (r ? j : -1) +
-        ')"><span class="ring"></span>' +
-        sprite(i) +
-        '<span class="plate"><small>Lv.' +
-        (r ? s.levels[j] : s.lv[i]) +
-        "</small>" +
-        h.name +
-        '<span class="hp"><i id="hp' +
-        k +
-        '"></i></span></span></button>';
-    });
-  }
-  $("field").innerHTML = out;
+  const lineup = (r) => `<section class="duelSide ${r ? "duelRivals" : ""}">
+   <button class="duelTitle" onclick="compare()"><b>${r ? bots[s.bot] : "Your Coven"}</b><span>${icon("swords")} ${fmt(power(r))}</span></button>
+   <div class="duelHeroes">${(r ? s.enemy : s.team)
+     .map(
+       (id, j) => `
+     <button class="duelHero" onclick="profile(${id},${r ? j : -1})">
+       ${face(id)}
+       <span><b>${heroes[id].name}</b><small>${arenaRole(id)}</small></span>
+       <i>Lv. ${r ? s.levels[j] : s.lv[id]}</i>
+     </button>`,
+     )
+     .join("")}</div></section>`;
+  $("field").innerHTML = `<div class="duelPrep">${lineup(false)}
+    <button class="duelCompare" aria-label="Compare teams" onclick="compare()">VS</button>${lineup(true)}</div>`;
   landing();
   controls();
 }
@@ -189,17 +144,10 @@ function controls() {
     return;
   }
   $("actions").innerHTML =
-    (match
-      ? btn(icon("pause") + " Pause", "pauseBattle()") +
-        '<button class="battle gold" id="spell" hidden onpointerdown="cast()" onclick="cast()"></button><div class="row" id="signal">' +
-        (s.streak >= 2
-          ? icon("wand-sparkles") + (s.streak >= 3 ? " Empowered" : " Ready")
-          : "Win streak · " + s.streak + "/2") +
-        "</div>"
-      : btn(icon("users-round") + " Edit Team", "team()") +
-        '<button class="battle gold" onclick="start()">' +
-        icon("swords") +
-        " Battle</button>") +
+    btn(icon("users-round") + " Edit Team", "team()") +
+    '<button class="battle gold" onclick="start()">' +
+    icon("swords") +
+    " Battle</button>" +
     '<button class="btn" id="auto" onclick="auto()">Auto <span class="switch ' +
     (s.auto ? "on" : "") +
     '"></span></button>';

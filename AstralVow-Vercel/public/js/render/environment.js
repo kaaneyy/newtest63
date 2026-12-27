@@ -132,7 +132,7 @@ function currents(c, w, h, t) {
   }
   c.save();
   c.globalCompositeOperation = "lighter";
-  let level = h * (w > h ? 0.47 : 0.32);
+  let level = h * (w > h ? 0.33 : 0.25);
   for (let i = 0; i < 2; i++) {
     let tw = Math.max(w * 0.58, 366),
       th = (h - level) * 0.84;
@@ -175,7 +175,7 @@ function waterStage(m, c, focus, close) {
     let flash = m.light,
       energy = flash ? clamp(1 - (t - flash.t) / 0.37) ** 2 : 0;
     u.clock.value = s.motion ? t : 0;
-    u.frameData.value.set(w / h, focus, w > h ? 0.47 : 0.32, zoom);
+    u.frameData.value.set(w / h, focus, w > h ? 0.33 : 0.25, zoom);
     u.cam.value.set(travel - ((m.kick || 0) * Math.sin(t * 143) * 22) / w, 0);
     u.hitLight.value.set(
       flash?.x || 0,
@@ -187,7 +187,7 @@ function waterStage(m, c, focus, close) {
       // Hold one fully shaded background on slow GPUs and animate the surface separately.
       let stamp = sw + "x" + sh;
       if (lake.stamp !== stamp) {
-        u.frameData.value.set(w / h, 0, w > h ? 0.47 : 0.32, 1.01);
+        u.frameData.value.set(w / h, 0, w > h ? 0.33 : 0.25, 1.01);
         u.cam.value.set(0, 0);
         u.hitLight.value.set(0, 0, 0, 0);
         gl.render(stage, view);

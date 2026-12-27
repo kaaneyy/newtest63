@@ -1,0 +1,768 @@
+/* The stage flexes to fill the space above the draft controls. */
+#game.war #war {
+  --ally: #63e4ff;
+  --rival: #ff9d72;
+  --trim: #a8cfff40;
+  --night: #0b1429;
+  --space: clamp(10px, 2.6vw, 52px);
+  background:
+    linear-gradient(#071125e6, #0b152854 46%, #061021ee 86%),
+    var(--fightbg) center/cover;
+  isolation: isolate;
+  color: #f4f8ff;
+}
+#war b {
+  font-family: heavy;
+}
+.war-head,
+.war-tools,
+.war-go,
+.war-teamname,
+.war-round,
+.war-label,
+.war-track,
+.war-lineup,
+.war-unit,
+.war-slot,
+.war-team,
+.war-name {
+  display: flex;
+  align-items: center;
+}
+.war-head {
+  gap: 10px;
+  padding: clamp(5px, 1.3dvh, 14px) var(--space);
+  background: #071124da;
+  border-bottom: 1px solid var(--trim);
+}
+.war-title {
+  margin-right: auto;
+  font: clamp(16px, 1.6vw, 25px) royal;
+  color: #ffe0a2;
+  letter-spacing: 0.03em;
+}
+.war-head button,
+.war-tools button,
+.war-go #auto {
+  border: 1px solid var(--trim);
+  border-radius: 10px;
+  background: #182842c9;
+  padding: 0 13px;
+  min-height: 39px;
+  font-size: 14px;
+  gap: 6px;
+}
+.war-head svg,
+.war-tools svg {
+  color: var(--ally);
+  width: 1.15em;
+}
+.war-head .lucide-trophy {
+  color: var(--gold);
+}
+.war-roster,
+.war-final {
+  margin: auto;
+  text-align: center;
+  padding: 2dvh 12px;
+  max-height: 100%;
+  overflow: auto;
+  width: min(99%, 1120px);
+  scrollbar-width: thin;
+  text-shadow: 0 2px 5px #020817;
+}
+.war-roster h2,
+.war-final h2 {
+  font: clamp(22px, min(3.3vw, 5dvh), 48px) royal;
+  color: #ffebc3;
+}
+.war-roster p,
+.war-final p {
+  font-size: clamp(13px, 1.25vw, 18px);
+  margin: 5px 0;
+}
+.war-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1.5dvh, 17px);
+  margin: 2dvh 0;
+}
+#war .pick,
+#war .draft .offer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, #293a51);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 42%, #10243a), #101d35 65%);
+  box-shadow:
+    0 7px 19px #03091370,
+    inset 0 -3px color-mix(in srgb, var(--tone) 55%, transparent);
+  text-align: left;
+  line-height: 1.15;
+  gap: 5px;
+  position: relative;
+  padding: 5px 0 5px 47%;
+  height: clamp(112px, 19dvh, 198px);
+}
+.war-photo {
+  display: block;
+  overflow: hidden;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 49%;
+  mask-image: linear-gradient(90deg, black 59%, transparent);
+}
+#war .war-photo .likeness {
+  width: max(100%, 19dvh);
+  position: absolute;
+  top: 37%;
+  left: 48%;
+  translate: -50% -37%;
+  border-radius: 0;
+}
+#war .pick b,
+#war .offer b {
+  color: white;
+  font: clamp(16px, 1.65vw, 26px) heavy;
+  line-height: 1.1;
+  z-index: 1;
+}
+.war-label {
+  font: clamp(11px, 0.96vw, 15px) heavy;
+  color: var(--tone, var(--ally));
+  z-index: 1;
+}
+#war .pick strong {
+  background: #0613289e;
+  border: 1px solid #ffdfa250;
+  margin-top: 5px;
+  font-size: clamp(11px, 1vw, 15px);
+  padding: 5px 11px;
+  border-radius: 7px;
+}
+.war-final {
+  width: min(94%, 550px);
+  background: #0a1429eb;
+  border: 1px solid var(--trim);
+  border-radius: 22px;
+  padding: 3vh 3%;
+}
+.war-final .row {
+  justify-content: center;
+}
+.war-table {
+  margin: 2dvh auto;
+}
+.war-table .standing {
+  min-height: clamp(28px, 5.3dvh, 50px);
+  font-size: clamp(14px, 1.15vw, 19px);
+}
+.war-table .mine {
+  background: #1c4053;
+  color: var(--ally);
+}
+.war-round {
+  justify-content: center;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2dvh 0 0;
+  text-shadow: 0 2px 5px #071226;
+}
+.war-round b {
+  font-size: clamp(20px, 2vw, 32px);
+  color: #ffe7b5;
+}
+.war-round span,
+.war-round button {
+  font-size: clamp(12px, 1.12vw, 17px);
+  color: #daebff;
+}
+.war-round button {
+  padding: 5px 14px;
+  background: #0c1a30d9;
+  border-radius: 12px;
+  border: 1px solid var(--trim);
+}
+.war-track {
+  margin: 5px 0;
+  gap: 15px;
+}
+.war-track i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  border: 1px solid #daeaff99;
+}
+.war-track .passed {
+  background: var(--ally);
+}
+.war-track .active {
+  background: var(--gold);
+  border-color: #fff3bd;
+  scale: 1.5;
+  box-shadow: 0 0 10px #fbdb8399;
+}
+.war-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 6vw 1fr;
+  padding: 0 var(--space);
+  align-items: center;
+}
+.war-vs {
+  text-align: center;
+  font: italic clamp(20px, 3.3vw, 52px) royal;
+  color: #ffe9b9;
+  text-shadow: 0 1px 8px #030d1f;
+}
+.war-team {
+  --side: var(--ally);
+  --halo: color-mix(in srgb, var(--side) 45%, transparent);
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.6dvh;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  text-shadow: 0 2px 4px #041022;
+}
+.war-team.rivals {
+  --side: var(--rival);
+}
+.war-teamname {
+  background: linear-gradient(90deg, transparent, #05122bc7 17% 83%, transparent);
+  padding: 0.55dvh 12%;
+  gap: 15px;
+  color: var(--side);
+  white-space: nowrap;
+  justify-content: center;
+  font: clamp(16px, 1.85vw, 34px) heavy;
+}
+.war-teamname span {
+  font: clamp(13px, 1.2vw, 21px) heavy;
+  color: white;
+}
+.war-teamname svg {
+  width: 1.1em;
+  vertical-align: -0.36em;
+}
+.war-lineup {
+  flex: 0 1 31dvh;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+  gap: 1%;
+  justify-content: center;
+}
+.war-unit,
+.war-slot {
+  flex-direction: column;
+  width: min(100cqw / var(--slots) - 1%, 88cqh);
+  height: 100%;
+  gap: 3px;
+  justify-content: center;
+  position: relative;
+}
+.war-slot {
+  gap: 8px;
+  color: var(--ally);
+  height: 78%;
+  max-width: 55cqh;
+  border: 1px dashed var(--ally);
+  border-radius: 15px;
+  background: linear-gradient(#092244ac, #19486689);
+  font-size: clamp(12px, 1.1vw, 18px);
+}
+.war-slot svg {
+  width: 2em;
+  height: 2em;
+}
+.war-plinth {
+  position: relative;
+  width: min(105%, 100cqh - 48px);
+  aspect-ratio: 1;
+}
+.war-plinth:before {
+  content: "";
+  position: absolute;
+  bottom: 1%;
+  left: 10%;
+  width: 80%;
+  height: 18%;
+  border: 2px solid var(--side);
+  border-radius: 50%;
+  box-shadow:
+    0 0 15px var(--halo),
+    inset 0 0 12px var(--halo);
+  background: #0a1c39cc;
+}
+.war-unit .warPic {
+  width: 100%;
+}
+.war-unit .sprite {
+  animation: idle 3s var(--lag) infinite ease-in-out;
+  transform-origin: 50% 100%;
+}
+.rivals .warPic {
+  scale: -1 1;
+}
+.war-name {
+  gap: 4px;
+  justify-content: center;
+  padding: 3px 7px;
+  white-space: nowrap;
+  font: clamp(12px, 1.18vw, 19px) heavy;
+  background: #071529ea;
+  border-bottom: 2px solid var(--side);
+  border-radius: 7px;
+}
+.war-name svg {
+  width: 1em;
+  height: 1em;
+  color: var(--gold);
+}
+.war-name em {
+  font-style: normal;
+  color: var(--tone);
+}
+.war-role,
+.war-bonus {
+  color: #e4efff;
+  font: clamp(12px, 1vw, 16px) body;
+}
+.war-unit .war-role {
+  text-shadow:
+    0 1px 4px black,
+    0 1px 10px #000;
+}
+.war-bonus {
+  text-align: center;
+  background: #0c1732be;
+  padding: 4px 10px;
+  border-radius: 8px;
+}
+.war-dock {
+  display: grid;
+  grid-template-columns: 1fr minmax(145px, 15vw);
+  gap: 1.3dvh 1.2vw;
+  padding: 1.5dvh var(--space) max(2dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(#12203bf7, #070e20);
+  border-top: 1px solid var(--trim);
+}
+.war-tools {
+  gap: 10px;
+  grid-column: 1/-1;
+}
+.war-tools strong {
+  color: var(--gold);
+  font: clamp(14px, 1.2vw, 19px) heavy;
+}
+.war-tools small {
+  margin-left: auto;
+  color: #b6cfe8;
+}
+#war .draft {
+  padding: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1vw;
+}
+#war .draft .offer {
+  height: clamp(104px, 16dvh, 171px);
+  border-radius: 11px;
+}
+#war .offer .likeness {
+  width: max(100%, 16dvh);
+}
+.war-price {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: #081229e8;
+  color: var(--gold);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.short .war-price {
+  color: #ff9981;
+}
+#war .offer.taken {
+  opacity: 0.66;
+  filter: saturate(0.23);
+}
+.war-go {
+  flex-direction: column;
+  gap: 10px;
+}
+#war .war-go button {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+#war #roundStart {
+  font-size: clamp(15px, 1.55vw, 24px);
+  flex: 1.4;
+}
+#war #auto[aria-pressed="true"] {
+  color: var(--ally);
+  border-color: currentColor;
+}
+@media (max-width: 1050px) {
+  .war-name {
+    padding: 2px 4px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .war-unit .war-role {
+    font-size: 10px;
+  }
+  .war-tools small {
+    display: none;
+  }
+  .war-head,
+  .war-tools {
+    gap: 5px;
+  }
+  .war-head button,
+  .war-tools button {
+    padding: 0 8px;
+    gap: 4px;
+  }
+  #war .pick,
+  #war .draft .offer {
+    gap: 3px;
+  }
+  .war-label {
+    font-size: 10px;
+  }
+  #war .pick b,
+  #war .offer b {
+    font-size: 15px;
+  }
+  .war-price {
+    padding: 3px 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .war-head {
+    padding: 6px var(--space);
+  }
+  .war-head button,
+  .war-tools button {
+    font-size: 12px;
+    min-height: 35px;
+  }
+  .war-head span,
+  .war-tools span {
+    display: none;
+  }
+  .war-tools {
+    justify-content: space-between;
+  }
+  .war-round {
+    padding-top: 5px;
+    gap: 3px;
+  }
+  .war-round button {
+    padding: 2px 8px;
+  }
+  .war-round b {
+    font-size: 16px;
+  }
+  .war-round span,
+  .war-round button {
+    font-size: 11px;
+  }
+  .war-vs {
+    display: none;
+  }
+  .war-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+  .war-team {
+    gap: 2px;
+    padding: 0 2vw;
+  }
+  .war-teamname {
+    width: 100%;
+    gap: 10px;
+    padding: 3px 0;
+    font-size: 14px;
+    background: #071329c9;
+    border-bottom: 1px solid color-mix(in srgb, var(--side) 58%, transparent);
+  }
+  .war-teamname span {
+    font-size: 12px;
+  }
+  .war-lineup {
+    flex: 1;
+  }
+  .war-slot {
+    height: 90%;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .war-unit {
+    gap: 1px;
+  }
+  .war-name {
+    font-size: clamp(10px, 2.6vw, 14px);
+    padding: 2px 3px;
+  }
+  .war-plinth {
+    width: min(100%, 100cqh - 33px);
+  }
+  .war-bonus {
+    font: clamp(10px, 2.7vw, 15px) body;
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+  .war-dock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    padding: 6px 2.5vw max(10px, env(safe-area-inset-bottom));
+  }
+  .war-go {
+    flex-direction: row;
+    gap: 8px;
+  }
+  #war .war-go button {
+    min-height: 40px;
+  }
+  #war .draft .offer,
+  #war .pick {
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1px;
+    border-radius: 9px;
+    padding: 3px 1px 6px;
+    text-align: center;
+    overflow: hidden;
+  }
+  #war .draft .offer {
+    height: clamp(98px, 15.2dvh, 165px);
+  }
+  #war .pick {
+    height: clamp(135px, 22dvh, 240px);
+  }
+  #war .pick b,
+  #war .offer b {
+    font-size: clamp(13px, 3.2vw, 19px);
+  }
+  .war-photo {
+    width: 100%;
+    height: 100%;
+    mask-image: linear-gradient(black 30%, transparent 76%);
+  }
+  #war .war-photo .likeness {
+    width: 100%;
+    top: 0;
+    left: 0;
+    translate: none;
+  }
+  .war-label,
+  .war-role {
+    font-size: clamp(10px, 2.55vw, 14px);
+    text-shadow: 0 1px 3px #000;
+    z-index: 1;
+  }
+  .war-price {
+    top: 3px;
+    left: 3px;
+    bottom: auto;
+    font-size: 11px;
+  }
+  .war-roster {
+    padding: 6px;
+  }
+  .war-grid {
+    gap: 6px;
+    margin: 1vh 0;
+  }
+  #war .pick strong {
+    z-index: 1;
+    margin-top: 2px;
+    padding: 4px 6px;
+  }
+  .war-roster p {
+    font-size: 12px;
+  }
+  .war-roster h2 {
+    font-size: 20px;
+  }
+}
+@media (max-height: 730px) and (orientation: portrait) {
+  .war-track,
+  .war-unit .war-role {
+    display: none;
+  }
+  .war-round {
+    flex-direction: row;
+    gap: 7px;
+  }
+  .war-round b {
+    font-size: 13px;
+  }
+  .war-plinth {
+    width: min(100%, 100cqh - 20px);
+  }
+  .war-stage {
+    grid-template-rows: repeat(2, minmax(110px, 1fr));
+  }
+  .war-slot {
+    max-width: 95px;
+  }
+  .war-slot svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+}
+@media (max-width: 370px) {
+  .war-tools button {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+  .war-title {
+    font-size: 14px;
+  }
+  .war-name {
+    font-size: 9px;
+  }
+  .war-name svg {
+    display: none;
+  }
+}
+@media (max-height: 630px) and (orientation: landscape) {
+  .war-head {
+    padding: 3px var(--space);
+  }
+  .war-head button,
+  .war-tools button,
+  #war .war-go button {
+    font-size: 12px;
+    min-height: 29px;
+  }
+  .war-round {
+    padding-top: 3px;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .war-round b {
+    font-size: 14px;
+  }
+  .war-round button {
+    padding: 2px 8px;
+  }
+  .war-track {
+    gap: 9px;
+  }
+  .war-track i {
+    width: 5px;
+    height: 5px;
+  }
+  .war-stage {
+    padding: 2px 1vw;
+    grid-template-columns: 1fr 5vw 1fr;
+  }
+  .war-team {
+    gap: 3px;
+  }
+  .war-teamname {
+    font-size: 14px;
+    padding: 2px 0;
+    width: 100%;
+  }
+  .war-teamname span {
+    font-size: 12px;
+  }
+  .war-bonus {
+    font-size: 10px;
+    padding: 2px;
+  }
+  .war-name {
+    font-size: 10px;
+  }
+  .war-lineup {
+    flex: 1;
+  }
+  .war-plinth {
+    width: min(100%, 100cqh - 32px);
+  }
+  .war-dock {
+    gap: 4px 1vw;
+    padding: 4px 1vw 7px;
+    grid-template-columns: 1fr 15vw;
+  }
+  #war .draft .offer {
+    height: clamp(66px, 18dvh, 105px);
+    gap: 1px;
+  }
+  .war-go {
+    gap: 4px;
+  }
+  .war-tools {
+    gap: 7px;
+  }
+  .war-tools button {
+    padding: 0 8px;
+  }
+  #war .war-go button {
+    padding: 0 2px;
+    gap: 4px;
+  }
+  .war-price {
+    font-size: 11px;
+    bottom: 3px;
+    left: 3px;
+  }
+  #war .draft .offer b {
+    font-size: 13px;
+  }
+  #war .offer .war-role {
+    font-size: 10px;
+  }
+  .war-final {
+    padding: 6px;
+  }
+  .war-roster,
+  .war-final {
+    min-height: 0;
+  }
+}
+@media (max-width: 735px) and (orientation: landscape),
+  (max-height: 360px) and (orientation: landscape) {
+  .war-team .war-role,
+  .war-name svg,
+  .war-head span,
+  .war-track {
+    display: none;
+  }
+  .war-name {
+    font-size: 9px;
+  }
+  .war-bonus {
+    font-size: 9px;
+  }
+  .war-plinth {
+    width: min(100%, 100cqh - 20px);
+  }
+  .war-label {
+    font-size: 9px;
+  }
+  .war-stage {
+    min-height: 85px;
+  }
+  .war-go .switch {
+    font-size: 10px;
+  }
+}

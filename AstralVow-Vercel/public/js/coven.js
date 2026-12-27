@@ -21,7 +21,7 @@ function team(slot = -1) {
             '">' +
             face(i) +
             '</span><span class="badge">' +
-            (j >= 0 ? ["Rear", "Lead", "Rear"][j] : !s.lv[i] ? icon("lock") : "") +
+            (j >= 0 ? arenaRole(i) : !s.lv[i] ? icon("lock") : "") +
             "</span><span>" +
             h.name +
             "</span><small>" +
@@ -64,6 +64,8 @@ function profile(i, enemy = -1) {
       " " +
       (l ? "Lv. " + l : "Unowned") +
       "</strong><h3>" +
+      arenaRole(i) +
+      " · " +
       h.skill +
       "</h3><p>" +
       h.desc +
@@ -141,18 +143,17 @@ function scout() {
 }
 function advice() {
   let low = s.team.slice().sort((a, b) => s.lv[a] - s.lv[b])[0],
-    tank = s.team.slice().sort((a, b) => stats(b).hp - stats(a).hp)[0],
     bench = ids.find(
       (i) => s.lv[i] && !s.team.includes(i) && stats(i).power > stats(low).power && s.energy[i],
     );
   return (
-    (tank !== s.team[1]
-      ? "Move " + heroes[tank].name + " to lead. She has the most HP. "
-      : s.enemy.some((i) => [2, 5, 7].includes(i))
-        ? "They can heal or shield. Use your wand to break through their defenses. "
-        : s.team.some((i) => [2, 7].includes(i))
-          ? "Keep your healer in the rear. She helps you outlast burst attacks. "
-          : "Try a healer in the rear for longer fights. ") +
+    (!s.team.some(frontline)
+      ? "Bring a melee fighter to protect your back line. "
+      : !s.team.some(medic)
+        ? "Add a healer or save Mend for your weakest fighter. "
+        : s.enemy.some(medic)
+          ? "Use Focus to finish a wounded rival before her healer can respond. "
+          : "Cast Guard when the enemy gold bars fill to absorb their signature spells. ") +
     (bench !== undefined
       ? "Swap " + heroes[low].name + " for " + heroes[bench].name + " to raise your power. "
       : s.lv[low] < 40
@@ -180,7 +181,9 @@ function compare() {
             " · " +
             stats(i).power +
             "</span><small>" +
-            ["Rear", "Lead", "Rear"][j] +
+            arenaRole(i) +
+            " / " +
+            arenaRole(o) +
             "</small><span>" +
             stats(o, s.levels[j], false).power +
             " · " +

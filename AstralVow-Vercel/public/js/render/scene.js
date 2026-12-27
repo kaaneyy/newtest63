@@ -1,132 +1,119 @@
-function sizeScene() {
-  let m = match;
-  if (!m?.ctx) return;
-  m.floaters = [];
-  let canvas = m.ctx.canvas,
-    r = canvas.getBoundingClientRect(),
-    w = (m.w = r.width),
-    h = (m.h = r.height);
-  let ratio = Math.min(devicePixelRatio || 1, 1.6);
-  canvas.width = w * ratio;
-  canvas.height = h * ratio;
-  m.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  for (let u of m.fighters) u.screen = null;
-  for (let r of [false, true]) {
-    let group = m.fighters.filter((f) => f.side === r),
-      n = group.length;
-    let positions = [
-      [],
-      [[27, 74]],
-      [
-        [31, 78],
-        [15, 43],
-      ],
-      [
-        [33, 66],
-        [14, 48],
-        [14, 82],
-      ],
-      [
-        [34, 52],
-        [13, 43],
-        [13, 72],
-        [34, 80],
-      ],
-      [
-        [34, 54],
-        [12, 39],
-        [12, 60],
-        [34, 79],
-        [12, 82],
-      ],
-    ][n];
-    if (w > h * 1.15) {
-      if (n === 2)
-        positions = [
-          [31, 75],
-          [12, 48],
-        ];
-      if (n === 5)
-        positions = [
-          [32, 53],
-          [11, 34],
-          [11, 59],
-          [32, 80],
-          [11, 84],
-        ];
-      if (n === 4)
-        positions = [
-          [33, 51],
-          [13, 39],
-          [13, 73],
-          [33, 84],
-        ];
-      if (n === 3)
-        positions = [
-          [33, 66],
-          [13, 44],
-          [13, 84],
-        ];
-    }
-    let size = Math.min(
-      w * [0, 0.39, 0.29, 0.245, 0.212, 0.207][n],
-      h * [0, 0.61, 0.423, 0.337, 0.274, 0.212][n],
-    );
-    group.forEach((f, k) => {
-      let [x, y] = positions[k];
-      f.x = (w * (r ? 100 - x : x)) / 100;
-      f.y = (h * y) / 100;
-      f.sz = size * (k === 0 ? 1.05 : 1);
-      f.dir = r ? -1 : 1;
-    });
-  }
-}
+// Rendering is a one-way projection. The engagement distances, timers and
+// positions belong to the simulation, even while the viewport is resized.
 const clamp = (v) => Math.min(1, Math.max(0, v)),
   mix = (x, y, t) => x + (y - x) * t,
   pi = Math.PI;
-function origin(f) {
-  return [f.x, f.y - f.sz * 0.44];
+
+function sizeScene() {
+  const m = match;
+  if (!m?.ctx) return;
+  const canvas = m.ctx.canvas;
+  const { width: w, height: h } = canvas.getBoundingClientRect();
+  m.w = w;
+  m.h = h;
+  if (!w || !h) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2200000 / (w * h)));
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  m.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  m.visuals ??= [];
+  m.actors = new Map();
+  const n = Math.max(...[true, false].map((side) => m.fighters.filter((u) => u.side === side).length));
+  m.actorSize = Math.min(
+    w * [0, 0.295, 0.225, 0.208, 0.18, 0.171][n],
+    h * [0, 0.418, 0.34, 0.313, 0.268, 0.235][n],
+  );
+  m.labelSize = Math.min(15, Math.max(10, Math.round(Math.min(h * 0.028, w * 0.014))));
+  m.floorGeometry = {
+    x: Math.max(m.actorSize * 0.48, 30),
+    top: Math.max(0.285 * h, m.actorSize * 0.93 + 0.09 * h),
+    bottom: h * 0.93 - m.labelSize * 1.6 - 10,
+  };
+  m.lastDraw = null;
+}
+function projectWorld(m, x, y) {
+  const g = m.floorGeometry;
+  return [mix(g.x, m.w - g.x, (x - 8) / 84), mix(g.top, g.bottom, (y - 9) / 42)];
+}
+function actorsForFrame(m, dt) {
+  let alive = [],
+    all = [];
+  for (const u of m.fighters) {
+    if (u.ko != null && m.t - u.ko > 0.47) continue;
+    const [x, y] = projectWorld(m, u.x, u.y);
+    const d = m.actors.get(u.k) || { u, x, y };
+    d.z = m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
+    d.tx = x;
+    d.ty = y;
+    m.actors.set(u.k, d);
+    all.push(d);
+    if (u.hp > 0) alive.push(d);
+  }
+  // Relax tight knots in screen space only. A portrait display can
+  // comfortably fit a vertical stack where a wide display fits a row.
+  const { w, h, labelSize: L } = m;
+  const minX = Math.max(m.actorSize * 0.48, 30),
+    maxX = w - minX;
+  const minY = m.floorGeometry.top,
+    maxY = m.floorGeometry.bottom;
+  for (let pass = 0; pass < 9; pass++) {
+    for (let i = 0; i < alive.length; i++)
+      for (let j = i + 1; j < alive.length; j++) {
+        const a = alive[i],
+          b = alive[j];
+        let dx = a.tx - b.tx,
+          dy = a.ty - b.ty;
+        let gapX = Math.max(L * 5.9, (a.z + b.z) * 0.411);
+        let gapY = (a.z + b.z) * 0.45 + 1.64 * L + 6;
+        let rx = Math.abs(dx) / gapX,
+          ry = Math.abs(dy) / gapY;
+        if (rx >= 1 || ry >= 1) continue;
+        if (rx > ry || (a.u.side !== b.u.side && rx > 0.33)) {
+          let shift = (dx < 0 ? -1 : 1) * gapX * (1 - rx) * 0.5;
+          a.tx += shift;
+          b.tx -= shift;
+        } else {
+          let shift = (dy < 0 ? -1 : 1) * gapY * (1 - ry) * 0.5;
+          a.ty += shift;
+          b.ty -= shift;
+        }
+      }
+    for (const d of alive) {
+      d.tx = Math.max(minX, Math.min(maxX, d.tx));
+      d.ty = Math.max(minY, Math.min(maxY, d.ty));
+    }
+  }
+  let blend = dt === null ? 1 : 1 - Math.exp(-dt * 19);
+  for (let d of all) {
+    d.x = mix(d.x, d.tx, blend);
+    d.y = mix(d.y, d.ty, blend);
+    actorPose(d, m.t);
+    d.u.screen = [d.px, d.py - d.z * 0.46];
+    d.u.screenSize = d.z;
+  }
+  return all.sort((a, b) => a.y - b.y);
 }
 function drawScene() {
-  let m = match,
-    c = m.ctx,
-    w = m.w,
-    h = m.h,
-    t = m.t,
-    a = m.action;
-  if (!w || !h) return;
-  guardHint(m);
-  let p = a ? clamp((t - a.start) / a.duration) : 0;
-  let focus = a && !a.skip ? (a.highlight ? 1 : 0.46) * Math.sin(pi * p) : 0;
-  let close = s.motion && a?.duel ? 0.55 + 0.43 * Math.sin(pi * p) : 0;
-  let plates = [];
+  const m = match;
+  if (!m?.ctx || !m.w || !m.h) return;
+  const { ctx: c, w, h, t } = m;
+  const dt = m.lastDraw === null ? null : t - m.lastDraw;
+  m.lastDraw = t;
+  const all = actorsForFrame(m, dt);
+  m.visuals = m.visuals.filter((v) => t - v.time < v.life);
+  const strength = s.motion ? clamp(1 - (t - (m.lastShock ?? -2)) / 0.22) : 0;
+  m.kick = strength * 0.07;
   c.save();
   c.clearRect(0, 0, w, h);
-  if (m.kick > 0) c.translate(Math.sin(t * 143) * m.kick * 39, Math.cos(t * 101) * m.kick * 24);
-  waterStage(m, c, focus, close);
-  if (a && !a.skip) {
-    approach(c, m, a, p, focus);
-    duelFrame(m, c, a, p);
-  } else {
-    stageFrame(m, c, a);
-  }
-  paintEffects(m, c);
-  m.floaters = m.floaters.filter((v) => t - v.born < 0.64);
-  for (let v of m.floaters) {
-    let q = (t - v.born) / 0.64,
-      yy = v.y - q * 49;
-    c.font =
-      Math.round(
-        Math.min(38, Math.max(21, w * 0.027)) * (v.power > 1.3 ? 1.22 + 0.25 * Math.cos(q * pi * 2) : 1),
-      ) + "px heavy";
-    c.textAlign = "center";
-    c.lineWidth = 4;
-    c.strokeStyle = "#171331";
-    c.fillStyle = v.color;
-    c.globalAlpha = clamp((1 - q) * 3);
-    c.strokeText(v.text, v.x, yy);
-    c.fillText(v.text, v.x, yy);
-  }
+  waterStage(m, c, 0.12 + strength * 0.065, 0);
+  if (strength) c.translate(Math.sin(98 * t) * strength * 2, Math.cos(t * 130) * strength * 1.25);
+  arenaMarkings(c, m);
+  for (const d of all) shadowAndTell(c, m, d);
+  for (const d of all) paintActor(c, m, d);
+  for (const shot of m.shots) spellFlight(c, m, shot);
+  for (const v of m.visuals) contactFx(c, m, v);
+  m.textBounds = [];
+  for (const d of all) if (d.u.hp > 0) arenaPlate(c, m, d);
+  for (const v of m.visuals) impactText(c, m, v);
   c.restore();
-  if (m.chatUntil < t && $("talkline").textContent) $("talkline").textContent = "";
 }

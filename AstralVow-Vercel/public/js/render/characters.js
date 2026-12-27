@@ -34,11 +34,12 @@ function surface(w, h = w) {
 function relief(f, pose, key) {
   let args = sheetCell(f, pose);
   if (!args) return;
-  let n = 320,
+  let n = 240,
     cv = surface(n),
     cx = cv.getContext("2d", { willReadFrequently: true });
   if (pose === "hurt" && f.id === 6) {
     // Outline the boundary between the spear and the adjacent curl on the atlas.
+    cx.scale(n / 320, n / 320);
     cx.beginPath();
     cx.moveTo(0, 0);
     cx.lineTo(283, 0);
@@ -50,6 +51,7 @@ function relief(f, pose, key) {
     cx.lineTo(320, 320);
     cx.lineTo(0, 320);
     cx.clip();
+    cx.resetTransform();
   }
   cx.drawImage(...args, 3, 3, n - 6, n - 6);
   let image = cx.getImageData(0, 0, n, n),
@@ -156,7 +158,7 @@ function drawSprite(c, f, pose, x, y, z, ang = 0, alpha = 1) {
   c.scale(f.dir, 1);
   c.rotate(ang);
   if (info) {
-    let bright = match.action?.f === f;
+    let bright = f.action?.special;
     c.save();
     c.globalCompositeOperation = "lighter";
     c.globalAlpha *= bright ? 0.61 : 0.35;
@@ -175,16 +177,16 @@ function ground(c, u, pose, x, y, z, t, on, active) {
     c.save();
     c.scale(u.dir, -1);
     let alpha = c.globalAlpha;
-    for (let k = 0; k < 12; k++) {
-      let q = k / 12;
+    for (let k = 0; k < 7; k++) {
+      let q = k / 7;
       c.globalAlpha = alpha * 0.31 * (1 - q) ** 1.2;
       let wave = s.motion ? Math.sin(q * 27 + t * 4) * z * 0.012 : 0;
       c.drawImage(
         info.cv,
         0,
-        320 - (k + 1) * 24,
-        320,
-        24,
+        info.cv.height * (1 - (k + 1) * 0.075),
+        info.cv.width,
+        info.cv.height * 0.075,
         -z * 0.5 + wave,
         -z * (k + 1) * 0.04,
         z,
@@ -193,7 +195,7 @@ function ground(c, u, pose, x, y, z, t, on, active) {
     }
     c.restore();
   }
-  let age = t - u.reaction;
+  let age = t - (u.reaction ?? -10);
   if (info && s.motion && !u.heal && age >= 0 && age < 0.51) {
     let q = age / 0.51;
     c.save();
@@ -217,10 +219,10 @@ function ground(c, u, pose, x, y, z, t, on, active) {
   c.fillRect(-0.6, -0.6, 1.2, 1.2);
   c.restore();
   c.save();
-  c.lineWidth = active ? 3 : 1.6;
+  c.lineWidth = active ? 2 : 1.3;
   c.strokeStyle = col;
   c.shadowColor = col;
-  c.shadowBlur = active ? 12 : 4;
+  c.shadowBlur = active ? 7 : 2;
   c.beginPath();
   c.ellipse(x, y, z * 0.415, z * 0.072, 0, 0, pi * 2);
   c.stroke();

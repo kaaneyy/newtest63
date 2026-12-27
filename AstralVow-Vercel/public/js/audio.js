@@ -211,3 +211,27 @@ function swipe(melee, boost) {
   g.connect(output || ac.destination);
   src.start();
 }
+
+// Rate limit by real time, so a team-wide impact sounds like one heavy hit.
+function arenaAudio(m, e) {
+  if (!ac || !s.sound) return;
+  const { from, to, special, kind, type, crit } = e;
+  const ready = (key, seconds) => {
+    if (m.soundTimes[key] > ac.currentTime) return false;
+    m.soundTimes[key] = ac.currentTime + seconds;
+    return true;
+  };
+  if (type === "start" && ready(special ? "skill" : "wind", 0.21)) {
+    windSound({
+      f: from,
+      heavy: special,
+      melee: kind === "melee",
+      support: kind === "heal" || kind === "shield",
+    });
+  } else if (type === "hit") {
+    const heavy = special || crit;
+    if (ready(heavy ? "crash" : "hit", heavy ? 0.26 : 0.115))
+      hitSound(from ? { f: from } : null, heavy ? 1.55 : 0.65, (to.x / 100 - 0.5) * 0.8);
+  } else if (type === "heal" && from && ready("heal", 0.44)) chime([660, 990]);
+  else if (type === "ko" && ready("ko", 0.42)) chime(to.side ? [440, 660, 880] : [392, 294, 196]);
+}

@@ -7,7 +7,7 @@ document.addEventListener(
       if (ac.state === "suspended") ac.resume();
     } catch {}
     let b = e.target.closest("button");
-    if (b?.closest("#rack .draft")) return;
+    if (b?.closest("#commands, #spell")) return;
     if (b) {
       tone(280, 0.085, "triangle", 0.13, 90);
       tone(b.matches(".gold,.landmark") ? 880 : 660, 0.14, "sine", 0.065, 900, 0.025);
@@ -62,6 +62,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && match && !match.paused) pauseBattle();
 });
 document.addEventListener("keydown", (e) => {
+  if (match && !e.repeat && /^[1-4]$/.test(e.key)) order(+e.key - 1);
   if (e.key === "Escape") {
     if (!$("shade").hidden) closePanel();
     else if (match) pauseBattle();

@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="css/tournament.css" />
     <link rel="stylesheet" href="css/interface.css" />
     <link rel="stylesheet" href="css/lobby.css" />
-    <link rel="stylesheet" href="css/arena.css" />
+    <link rel="stylesheet" href="css/tournament-redesign.css" />
     <link rel="stylesheet" href="css/castle.css" />
+    <link rel="stylesheet" href="css/arena.css" />
     <link rel="stylesheet" href="css/cinematics.css" />
     <script defer src="vendor/three.min.js"></script>
     <script defer src="js/core.js"></script>
@@ -25,6 +26,7 @@
     <script defer src="js/navigation.js"></script>
     <script defer src="js/coven.js"></script>
     <script defer src="js/market.js"></script>
+    <script defer src="js/battle/engine.js"></script>
     <script defer src="js/tournament.js"></script>
     <script defer src="js/battle/cards.js"></script>
     <script defer src="js/battle/hud.js"></script>
@@ -42,8 +44,6 @@
       <section id="live"></section>
       <section id="atrium"></section>
       <main id="town"></main>
-      <div id="turn" aria-live="polite"></div>
-      <svg id="aim"></svg>
       <div id="world"></div>
       <header>
         <button class="logo" onclick="if($('game').classList.contains('map'))homePage();else guide()">
