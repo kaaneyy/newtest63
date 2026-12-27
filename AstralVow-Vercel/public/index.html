@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Astral Vow • Moonveil Arena</title>
+    <link rel="icon" href="assets/ui/moon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="assets/scenes/lobby.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/town.css" />
+    <link rel="stylesheet" href="css/tournament.css" />
+    <link rel="stylesheet" href="css/interface.css" />
+    <link rel="stylesheet" href="css/lobby.css" />
+    <link rel="stylesheet" href="css/arena.css" />
+    <link rel="stylesheet" href="css/castle.css" />
+    <link rel="stylesheet" href="css/cinematics.css" />
+    <script defer src="vendor/three.min.js"></script>
+    <script defer src="js/core.js"></script>
+    <script defer src="js/data/characters.js"></script>
+    <script defer src="js/data/stories.js"></script>
+    <script defer src="js/assets.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/castle.js"></script>
+    <script defer src="js/navigation.js"></script>
+    <script defer src="js/coven.js"></script>
+    <script defer src="js/market.js"></script>
+    <script defer src="js/tournament.js"></script>
+    <script defer src="js/battle/cards.js"></script>
+    <script defer src="js/battle/hud.js"></script>
+    <script defer src="js/battle/combat.js"></script>
+    <script defer src="js/render/environment.js"></script>
+    <script defer src="js/render/characters.js"></script>
+    <script defer src="js/render/effects.js"></script>
+    <script defer src="js/render/cinematics.js"></script>
+    <script defer src="js/render/scene.js"></script>
+    <script defer src="js/main.js"></script>
+  </head>
+  <body>
+    <div id="game" class="home">
+      <section id="war"></section>
+      <section id="live"></section>
+      <section id="atrium"></section>
+      <main id="town"></main>
+      <div id="turn" aria-live="polite"></div>
+      <svg id="aim"></svg>
+      <div id="world"></div>
+      <header>
+        <button class="logo" onclick="if($('game').classList.contains('map'))homePage();else guide()">
+          <svg viewBox="0 0 64 64">
+            <defs>
+              <linearGradient id="g" x2="0" y2="1">
+                <stop stop-color="#fff8b8" />
+                <stop offset="1" stop-color="#e79a45" />
+              </linearGradient>
+            </defs>
+            <g fill="url(#g)">
+              <path d="M31 2C-9 11-4 59 32 60Q56 59 62 32C45 70-13 35 31 2" />
+              <path d="M35 2 40 23 59 28 40 33 35 54 30 33 11 28 30 23Z" />
+              <path d="M52 2 54 9 61 11 54 13 52 20 50 13 43 11 50 9Z" />
+            </g>
+            <path fill="#7954c6" d="M35 20 39 28 35 36 31 28Z" /></svg
+          >Astral Vow
+        </button>
+        <div id="location"><span data-icon="compass"></span>Moonveil</div>
+        <span id="streak"></span
+        ><button class="pill" aria-label="Gold market" onclick="market()">
+          <i class="currency"></i><span id="coins"></span><span data-icon="plus"></span>
+        </button>
+        <button class="pill" aria-label="Crystal market" onclick="market()">
+          <i class="currency crystal"></i><span id="gems"></span><span data-icon="plus"></span>
+        </button>
+        <button class="circle" id="audio" aria-label="Toggle sound" onclick="sound()"></button>
+        <button class="circle" aria-label="Settings" onclick="settings()" data-icon="settings"></button>
+      </header>
+      <div id="banner">
+        <h1>Moonveil Arena</h1>
+        <div class="orn" id="mode">Ranked Match</div>
+      </div>
+      <div id="field"></div>
+      <svg id="wand" viewBox="0 0 80 220">
+        <path fill="#633fa8" stroke="#ffda91" stroke-width="3" d="M32 55L36 215H44L48 55Z" />
+        <path
+          fill="url(#g)"
+          d="M12 21Q9 70 40 85Q71 70 68 21Q59 58 40 55Q21 58 12 21M26 87H54L49 97H31Z"
+        />
+        <path id="tip" stroke="#ffeeb2" stroke-width="3" fill="#c27bff" d="M40 3 24 32 40 51 56 32Z" />
+        <path fill="white" d="M40 8 31 32 40 39Z" />
+      </svg>
+      <div class="actions" id="actions"></div>
+      <footer id="nav"></footer>
+      <div id="shade" hidden onclick="if(event.target===this)closePanel()">
+        <section role="dialog" aria-modal="true" id="panel"></section>
+      </div>
+      <div id="toast" hidden></div>
+    </div>
+    <noscript>Enable JavaScript to play Astral Vow.</noscript>
+  </body>
+</html>

@@ -1,0 +1,209 @@
+function team(slot = -1) {
+  swap = slot;
+  panel(
+    slot === -1 ? "Your Coven" : "Choose a replacement",
+    '<div class="row between"><p>' +
+      (slot < 0
+        ? "Select a fighter to enhance or swap."
+        : "Replacing " + heroes[s.team[slot]].name + " • Select an owned ally.") +
+      '</p><small>Full refill · <span class="remain"></span></small></div><div class="grid">' +
+      [...s.team, ...ids.filter((i) => !s.team.includes(i))]
+        .map((i) => {
+          let h = heroes[i],
+            j = s.team.indexOf(i);
+          return (
+            '<button class="card ' +
+            (j >= 0 ? "selected" : "") +
+            '" onclick="' +
+            (slot >= 0 ? "replace(" + i + ")" : "profile(" + i + ")") +
+            '"><span class="portrait ' +
+            (!s.lv[i] ? "locked" : "") +
+            '">' +
+            face(i) +
+            '</span><span class="badge">' +
+            (j >= 0 ? ["Rear", "Lead", "Rear"][j] : !s.lv[i] ? icon("lock") : "") +
+            "</span><span>" +
+            h.name +
+            "</span><small>" +
+            (s.lv[i]
+              ? "Lv." + s.lv[i] + ' · <span class="energy">' + icon("zap") + s.energy[i] + "/5</span>"
+              : h.race) +
+            "</small></button>"
+          );
+        })
+        .join("") +
+      '</div><div class="row">' +
+      btn("Summon", "summon()") +
+      btn("Compare teams", "compare()", true) +
+      "</div>",
+    "team",
+  );
+}
+function replace(i) {
+  if (!s.lv[i]) return toast("Summon her first");
+  let j = s.team.indexOf(i);
+  if (j >= 0) s.team[j] = s.team[swap];
+  s.team[swap] = i;
+  render();
+  team();
+  chime([660, 990]);
+}
+function profile(i, enemy = -1) {
+  let h = heroes[i],
+    own = enemy < 0,
+    l = own ? s.lv[i] : s.levels[enemy],
+    j = s.team.indexOf(i),
+    st = stats(i, l, own),
+    cost = l * 95;
+  panel(
+    h.name + " · " + h.race,
+    '<div class="row">' +
+      face(i, "big") +
+      '<div style="flex:1;min-width:170px" class="stack"><strong>' +
+      "★".repeat(h.stars) +
+      " " +
+      (l ? "Lv. " + l : "Unowned") +
+      "</strong><h3>" +
+      h.skill +
+      "</h3><p>" +
+      h.desc +
+      "</p><p>" +
+      h.bio +
+      "</p></div></div>" +
+      profileNotes(i) +
+      (own
+        ? '<div class="row between"><small>' +
+          heirlooms(i) +
+          "/2 keepsakes · +" +
+          heirlooms(i) * 3 +
+          "% HP & ATK</small>" +
+          btn("Visit " + h.name, "visit(" + i + ")") +
+          "</div>"
+        : "") +
+      (l
+        ? '<div class="item row">' +
+          icon("heart") +
+          st.hp +
+          " HP " +
+          icon("sword") +
+          st.atk +
+          " ATK " +
+          icon("swords") +
+          fmt(st.power) +
+          (own ? '<span class="energy">' + icon("zap") + s.energy[i] + "/5</span>" : "") +
+          "</div>"
+        : "") +
+      '<div class="row">' +
+      (!own
+        ? btn("Compare teams", "compare()")
+        : !l
+          ? btn("Summon", "summon()", true)
+          : btn("Coven", "team()") +
+            (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
+            (l < 40
+              ? btn(
+                  "Enhance · " + (s.shards ? "1 rune (" + s.shards + " left)" : fmt(cost) + " gold"),
+                  "upgrade(" + i + ")",
+                  true,
+                )
+              : "Max level")) +
+      "</div>",
+  );
+}
+function deploy(i) {
+  panel(
+    "Replace a fighter",
+    '<div class="stack">' +
+      s.team
+        .map((id, j) => btn(heroes[id].name + " · Lv." + s.lv[id], "swap=" + j + ";replace(" + i + ")"))
+        .join("") +
+      "</div>",
+  );
+}
+function upgrade(i) {
+  if (s.shards) s.shards--;
+  else if (s.gold >= s.lv[i] * 95) s.gold -= s.lv[i] * 95;
+  else return toast("Earn more gold in battle");
+  s.lv[i]++;
+  render();
+  profile(i);
+  chime([440, 660, 880]);
+  toast(heroes[i].name + " reached level " + s.lv[i]);
+}
+function scout() {
+  s.bot = (s.bot + 1) % bots.length;
+  let pool = ids.filter((i) => !s.team.includes(i));
+  s.enemy = s.enemy.map(() => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  s.levels = s.enemy.map(() =>
+    Math.min(40, Math.max(7, 11 + Math.floor((s.rating - 1000) / 65) + pick([-2, 0, 1, 2, 3]))),
+  );
+  render();
+}
+function advice() {
+  let low = s.team.slice().sort((a, b) => s.lv[a] - s.lv[b])[0],
+    tank = s.team.slice().sort((a, b) => stats(b).hp - stats(a).hp)[0],
+    bench = ids.find(
+      (i) => s.lv[i] && !s.team.includes(i) && stats(i).power > stats(low).power && s.energy[i],
+    );
+  return (
+    (tank !== s.team[1]
+      ? "Move " + heroes[tank].name + " to lead. She has the most HP. "
+      : s.enemy.some((i) => [2, 5, 7].includes(i))
+        ? "They can heal or shield. Use your wand to break through their defenses. "
+        : s.team.some((i) => [2, 7].includes(i))
+          ? "Keep your healer in the rear. She helps you outlast burst attacks. "
+          : "Try a healer in the rear for longer fights. ") +
+    (bench !== undefined
+      ? "Swap " + heroes[low].name + " for " + heroes[bench].name + " to raise your power. "
+      : s.lv[low] < 40
+        ? "Enhance " +
+          heroes[low].name +
+          " for +" +
+          (stats(low, s.lv[low] + 1).power - stats(low).power) +
+          " power. "
+        : "Use a battle charm for +10% power.")
+  );
+}
+function compare() {
+  let diff = power() - power(true);
+  panel(
+    "Team matchup",
+    '<div class="row between"><h3>Your Coven</h3><h3>' +
+      bots[s.bot] +
+      "</h3></div>" +
+      s.team
+        .map((i, j) => {
+          let o = s.enemy[j];
+          return (
+            '<div class="row between item"><span>' +
+            heroes[i].name +
+            " · " +
+            stats(i).power +
+            "</span><small>" +
+            ["Rear", "Lead", "Rear"][j] +
+            "</small><span>" +
+            stats(o, s.levels[j], false).power +
+            " · " +
+            heroes[o].name +
+            "</span></div>"
+          );
+        })
+        .join("") +
+      '<div class="row between"><strong>' +
+      fmt(power()) +
+      (s.boost ? " (+10%)" : "") +
+      "</strong><span>" +
+      (diff === 0 ? "Even match" : fmt(Math.abs(diff)) + (diff > 0 ? " ahead" : " behind")) +
+      "</span><strong>" +
+      fmt(power(true)) +
+      "</strong></div><p>" +
+      advice() +
+      "</p><small>Ranked vs bot · 1 energy each · " +
+      streakText() +
+      '</small><div class="row">' +
+      btn("Edit team", "team()") +
+      btn(icon("shuffle") + " New bot", "scout();compare()") +
+      btn("Battle", "start()", true) +
+      "</div>",
+  );
+}

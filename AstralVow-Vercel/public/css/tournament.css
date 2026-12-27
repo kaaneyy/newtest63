@@ -1,0 +1,752 @@
+:root {
+  --scene: url("../assets/scenes/stage.webp");
+}
+#war,
+#duel {
+  display: none;
+}
+#game.war #war {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  flex-direction: column;
+  background:
+    linear-gradient(#0f0b2590, #0d0a2080),
+    var(--scene) center/cover;
+}
+#game.war header,
+#game.war footer,
+#game.war #town {
+  display: none;
+}
+#war button {
+  touch-action: manipulation;
+}
+.wartop,
+.warbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#251b40, #120d28);
+  border-bottom: 1px solid var(--hair);
+  padding: 8px 3%;
+  gap: 12px;
+}
+.wartop b {
+  font-size: clamp(19px, 2vw, 30px);
+  color: var(--gold);
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+}
+.wartop .btn,
+.warbar .btn {
+  min-height: 36px;
+  padding: 6px 15px;
+}
+.captains,
+.endwar {
+  width: min(850px, 96%);
+  margin: auto;
+  text-align: center;
+  overflow: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+}
+.endwar {
+  max-width: 550px;
+  background: #17102ded;
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+}
+.captains h2,
+.captains p {
+  text-shadow:
+    0 2px 3px #080517,
+    0 0 8px #0a061f;
+  color: #fff2ce;
+}
+.pickGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.3vh;
+  margin: 2vh 0;
+}
+.pick,
+.offer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #44316ae8, #16102afa 80%);
+  border: 1px solid #ac8cc0a6;
+  border-radius: 12px;
+  padding: 10px;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  gap: 3px;
+  justify-items: start;
+  text-align: left;
+  box-shadow: 0 5px 13px #10032e66;
+}
+.pick b {
+  align-self: end;
+  color: #fff0da;
+  font-size: 1.12em;
+}
+.pick strong {
+  background: #4f3450;
+  border: 1px solid #cc9a4c85;
+  border-radius: 6px;
+  padding: 3px 12px;
+  font-size: 14px;
+  align-self: start;
+}
+.pick .warPic {
+  grid-row: 1/4;
+  width: min(100%, 14vh);
+}
+.warPic {
+  display: block;
+  width: 95px;
+  aspect-ratio: 1;
+  filter: hue-rotate(var(--hue)) drop-shadow(0 3px 4px #110c25a1);
+}
+.prep {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  padding: 1.6vh 2.6vw;
+  gap: 1.7vw;
+}
+.warstage {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.roundtag {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #fff5e2;
+  text-shadow: 0 2px 4px black;
+}
+.roundtag b {
+  font-size: clamp(18px, 2vw, 30px);
+  color: #ffedb4;
+}
+.warline {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  gap: 1vw;
+}
+.warline.enemy {
+  border-bottom: 1px solid #ffdfa475;
+}
+.squadname {
+  width: 18%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 2px 3px #080517;
+}
+.squadname b {
+  font-size: clamp(16px, 1.45vw, 25px);
+  color: #80edff;
+}
+.enemy .squadname b {
+  color: #ff9db4;
+}
+.squadname span {
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.squad {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1vw;
+  height: 100%;
+  container-type: size;
+}
+.piece,
+.vacant {
+  width: min(18%, 55cqh);
+  height: 85%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.piece .warPic {
+  width: min(100%, 60cqh);
+  animation: idle 3s infinite ease-in-out;
+}
+.enemy .piece .warPic {
+  scale: -1 1;
+}
+.piece > span:nth-child(2) {
+  font-size: clamp(12px, 1.1vw, 18px);
+  padding: 2px 8px;
+  border-bottom: 2px solid var(--tone);
+  background: #0f0b22d9;
+  white-space: nowrap;
+  border-radius: 5px;
+}
+.piece small {
+  color: white;
+  text-shadow: 0 1px 4px black;
+}
+.vacant {
+  height: 57%;
+  background: #18113561;
+  border: 2px dashed #ffeec58c;
+  border-radius: 14px;
+  color: #ffedbd90;
+  font-size: 30px;
+}
+.prep aside {
+  border: 1px solid var(--hair);
+  background: #120d25df;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  width: 23%;
+  padding: 1vw;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.standing {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 10% 48% 15% 27%;
+  text-align: left;
+  min-height: 27px;
+  flex: 1;
+  font-size: clamp(12px, 1.02vw, 17px);
+  border-bottom: 1px solid #cec0ef22;
+  padding: 4px;
+}
+.mine {
+  background: #7c539f70;
+  border-radius: 6px;
+  color: var(--gold);
+}
+.standing small {
+  text-align: right;
+}
+.warshop {
+  background: linear-gradient(#251937, #0b081f);
+  border-top: 1px solid #ecc47caa;
+  box-shadow: 0 -6px 20px #0f072466;
+}
+.warbar {
+  background: none;
+  border: 0;
+  padding: 1.2vh 3%;
+}
+.push {
+  flex: 1;
+}
+.mini {
+  border: 1px solid #b3a1ca80;
+  background: #241d3f;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.draft {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1vw;
+  padding: 0 3% 1.8vh;
+}
+.offer,
+.sold {
+  height: clamp(98px, 16vh, 175px);
+}
+.offer {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tone) 35%, #16102d), #18112e 75%);
+  border-color: var(--tone);
+  box-shadow: inset 0 -3px var(--tone);
+  justify-content: flex-start;
+  padding: 6px;
+  gap: 4px;
+  text-align: left;
+}
+.price {
+  position: absolute;
+  right: 6px;
+  top: 5px;
+  color: #ffdc81;
+  background: #17102cce;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 14px;
+  z-index: 1;
+}
+.offer .warPic {
+  width: min(46%, 14vh);
+  flex: none;
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.details b {
+  font-size: clamp(16px, 1.4vw, 26px);
+  color: #fff1d4;
+}
+.details small:first-child {
+  color: var(--tone);
+}
+.sold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #bab0ce;
+  background: #09061aaa;
+  border: 1px dashed #c3a1ec75;
+  border-radius: 10px;
+}
+#game.fighting .fighter.compact {
+  --size: min(13vw, 15vh);
+}
+.compact .plate {
+  font-size: clamp(10px, 0.9vw, 15px);
+}
+#duel.show {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  isolation: isolate;
+  z-index: 7;
+  overflow: hidden;
+  background:
+    linear-gradient(103deg, #172979d4, #30184c80 49%, #8b1436be 51%, #390d43da),
+    var(--scene) center/cover;
+  animation: entry 0.22s both;
+}
+.duelname {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  translate: -50%;
+  text-align: center;
+  text-shadow: 0 2px 6px black;
+  z-index: 3;
+  white-space: nowrap;
+}
+.duelname small {
+  font-size: clamp(14px, 1.45vw, 21px);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #fff1d3;
+}
+.duelname h2 {
+  font-size: clamp(24px, 3.6vw, 54px);
+}
+.duelist {
+  position: relative;
+  width: 50%;
+  display: grid;
+  place-items: center;
+  --d: 1;
+}
+.duelist.right {
+  --d: -1;
+}
+.duoArt {
+  width: min(43vw, 58vh);
+  aspect-ratio: 1;
+  position: absolute;
+  filter: drop-shadow(0 0 25px var(--aura));
+}
+.right .sprite {
+  scale: -1 1;
+}
+.striking .duoArt {
+  animation: strike var(--length) ease both;
+}
+.receiving .duoArt {
+  animation: recoil var(--length) ease both;
+}
+.quote {
+  position: absolute;
+  bottom: 8%;
+  text-align: center;
+  width: 86%;
+  background: linear-gradient(90deg, transparent, #100923f5 14% 86%, transparent);
+  padding: 13px 6%;
+  border-block: 1px solid #ffda9766;
+}
+.quote b {
+  color: var(--gold);
+  font-size: clamp(18px, 2vw, 30px);
+}
+.quote p {
+  color: white;
+  font-size: clamp(16px, 1.6vw, 26px);
+}
+.slash {
+  position: absolute;
+  left: 50%;
+  top: -15%;
+  height: 130%;
+  width: 3px;
+  rotate: 13deg;
+  background: #fffce1;
+  box-shadow: 0 0 11px 4px #ffb850;
+  animation: cut var(--length) both;
+}
+#duel .btn {
+  position: absolute;
+  right: 2%;
+  top: 2%;
+  z-index: 4;
+}
+@keyframes entry {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes strike {
+  0% {
+    translate: calc(var(--d) * -65%) 0;
+  }
+  14%,
+  49% {
+    translate: 0 0;
+  }
+  56% {
+    translate: calc(var(--d) * -6%) -5%;
+    rotate: -6deg;
+  }
+  64% {
+    translate: calc(var(--d) * 43%) 0;
+    scale: 1.16;
+  }
+  88%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes recoil {
+  0% {
+    translate: calc(var(--d) * -65%) 0;
+  }
+  14%,
+  64% {
+    translate: 0 0;
+  }
+  66% {
+    filter: brightness(2.3);
+    translate: calc(var(--d) * -22%) 3%;
+    rotate: 9deg;
+  }
+  90%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes cut {
+  0%,
+  60%,
+  90%,
+  100% {
+    scale: 1 1;
+    opacity: 0.7;
+  }
+  65% {
+    scale: 28 1;
+    opacity: 1;
+  }
+}
+@media (max-width: 950px), (max-height: 650px) {
+  .prep aside {
+    display: none;
+  }
+  .offer {
+    font-size: 13px;
+  }
+  .price {
+    font-size: 12px;
+  }
+  .mini {
+    padding: 6px;
+  }
+  .warbar {
+    gap: 7px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .wartop {
+    padding: 8px;
+    gap: 3px;
+  }
+  .wartop b {
+    font-size: 16px;
+    left: 44%;
+  }
+  .wartop .btn {
+    font-size: 13px;
+    padding: 5px 8px;
+  }
+  .wartop .row {
+    gap: 4px;
+  }
+  .pick {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 2px;
+    font-size: 13px;
+    text-align: center;
+  }
+  .pickGrid {
+    gap: 5px;
+  }
+  .pick .warPic {
+    width: min(20vw, 11vh);
+  }
+  .pick b,
+  .pick strong {
+    align-self: center;
+  }
+  .pick strong {
+    font-size: 12px;
+    padding: 2px 5px;
+  }
+  .captains {
+    padding: 5px;
+  }
+  .captains p {
+    font-size: 13px;
+  }
+  .warline {
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+  }
+  .squadname {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13px;
+    padding-top: 5px;
+  }
+  .squadname small {
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+  }
+  .squad {
+    width: 100%;
+    min-height: 0;
+  }
+  .piece,
+  .vacant {
+    width: 18.8%;
+  }
+  .piece > span:nth-child(2) {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+  .piece small {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .warbar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    text-align: center;
+    font-size: 12px;
+    gap: 6px;
+    padding: 7px;
+  }
+  .warbar .mini {
+    font-size: 11px;
+    padding: 5px 2px;
+    gap: 3px;
+  }
+  .warbar .push {
+    display: none;
+  }
+  .warbar #auto,
+  .warbar .gold {
+    grid-column: span 2;
+    font-size: 14px;
+  }
+  .draft {
+    padding: 0 6px 9px;
+    gap: 5px;
+  }
+  .offer,
+  .sold {
+    flex-direction: column;
+    height: clamp(116px, 19dvh, 181px);
+    text-align: center;
+    padding: 3px;
+    gap: 1px;
+    justify-content: center;
+    line-height: 1.17;
+  }
+  .offer .warPic {
+    width: min(19vw, 9vh);
+  }
+  .details b {
+    font-size: 13px;
+  }
+  .details small {
+    font-size: 10px;
+  }
+  .price {
+    font-size: 11px;
+    top: 1px;
+    right: 1px;
+  }
+  .sold {
+    font-size: 11px;
+  }
+  .roundtag span {
+    font-size: 12px;
+  }
+  .duelname {
+    top: 16%;
+  }
+  .quote {
+    bottom: 16%;
+    padding: 8px 4%;
+    width: 98%;
+    min-height: 110px;
+  }
+  .quote p {
+    font-size: 14px;
+  }
+  #game.fighting .fighter.compact {
+    --size: min(20vw, 12vh);
+  }
+  .compact .plate {
+    font-size: 9px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .wartop {
+    padding: 3px;
+  }
+  .wartop .btn,
+  .warbar .btn,
+  .mini {
+    min-height: 24px;
+    font-size: 12px;
+    padding: 3px 10px;
+  }
+  .warbar {
+    padding: 3px 2%;
+    font-size: 12px;
+  }
+  .offer,
+  .sold {
+    height: 72px;
+  }
+  .price {
+    top: 1px;
+    right: 2px;
+    font-size: 10px;
+  }
+  .offer {
+    font-size: 11px;
+  }
+  .details b {
+    font-size: 13px;
+  }
+  .squadname {
+    font-size: 11px;
+    width: 27%;
+  }
+  .squadname b {
+    font-size: 13px;
+  }
+  .piece small {
+    display: none;
+  }
+  .piece > span:nth-child(2) {
+    font-size: 10px;
+  }
+  .roundtag {
+    font-size: 11px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .roundtag b {
+    font-size: 14px;
+  }
+  .pick {
+    font-size: 12px;
+    padding: 3px;
+  }
+  .pick strong {
+    font-size: 11px;
+  }
+  .captains {
+    padding: 4px;
+  }
+  .quote {
+    bottom: 3%;
+    padding: 3px;
+  }
+  .duelname {
+    top: 2%;
+  }
+}
+.warPic {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--tone) 55%, transparent))
+    drop-shadow(0 2px 4px #110c25a1);
+}
+.duoArt .sprite {
+  filter: drop-shadow(0 0 9px var(--tone));
+}
+#game.fighting .fighter.compact {
+  --size: min(12.3vw, 14.6vh);
+}
+#game.fighting .fighter.compact .plate {
+  top: 101%;
+}
+@media (max-aspect-ratio: 1/1) {
+  #game.fighting .fighter.compact {
+    --size: min(19vw, 11vh);
+  }
+  #game.fighting:has(.compact) #wand {
+    left: 94%;
+    width: 6vh;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  #game.fighting .fighter.compact {
+    --size: 12.2vh;
+  }
+  #game.fighting .fighter.compact .plate {
+    font-size: 8px;
+  }
+}

@@ -1,0 +1,384 @@
+:root {
+  --portraits: url("../assets/characters/portraits.webp");
+}
+.likeness {
+  display: block;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  background-image: var(--portraits);
+  background-size: 302% 302%;
+  background-position: var(--face);
+  border-radius: inherit;
+}
+#panel:has(.wings),
+#panel:has(.biocard) {
+  background: radial-gradient(ellipse at 10% 0, #282844, #0e1224 85%);
+  padding: clamp(13px, 2.3vh, 25px);
+}
+#panel:has(.biocard) .stack,
+#panel:has(.wings) .stack {
+  gap: clamp(8px, 1.5vh, 15px);
+}
+#panel .wings {
+  gap: clamp(7px, 1.4vh, 12px);
+}
+#panel .roomtile {
+  display: grid;
+  grid-template-columns: 1fr;
+  position: relative;
+  padding: 0 0 7px;
+  overflow: hidden;
+  border-radius: 15px;
+  min-width: 0;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--glint) 22%, #080e20), #0b1022);
+}
+#panel .roomtile .likeness {
+  height: clamp(90px, 14.3vh, 174px);
+  width: 100%;
+  aspect-ratio: auto;
+  background-size: 302% auto;
+  mask-image: linear-gradient(#000 72%, transparent);
+  border-radius: 0;
+}
+.roomtile .who {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: -10px;
+  flex-wrap: wrap;
+  text-shadow: 0 2px 5px black;
+}
+#panel .roomtile strong {
+  font: clamp(15px, 1.24vw, 21px) heavy;
+  color: #fff7e8;
+}
+#panel .roomtile small {
+  color: #d0d6eb;
+}
+#panel .roomtile .aff {
+  margin: 1px auto 0;
+}
+#panel .roomtile:hover {
+  border-color: var(--glint);
+  transform: translateY(-2px);
+}
+.relicCount {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  background: #111629e0;
+  color: #ffda87;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font: 12px heavy;
+}
+.biocard {
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--glint) 40%, #0b0f23), #10152a);
+  border: 1px solid color-mix(in srgb, var(--glint) 39%, transparent);
+}
+.biocard .likeness {
+  width: clamp(135px, 25vh, 245px);
+  border-radius: 0;
+  mask-image: linear-gradient(90deg, black 81%, transparent);
+}
+.biocard section {
+  padding: 13px 16px;
+  flex: 1;
+  min-width: 0;
+}
+#panel .biocard h3 {
+  font: clamp(18px, 2vw, 28px) / 1.1 royal;
+  color: #fff3da;
+  margin: 5px 0;
+}
+#panel .biocard section > small,
+.dialog small,
+.relic small {
+  font: 12px heavy;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffe1a2;
+}
+#panel .biocard p {
+  margin: 3px 0;
+  font-size: 15px;
+  color: #e4e6f3;
+}
+.friendship {
+  margin-top: 10px;
+}
+.friendship .aff {
+  width: 100%;
+}
+#panel .miniBio .likeness {
+  width: min(19vh, 170px);
+}
+#panel .miniBio section {
+  padding-block: 9px;
+}
+#panel .miniBio h3 {
+  font-size: 20px;
+}
+#panel .voice,
+#panel .dialog p {
+  font: 18px/1.42 body;
+  color: #fff2dd;
+}
+#panel .voice {
+  text-align: center;
+}
+.notes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  font-size: 14px;
+  align-items: center;
+}
+.notes span {
+  color: #c8badf;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.notes b {
+  font-family: body;
+  font-weight: normal;
+}
+.sceneLinks,
+.answers,
+.lessons {
+  display: grid;
+  gap: 8px;
+}
+.chapter,
+.answers button,
+.response,
+.relic {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  background: linear-gradient(115deg, #2e385b, #191f3c);
+  border: 1px solid #959ac353;
+  border-radius: 14px;
+  min-height: 55px;
+  justify-content: start;
+  padding: 10px 15px;
+  text-align: left;
+}
+.chapter > span,
+.answers button > span {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: #0e1836;
+  color: #ffdf9f;
+  font: 15px heavy;
+}
+.chapter div {
+  flex: 1;
+  display: grid;
+}
+.chapter b {
+  font: 17px heavy;
+}
+.chapter.full,
+.relic {
+  border-color: #f2ca7e96;
+  background: linear-gradient(110deg, #503a36, #1b1c39);
+}
+.relic svg {
+  font-size: 33px;
+  color: #ffdc8c;
+}
+.chapter:hover:not(:disabled),
+.answers button:hover {
+  background: #35416a;
+  border-color: #ffce80;
+}
+.chapter:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.answers button {
+  font: 16px body;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stepper i {
+  height: 6px;
+  flex: 1;
+  border-radius: 9px;
+  background: #404762;
+}
+.stepper .now {
+  background: #ffe29b;
+}
+.stepper .right {
+  background: #6ff2b7;
+}
+.stepper .miss {
+  background: #ec937e;
+}
+.dialog {
+  background: #0b1124;
+  padding: 15px 18px;
+  border-radius: 14px;
+  border-left: 3px solid #d9be80;
+}
+.response svg {
+  font-size: 22px;
+}
+.response.yes {
+  background: #11383a;
+  color: #86fad0;
+}
+#panel .response.yes small {
+  color: #86fad0;
+}
+.storyTitle {
+  text-align: center;
+}
+.prizeList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+.prizeList b {
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: #ffe0a1;
+  background: #413444;
+  font: 14px heavy;
+}
+.lessons p {
+  padding: 8px;
+  border-radius: 9px;
+  background: #151b33;
+}
+#panel .big.likeness {
+  border-radius: 16px;
+  width: min(220px, 32vh, 60vw);
+}
+.portrait .likeness {
+  border-radius: 12px;
+}
+@media (max-width: 640px) {
+  #panel .roomtile .likeness {
+    height: min(28vw, 14vh);
+  }
+  .roomtile .who {
+    display: grid;
+    gap: 0;
+    margin-top: -6px;
+  }
+  #panel .roomtile small {
+    font-size: 11px;
+  }
+  #panel .roomtile .aff {
+    font-size: 11px;
+  }
+  #panel .biocard .likeness {
+    width: min(37vw, 19vh);
+  }
+  #panel .biocard section {
+    padding: 8px;
+  }
+  #panel .biocard section > small {
+    font-size: 10px;
+  }
+  #panel .biocard h3 {
+    font-size: 16px;
+  }
+  #panel .biocard p {
+    font-size: 12px;
+  }
+  .friendship {
+    margin-top: 4px;
+  }
+  .friendship small {
+    font-size: 11px;
+  }
+  #panel .biocard.miniBio .likeness {
+    width: min(31vw, 17vh);
+  }
+  #panel .biocard.miniBio h3 {
+    font-size: 15px;
+  }
+  #panel .biocard.miniBio p {
+    display: none;
+  }
+  #panel .voice,
+  #panel .dialog p {
+    font-size: 16px;
+    line-height: 1.32;
+  }
+  .notes {
+    font-size: 13px;
+    column-gap: 9px;
+  }
+  .chapter,
+  .answers button {
+    gap: 8px;
+    padding: 8px 10px;
+    min-height: 48px;
+  }
+  .answers button {
+    font-size: 14px;
+  }
+  .chapter b {
+    font-size: 15px;
+  }
+  .chapter small {
+    font-size: 12px;
+  }
+  .dialog {
+    padding: 9px 13px;
+  }
+  #panel:has(.biocard) h2 {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+}
+#panel .roomtile .faceSlot {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  height: clamp(95px, 15.5vh, 190px);
+  mask-image: linear-gradient(black 81%, transparent);
+}
+#panel .roomtile .faceSlot .likeness {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  top: 42%;
+  left: 0;
+  transform: translateY(-42%);
+  mask-image: none;
+}
+@media (max-width: 640px) {
+  #panel .roomtile .faceSlot {
+    height: min(26vw, 14vh);
+  }
+}
+@media (min-width: 641px) {
+  #panel .roomtile .faceSlot {
+    max-height: 25vw;
+  }
+}
