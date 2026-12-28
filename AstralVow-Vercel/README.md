@@ -2,6 +2,8 @@
 
 Moonveil Arena is a browser game with animated 2D battles, a seven-round tournament, and character stories. All assets, fonts, and Three.js are included.
 
+[Voice recording status and next takes](docs/VOICE_STATUS.md) · [Three proposed fight designs](docs/FIGHT_CONCEPTS.md)
+
 ## Deploy on Vercel
 
 1. Import the GitHub repository in Vercel. Set **Root Directory** to `AstralVow-Vercel` and choose **Other** as the framework.

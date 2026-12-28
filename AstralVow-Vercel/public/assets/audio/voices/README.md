@@ -1,5 +1,7 @@
 # Optional character voices
 
+[Recording status and next takes](../../../../docs/VOICE_STATUS.md)
+
 Put an MP3 beside the recording sheet in the fighter’s folder, then commit and redeploy. Keep folder names and filenames lowercase. Use real MP3 audio, with no extra extension. No import, build or recording manifest is required. Start with one clip and leave the rest out.
 
 For example, put Lyra’s greeting in `AstralVow-Vercel/public/assets/audio/voices/lyra/visit.mp3`. Open Town → Kingdom Castle → Lyra to hear it. Check **Game audio** and **Voices** in Settings. Reload after deploying new clips.

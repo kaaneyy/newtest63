@@ -1,0 +1,60 @@
+# Voice recording handoff
+
+**Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
+
+<!-- inventory -->
+**16 of 252 playable** · 201 missing · 35 empty · 0 broken
+
+Each name links to the full script. Only decoded clips with nonzero audio count.
+
+| Fighter | Voice | Playable events | Remaining | Broken events |
+| --- | --- | --- | ---: | --- |
+| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit | 20 | — |
+| [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit | 20 | — |
+| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit | 20 | — |
+| [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, pow | 19 | — |
+| [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit | 20 | — |
+| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit | 20 | — |
+| [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit | 20 | — |
+| [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit | 20 | — |
+| [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit | 20 | — |
+| [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit | 20 | — |
+| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit | 20 | — |
+| [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, pow, captain-win | 17 | — |
+<!-- end inventory -->
+
+## Where to resume
+
+At commit `4ac9eff`, Lyra’s allied POW! was delivered and verified. The free queue declined Kaia’s “Burn brighter!” before generation started. No take or charge is pending from that attempt. No enemy POW! has been recorded yet. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+
+For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
+
+1. Allied POW!, then enemy POW! with the same voice and a taunting delivery.
+2. Captain victory, captain defeat, any missing main visits, then summon.
+3. Sad and happy visits, captain selection, level up and deployment requests.
+4. Gift hints, receipt and reactions, then both story introductions and their replies.
+
+## Allied POW! prompts
+
+Use the first unrecorded entry in this order. Bracketed directions go to ElevenLabs only. Aim for a clear call around 1.2 seconds. Preserve intelligibility if a line runs longer.
+
+| Fighter | English prompt |
+| --- | --- |
+| Kaia | `[fierce shout] Burn brighter!` |
+| Sylvie | `[gentle, urgent] Bloom again!` |
+| Vesper | `[sultry, commanding] One last dance!` |
+| Yuki | `[mischievous] Hush. [shouts] Freeze!` |
+| Zahra | `[confident shout] Break the dawn!` |
+| Mimi | `[playfully belting] Sing with me!` |
+| Rhea | `[commanding] From above!` |
+| Neris | `[excited shout] Call the storm!` |
+| Bruna | `[firm shout] Hold the line!` |
+| Calla | `[bright battle cry] Tide, rise!` |
+
+## Recording and release
+
+- Use English `eleven_v4`. Read the exact voice ID and acting direction from [cast.json](../public/assets/audio/voices/cast.json). Use the linked character sheet above for the exact dialogue. Keep API keys and temporary download URLs out of Git.
+- Request one take per empty or missing slot. Save the generation ID in the fighter’s recording sheet with the voice, model and any audio edits. Recover a completed job by ID instead of generating twice.
+- Listen for the correct words and speaker. Save under `public/assets/audio/voices/<lowercase fighter>/<event>.mp3`. Use [the event guide](../public/assets/audio/voices/README.md) for trigger rules.
+- Match the sheet and the visible words. Check [action and enemy lines](../public/js/voices.js), [POW! titles](../public/js/battle/hud.js) and [journal dialogue](../public/js/data/stories.js). The main visit always plays for neutral moods. Sad or Inspired visits have a 50% chance to try the corresponding variant, with fallback to the main line.
+- Refresh this inventory, update the handoff paragraph, run `node tests/voices.test.cjs` and check playback in game. Commit the audio, caption changes and handoff together. Verify the main branch after push.
