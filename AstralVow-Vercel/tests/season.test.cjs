@@ -1092,23 +1092,30 @@ test("Auto scores League variants and picks the runner-up on a single missed dec
   }
 });
 
-test("Vault seals each fighter's oath and rivalry reasons until all four records are read", () => {
+test("Vault reveals each rivalry independently and reserves the oath for all four records", () => {
   const c = fixture(),
     s = c.player;
   s.lv.fill(20);
   vm.runInContext("panel=(title,body)=>this.html=body;this.ties=warTies;this.lore=vaultLore", c);
   for (const h of c.units) {
     const id = h.id;
+    const links = c.ties[id].filter((t) => t.sign < 0);
+    const records = links.map((t) => c.lore[id].rivalRecords[t.id]);
+    assert.equal(new Set(records).size, links.length);
+    assert.ok(records.every((n) => [1, 2, 3, 4].includes(n)));
     for (const k of [3, 0, 2, 1]) {
       c.vaultShelf(id);
       assert.ok(!c.html.includes(c.lore[id].oath));
       for (const tie of c.ties[id]) {
-        assert.equal(c.html.includes(tie.note), tie.sign > 0);
+        const index = c.lore[id].rivalRecords[tie.id] - 1;
+        assert.equal(c.html.includes(tie.note), tie.sign > 0 || !!s.friends[id].readVault?.[index]);
         assert.ok(c.html.includes(c.units[tie.id].name));
       }
       c.vaultRead(id, k);
+      for (const link of links)
+        assert.equal(c.html.includes(link.note), c.lore[id].rivalRecords[link.id] === k + 1);
     }
-    assert.match(c.html, /rivalries revealed/);
+    assert.match(c.html, /Oath revealed/);
     c.vaultShelf(id);
     assert.ok(c.html.includes(c.lore[id].oath));
     for (const tie of c.ties[id]) assert.ok(c.html.includes(tie.note));
@@ -1201,4 +1208,37 @@ test("original rarity floors apply to every reel, with five matching Ultras need
       assert.equal(c.player.variants[id], n === 5 ? 3 : 2);
     }
   }
+});
+
+test("combat uses owned or guest rarity and simulates rival copies independently of the collection", () => {
+  const c = fixture();
+  vm.runInContext(readFileSync(join(__dirname, "../public/js/battle/hud.js"), "utf8"), c);
+  c.player.variants[1] = 3;
+  const before = JSON.stringify(c.player);
+  const fighter = { id: 1, side: false, level: 5 };
+  assert.equal(c.battleRarity(fighter), 3);
+  assert.equal(c.battleRarity({ ...fighter, id: 8 }), 2);
+  const rival = { ...fighter, side: true };
+  assert.equal(
+    c.battleRarity(rival, () => 0.99),
+    1,
+  );
+  assert.equal(
+    c.battleRarity({ ...rival, id: 8 }, () => 0.99),
+    2,
+  );
+  assert.equal(
+    c.battleRarity({ ...rival, id: 2 }, () => 0.99),
+    0,
+  );
+  assert.equal(
+    c.battleRarity({ ...rival, level: 4 }, () => 0),
+    2,
+  );
+  assert.equal(
+    c.battleRarity(rival, () => 0),
+    3,
+  );
+  assert.match(c.battleName({ ...rival, rarity: 1 }), /rarity1/);
+  assert.equal(JSON.stringify(c.player), before);
 });

@@ -142,8 +142,9 @@ function showTrait(i, enemy = false, group = "trait") {
   const portraits = members
     .map((id) => {
       const active = team.includes(id);
+      const unit = match?.fighters.find((u) => u.id === id && u.side === enemy);
       const status = active ? "Deployed" : club?.tiers[id] ? "In reserve" : "Missing";
-      return `<div class="${active ? "deployed" : "missing"}">${face(id)}<b>${heroes[id].name}</b><small>${status}</small><small>${arenaRole(id)}</small></div>`;
+      return `<div class="${active ? "deployed" : "missing"}">${face(id)}<b>${unit ? battleName(unit) : heroes[id].name}</b><small>${status}</small><small>${arenaRole(id)}</small></div>`;
     })
     .join("");
   const tabs = Object.entries(categories)
@@ -175,7 +176,7 @@ function lineupRows(m, side) {
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
- <span><b>${u.captain ? "Captain · " : ""}${inLeague && !side ? rarityName(u.id) : heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
+ <span><b>${u.captain ? "Captain · " : ""}${m ? battleName(u) : rarityName(u.id)}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
     .join("");
@@ -207,11 +208,15 @@ function leaderboard() {
 function scoutClub(j) {
   if (match) match.paused = true;
   const club = war.clubs[j];
+  const name = (id) => {
+    const unit = match?.fighters.find((u) => u.id === id && club === (u.side ? opponent() : me()));
+    return unit ? battleName(unit) : heroes[id].name;
+  };
   panel(
     club.name,
     chemistrySummary(club.board) +
       `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
- <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${clubLevel(club, id)}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
+ <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${name(id)}</b><small>${arenaRole(id)}</small><span>Lv ${clubLevel(club, id)}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
       (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
@@ -281,7 +286,7 @@ function planningField() {
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
-   <span class="pieceTag"><span><b>${inLeague ? rarityName(id) : heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
+   <span class="pieceTag"><span><b>${rarityName(id)}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
   return `<div class="planningField ${inWar || inLeague ? "coachSpace" : ""} ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
  <div class="formationGrid">${["Back", "Middle", "Front"].map((label, col) => `<div class="laneTitle" style="--col:${col}">${label}${col === 2 ? icon("chevron-right") : ""}</div>`).join("")}

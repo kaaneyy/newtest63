@@ -59,7 +59,7 @@ Wins and losses count. Forfeits do not. Claim all three rewards before midnight 
 
 ### The Thirteenth Bell
 
-Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has four records, unlocked at levels 1, 5, 12 and 20. The final record reveals a decision from the Siege of Moonveil behind her war title. Read all four records in any order to reveal her oath and the reasons for her rivalries. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
+Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has four records, unlocked at levels 1, 5, 12 and 20. The final record reveals a decision from the Siege of Moonveil behind her war title. Each rivalry lists its own parchment. Reading that record reveals the reason immediately, in any order. Reading all four unlocks her oath. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
 
 The first Castle conversation offers a clue about an ally and the second about a rival. The Vault remembers their original history. In the arena, allies begin at +5 affinity and rivals at −5. Saved pair scores take precedence. Fighting together or against each other changes those scores, which feed team chemistry and banter. Rivals sharing a team can exchange [truce lines](public/js/data/truces.js) during the opening seconds. Once friendly, they stop trading these barbs.
 
@@ -75,7 +75,7 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each card costs 160 crystals and rolls a variant, then picks a random eligible fighter. Repeats are possible.
 
-Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
+Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants for stats. In battle, names show collection rarity and guests use their base rarity. Rival name colors simulate a separate collection for each fight without changing damage. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
 
 | Minimum rarity | Fighters |
 | --- | --- |

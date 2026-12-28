@@ -446,7 +446,7 @@ h3 {
   padding: 7px 16px;
   box-shadow: 0 2px 15px #0909205e;
 }
-#caption span {
+#caption span:not(.rarityName) {
   color: var(--gold);
 }
 #talkline {

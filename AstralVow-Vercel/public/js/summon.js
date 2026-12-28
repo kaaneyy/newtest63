@@ -7,7 +7,7 @@ const summonTiers = [
 // Deadly is an awakening, never a fourth result on the reel.
 const deadlyTier = { name: "Deadly", color: "#c7adff" };
 const tierOf = (id) => (s.variants[id] === 3 ? deadlyTier : summonTiers[s.variants[id] ?? 0]);
-function rarityName(id, tier = s.variants[id] ?? 0) {
+function rarityName(id, tier = s.variants[id] ?? baseTier(id)) {
   const label = tier === 3 ? deadlyTier.name : summonTiers[tier].name;
   const name = heroes[id].name;
   return `<span class="rarityName rarity${tier}${s.motion ? " shimmering" : ""}" title="${label}" aria-label="${name}, ${label}">${name}</span>`;

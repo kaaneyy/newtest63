@@ -359,3 +359,20 @@
   height: 1em;
   vertical-align: middle;
 }
+.vaultDiscovery {
+  border-top: 1px solid #80522166;
+  padding-top: 12px;
+  color: #822431;
+  text-align: left;
+  font: 16px heavy;
+}
+#panel .vaultDiscovery p {
+  font-size: 16px;
+  margin: 4px 0 12px;
+}
+.vaultTies .opposed > small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}

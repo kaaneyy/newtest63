@@ -1,3 +1,4 @@
+// rivalRecords maps each rival ID to the parchment number that explains the feud.
 // Hero IDs index these records. Each collection is in discovery order.
 const vaultLore = [
   // Lyra
@@ -14,6 +15,7 @@ const vaultLore = [
     rival: 3,
     allyNote: "Zahra checks her bearings from the dunes.",
     rivalNote: "Vesper wants to sing a route Lyra keeps off public charts.",
+    rivalRecords: { 3: 3, 8: 1 },
     entries: [
       {
         kind: "Folded chart",
@@ -51,6 +53,7 @@ const vaultLore = [
     rival: 5,
     allyNote: "Bruna trusted her mark before the guild did.",
     rivalNote: "Aurelia keeps the harbor gate under lock. Kaia keeps making keys.",
+    rivalRecords: { 5: 2, 4: 3 },
     entries: [
       {
         kind: "Forge rubbing",
@@ -86,6 +89,7 @@ const vaultLore = [
     rival: 4,
     allyNote: "Calla shares the night shift with the sanctuary.",
     rivalNote: "Yuki’s ice walls keep cutting across the strays’ paths.",
+    rivalRecords: { 4: 2 },
     entries: [
       {
         kind: "Sanctuary register",
@@ -124,6 +128,7 @@ const vaultLore = [
     rival: 0,
     allyNote: "Rhea smuggled her first stage past the royal fleet.",
     rivalNote: "Lyra fears her opera will put the reef on every pirate’s map.",
+    rivalRecords: { 0: 2, 5: 3, 9: 4 },
     entries: [
       {
         kind: "Playbill",
@@ -161,6 +166,7 @@ const vaultLore = [
     rival: 2,
     allyNote: "Mimi can turn any of her tricks into a chorus.",
     rivalNote: "Sylvie keeps demanding doors in perfectly good ice walls.",
+    rivalRecords: { 2: 2, 1: 4 },
     entries: [
       {
         kind: "Festival sketch",
@@ -200,6 +206,7 @@ const vaultLore = [
     rival: 1,
     allyNote: "Neris carries her orders when the harbor roads flood.",
     rivalNote: "Kaia will put a gate key in any sailor’s hand.",
+    rivalRecords: { 1: 2, 3: 3, 11: 4, 7: 1 },
     entries: [
       {
         kind: "Watch roster",
@@ -235,6 +242,7 @@ const vaultLore = [
     rival: 7,
     allyNote: "Lyra takes a second reading of every strange light.",
     rivalNote: "Mimi will add a sun if it makes the verse scan.",
+    rivalRecords: { 7: 2, 8: 4 },
     entries: [
       {
         kind: "Dune journal",
@@ -272,6 +280,7 @@ const vaultLore = [
     rival: 6,
     allyNote: "Yuki builds the stages that make her wildest lyrics plausible.",
     rivalNote: "Zahra insists on checking the arithmetic in her love songs.",
+    rivalRecords: { 6: 2, 5: 3 },
     entries: [
       {
         kind: "Tavern receipt",
@@ -308,6 +317,7 @@ const vaultLore = [
     rival: 11,
     allyNote: "Vesper keeps the court distracted while she guards the reef.",
     rivalNote: "Calla wants a rescue lane through the nesting grounds.",
+    rivalRecords: { 11: 2, 0: 3, 6: 1 },
     entries: [
       {
         kind: "Royal inventory",
@@ -346,6 +356,7 @@ const vaultLore = [
     rival: 10,
     allyNote: "Aurelia trusts her with the night dispatches.",
     rivalNote: "Bruna insists on silence around the lighthouse after dark.",
+    rivalRecords: { 10: 2, 3: 4 },
     entries: [
       {
         kind: "First postmark",
@@ -382,6 +393,7 @@ const vaultLore = [
     rival: 9,
     allyNote: "Kaia casts the fittings for her tower by hand.",
     rivalNote: "Neris can drown out the faintest signal with one landing.",
+    rivalRecords: { 9: 2 },
     entries: [
       {
         kind: "Foundation stone",
@@ -421,6 +433,7 @@ const vaultLore = [
     rival: 8,
     allyNote: "Sylvie always has a warm bed for the smallest survivors.",
     rivalNote: "Rhea erased her first rescue route to protect a clutch of eggs.",
+    rivalRecords: { 8: 2, 5: 4 },
     entries: [
       {
         kind: "Clinic admission",

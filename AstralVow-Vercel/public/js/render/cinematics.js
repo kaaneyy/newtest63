@@ -262,9 +262,39 @@ function arenaPlate(c, m, d) {
   c.textAlign = "center";
   c.fillStyle = "#07142a";
   c.fillText(u.level, u.side ? width - badge / 2 : badge / 2, -4);
-  c.fillStyle = "#fff";
+  // Keep team colors on the badge and health bar, rarity on the name alone.
+  const center = (width + (u.side ? -badge : badge)) / 2;
+  const space = width - badge - 5;
+  const rarity = u.rarity;
+  c.save();
   c.font = (width >= 64 ? 12 : 11) + "px heavy";
-  c.fillText(u.h.name, (width + (u.side ? -badge : badge)) / 2, -4, width - badge - 5);
+  if (rarity === 3) {
+    c.shadowColor = "#996aff";
+    c.shadowBlur = 4;
+    c.strokeStyle = "#e6dcff";
+    c.lineJoin = "round";
+    c.lineWidth = 2;
+    c.strokeText(u.h.name, center, -4, space);
+    c.shadowBlur = 0;
+    c.fillStyle = "#05020c";
+  } else {
+    c.fillStyle = summonTiers[rarity].color;
+    if (rarity) {
+      c.shadowColor = rarity === 2 ? "#fa9204" : "#137fff";
+      c.shadowBlur = 3;
+    }
+  }
+  c.fillText(u.h.name, center, -4, space);
+  if (rarity >= 2) {
+    const phase = s.motion && m.nameMotion ? (m.visualTime * 0.6 + u.k * 0.17) % 1 : 0.3;
+    c.fillStyle = rarity === 2 ? "#fff1a4" : "#d1baff";
+    c.font = "8px heavy";
+    if (rarity === 2) {
+      c.fillText("✦", center - space * 0.48, -10 + phase * 7);
+      c.fillText("✦", center + space * 0.48, -10 + ((phase + 0.5) % 1) * 7);
+    } else c.fillText("☾", center + space * 0.47, -6 + Math.sin(phase * 2 * Math.PI));
+  }
+  c.restore();
   // White trailing damage segment gives even a short hit a readable duration.
   const life = (width - 4) * clamp(u.hp / u.max);
   const elapsed = Math.max(0, m.visualTime - (d.lastLifeTime ?? m.visualTime));

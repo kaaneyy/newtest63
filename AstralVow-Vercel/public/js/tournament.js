@@ -1083,8 +1083,9 @@ function roundOver(win, quit, m, margin, gold, gems) {
   war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? crownBank : 0);
   war.results = [];
   war.lastReport = {
-    fighters: m.fighters.map(({ id, side, damage, healing, powUsed }) => ({
+    fighters: m.fighters.map(({ id, side, damage, healing, powUsed, rarity }) => ({
       id,
+      rarity,
       side,
       damage,
       healing,

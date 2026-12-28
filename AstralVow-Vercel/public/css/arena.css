@@ -18,7 +18,7 @@
   font: clamp(12px, 1.13vw, 20px) heavy;
   z-index: 1;
 }
-#live #caption span {
+#live #caption span:not(.rarityName) {
   color: white;
 }
 #live #caption .likeness {

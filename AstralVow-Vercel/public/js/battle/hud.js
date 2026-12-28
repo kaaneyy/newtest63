@@ -1,3 +1,22 @@
+// Simulate a rival's collection once per fight. These rolls never touch the
+// player's summon ledger, event levels or damage calculations.
+function battleRarity(u, random = Math.random) {
+  const floor = baseTier(u.id);
+  if (!u.side) return s.variants[u.id] ?? floor;
+  let best = floor,
+    ultras = 0;
+  for (let n = 0; n < Math.max(1, u.level); n++) {
+    const roll = random() * 100;
+    if (roll < summonTiers[2].rate) {
+      best = 2;
+      if (++ultras === deadlyCopies) return 3;
+    } else if (roll < summonTiers[2].rate + summonTiers[1].rate) best = Math.max(best, 1);
+  }
+  return best;
+}
+function battleName(u) {
+  return rarityName(u.id, u.rarity ?? (u.side ? baseTier(u.id) : (s.variants[u.id] ?? baseTier(u.id))));
+}
 function launchScene() {
   let m = match;
   if (!m || m.ctx) return;
@@ -6,6 +25,8 @@ function launchScene() {
   $("actions").replaceChildren();
   $("war").replaceChildren();
   initArena(m);
+  m.nameMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const u of m.fighters) u.rarity = battleRarity(u);
   warmPoses(m.fighters);
   Object.assign(m, {
     acc: 0,
@@ -129,7 +150,7 @@ function statusHUD(m) {
     }
   }
   let message = speaker
-    ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
+    ? `<b>${battleName(speaker[0])}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until
       ? (autoEnabled() ? "Auto · " : "") + fields[m.tactics[0].field].detail
       : m.tactics[0].uses >= fieldLimit || m.tactics[0].readyAt >= m.limit
@@ -177,7 +198,7 @@ function beginCaptainScene(m) {
   layer.style.setProperty("--side", u.side ? "#ff9459" : "#50eaff");
   layer.style.setProperty("--aura", u.h.color);
   layer.innerHTML = `<div class="powBurst"></div><canvas class="powStage" width="720" height="720"></canvas>
-    <div class="powTitle"><small>${u.side ? "Rival" : "Ally"} captain · ${u.h.name}</small>
+    <div class="powTitle"><small>${u.side ? "Rival" : "Ally"} captain · ${battleName(u)}</small>
     <b>POW!</b><strong>${event.name}</strong><q>${u.side ? enemyPowLines[u.id] : actionLines[heroes[u.id].name.toLowerCase()].pow}</q></div>`;
   $("live").append(layer);
   m.powScene = {
@@ -238,9 +259,9 @@ function onArenaEvent(m, e) {
   arenaVisual(m, e);
   let { type, from, to, special, name } = e;
   const c = from ? (from.side ? "#ffa363" : "#68edff") : "#ffdf8e";
-  const label = from ? from.h.name : "Master";
+  const label = from ? battleName(from) : "Master";
   if (type === "ko") {
-    playNotice(m, icon("swords") + " " + label + " <span>defeated</span> " + to.h.name, c, 1.5, 4);
+    playNotice(m, icon("swords") + " " + label + " <span>defeated</span> " + battleName(to), c, 1.5, 4);
   } else if (type === "start" && e.volley) {
     playNotice(m, face(from.id) + " " + label + " <span>" + name + "</span> ×" + e.volley, c, 1.12, 3);
   } else if (type === "start" && special) {
@@ -252,7 +273,7 @@ function onArenaEvent(m, e) {
         " <span>" +
         (name || from.h.skill) +
         "</span>" +
-        (to && to !== from ? " → " + to.h.name : ""),
+        (to && to !== from ? " → " + battleName(to) : ""),
       c,
       1.34,
       2,
@@ -260,7 +281,13 @@ function onArenaEvent(m, e) {
   } else if (type === "heal" && e.amount > 0 && from) {
     playNotice(
       m,
-      icon("heart") + " " + label + " <span>heals " + to.h.name + "</span> +" + Math.round(e.amount),
+      icon("heart") +
+        " " +
+        label +
+        " <span>heals " +
+        battleName(to) +
+        "</span> +" +
+        Math.round(e.amount),
       "#7bffcb",
       1.18,
       1,
@@ -274,11 +301,14 @@ function inspectArena(k) {
   if (!u || m.result) return;
   m.paused = true;
   panel(
-    u.h.name,
+    battleName(u),
     fighterHeader(
       u.id,
       u.level,
-      u.captain ? "Captain · " + arenaRole(u.id) : arenaRole(u.id),
+      (u.rarity === 3 ? deadlyTier : summonTiers[u.rarity]).name +
+        " · " +
+        (u.captain ? "Captain · " : "") +
+        arenaRole(u.id),
       `${Math.ceil(u.hp)} / ${u.max} HP`,
     ) +
       fighterSkills(
@@ -306,7 +336,7 @@ function matchReport(m) {
    .sort((a, b) => b.damage + b.healing - (a.damage + a.healing))
    .map(
      (u) => `
- <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${face(u.id)}<div><b>${heroes[u.id].name}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
+ <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${face(u.id)}<div><b>${battleName(u)}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
  <i style="width:${(100 * (u.damage || 0)) / peak}%"></i><i style="width:${(100 * (u.healing || 0)) / peak}%"></i></div>
  <div>${Math.round(u.damage || 0)} ${icon("sword")}<small>${Math.round(u.healing || 0)} ${icon("heart")}</small></div></div>`,
    )
