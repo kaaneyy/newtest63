@@ -11,6 +11,14 @@ document.addEventListener(
   },
   true,
 );
+// Touch browsers can require a completed gesture before unlocking audio.
+document.addEventListener(
+  "pointerup",
+  (e) => {
+    if (e.pointerType === "touch" && ac?.state === "suspended") ac.resume().catch(() => {});
+  },
+  true,
+);
 // Only play feedback on a completed touch tap inside scrollable sheets.
 document.addEventListener(
   "click",

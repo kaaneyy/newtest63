@@ -854,3 +854,24 @@ h3 {
     width: 6vh;
   }
 }
+
+.voiceSubtitle {
+  position: fixed;
+  z-index: 10000;
+  left: 50%;
+  bottom: calc(5rem + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(90vw, 34rem);
+  box-sizing: border-box;
+  pointer-events: none;
+  text-align: center;
+  text-wrap: balance;
+  color: #fff6e3;
+  background: #101327f2;
+  border: 1px solid #f4dba452;
+  border-radius: 14px;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}

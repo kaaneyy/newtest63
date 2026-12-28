@@ -168,7 +168,7 @@ function beginCaptainScene(m) {
   layer.style.setProperty("--aura", u.h.color);
   layer.innerHTML = `<div class="powBurst"></div><canvas class="powStage" width="720" height="720"></canvas>
     <div class="powTitle"><small>${u.side ? "Rival" : "Ally"} captain · ${u.h.name}</small>
-    <b>POW!</b><strong>${event.name}</strong>${u.side ? `<q>${enemyPowLines[u.id]}</q>` : ""}</div>`;
+    <b>POW!</b><strong>${event.name}</strong><q>${u.side ? enemyPowLines[u.id] : actionLines[heroes[u.id].name.toLowerCase()].pow}</q></div>`;
   $("live").append(layer);
   m.powScene = {
     layer,

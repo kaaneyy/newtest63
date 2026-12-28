@@ -168,3 +168,52 @@ test("visit variants play once and unavailable takes fall back to the same fight
     assert.deepEqual(heard.splice(0), [folder + "visit.mp3"]);
   }
 });
+
+test("action captions match every fighter’s recording sheet", () => {
+  const { c } = fixture();
+  const lines = vm.runInContext("actionLines", c);
+  for (const hero of c.heroes) {
+    const folder = hero.name.toLowerCase();
+    const sheet = readFileSync(
+      join(__dirname, "../public/assets/audio/voices", folder, "README.md"),
+      "utf8",
+    );
+    assert.equal(Object.keys(lines[folder]).length, 7);
+    for (const [event, text] of Object.entries(lines[folder])) {
+      assert.ok(sheet.includes("| `" + event + ".mp3` | " + text + " "), folder + "/" + event);
+    }
+  }
+});
+
+test("captions only accompany playable takes and clear on end or interruption", async () => {
+  const { c } = fixture();
+  const shown = [],
+    active = new Set();
+  c.document.createElement = () => ({
+    remove() {
+      active.delete(this);
+    },
+  });
+  c.document.body = {
+    append(el) {
+      shown.push(el.textContent);
+      active.add(el);
+    },
+  };
+  c.fetch = async () => ({ ok: false });
+  await c.playVoice(5, "captain-win");
+  assert.deepEqual(shown, []);
+  c.fetch = async () => ({ ok: true, arrayBuffer: async () => Buffer.from("win") });
+  await c.playVoice(5, "captain-win");
+  assert.deepEqual(shown, [
+    "Aurelia · “Beautifully done, ladies! Now that is how you defend a kingdom.”",
+  ]);
+  assert.equal(active.size, 0);
+  c.document.body.append = (el) => {
+    active.add(el);
+    c.stopVoice();
+    assert.equal(active.size, 0);
+  };
+  await c.playVoice(5, "captain-win");
+  assert.equal(active.size, 0);
+});

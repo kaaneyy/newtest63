@@ -8,16 +8,16 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 | `visit-sad.mp3` | I miss our rounds together. |
 | `visit-happy.mp3` | I saved you a seat. It’s good to have you here. |
 | `gift-hint.mp3` | I’d like to leave a few words for my wife as the night watch ends. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | You remembered. |
 | `gift-liked.mp3` | An enchanted letter. I’ll leave a note for my wife where the sun hits the gate. |
 | `gift-disliked.mp3` | I appreciate the thought. But what am I meant to do with this on watch? |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Shields up. I’ll be beside you. |
 | `enemy-pow.mp3` | Bow, false master. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Light, guard us! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | Beautifully done, ladies! Now that is how you defend a kingdom. |
+| `captain-loss.mp3` | I gave the order. The loss is mine. |
+| `summon.mp3` | Aurelia, captain of the gate. I’m glad it was you who called. |
+| `level-up.mp3` | My shield covers us both now. |
 | `request.mp3` | The gate can spare me for a while. Shall I carry the shield next match? |
 
 ## 1 · Before the bell

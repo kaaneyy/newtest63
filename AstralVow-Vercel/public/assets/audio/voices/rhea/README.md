@@ -8,16 +8,16 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 | `visit-sad.mp3` | I walked the reef alone today. |
 | `visit-happy.mp3` | The reef is clear. Come on. I know a shortcut. |
 | `gift-hint.mp3` | There’s a little spiral on the shore that remembers the sound of home. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | Let’s have a look. |
 | `gift-liked.mp3` | I know this shell. Listen, that’s the cove where I learned to swim. |
 | `gift-disliked.mp3` | What the hell am I meant to do with this? Give me something the sea left behind. |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | I’ll take the high ground. Cover the shallows. |
 | `enemy-pow.mp3` | All prey. No fight. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | From above! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | The reef is ours. Take the afternoon off. |
+| `captain-loss.mp3` | They had the current. We’ll catch the next one. |
+| `summon.mp3` | Rhea. I guard this coast. You’re safe to swim. |
+| `level-up.mp3` | One wingbeat and I’m over the cliffs. |
 | `request.mp3` | I’ve been grounded long enough. Give me the next dive, will you? |
 
 ## 1 · The quiet hoard

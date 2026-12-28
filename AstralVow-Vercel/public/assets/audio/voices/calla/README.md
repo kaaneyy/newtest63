@@ -8,16 +8,16 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 | `visit-sad.mp3` | I miss the noise you all make after a win. |
 | `visit-happy.mp3` | Everyone’s home in one piece. Soup’s on me tonight! |
 | `gift-hint.mp3` | I need to call the rescue boats through thick fog in a single breath. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | Clean hands, I hope? |
 | `gift-liked.mp3` | Listen to that silver whistle! Even the boats beyond the fog bank are answering. |
 | `gift-disliked.mp3` | And what am I supposed to do with this? Teach it to swim? |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Keep a path clear for the wounded. |
 | `enemy-pow.mp3` | Sink with your coven. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Tide, rise! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | All accounted for. Now who’s hiding a limp? |
+| `captain-loss.mp3` | Save the apologies. Let me see that cut. |
+| `summon.mp3` | I’m Calla, the night medic. Sit down before you fall down. |
+| `level-up.mp3` | I can feel every pulse in the room. |
 | `request.mp3` | I traded my shift for the next match. Can I bring my kit? |
 
 ## 1 · Three short notes

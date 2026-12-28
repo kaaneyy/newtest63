@@ -8,16 +8,16 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 | `visit-sad.mp3` | We saved you a place in the garden. |
 | `visit-happy.mp3` | The cloud kitten fell asleep on my sleeve. Can you stay a while? |
 | `gift-hint.mp3` | I’d love something I can grow from a single stem. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | Oh, how sweet. |
 | `gift-liked.mp3` | A living rose! I’ll take a cutting for the sanctuary. |
 | `gift-disliked.mp3` | Oh. Can I plant it? No? Then I’m a little lost. |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Stay close. I’ll tend the roots. |
 | `enemy-pow.mp3` | Back to the dirt, little weeds. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Bloom again! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | We did it! Oh, shh. The little one’s asleep. |
+| `captain-loss.mp3` | Come sit by me. You don’t have to talk. |
+| `summon.mp3` | I’m Sylvie. Is there room for one more? Well… two. |
+| `level-up.mp3` | A new leaf. Look how tiny it is! |
 | `request.mp3` | I miss tending to the team out there. Can I come along next time? |
 
 ## 1 · A very small storm

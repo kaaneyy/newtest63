@@ -8,16 +8,16 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 | `visit-sad.mp3` | I watched the light change without you. |
 | `visit-happy.mp3` | Right on time. The eclipse starts in three breaths. |
 | `gift-hint.mp3` | I need a closer look at the second sun before dusk. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | What have we here? |
 | `gift-liked.mp3` | A solar scope! Hold my coffee. The smaller sun sets in three minutes. |
 | `gift-disliked.mp3` | What on earth am I going to measure with this? |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Eyes on the horizon. I’ll count us in. |
 | `enemy-pow.mp3` | You’re barely a shadow. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Break the dawn! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | Right on time. We’ve still got an hour of daylight. |
+| `captain-loss.mp3` | I measured the distance. I underestimated their reach. |
+| `summon.mp3` | Zahra. Give me a patch of sky and I’ll find our way. |
+| `level-up.mp3` | That brings the far ridge into range. |
 | `request.mp3` | I can see the whole arena from this balcony. I’d like to see it from the field again. |
 
 ## 1 · The second shadow

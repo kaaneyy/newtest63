@@ -8,16 +8,16 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | `visit-sad.mp3` | I keep leaving a space for your verse. |
 | `visit-happy.mp3` | That love song? I finally picked an ending. It’s you. |
 | `gift-hint.mp3` | I wish I could carry a second voice around my neck. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | You’re spoiling me! |
 | `gift-liked.mp3` | Listen! The locket hums in thirds. I’ve found my duet partner. |
 | `gift-disliked.mp3` | Is it supposed to sing? Because so far it’s terrible at it. |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Keep time, gorgeous. I’ll take the lead. |
 | `enemy-pow.mp3` | Your team’s a punchline! (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Sing with me! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | That win deserves a kiss. Any volunteers? |
+| `captain-loss.mp3` | Ouch. Hold my hand till the booing stops? |
+| `summon.mp3` | I’m Mimi. Are you always this cute, or is it the stage lights? |
+| `level-up.mp3` | Bet you felt that note in your chest. |
 | `request.mp3` | I’ve written a new chorus for the team. Can I sing it from the front row next fight? |
 
 ## 1 · Three endings

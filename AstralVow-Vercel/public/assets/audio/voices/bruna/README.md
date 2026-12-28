@@ -8,16 +8,16 @@ Patient, dry-witted, slow to forgive. Put MP3s in this folder. See the [full fil
 | `visit-sad.mp3` | I used to save the warm side of the wall for you. |
 | `visit-happy.mp3` | The last stone fits. I might even take tomorrow off. |
 | `gift-hint.mp3` | I’ve got one last line to carve into the tower stone. The letters are tiny. |
-| `gift-received.mp3` | A short acknowledgment before she reacts. |
+| `gift-received.mp3` | Heavy, is it? |
 | `gift-liked.mp3` | That edge will cut a name into basalt. How do you spell yours? |
 | `gift-disliked.mp3` | I could use it as a doorstop, I suppose. Have you got a door that needs stopping? |
-| `captain-selected.mp3` | Take command of the team. |
+| `captain-selected.mp3` | Shoulder to shoulder. Mind the gaps. |
 | `enemy-pow.mp3` | Paper shields. Paper team. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Hold the line! (Captain POW! · aim for under 1.2 seconds.) |
-| `captain-win.mp3` | Celebrate a win with the team. |
-| `captain-loss.mp3` | React to a defeat. |
-| `summon.mp3` | Introduce yourself when revealed. |
-| `level-up.mp3` | React to gaining power. |
+| `captain-win.mp3` | Still standing. That’s quality work, ladies. |
+| `captain-loss.mp3` | Well, we found the weak spot. |
+| `summon.mp3` | Bruna. I brought a hammer. Where’s the trouble? |
+| `level-up.mp3` | That used to take two hands. |
 | `request.mp3` | I hear the front line’s taking a beating. Let me stand with them this time. |
 
 ## 1 · The seventh step
