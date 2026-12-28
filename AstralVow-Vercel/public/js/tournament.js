@@ -34,7 +34,47 @@ function pairKey(a, b) {
 function relation(a, b) {
   if (a === b) return 0;
   let k = pairKey(a, b);
-  return s.pairs[k] ?? (sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1);
+  return s.pairs?.[k] ?? (sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1);
+}
+// Each active fighter counts once for trait coverage. Scale pair affinity
+// by the number of pairs so larger boards have no automatic advantage.
+function chemistryBreakdown(team) {
+  if (team.length < 2) return { score: team.length ? 50 : 0 };
+  let bonds = 0,
+    pairs = 0;
+  const linked = new Set(),
+    roles = new Set();
+  for (let i = 0; i < team.length; i++) {
+    const id = team[i];
+    roles.add(medic(id) ? "heal" : frontline(id) ? "front" : "range");
+    for (let j = 0; j < i; j++) {
+      const other = team[j];
+      if (sharesTrait(id, other)) {
+        linked.add(id);
+        linked.add(other);
+      }
+      bonds += relation(id, other) + 9;
+      pairs++;
+    }
+  }
+  const traits = Math.round((40 * linked.size) / team.length);
+  const affinity = Math.round((35 * bonds) / (18 * pairs));
+  const coverage = Math.round((25 * roles.size) / Math.min(team.length, 3));
+  return { traits, affinity, coverage, score: traits + affinity + coverage };
+}
+function chemistryScore(team) {
+  return chemistryBreakdown(team).score;
+}
+function lineupValue(team, power) {
+  return power * (1 + chemistryScore(team) / 400);
+}
+function chemistrySummary(team) {
+  const { score, traits, affinity, coverage } = chemistryBreakdown(team);
+  const detail =
+    team.length < 2
+      ? "Deploy two fighters to build chemistry"
+      : `Shared traits ${traits}/40 · Bonds ${affinity}/35 · Roles ${coverage}/25`;
+  return `<div class="chemSummary"><strong>${icon("users-round")} Chemistry ${score}/100</strong><progress max="100" value="${score}"></progress><small>${detail}</small></div>`;
 }
 function changePair(a, b, d) {
   if (a !== b) s.pairs[pairKey(a, b)] = Math.max(-9, Math.min(9, relation(a, b) + d));
@@ -213,7 +253,7 @@ function bestBoard(c, extra = null, planned = {}) {
     if (!a.includes(c.leader)) continue;
     if (c === me()) {
       // Normalize to the existing shop's coin valuation.
-      const score = clubPower(c, a, tiers) / 7;
+      const score = lineupValue(a, clubPower(c, a, tiers)) / 7;
       if (score > best) {
         best = score;
         list = a;
@@ -239,6 +279,7 @@ function bestBoard(c, extra = null, planned = {}) {
     if (a.some(frontline)) score += 19;
     if (a.some((i) => !frontline(i) && !medic(i))) score += 14;
     if (a.some(medic)) score += cap >= 3 ? 28 : 8;
+    score = lineupValue(a, score);
     if (score > best) {
       best = score;
       list = a;
@@ -293,9 +334,20 @@ function chooseOffer(c) {
   }
   return -1;
 }
+function fieldBest(c) {
+  const chosen = bestBoard(c).list;
+  if (!chosen.length) return;
+  // Keep the order of returning fighters so a bench swap only changes its own slot.
+  const added = chosen.filter((id) => !c.board.includes(id));
+  c.board = c.board
+    .map((id) => (chosen.includes(id) ? id : added.shift()))
+    .filter((id) => id != null)
+    .concat(added);
+}
 function optimize(c) {
   const choice = chooseOffer(c);
   if (choice >= 0) buyCard(c, choice);
+  fieldBest(c);
   if (choice === -2) {
     c.rolled = war.round;
     c.money -= 2;
@@ -303,8 +355,6 @@ function optimize(c) {
     if (c === me()) war.hand = c.shop.slice();
     return -2;
   }
-  const chosen = bestBoard(c).list;
-  if (chosen.length) c.board = chosen;
   return choice;
 }
 function newRound() {
@@ -451,30 +501,21 @@ function inspect(i, bot = false) {
     .map((x) => heroes[x].name + " · " + moods(i, x))
     .join(" / ");
   panel(
-    h.name + " · Lv " + u.level + " / 5 · " + tierNames[u.tier],
-    '<div class="row"><div class="portrait">' +
-      sprite(i) +
-      "</div><div><strong>" +
-      raceTraits(i) +
-      " · " +
-      arenaRole(i) +
-      " · " +
-      h.skill +
-      "</strong><p>" +
-      h.desc +
-      " · " +
-      passives[u.tier] +
-      "</p><p>" +
-      u.hp +
-      " HP · " +
-      u.atk +
-      " ATK · " +
-      u.shield +
-      " shield</p></div></div>" +
-      `<div class="leagueIntro"><b>${i === c.leader ? "Captain POW!" : "Captain only"} · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + "</small>"}</div><p>` +
-      (other ? "Team bonds · " + other : "") +
-      "</p>" +
+    h.name + " · " + arenaRole(i),
+    fighterHeader(
+      i,
+      u.level,
+      tierNames[u.tier] + (i === c.leader ? " · Captain" : ""),
+      `${u.hp} HP · ${u.atk} ATK · ${u.shield} shield`,
+    ) +
+      fighterSkills(
+        i,
+        `<small>${passives[u.tier]}</small>`,
+        `${i === c.leader ? "Captain" : "Captain only"} · ${Math.ceil(u.hp * powers[i][2])} damage or healing`,
+      ) +
+      (bot ? "" : `<small>${mood(i).name} · ${mood(i).text}</small>`) +
       attributes(i, u.level, !bot, true) +
+      (other ? `<small>Team bonds · ${other}</small>` : "") +
       action +
       btn("Back", "closePanel()"),
   );
@@ -512,9 +553,9 @@ function league() {
         name: c.name,
         own: c === me(),
         crest: c === me() ? "wand-sparkles" : rivalCrests[bots.indexOf(c.name)],
-        value: c.wins + "W · " + c.margin + " pts",
+        value: c.wins + "W · " + c.margin + " · " + chemistryScore(c.board) + "/100",
       })),
-      "Wins · Margin",
+      "Wins · Margin · Chemistry",
     ) +
       "<small>Seven rounds. Ties use cumulative surviving health percentage, then squad power.</small>" +
       (war.results.length
@@ -636,7 +677,7 @@ function scoutWar() {
     : "Keep a melee fighter near your back line to intercept assassins.";
   panel(
     "Formation advice",
-    `<p>${tip}</p><p>${traitText(c.board)}</p><h3>Suggested squad</h3><p>${best.map((id) => heroes[id].name + " · " + formationLabel(id)).join("<br>")}</p>` +
+    `<p>${tip}</p><p>${traitText(c.board)}</p><h3>Suggested squad</h3>${chemistrySummary(best)}<strong>${fmt(clubPower(c, best))} power</strong><p>${best.map((id) => heroes[id].name + " · " + formationLabel(id)).join("<br>")}</p>` +
       btn("Placement guide", "positionGuide()") +
       btn(
         "Use suggested squad",
@@ -653,15 +694,31 @@ function newWar() {
 }
 function auto() {
   if (!inWar && !inLeague) return;
+  // A live toggle changes controls only. Preserve the formation used to
+  // open this fight, even if the player hands it back to manual control.
+  if (s.auto && (!inWar || (war && !war.carousel && !war.complete))) {
+    const owner = inWar ? war : s;
+    owner.formation = match
+      ? Object.fromEntries(match.fighters.filter((u) => !u.side).map((u) => [u.id, u.slot]))
+      : arenaFormation(planTeam());
+  }
   s.auto = !s.auto;
+  if (s.auto && !match && inWar && war && !war.complete && !war.carousel) {
+    const prior = me().board.slice();
+    fieldBest(me());
+    const swaps = teamChange(prior, me().board).swaps;
+    if (swaps.length) toast("Reserve · " + swaps.join(" · "));
+  }
   if (inWar && war) war.ready = false;
   quickReady = !match && !inWar && s.auto;
   if (quickReady) autoLineup();
   delay = 0;
   save();
   if (match) watchHUD();
-  else if (!inWar) render();
-  else paintWar();
+  else if (!refreshPlanSwitch()) {
+    if (inWar) paintWar();
+    else render();
+  }
   if (match) return;
   if (!s.auto) toast("Auto off · You control the lineup");
 }
@@ -875,10 +932,7 @@ function startWar() {
   checkEnergy();
   delay = 0;
   war.ready = false;
-  if (s.auto) {
-    const best = bestBoard(me()).list;
-    if (best.length) me().board = best;
-  }
+  if (s.auto) fieldBest(me());
   if (me().board.some((i) => !canField(i))) {
     s.auto = false;
     save();

@@ -265,7 +265,22 @@ function inspectArena(k) {
   m.paused = true;
   panel(
     u.h.name + " · " + u.role,
-    `<div class="row">${face(u.id, "big")}<div class="stack"><small>${raceTraits(u.id)}</small><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}${u.captain ? `<b>Captain POW! · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small>` : ""}<strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+    fighterHeader(
+      u.id,
+      u.level,
+      u.captain ? "Captain" : arenaRole(u.id),
+      `${Math.ceil(u.hp)} / ${u.max} HP`,
+    ) +
+      fighterSkills(
+        u.id,
+        u.h.volley ? `<small>${u.h.volley} · ${u.volleys}/2 split strikes</small>` : "",
+        u.captain
+          ? u.powUsed
+            ? "Used"
+            : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal
+          : "",
+      ) +
+      `<small>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</small>` +
       attributes(u.id, u.level, !u.side, m.war) +
       btn("Resume", "closePanel()", true),
   );

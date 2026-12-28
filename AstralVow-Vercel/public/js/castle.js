@@ -119,6 +119,8 @@ function identity(i, short) {
   return (
     '<div class="biocard ' +
     (short ? "miniBio" : "") +
+    '" data-fighter="' +
+    i +
     '" style="--glint:' +
     h.color +
     '">' +
@@ -166,14 +168,12 @@ function room(i, msg = "", mode = "", reaction = "") {
     body +=
       '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + reaction + profileNotes(i);
     body += memoryLink(i);
-    if (s.lv[i]) body += attributes(i);
+    body += `<details class="fighterDetails"><summary>Aptitudes &amp; story · Lv ${s.lv[i]}</summary>${attributes(i)}<p>${h.bio}</p></details>`;
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
       btn(icon("gift") + " Give gift", "room(" + i + ",0,'give')") +
-      "</div><small>" +
-      h.bio +
-      "</small>";
+      "</div>";
   }
   panel(h.name + " · " + friends[i][0], body, mode === "give" ? "bag" : "room", () => room(i, "", mode));
   if (giftsMode) playVoice(i, "gift-hint");

@@ -183,7 +183,7 @@ function crownStatus() {
   return losses >= 3 ? "Vault broken" : fmt(war.vault || 0) + " banked · " + losses + "/3 losses";
 }
 
-// Compare the same power shown on the board. Keep current slots on ties.
+// Evaluate every rested combination, including reserves. Keep slots on ties.
 function planTrio() {
   const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
   const size = Math.min(s.team.length, pool.length);
@@ -193,7 +193,8 @@ function planTrio() {
     high = -1,
     reserved = -1;
   for (const team of lineups(pool, size)) {
-    const score = power(false, team) * 4 + team.filter((id) => s.team.includes(id)).length;
+    const score =
+      lineupValue(team, power(false, team)) + team.filter((id) => s.team.includes(id)).length / 10000;
     if (score > high) {
       high = score;
       best = team;

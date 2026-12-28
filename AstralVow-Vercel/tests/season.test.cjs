@@ -635,3 +635,55 @@ test("four-card shops favor recruits and progressively reduce higher-level copie
   assert.ok(fresh > one && one > two && two > three && three > four);
   assert.ok(four < fresh / 10 && four > 0);
 });
+test("chemistry is normalized, order independent and tracks teammates' relationships", () => {
+  const c = fixture();
+  assert.equal(c.chemistryScore([]), 0);
+  assert.equal(c.chemistryScore([0]), 50);
+  const team = [0, 2, 5],
+    first = c.chemistryScore(team);
+  assert.equal(first, c.chemistryScore([5, 0, 2]));
+  for (const pair of [
+    [0, 2],
+    [0, 5],
+    [2, 5],
+  ])
+    c.changePair(...pair, 20);
+  assert.equal(c.chemistryScore(team), 100);
+  c.changePair(0, 2, -20);
+  assert.ok(c.chemistryScore(team) < 100);
+  c.changePair(0, 5, -20);
+  assert.ok(c.chemistryScore(team) < first);
+});
+test("Auto brings a better bonded reserve onto the board even with a closed shop", () => {
+  const c = fixture();
+  vm.runInContext(
+    "war={round:1,paid:[],clubs:[{leader:0,board:[0,8],tiers:{0:1,8:1,10:1},wins:0,money:0,shop:[]}]};this.club=me()",
+    c,
+  );
+  const club = c.club;
+  assert.ok(c.clubPower(club, [0, 8]) > c.clubPower(club, [0, 10]));
+  assert.ok(c.chemistryScore([0, 10]) > c.chemistryScore([0, 8]));
+  c.optimize(club);
+  assert.deepEqual([...club.board], [0, 10]);
+  c.player.energy[10] = 0;
+  c.optimize(club);
+  assert.deepEqual([...club.board], [0, 8]);
+});
+test("switching Auto off preserves planning cells and never resets live fighters", () => {
+  const c = fixture(),
+    s = c.player;
+  s.auto = true;
+  s.formation = { 0: 5, 1: 2 };
+  vm.runInContext("inLeague=true", c);
+  c.auto();
+  assert.deepEqual({ ...s.formation }, { 0: 3, 1: 5 });
+  vm.runInContext(
+    "watchHUD=()=>{};match={fighters:[{id:0,side:false,slot:6,x:12},{id:1,side:false,slot:2,x:48},{id:0,side:true,slot:4,x:66}]};this.live=match.fighters",
+    c,
+  );
+  const before = JSON.stringify(c.live);
+  c.auto();
+  c.auto();
+  assert.deepEqual({ ...s.formation }, { 0: 6, 1: 2 });
+  assert.equal(JSON.stringify(c.live), before);
+});

@@ -221,7 +221,11 @@ function panel(title, body, key = "", reopen = null) {
     "</button></div>" +
     body +
     "</div>";
-  $("panel").scrollTop = top;
+  const sheet = $("panel");
+  const fighter = sheet.querySelector?.("[data-fighter]");
+  if (fighter) sheet.style.setProperty("--fighter", heroes[fighter.dataset.fighter].color);
+  else sheet.style?.removeProperty("--fighter");
+  sheet.scrollTop = top;
   checkEnergy();
 }
 function closePanel() {

@@ -31,7 +31,11 @@ Castle rooms and the Coven roster show only permanent recruits. Visits and compl
 
 After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
 
-Auto compares full lineups by displayed team power and rechecks energy before combat. League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
+Auto compares all legal lineups, including rested reserves, and rechecks energy before combat. Switching Auto off keeps the formation it chose. During combat, switching controls leaves the fighters in place.
+
+**Chemistry** scores a team out of 100. Shared traits earn up to 40 points based on how many fighters share at least one trait with a teammate. Average pair relationships contribute up to 35. Covering frontline, ranged and healing roles earns up to 25, scaled to team size. Solo captains start at 50. Tap a team banner to see the breakdown. Auto scores each legal lineup as `power × (1 + chemistry / 400)`. The weighting guides selection only and leaves combat stats unchanged.
+
+League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
 
 ### Training Grounds
 

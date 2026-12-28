@@ -54,7 +54,7 @@
   transform-origin: left center;
   transform: scaleX(var(--coach, 0));
 }
-.planningField[data-coached] .formationGrid {
+.planningField.coachSpace .formationGrid {
   top: max(145px, 22%);
 }
 .planningField[data-coached] .autoJoined .pieceTag {
@@ -78,7 +78,7 @@
   .planningField .draftNotice small {
     font-size: clamp(11px, 3vw, 13px);
   }
-  .planningField[data-coached] .formationGrid {
+  .planningField.coachSpace .formationGrid {
     top: calc(max(5px, env(safe-area-inset-top)) + 150px);
   }
 }
@@ -100,10 +100,10 @@
   .planningField .draftNotice small {
     margin-left: 8px;
   }
-  .planningField[data-coached] .formationGrid {
+  .planningField.coachSpace .formationGrid {
     top: 77px;
   }
-  .planningField[data-coached] .laneTitle {
+  .planningField.coachSpace .laneTitle {
     visibility: hidden;
   }
 }

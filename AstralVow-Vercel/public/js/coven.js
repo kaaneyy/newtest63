@@ -2,7 +2,8 @@ function team(slot = -1) {
   swap = slot;
   panel(
     slot === -1 ? teamName() : "Choose a replacement",
-    '<div class="row between"><p>' +
+    chemistrySummary(s.team) +
+      '<div class="row between"><p>' +
       (slot < 0
         ? "Your first fighter is captain. Swap her to change who casts POW!"
         : "Replacing " + heroes[s.team[slot]].name + " • Select an owned ally.") +
@@ -56,71 +57,56 @@ function replace(i) {
   team();
   chime([660, 990]);
 }
+// Shared character header for the Coven, draft and live inspection.
+function fighterHeader(i, level, label, statsLine) {
+  return `<div class="fighterHeader" data-fighter="${i}">${face(i)}<div>
+ <strong>Lv ${level} · ${label}</strong>
+ <p>${raceTraits(i)}</p>
+ <div class="fighterStats">${statsLine}</div></div></div>`;
+}
+function fighterSkills(i, extra = "", powLabel = "", preview = false) {
+  const h = heroes[i];
+  const skill = preview
+    ? `<button class="skillPreview" onclick="previewSkill(this,${i})" aria-label="Preview ${h.skill} sound">${icon("volume-2")}${h.skill}</button>`
+    : `<b>${h.skill}</b>`;
+  return `<div class="fighterSkills"><section>${skill}<p>${h.desc}</p>${extra}</section>
+ ${powLabel ? `<section><b>POW! · ${powers[i][0]}</b><p>${powers[i][1]}</p><small>${powLabel}</small></section>` : ""}</div>`;
+}
 function profile(i, enemy = -1) {
   if (enemy < 0 && !s.lv[i]) return;
-  let h = heroes[i],
+  const h = heroes[i],
     own = enemy < 0,
     l = own ? s.lv[i] : s.levels[enemy],
     j = s.team.indexOf(i),
     st = stats(i, l, own);
+  const statsLine = `<span>${icon("heart")}${st.hp}</span><span>${icon("sword")}${st.atk}</span><span>${icon("swords")}${fmt(st.power)}</span>${own ? `<span>${icon("zap")}${s.energy[i]}/5</span>` : ""}`;
+  const info = own
+    ? `<small>${mood(i).name} · ${mood(i).text} · Mastery ${s.league.rank[i]}/5</small>`
+    : "";
+  const bonus = h.volley ? `<small>${h.volley} · Up to 3 targets, twice per fight</small>` : "";
+  const skill = fighterSkills(
+    i,
+    bonus,
+    `Captain · Deal or heal ${Math.round(powers[i][2] * 100)}% of max HP`,
+    true,
+  );
+  const chart = attributes(i, l, own);
+  const shortScreen = typeof matchMedia === "function" && matchMedia("(max-height: 710px)").matches;
+  const details = `<details class="fighterDetails"><summary>About ${h.name} · Preferences</summary><p>${h.bio}</p>${profileNotes(i)}</details>`;
+  const actions = own
+    ? `<div class="fighterActions">${levelButton(i)}${btn("Visit", "visit(" + i + ")")}${btn("Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
+    : btn("Formation advice", "duelPlan()");
   panel(
     h.name + " · " + arenaRole(i),
-    '<div class="row">' +
-      face(i, "big") +
-      '<div style="flex:1;min-width:170px" class="stack"><strong>' +
-      tierOf(i).name +
-      " · " +
-      (l ? "Lv. " + l : "Unowned") +
-      "</strong><h3>" +
-      raceTraits(i) +
-      '</h3><button class="skillPreview" onclick="previewSkill(this,' +
-      i +
-      ')" aria-label="Preview ' +
-      h.skill +
-      ' sound">' +
-      icon("volume-2") +
-      h.skill +
-      "</button><p>" +
-      h.desc +
-      (h.volley
-        ? `</p><p><b>${h.volley}</b> · Occasional split strike against up to 3 rivals, twice per fight at most.`
-        : "") +
-      "</p><p>" +
-      h.bio +
-      "</p></div></div>" +
-      `<div class="leagueIntro"><b>POW · ${powers[i][0]}</b><p>${powers[i][1]} As captain, once per fight after damage and healing equal ${Math.round(powers[i][2] * 100)}% of her max HP.</p><small>${mood(i).name} · ${mood(i).text} · Ability rank ${s.league.rank[i]}/5</small></div>` +
-      attributes(i, l, own) +
-      profileNotes(i) +
-      (own
-        ? '<div class="row between"><small>' +
-          heirlooms(i) +
-          "/2 keepsakes · +" +
-          heirlooms(i) * 3 +
-          "% HP & ATK</small>" +
-          btn("Visit " + h.name, "visit(" + i + ")") +
-          "</div>"
-        : "") +
-      (l
-        ? '<div class="item row">' +
-          icon("heart") +
-          st.hp +
-          " HP " +
-          icon("sword") +
-          st.atk +
-          " ATK " +
-          icon("swords") +
-          fmt(st.power) +
-          (own ? '<span class="energy">' + icon("zap") + s.energy[i] + "/5</span>" : "") +
-          "</div>"
-        : "") +
-      '<div class="row">' +
-      (!own
-        ? btn("Formation advice", "duelPlan()")
-        : btn("Train", "training(" + i + ")") +
-          btn("Coven", "team()") +
-          (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
-          levelButton(i)) +
-      "</div>",
+    fighterHeader(i, l, tierOf(i).name + (own && j === 0 ? " · Captain" : ""), statsLine) +
+      info +
+      skill +
+      (shortScreen
+        ? `<details class="fighterDetails"><summary>Aptitudes · Lv ${l}</summary>${chart}</details>`
+        : chart) +
+      (own ? `<small>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</small>` : "") +
+      details +
+      actions,
     "profile",
     () => profile(i, enemy),
   );
@@ -312,7 +298,7 @@ function duelPlan() {
     : "Watch for assassins behind your back line.";
   panel(
     inLeague ? "League formation" : "Duel formation",
-    `<h3>${teamName()} · ${fmt(power())} power</h3><p>${tip}</p><p>${traitText(s.team)}</p><p>${advice()}</p>` +
+    `<h3>${teamName()} · ${fmt(power())} power</h3>${chemistrySummary(s.team)}<p>${tip}</p><p>${traitText(s.team)}</p><p>${advice()}</p>` +
       btn("Edit team", "team()") +
       btn("Plan positions", inLeague ? "closePanel()" : "go(false)", true),
   );
@@ -326,6 +312,7 @@ function compare() {
       "</h3><h3>" +
       bots[s.bot] +
       "</h3></div>" +
+      `<div class="row between"><strong>${chemistryScore(s.team)}/100</strong> Chemistry <strong>${chemistryScore(s.enemy)}/100</strong></div>` +
       s.team
         .map((i, j) => {
           let o = s.enemy[j];

@@ -1,0 +1,277 @@
+/* The accent follows the selected fighter across rooms and battle inspection. */
+#panel:has([data-fighter]) {
+  width: min(560px, 100%);
+  padding: clamp(10px, 2vmin, 17px);
+  background:
+    radial-gradient(
+      ellipse at 5% 3%,
+      color-mix(in srgb, var(--fighter) 44%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(145deg, #171b33 10%, #101326 65%, color-mix(in srgb, var(--fighter) 18%, #101326));
+  border-color: color-mix(in srgb, var(--fighter) 50%, #17172e);
+}
+#panel:has([data-fighter]) > .stack {
+  gap: 9px;
+}
+#panel:has([data-fighter]) > .stack > .row.between:first-child {
+  background: color-mix(in srgb, var(--fighter) 14%, #11142b);
+  padding: 3px 6px;
+}
+#panel:has([data-fighter]) .btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+#panel:has([data-fighter]) .row {
+  gap: 6px;
+}
+#panel:has([data-fighter]) .row:empty {
+  display: none;
+}
+.fighterHeader {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.fighterHeader .likeness {
+  width: clamp(74px, 21vw, 105px);
+  border-radius: 15px;
+  border: 1px solid var(--fighter);
+}
+.fighterHeader strong,
+.fighterSkills b,
+#panel .fighterSkills .skillPreview {
+  color: color-mix(in srgb, var(--fighter) 58%, white);
+  font: 15px/1.18 heavy;
+}
+#panel .fighterHeader p {
+  margin: 4px 0 7px;
+  font-size: 14px;
+  line-height: 1.25;
+  color: white;
+}
+.fighterStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font: 13px heavy;
+  color: #fff7d9;
+}
+.fighterStats span,
+.chemMark,
+.chemSummary strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fighterStats svg,
+.chemMark svg,
+.chemSummary svg {
+  width: 1.04em;
+  height: 1.04em;
+  flex: none;
+}
+.fighterStats svg {
+  color: var(--fighter);
+}
+.fighterSkills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.fighterSkills section:only-child {
+  grid-column: 1/-1;
+}
+.fighterSkills section,
+.fighterDetails {
+  background: #090c2294;
+  border: 1px solid #ffffff20;
+  padding: 10px;
+  border-radius: 12px;
+}
+#panel .fighterSkills .skillPreview {
+  padding: 0;
+  gap: 5px;
+  white-space: normal;
+  text-align: left;
+}
+#panel .fighterSkills p,
+#panel .fighterDetails p,
+#panel:has([data-fighter]) .biocard p {
+  font: 14px/1.28 body;
+  margin: 4px 0;
+}
+#panel:has([data-fighter]) small {
+  font: 13px/1.27 body;
+  color: #e0dced;
+}
+#panel .fighterSkills small {
+  font-size: 12px;
+  color: #c6cae7;
+}
+.fighterDetails {
+  padding: 0;
+}
+.fighterDetails summary {
+  padding: 10px 12px;
+  cursor: pointer;
+  font: 14px heavy;
+}
+.fighterDetails[open] {
+  padding: 0 10px 10px;
+}
+.fighterDetails[open] summary {
+  padding-inline: 2px;
+}
+#panel:has([data-fighter]) .aptitudes {
+  display: grid;
+  grid-template-columns: 32% 1fr;
+  background: #0b0e2682;
+  padding: 8px 14px;
+  gap: 14px;
+}
+#panel:has([data-fighter]) .aptitudes svg {
+  width: min(100%, 124px);
+  justify-self: center;
+}
+#panel:has([data-fighter]) .aptitudes h3 {
+  display: inline;
+  font-size: 14px;
+  margin-right: 7px;
+}
+#panel:has([data-fighter]) .aptitudes h3 small {
+  display: none;
+}
+#panel:has([data-fighter]) .aptitudes > div > div {
+  font: 13px/1.32 body;
+  gap: 5px;
+  margin-top: 2px;
+}
+#panel:has([data-fighter]) .aptitudes i {
+  width: 15px;
+  height: 15px;
+}
+#panel:has([data-fighter]) .aptitudes strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.fighterActions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.fighterActions > :first-child {
+  grid-column: 1/-1;
+  text-align: center;
+}
+#panel .fighterActions .btn {
+  padding-inline: 4px;
+}
+#panel:has([data-fighter]) .biocard .likeness {
+  width: 32%;
+  max-width: 145px;
+}
+#panel:has([data-fighter]) .biocard section {
+  padding: 9px;
+}
+#panel:has([data-fighter]) .biocard h3 {
+  font-size: 18px;
+}
+#panel:has([data-fighter]) .biocard section > small {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+#panel:has([data-fighter]) .voice {
+  font: 16px/1.34 body;
+}
+#panel:has([data-fighter]) .notes {
+  font-size: 13px;
+  gap: 5px 9px;
+}
+#panel:has([data-fighter]) .friendship {
+  margin-top: 4px;
+}
+.chemSummary {
+  display: grid;
+  gap: 6px;
+  background: #0a122790;
+  padding: 11px 13px;
+  border-radius: 12px;
+}
+.chemSummary strong {
+  color: #94f0db;
+  gap: 7px;
+}
+.chemSummary progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #81e9c5;
+}
+.chemMark {
+  color: #a6ffdf;
+  font: clamp(10px, 1vw, 14px) heavy;
+  white-space: nowrap;
+}
+.flagBody > span > b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 720px) {
+  .chemMark {
+    font-size: 10px;
+  }
+  .fighterSkills section {
+    padding: 8px;
+  }
+  #panel .fighterSkills b,
+  #panel .fighterSkills .skillPreview {
+    font-size: 14px;
+  }
+  #panel:has([data-fighter]) .aptitudes {
+    grid-template-columns: 28% 1fr;
+    padding-inline: 10px;
+  }
+}
+#panel:has([data-fighter]) .aptitudes > div {
+  display: block;
+}
+#panel:has([data-fighter]) .aptitudes > div > small {
+  display: none;
+}
+#panel:has([data-fighter]) .aptitudes > div > div {
+  margin-top: 3px;
+}
+@media (min-width: 580px) {
+  #panel:has(.fighterHeader) {
+    width: min(650px, 100%);
+  }
+  #panel:has(.fighterHeader) .fighterHeader .likeness {
+    width: 86px;
+  }
+  #panel:has(.fighterHeader) .aptitudes {
+    grid-template-columns: 120px 1fr;
+    gap: 22px;
+  }
+  .fighterActions {
+    grid-template-columns: minmax(160px, 2.7fr) repeat(4, 1fr);
+  }
+  .fighterActions > :first-child {
+    grid-column: auto;
+    align-self: center;
+  }
+}
+@media (max-width: 360px) {
+  .fighterStats {
+    gap: 4px 6px;
+    font-size: 12px;
+  }
+  #panel:has([data-fighter]) .aptitudes > div > div {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .chemMark svg {
+    display: none;
+  }
+}

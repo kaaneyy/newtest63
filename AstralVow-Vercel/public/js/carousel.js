@@ -66,10 +66,7 @@ function claimCarousel() {
       : id;
     war.hand[slot] = me().shop[slot] = replacement == null ? null : draftCard(me(), replacement);
   }
-  if (s.auto) {
-    const lineup = bestBoard(me()).list;
-    if (lineup.length) me().board = lineup;
-  }
+  if (s.auto) fieldBest(me());
   const event = s.auto ? draftRecord(id, prior, 0, before, stats) : null;
   if (event) (war.draftLog ??= []).push(event);
   war.picks ??= {};

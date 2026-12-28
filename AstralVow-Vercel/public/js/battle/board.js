@@ -63,9 +63,11 @@ function boardBanner(m, side) {
     return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Drag to position"}</span></button>`;
   const name = club ? club.name : side ? bots[s.bot] : teamName();
   const id = club ? club.leader : (side ? s.enemy : s.team)[0];
-  return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup">
+  const roster = club ? club.board : side ? s.enemy : s.team;
+  const chemistry = chemistryScore(roster);
+  return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup, chemistry ${chemistry} out of 100">
  <span class="flagPortrait">${face(id)}</span>
- <span class="flagBody"><span><b>${name}</b><strong id="units${+side}">${m ? "" : icon("swords") + " " + fmt(club ? clubPower(club) : power())}</strong></span>
+ <span class="flagBody"><span><b>${name}</b><em class="chemMark" title="Chemistry">${icon("users-round")}${chemistry}/100</em><strong id="units${+side}">${m ? "" : icon("swords") + " " + fmt(club ? clubPower(club) : power())}</strong></span>
  ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length + "/" + s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
  </span></button>`;
 }
@@ -155,7 +157,8 @@ function openLineup(side) {
   const club = w ? (side ? opponent() : me()) : null;
   panel(
     club ? club.name : side ? bots[s.bot] : teamName(),
-    `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
+    chemistrySummary(club ? club.board : side ? s.enemy : s.team) +
+      `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
       btn(match ? "Resume" : "Back", "closePanel()", true),
   );
 }
@@ -177,7 +180,8 @@ function scoutClub(j) {
   const club = war.clubs[j];
   panel(
     club.name,
-    `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
+    chemistrySummary(club.board) +
+      `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
  <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${club.tiers[id]}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
       btn(match ? "Resume" : "Back", "closePanel()", true),
   );
@@ -244,11 +248,40 @@ function planningField() {
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
    <span class="pieceTag"><span><b>${heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
-  return `<div class="planningField ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
+  return `<div class="planningField ${inWar || inLeague ? "coachSpace" : ""} ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
  <div class="formationGrid">${["Back", "Middle", "Front"].map((label, col) => `<div class="laneTitle" style="--col:${col}">${label}${col === 2 ? icon("chevron-right") : ""}</div>`).join("")}
  ${positions}</div>
  ${bench.length ? `<div class="benchStrip"><small>Reserve</small>${bench.map((id) => `<button data-reserve="${id}" onclick="inspect(${id})" title="${heroes[id].name}">${face(id)}</button>`).join("")}</div>` : ""}
  </div>`;
+}
+// Keep the existing canvas, buttons and idle animation clocks when only
+// the controls change. An actual substitution or move needs a fresh board.
+function refreshPlanSwitch() {
+  const field = $("draftArt")?.parentElement;
+  if (!field || (inWar && (!war || war.carousel || war.complete))) return false;
+  const roster = planTeam();
+  const slots = s.auto ? arenaFormation(roster) : manualSlots();
+  const pieces = field.querySelectorAll(".pieceSlot");
+  if (
+    pieces.length !== roster.length ||
+    Array.from(pieces).some((el) => slots[el.dataset.id] !== +el.dataset.slot)
+  )
+    return false;
+  const button = $("auto");
+  button.setAttribute("aria-pressed", s.auto);
+  button.querySelector(".switch").classList.toggle("on", s.auto);
+  const label = field.closest(".arenaFrame").querySelector(".positionHelp:not(.draftHistory) span");
+  if (label) label.textContent = s.auto ? "Auto formation" : "Drag to position";
+  field.querySelector(".draftNotice")?.remove();
+  delete field.dataset.coached;
+  field.querySelectorAll(".autoJoined").forEach((piece) => piece.classList.remove("autoJoined"));
+  document.querySelectorAll(".autoTarget").forEach((card) => {
+    card.classList.remove("autoTarget");
+    delete card.dataset.plan;
+  });
+  const start = inWar ? $("roundStart") : $("actions").querySelector(".battle");
+  start.innerHTML = icon("swords") + " Battle";
+  return true;
 }
 function redrawPlan() {
   if (inWar) {
