@@ -4,10 +4,11 @@ function team(slot = -1) {
     slot === -1 ? teamName() : "Choose a replacement",
     '<div class="row between"><p>' +
       (slot < 0
-        ? "Select a fighter to enhance or swap."
+        ? "Your first fighter is captain. Swap her to change who casts POW!"
         : "Replacing " + heroes[s.team[slot]].name + " • Select an owned ally.") +
       '</p><small>Full refill · <span class="remain"></span></small></div><div class="grid">' +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
+        .filter((i) => s.lv[i])
         .map((i) => {
           let h = heroes[i],
             j = s.team.indexOf(i);
@@ -16,18 +17,19 @@ function team(slot = -1) {
             (j >= 0 ? "selected" : "") +
             '" onclick="' +
             (slot >= 0 ? "replace(" + i + ")" : "profile(" + i + ")") +
-            '"><span class="portrait ' +
-            (!s.lv[i] ? "locked" : "") +
-            '">' +
+            '"><span class="portrait">' +
             face(i) +
             '</span><span class="badge">' +
-            (j >= 0 ? arenaRole(i) : !s.lv[i] ? icon("lock") : "") +
+            (j === 0 ? "Captain" : j > 0 ? arenaRole(i) : "") +
             "</span><span>" +
             h.name +
             "</span><small>" +
-            (s.lv[i]
-              ? "Lv." + s.lv[i] + ' · <span class="energy">' + icon("zap") + s.energy[i] + "/5</span>"
-              : "Locked") +
+            "Lv." +
+            s.lv[i] +
+            ' · <span class="energy">' +
+            icon("zap") +
+            s.energy[i] +
+            "/5</span>" +
             '</small><small class="origin">' +
             raceTraits(i) +
             "</small></button>"
@@ -55,6 +57,7 @@ function replace(i) {
   chime([660, 990]);
 }
 function profile(i, enemy = -1) {
+  if (enemy < 0 && !s.lv[i]) return;
   let h = heroes[i],
     own = enemy < 0,
     l = own ? s.lv[i] : s.levels[enemy],
@@ -85,7 +88,7 @@ function profile(i, enemy = -1) {
       "</p><p>" +
       h.bio +
       "</p></div></div>" +
-      `<div class="leagueIntro"><b>POW · ${powers[i][0]}</b><p>${powers[i][1]} Once per battle after damage and healing equal ${Math.round(powers[i][2] * 100)}% of her max HP.</p><small>${mood(i).name} · ${mood(i).text} · Ability rank ${s.league.rank[i]}/5</small></div>` +
+      `<div class="leagueIntro"><b>POW · ${powers[i][0]}</b><p>${powers[i][1]} As captain, once per fight after damage and healing equal ${Math.round(powers[i][2] * 100)}% of her max HP.</p><small>${mood(i).name} · ${mood(i).text} · Ability rank ${s.league.rank[i]}/5</small></div>` +
       attributes(i, l, own) +
       profileNotes(i) +
       (own
@@ -113,12 +116,10 @@ function profile(i, enemy = -1) {
       '<div class="row">' +
       (!own
         ? btn("Formation advice", "duelPlan()")
-        : !l
-          ? btn("Summon", "summon()", true)
-          : btn("Train", "training(" + i + ")") +
-            btn("Coven", "team()") +
-            (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
-            levelButton(i)) +
+        : btn("Train", "training(" + i + ")") +
+          btn("Coven", "team()") +
+          (j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")) +
+          levelButton(i)) +
       "</div>",
     "profile",
     () => profile(i, enemy),
@@ -270,7 +271,10 @@ function scout() {
   let pool = ids.filter((i) => !s.team.includes(i));
   s.enemy = shuffle(pool).slice(0, s.team.length);
   s.levels = s.enemy.map(() =>
-    Math.min(40, Math.max(7, 11 + Math.floor((s.rating - 1000) / 65) + pick([-2, 0, 1, 2, 3]))),
+    Math.min(
+      rivalLevelLimit(),
+      Math.max(7, 11 + Math.floor((s.rating - 1000) / 90) + pick([-2, 0, 1, 2, 3])),
+    ),
   );
   render();
 }

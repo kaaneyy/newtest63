@@ -96,7 +96,7 @@ test("fields affect only occupants, have one shared duration and separate cooldo
   assert.equal(back.hp - hp, 24);
   assert.equal(chooseTactic(m, false), undefined);
 });
-test("each fighter earns one automatic POW from damage or effective healing", () => {
+test("each fighter as captain earns one automatic POW from damage or effective healing", () => {
   for (let id = 0; id < heroes.length; id++) {
     const m = arena([id], [0]);
     const [u, v] = m.fighters;
@@ -260,7 +260,7 @@ test("new recruits activate mixed roster Gale and Ward bonuses on either side", 
   simulate(m);
   assert.ok(m.result);
 });
-test("coastal recruits use targeted signatures and distinct powers", () => {
+test("coastal recruits keep targeted signatures, but only their captain unleashes POW", () => {
   const m = arena([9, 10, 11], [5, 1, 6]);
   const [archer, guard, healer, tank, blade, mage] = m.fighters;
   guard.hp = 23;
@@ -275,11 +275,41 @@ test("coastal recruits use targeted signatures and distinct powers", () => {
   assert.equal(guard.action.targets.length, 1);
   assert.equal(healer.action.target, guard);
   for (const u of [archer, guard, healer]) {
-    u.damage = u.powGoal;
+    u.damage = 10000;
     resolvePower(m, u);
   }
-  assert.equal(m.events.filter((e) => e.type === "pow").length, 3);
-  assert.ok(guard.shield > 0 && guard.hp > 23 && archer.charge > 0);
+  assert.deepEqual(
+    m.events.filter((e) => e.type === "pow").map((e) => e.from.id),
+    [9],
+  );
+  assert.equal(guard.shield, 0);
+  assert.equal(guard.hp, 23);
   assert.ok(blade.hp < blade.max && mage.hp < mage.max);
   simulate(m);
+});
+test("both captains can fire once, even with matching IDs and reordered boards", () => {
+  const m = arena([1, 0, 4], [1, 0, 4]);
+  for (const u of m.fighters) u.captain = u.id === 0;
+  initArena(m);
+  for (let n = 0; n < 5; n++)
+    for (const u of m.fighters) {
+      u.damage = 9999;
+      resolvePower(m, u);
+    }
+  assert.deepEqual(
+    m.events.filter((e) => e.type === "pow").map((e) => [e.from.side, e.from.id]),
+    [
+      [false, 0],
+      [true, 0],
+    ],
+  );
+  assert.ok(m.fighters.every((u) => u.powUsed === u.captain));
+  const next = arena([1, 0], [1, 0]);
+  next.fighters[0].hp = 0;
+  next.fighters[1].damage = 9999;
+  resolvePower(next, next.fighters[1]);
+  assert.equal(next.powSpent[0], false);
+  next.fighters[2].damage = 9999;
+  resolvePower(next, next.fighters[2]);
+  assert.equal(next.powSpent[1], true);
 });

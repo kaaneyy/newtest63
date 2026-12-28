@@ -18,6 +18,7 @@ function launchScene() {
     offerAt: s.streak >= 2 ? 2.8 + Math.random() * 3.3 : Infinity,
     nextHUD: 0,
     soundTimes: {},
+    powQueue: [],
     noticeUntil: 0,
     priority: 0,
     paused: false,
@@ -153,6 +154,34 @@ function playNotice(m, html, color, seconds, priority) {
       { duration: 130 },
     );
 }
+// A shared, real-time intermission keeps simultaneous casts readable at any speed.
+// The engine resolves both actions on the same tick, including offscreen matches.
+function captainScene(m, dt) {
+  if (m.powScene) {
+    m.powTimeLeft -= dt;
+    if (m.powTimeLeft > 0) return true;
+    m.powScene.remove();
+    m.powScene = null;
+  }
+  const event = m.powQueue.shift();
+  if (!event) return false;
+  const u = event.from;
+  const scene = document.createElement("div");
+  scene.className = "powScene" + (s.motion ? " animated" : "");
+  scene.setAttribute("role", "status");
+  scene.style.setProperty("--side", u.side ? "#ff9459" : "#50eaff");
+  scene.style.setProperty("--aura", u.h.color);
+  scene.innerHTML = `<div class="powBurst"></div>
+    <div class="powSeal">${face(u.id)}<i>${icon("crown")}</i></div>
+    <div class="powTitle"><small>${u.side ? "Rival" : "Ally"} captain · ${u.h.name}</small>
+    <b>POW!</b><strong>${event.name}</strong></div>`;
+  $("live").append(scene);
+  m.powScene = scene;
+  m.powTimeLeft = 1.4;
+  arenaAudio(m, event);
+  playVoice(u.id, "pow");
+  return true;
+}
 function onArenaEvent(m, e) {
   if (e.from && (e.type === "pow" || (e.type === "start" && e.special)) && s.motion) {
     m.pins[e.from.k].animate(
@@ -164,14 +193,7 @@ function onArenaEvent(m, e) {
     );
   }
   if (e.type === "pow") {
-    playNotice(
-      m,
-      face(e.from.id) + " " + e.from.h.name + " · POW <span>" + e.name + "</span>",
-      e.from.side ? "#ffad72" : "#e5afff",
-      1.4,
-      5,
-    );
-    arenaAudio(m, e);
+    m.powQueue.push(e);
     return;
   }
   if (e.type === "order") {
@@ -220,7 +242,7 @@ function inspectArena(k) {
   m.paused = true;
   panel(
     u.h.name + " · " + u.role,
-    `<div class="row">${face(u.id, "big")}<div class="stack"><small>${raceTraits(u.id)}</small><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}<b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+    `<div class="row">${face(u.id, "big")}<div class="stack"><small>${raceTraits(u.id)}</small><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}${u.captain ? `<b>Captain POW! · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small>` : ""}<strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
       attributes(u.id, u.level, !u.side, m.war) +
       btn("Resume", "closePanel()", true),
   );

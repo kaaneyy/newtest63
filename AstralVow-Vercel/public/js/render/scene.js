@@ -145,7 +145,7 @@ function drawScene() {
   if (!m.hasSky && pictures.battle.naturalWidth) sizeScene();
   const { ctx: c, w, h } = m;
   // Animate every display frame, even between fixed simulation updates.
-  const t = (m.visualTime = m.t + (m.result ? 0 : m.acc));
+  const t = (m.visualTime = m.t + (m.result || m.powScene ? 0 : m.acc));
   const dt = m.lastDraw === null ? null : t - m.lastDraw;
   m.lastDraw = t;
   const all = actorsForFrame(m, dt);

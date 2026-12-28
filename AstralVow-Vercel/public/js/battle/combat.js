@@ -58,6 +58,7 @@ function start() {
 function fight(dt) {
   const m = match;
   if (!m || m.paused) return;
+  if (m.powScene && captainScene(m, dt)) return;
   if (m.endDelay !== undefined) {
     m.endDelay -= dt;
     if (m.endDelay <= 0) finish(m.result === "win");
@@ -68,8 +69,13 @@ function fight(dt) {
   while (m.acc >= arenaTick && !m.result) {
     m.acc -= arenaTick;
     arenaStep(m, arenaTick);
+    if (m.powQueue.length) {
+      captainScene(m, 0);
+      break;
+    }
     if (!m.result && autoEnabled()) autoOrders(m);
   }
+  if (m.powScene) return;
   if (!m.result) updateWand(m, dt);
   if (m.t >= m.nextHUD || m.result) {
     statusHUD(m);
@@ -111,7 +117,7 @@ function updateWand(m, dt) {
 }
 function cast() {
   const m = match;
-  if (!m || m.paused || m.result || !m.prompt) return;
+  if (!m || m.paused || m.powScene || m.result || !m.prompt) return;
   m.casts++;
   m.prompt = 0;
   $("spell").hidden = true;
@@ -139,7 +145,7 @@ function pauseBattle() {
     "Battle paused",
     '<p><b style="color:#48ecff">● ' +
       teamName() +
-      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Violet meters fill from damage and healing. POW fires automatically once. Fields cover a region for five seconds and affect only your fighters inside it. ' +
+      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Only captains charge violet meters from damage and healing. POW! fires automatically once per team. Fields cover a region for five seconds and affect only your fighters inside it. ' +
       fields.map((o) => o.name + " · " + o.detail).join(" ") +
       " Tap a card or press 1–4. " +
       (match.war || match.league
@@ -153,9 +159,7 @@ function pauseBattle() {
   );
 }
 function finish(win, quit = false) {
-  // Only the tournament has a formal captain. In the other modes the
-  // first deployed ally speaks, even if the lineup changes after victory.
-  const leader = match.war ? me().leader : match.fighters.find((u) => !u.side)?.id;
+  const leader = match.fighters.find((u) => !u.side && u.captain)?.id;
   settleBattle(win, quit);
   if (!quit) playVoice(leader, win ? "captain-win" : "captain-loss");
 }

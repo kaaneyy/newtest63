@@ -275,6 +275,7 @@ test("all favorites are hidden until discovered and mismatches consume one item 
   const c = fixture(),
     s = c.player;
   const { friends, gifts } = vm.runInContext("room=()=>{};({friends,gifts})", c);
+  s.lv.fill(11);
   assert.equal(gifts.length, s.lv.length);
   assert.equal(new Set(friends.map((f) => f[1])).size, s.lv.length);
   for (let i = 0; i < s.lv.length; i++) {
@@ -322,7 +323,9 @@ test("two starters, matched sides, tougher rivals and one unowned drop per promo
     assert.equal(s.lv.filter(Boolean).length, 2 + index);
     assert.equal(s.enemy.length, s.team.length);
     assert.equal(s.team.length, index ? 3 : 2);
-    assert.ok(s.levels.every((l) => l === level && l > prev));
+    assert.ok(s.levels.every((l) => l === level && l >= prev));
+    assert.equal(level, Math.min(9 + i + 1, 15));
+    assert.equal(s.shards, 2 + index * 2);
     prev = level;
   }
 });
@@ -572,4 +575,44 @@ test("New game requires the confirmation view and clears only Astral Vow", () =>
   vm.runInContext("match=null", c);
   c.startNewGame();
   assert.deepEqual(events, ["astral-vow-1", "reload"]);
+});
+test("Castle and Coven hide guests and stale locked memories while the tournament includes every fighter", () => {
+  const c = fixture(),
+    s = c.player;
+  vm.runInContext("panel=(title,body)=>this.html=body", c);
+  s.friends[2].memory = 0;
+  assert.equal(c.encounterLink(), "");
+  c.castle();
+  assert.equal((c.html.match(/roomtile/g) || []).length, 2);
+  c.team();
+  assert.equal((c.html.match(/class="card /g) || []).length, 2);
+  assert.equal((c.captainGrid().match(/onclick="captain/g) || []).length, s.lv.length);
+  const before = c.html;
+  c.profile(2);
+  c.visit(2);
+  assert.equal(c.html, before);
+  c.unlockFighter(2);
+  c.castle();
+  assert.equal((c.html.match(/roomtile/g) || []).length, 3);
+});
+test("tournament upgrades respect round pacing and retain each captain after board sorting", () => {
+  const c = fixture();
+  vm.runInContext(
+    "war={round:2,paid:[],clubs:[{leader:1,board:[0,1],tiers:{0:1,1:2}},{leader:2,board:[3,2],tiers:{2:2,3:1}}]};this.clubs=war.clubs",
+    c,
+  );
+  const [a, b] = c.clubs,
+    hand = c.offers(a).filter(Boolean);
+  assert.equal(hand.find((o) => o.id === 0).cost, 2);
+  assert.ok(!hand.some((o) => o.id === 1));
+  assert.ok(!c.draftPool(b).includes(2));
+  assert.deepEqual(
+    Array.from(
+      c.makeUnits(a, b).filter((u) => u.captain),
+      (u) => u.id,
+    ),
+    [1, 2],
+  );
+  vm.runInContext("war.round=4", c);
+  assert.ok(c.draftPool(b).includes(2));
 });

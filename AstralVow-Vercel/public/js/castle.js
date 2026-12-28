@@ -44,7 +44,8 @@ const face = (i, extra = "") =>
 const heirlooms = (i) => s.friends[i].records.filter((x) => x === 3).length;
 function castle() {
   ageBonds();
-  let count = ids.reduce((n, i) => n + heirlooms(i), 0);
+  const owned = ids.filter((i) => s.lv[i]);
+  let count = owned.reduce((n, i) => n + heirlooms(i), 0);
   panel(
     "Kingdom Castle",
     '<div class="row between"><strong>' +
@@ -52,11 +53,11 @@ function castle() {
       " " +
       count +
       " / " +
-      ids.reduce((n, i) => n + journals[i].stories.length, 0) +
+      owned.reduce((n, i) => n + journals[i].stories.length, 0) +
       " keepsakes</strong>" +
       btn(icon("gift") + " Rare gifts", "shopGifts()") +
       '</div><div class="grid wings">' +
-      ids
+      owned
         .map(
           (i) =>
             '<button class="card roomtile" onclick="visit(' +
@@ -83,6 +84,7 @@ function castle() {
   );
 }
 function visit(i) {
+  if (!s.lv[i]) return;
   ageBonds();
   let a = s.friends[i],
     v = 0;
@@ -152,6 +154,7 @@ function profileNotes(i) {
   );
 }
 function room(i, msg = "", mode = "", reaction = "") {
+  if (!s.lv[i]) return;
   let a = s.friends[i],
     j = journals[i],
     h = heroes[i];
@@ -203,6 +206,7 @@ function recordParticipation(party) {
   considerRequest(party);
 }
 function offerMemory(i) {
+  if (!s.lv[i]) return;
   const a = s.friends[i];
   if (a.memory != null || (a.heardToday && now() - a.heardToday < 3600000)) return;
   const k = a.records.findIndex((r) => r !== 3);
@@ -215,12 +219,12 @@ function prepareEncounter() {
       s.friends[i].records.some((record) => record < 3) &&
       now() - (s.friends[i].heardToday || 0) >= 3600000,
   );
-  if (choices.length && !s.friends.some((a) => a.memory != null) && Math.random() < 0.48)
+  if (choices.length && !s.friends.some((a, i) => s.lv[i] && a.memory != null) && Math.random() < 0.48)
     offerMemory(pick(choices));
 }
 function encounterLink() {
   if (s.request != null) return requestLink();
-  const i = s.friends.findIndex((a) => a.memory != null);
+  const i = s.friends.findIndex((a, i) => s.lv[i] && a.memory != null);
   if (i < 0) return "";
   return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} has a moment to talk ${icon("chevron-right")}</button>`;
 }
@@ -248,6 +252,7 @@ function memoryLink(i) {
   );
 }
 function conversation(i, k) {
+  if (!s.lv[i]) return;
   const a = s.friends[i],
     story = journals[i].stories[k];
   if (a.memory !== k && a.records[k] !== 3) return;
@@ -268,6 +273,7 @@ function conversation(i, k) {
   playVoice(i, "story-" + (k + 1) + "-intro");
 }
 function replyTo(i, k, x) {
+  if (!s.lv[i]) return;
   const a = s.friends[i],
     story = journals[i].stories[k];
   const fresh = a.memory === k && a.records[k] !== 3;
@@ -313,7 +319,7 @@ function giftNote(i, j) {
   return f.rejected?.includes(j) ? " · Disliked" : "";
 }
 function give(i, j) {
-  if (match || inWar || !s.gifts[j] || !s.friends[i]) return;
+  if (!s.lv[i] || match || inWar || !s.gifts[j] || !s.friends[i]) return;
   const f = s.friends[i],
     correct = j === friends[i][1];
   if (correct && f.favoriteKnown && f.value === 100) return toast("Bond is already full");
@@ -374,12 +380,12 @@ function considerRequest(party) {
 }
 function requestLink() {
   const id = s.request;
-  if (id == null) return "";
+  if (!s.lv[id]) return "";
   return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${heroes[id].name} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
 }
 function readRequest() {
   const id = s.request;
-  if (id == null || match || inWar) return;
+  if (!s.lv[id] || match || inWar) return;
   const swapOptions = s.team.includes(id)
     ? btn("Keep her in the lineup", "replyRequest(" + id + ",true)")
     : '<small>Choose who rests for the next League match</small><div class="callOptions">' +

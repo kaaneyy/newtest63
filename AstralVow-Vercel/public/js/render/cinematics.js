@@ -242,7 +242,9 @@ function arenaPlate(c, m, d) {
   const { x, y, z, u, plateWidth: width } = d;
   const left = Math.round(x - width / 2);
   // Follow movement, but keep the label steady through attacks and recoil.
-  const top = Math.round(Math.max(m.hudEdge + 14, (u.jump ? d.py : y) - z * 0.98 - 12));
+  const top = Math.round(
+    Math.max(m.hudEdge + (u.captain ? 24 : 14), (u.jump ? d.py : y) - z * 0.98 - 12),
+  );
   const team = uniform(u);
   m.textBounds.push({ left, top: top - 14, right: left + width, bottom: top + 13 });
   c.save();
@@ -284,7 +286,25 @@ function arenaPlate(c, m, d) {
   c.fillRect(2, 6, width - 4, 2);
   c.fillStyle = "#ffd369";
   c.fillRect(2, 6, (width - 4) * clamp(u.charge), 2);
-  if (!u.powUsed) {
+  if (u.captain) {
+    // Keep the captain recognizable after her violet meter has discharged.
+    c.fillStyle = "#ffdc80";
+    c.strokeStyle = "#19142c";
+    c.lineWidth = 1.5;
+    c.beginPath();
+    const mid = width / 2;
+    c.moveTo(mid - 5, -14);
+    c.lineTo(mid - 7, -21);
+    c.lineTo(mid - 3, -18);
+    c.lineTo(mid, -23);
+    c.lineTo(mid + 3, -18);
+    c.lineTo(mid + 7, -21);
+    c.lineTo(mid + 5, -14);
+    c.closePath();
+    c.stroke();
+    c.fill();
+  }
+  if (u.captain && !u.powUsed) {
     c.fillStyle = "#db91ff";
     c.fillRect(2, 9, (width - 4) * clamp((u.damage + u.healing) / u.powGoal), 2);
   }

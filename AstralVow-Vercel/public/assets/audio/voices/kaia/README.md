@@ -10,6 +10,7 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | `gift-liked.mp3` | A maker’s hammer! Come to the forge tonight. You get to stamp the first blade. |
 | `gift-disliked.mp3` | What the fuck am I gonna do with this? I work with red-hot steel. |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Burn brighter! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

@@ -10,6 +10,7 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | `gift-liked.mp3` | You found a prism! Quick, stand in the snow. I’m giving you rainbow antlers. |
 | `gift-disliked.mp3` | You know what’s fun about this? Neither do I. |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Hush. Freeze! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

@@ -75,7 +75,7 @@ function battleRoster(m, side) {
     .filter((u) => u.side === side)
     .map(
       (u) =>
-        `<button id="fighterPin${u.k}" onclick="inspectArena(${u.k})" aria-label="Inspect ${side ? "rival" : "ally"} ${u.h.name}">${face(u.id)}<i></i></button>`,
+        `<button id="fighterPin${u.k}" onclick="inspectArena(${u.k})" aria-label="Inspect ${side ? "rival" : "ally"} ${u.captain ? "captain " : ""}${u.h.name}">${face(u.id)}<i></i></button>`,
     )
     .join("")}</div>`;
 }
@@ -133,14 +133,18 @@ function showTrait(i, enemy) {
 function lineupRows(m, side) {
   const team = m
     ? m.fighters.filter((f) => f.side === side)
-    : planTeam().map((id) => ({ id, tier: inWar ? me().tiers[id] : s.lv[id] }));
+    : planTeam().map((id) => ({
+        id,
+        captain: id === (inWar ? me().leader : s.team[0]),
+        tier: inWar ? me().tiers[id] : s.lv[id],
+      }));
   return team
     .map(
       (
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
- <span><b>${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
+ <span><b>${u.captain ? "Captain · " : ""}${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
     .join("");
@@ -237,7 +241,7 @@ function planningField() {
       return `<button class="dropCell" ${pos} aria-label="${loc}" tabindex="-1"></button>`;
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
-   <span class="miniature">${sprite(id)}</span>
+   <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
    <span class="pieceTag"><span><b>${heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
   return `<div class="planningField ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>

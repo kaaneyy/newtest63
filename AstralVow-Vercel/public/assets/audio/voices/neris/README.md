@@ -10,6 +10,7 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 | `gift-liked.mp3` | A waterproof satchel! I can finally carry the mail outside my shirt. |
 | `gift-disliked.mp3` | What the hell am I meant to do with that at three thousand feet? |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Call the storm! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

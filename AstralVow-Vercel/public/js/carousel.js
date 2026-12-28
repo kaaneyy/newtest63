@@ -4,7 +4,7 @@ function isCarouselRound(round) {
 
 // Every club gets a separate draw with one free recruit or one level.
 function carouselOffers(c) {
-  const pool = shuffle(ids.filter((id) => c.tiers[id] !== 5));
+  const pool = shuffle(draftPool(c));
   // Prefer usable fighters, but a resting recruit can still join the reserve.
   if (c === me()) pool.sort((a, b) => Number(canField(b)) - Number(canField(a)));
   const first = pool.find((id) => c.board.includes(id) && (c !== me() || canField(id)));
@@ -53,6 +53,15 @@ function claimCarousel() {
     before = me().board.slice(),
     stats = prior ? unitStats(me(), id) : null;
   recruitCard(me(), card);
+  // The shop was rolled before this pick. Reprice a duplicate or replace it
+  // when the free upgrade has already reached this round’s ceiling.
+  const slot = me().shop?.findIndex((o) => o?.id === id) ?? -1;
+  if (slot >= 0 && war.hand) {
+    const replacement = atRoundCap(me(), id)
+      ? draftPool(me()).find((i) => !me().shop.some((o) => o?.id === i))
+      : id;
+    war.hand[slot] = me().shop[slot] = replacement == null ? null : draftCard(me(), replacement);
+  }
   if (s.auto) {
     const lineup = bestBoard(me()).list;
     if (lineup.length) me().board = lineup;

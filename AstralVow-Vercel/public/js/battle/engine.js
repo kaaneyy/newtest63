@@ -59,6 +59,7 @@ function initArena(m) {
     limit: 40,
     result: null,
     count: 0,
+    powSpent: [false, false],
     shots: [],
     echoes: [],
     tactics: [false, true].map((side) => ({
@@ -74,6 +75,7 @@ function initArena(m) {
   });
   for (const side of [false, true]) {
     const team = m.fighters.filter((u) => u.side === side);
+    const leader = team.find((u) => u.captain) || team[0];
     const slots = arenaFormation(
       team.map((u) => u.id),
       side ? null : m.formation,
@@ -109,7 +111,8 @@ function initArena(m) {
         ko: null,
         frozenUntil: 0,
         damage: 0,
-        powGoal: Math.ceil(u.max * powers[u.id][2]),
+        captain: u === leader,
+        powGoal: u === leader ? Math.ceil(u.max * powers[u.id][2]) : null,
         powUsed: false,
         healing: 0,
         healReady: 0,
@@ -516,6 +519,7 @@ const powers = [
   ["High Tide", "Heal the weakest ally and accelerate the whole team’s spell charge.", 0.6],
 ];
 function resolvePower(m, u) {
+  if (!u.captain || m.powSpent[+u.side]) return;
   if (!u.hp || u.powUsed || u.jump || u.frozenUntil > m.t || u.damage + u.healing < u.powGoal) return;
   const allies = m.fighters
     .filter((v) => v.hp && v.side === u.side)
@@ -526,6 +530,7 @@ function resolvePower(m, u) {
   if (!foes.length) return;
   const id = u.id;
   if ([2, 7, 11].includes(id) && allies[0].hp === allies[0].max) return;
+  m.powSpent[+u.side] = true;
   u.powUsed = true;
   u.powTime = m.t;
   const a = {

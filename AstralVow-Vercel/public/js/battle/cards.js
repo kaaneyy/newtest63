@@ -25,13 +25,13 @@ function shopHTML() {
       const tier = offer ? merged(c, item) : owned || item.tier;
       const matching = Math.max(...hero.traits.map((t) => traitCount(c.board, factions.indexOf(t))));
       const pair = !owned && matching > 0 && matching < 3;
-      const state = !offer ? "taken" : owned === 5 ? "maxed" : cost > c.money ? "short" : "";
+      const state = !offer ? "taken" : atRoundCap(c, id) ? "maxed" : cost > c.money ? "short" : "";
       const status = !offer
         ? owned > 1
           ? "Upgraded"
           : "Recruited"
-        : owned === 5
-          ? "Max level"
+        : atRoundCap(c, id)
+          ? "Round cap"
           : owned
             ? "Upgrade"
             : pair
@@ -42,9 +42,9 @@ function shopHTML() {
       const title = `${hero.name} · ${tierNames[tier]} · ${raceTraits(id)} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
       return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
       aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Level ${tier}${offer ? " · " + cost + " coins" : ""}"
-      onclick="buyWar(${j})" ${offer ? "" : "disabled"}>
+      onclick="buyWar(${j})" ${offer && !atRoundCap(c, id) ? "" : "disabled"}>
       ${deckFace(id)}
-      <span class="deckRank">Lv ${offer && owned && owned < 5 ? owned + " → " : ""}${tier}</span>
+      <span class="deckRank">Lv ${offer && owned && !atRoundCap(c, id) ? owned + " → " : ""}${tier}</span>
       <span class="deckCost">${offer ? warCoin + cost : icon("check")}</span>
       <span class="deckLabel"><b>${hero.name}</b>
         <small>${status ? `<em>${status}</em>` : trait}${offer && owned !== 5 ? `<span class="${pair ? "pairTrait" : ""}"> · ${status ? trait : arenaRole(id)}</span>` : ""}</small>
@@ -58,7 +58,7 @@ function warDeck() {
     count = Object.keys(c.tiers).length - c.board.length;
   return `<section class="commandDeck" aria-label="Draft">
     <div class="deckSide deckLeft">
-      <strong class="warBalance">${warCoin}${c.money} <span>War coins</span></strong>
+      <strong class="warBalance">${warCoin}${c.money} <span>Lv ${roundCaps[war.round]} cap</span></strong>
       <button onclick="reroll()" aria-label="Reroll for 2 coins">${icon("refresh-cw")}<span>Reroll</span> ${warCoin}2</button>
       <button onclick="reserve()" aria-label="Reserve · ${count}">${icon("users-round")}<span>Reserve</span> ${count}</button>
     </div>
@@ -104,7 +104,7 @@ function battleCards() {
 function order(j, automatic = false) {
   let m = match,
     card = orders[j];
-  if (!m || m.paused || m.result || !artReady || !card) return;
+  if (!m || m.paused || m.powScene || m.result || !artReady || !card) return;
   let b = $("card" + j);
   if (m.readyAt[j] > m.t || m.lockUntil > m.t) {
     if (!automatic) {

@@ -10,6 +10,7 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 | `gift-liked.mp3` | Velvet against my cheek again. You’ve just earned a seat in the royal box. |
 | `gift-disliked.mp3` | Darling, what the hell am I supposed to do with this on stage? |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | One last dance! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

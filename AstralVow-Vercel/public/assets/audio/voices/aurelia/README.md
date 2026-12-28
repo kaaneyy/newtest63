@@ -10,6 +10,7 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 | `gift-liked.mp3` | An enchanted letter. I’ll leave a note for my wife where the sun hits the gate. |
 | `gift-disliked.mp3` | I appreciate the thought. But what am I meant to do with this on watch? |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Light, guard us! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

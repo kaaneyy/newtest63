@@ -23,11 +23,11 @@ Start in **Star League**. Finish three matches to unlock Quick Duel and the Crow
 
 Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
 
-A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion recruits a random unowned fighter or pays three bonus marks if the roster is full. Rival levels rise from Bronze (9–11) through Silver (14–16), Gold (20–22), Platinum (27–29) and Astral (34–40).
+A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals start at Lv 9 and gain one level per three points. League and Quick Duel opponents are capped at three levels above the average of your three highest permanent levels, rounded down (two fighters for new players), up to Lv 40.
 
 Trade three marks for a shared rune in League or the store. Permanent levels cost two runes each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
-Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
+Castle rooms and the Coven roster show only permanent recruits. Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
 After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
 
@@ -67,11 +67,11 @@ Each fighter has a race and two traits. Race describes the fighter, and both tra
 
 ### Sound
 
-Tap a skill name in a Coven profile to preview its sound, even for a locked fighter. The soundtrack changes between Town, tournament drafts and battle. Music, Effects and Voices have independent sliders in Settings. Game audio mutes all three. Add optional MP3s using the [voice pack guide and per-fighter scripts](public/assets/audio/voices/). Playback starts after the first interaction and the mix is saved locally.
+Tap a skill name in a Coven profile to preview its sound. The soundtrack changes between Town, tournament drafts and battle. Music, Effects and Voices have independent sliders in Settings. Game audio mutes all three. Add optional MP3s using the [voice pack guide and per-fighter scripts](public/assets/audio/voices/). Playback starts after the first interaction and the mix is saved locally.
 
 ### Crown Tournament
 
-Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose a captain from your permanent roster. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
+Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any rested captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one each shop prioritizes up to two deployed upgrades. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
 
 A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 
@@ -85,7 +85,7 @@ All modes run continuous combat at 60 simulation steps per second with interpola
 
 Kaia’s Ember Fan, Yuki’s Ice Shards and Rhea’s Thorn Burst can split an ordinary attack across up to three rivals. The main target takes normal damage and the extra strikes have 62% power. Each fighter can trigger at most two split strikes in a match. Watch for the branching aim lines and tap the fighter for her count.
 
-Violet bars track POW. Every fighter automatically casts her unique POW once per match if she earns enough damage or effective healing. Tap her for the threshold.
+Only captains can cast POW!, once per side per fight. The first deployed fighter leads in League and Quick Duel. Tournament captains keep command through board rearrangements. The violet meter fills from the captain’s own damage and effective healing. Tap her for the threshold. A defeated captain cannot pass her cast to a teammate. Simultaneous casts resolve on the same tick and show their fullscreen animations in sequence. Add a short optional `pow.mp3` to each [voice folder](public/assets/audio/voices/).
 
 Use a card or press **1–4** to activate a five-second field. Each team can have one active field. Crosswind boosts speed on the flanks, Bastion reduces damage at center, Sanctuary improves incoming healing at home, and Conduit accelerates signature charge past midfield. The highlighted cells on each card show its area. Look for golden wind trails, blue crystal panels, green ripples or violet lightning on the field. Matching effects follow the allies receiving the bonus.
 

@@ -124,3 +124,17 @@ test("Auto counts only visible, unpaused seconds and never spends draft coins", 
   assert.equal(game.war.draftLog[0], game.lastEvent);
   assert.equal(game.war.clubs[0].money, 7);
 });
+test("a free upgrade at the shared round ceiling replaces a stale shop offer", () => {
+  const game = fixture(4),
+    club = game.war.clubs[0];
+  club.tiers[0] = 2;
+  club.shop = [{ id: 0, tier: 3, cost: 3 }];
+  game.war.hand = club.shop.slice();
+  game.prepareCarousel();
+  game.war.carousel.selected = game.war.carousel.choices.findIndex((o) => o.id === 0);
+  game.claimCarousel();
+  assert.equal(club.tiers[0], 3);
+  assert.notEqual(club.shop[0].id, 0);
+  assert.equal(game.recruitCard(club, { id: 0 }), false);
+  for (let i = 0; i < 10; i++) assert.ok(!game.offers(club).some((o) => o?.id === 0));
+});

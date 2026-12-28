@@ -10,6 +10,7 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 | `gift-liked.mp3` | A living rose! I’ll take a cutting for the sanctuary. |
 | `gift-disliked.mp3` | Oh. Can I plant it? No? Then I’m a little lost. |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Bloom again! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |

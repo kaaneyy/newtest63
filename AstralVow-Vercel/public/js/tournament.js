@@ -11,7 +11,7 @@ const passives = [
 ];
 const shuffle = (a) => {
   a = [...a];
-  for (let i = a.length - 1; i; i--) {
+  for (let i = a.length - 1; i > 0; i--) {
     let j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
@@ -89,7 +89,7 @@ function warSave() {
 }
 function captain(i) {
   if (war || match) return;
-  if (!s.lv[i]) return toast("Unlock this captain through Summon or League promotion");
+  if (!heroes[i]) return;
   if (!s.energy[i]) return toast("Out of energy · Visit the store for Moon Nectar");
   closePanel();
   s.captains ??= {};
@@ -133,8 +133,20 @@ function canField(i) {
 // Opening hands include a complementary fighter and a trait partner.
 const frontline = (i) => [1, 3, 5, 8, 10].includes(i);
 const medic = (i) => i === 2 || i === 7 || i === 11;
+// Use the same ceiling in every shop, reroll and carousel.
+const roundCaps = [0, 1, 2, 2, 3, 3, 4, 5];
+function atRoundCap(c, id) {
+  return (c.tiers[id] || 0) >= roundCaps[war.round];
+}
+function draftPool(c) {
+  return ids.filter((id) => !atRoundCap(c, id));
+}
+function draftCard(c, id) {
+  const tier = merged(c, { id });
+  return { id, tier, cost: Math.max(2, tier) };
+}
 function offers(c) {
-  let pool = shuffle(ids.filter((id) => c.tiers[id] !== 5)),
+  let pool = shuffle(draftPool(c)),
     r = war.round;
   if (r === 1) {
     const allies = pool.filter((i) => i !== c.leader && (c !== me() || canField(i)));
@@ -144,14 +156,11 @@ function offers(c) {
   }
   if (r > 1) {
     // Offer at least one upgrade for a deployed fighter whenever possible.
-    const carry = pool.find((id) => c.board.includes(id));
+    const upgrades = pool.filter((id) => c.board.includes(id)).slice(0, 2);
     const recruit = pool.find((id) => !c.tiers[id]);
-    pool = [...new Set([carry, recruit, ...pool].filter((id) => id !== undefined))];
+    pool = [...new Set([...upgrades, recruit, ...pool].filter((id) => id !== undefined))];
   }
-  const cards = pool.slice(0, 4).map((id) => {
-    const tier = merged(c, { id });
-    return { id, tier, cost: tier + 1 };
-  });
+  const cards = pool.slice(0, 4).map((id) => draftCard(c, id));
   return shuffle(cards).concat(Array(4 - cards.length).fill(null));
 }
 // A copy always advances one event level, including legacy offers with higher tiers.
@@ -160,13 +169,14 @@ function merged(c, o) {
 }
 function buyCard(c, j) {
   let o = c.shop[j];
-  if (!o || c.money < o.cost || c.tiers[o.id] === 5) return false;
+  if (!o || c.money < o.cost || atRoundCap(c, o.id)) return false;
   c.money -= o.cost;
   c.shop[j] = null;
   return recruitCard(c, o);
 }
 // Both shops and free picks grant tournament-only recruits.
 function recruitCard(c, o) {
+  if (atRoundCap(c, o.id)) return false;
   c.tiers[o.id] = merged(c, o);
   if (c.board.length < capacity(c) && !c.board.includes(o.id) && (c !== me() || canField(o.id)))
     c.board.push(o.id);
@@ -246,7 +256,7 @@ function chooseOffer(c) {
     for (let j = 0; j < c.shop.length; j++) {
       if (!(mask & (1 << j))) continue;
       const o = c.shop[j];
-      if (!o || c.tiers[o.id] === 5 || (mine && !canField(o.id))) {
+      if (!o || atRoundCap(c, o.id) || (mine && !canField(o.id))) {
         valid = false;
         break;
       }
@@ -271,7 +281,7 @@ function chooseOffer(c) {
     difficulty === 2 &&
     c.money >= 6 &&
     c.rolled !== war.round &&
-    Object.values(c.tiers).filter((t) => t === 5).length < capacity(c)
+    (c.board.length < capacity(c) || c.board.some((id) => !atRoundCap(c, id)))
   ) {
     return -2;
   }
@@ -311,7 +321,8 @@ function buyWar(j) {
   let old = c.tiers[o.id],
     fresh = !old && !s.lv[o.id];
   war.ready = false;
-  if (!buyCard(c, j)) return toast(old === 5 ? "Eclipse already reached" : "Not enough war coins");
+  if (!buyCard(c, j))
+    return toast(atRoundCap(c, o.id) ? "Round level cap reached" : "Not enough war coins");
   delay = 0;
   warSave();
   paintWar();
@@ -454,7 +465,7 @@ function inspect(i, bot = false) {
       " ATK · " +
       u.shield +
       " shield</p></div></div>" +
-      `<div class="leagueIntro"><b>POW · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + "</small>"}</div><p>` +
+      `<div class="leagueIntro"><b>${i === c.leader ? "Captain POW!" : "Captain only"} · ${powers[i][0]} · ${Math.ceil(u.hp * powers[i][2])} damage or healing</b><p>${powers[i][1]}</p>${bot ? "" : "<small>" + mood(i).name + " · " + mood(i).text + "</small>"}</div><p>` +
       (other ? "Team bonds · " + other : "") +
       "</p>" +
       attributes(i, u.level, !bot, true) +
@@ -513,7 +524,7 @@ function rules() {
     "Arena War",
     `
  <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
- <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
+ <p>Fight all seven rival covens. Only captains cast POW! Every coven shares the same level cap. Round caps are ${roundCaps.slice(1).join(", ")}. Upgrades cost the new level in coins. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Drafted fighters are only recruited for this tournament. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
  <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Two Gale fighters increase attack speed by 8%. Two Ward fighters grant a shield worth 8% of max HP. Both bonuses rise to 14% at three. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
@@ -541,8 +552,8 @@ function lastWarReport() {
 function captainGrid() {
   const picks = ids
     .map((i) => {
-      const price = !s.lv[i] ? "Locked" : !s.energy[i] ? "Resting" : "Select";
-      return `<button class="pick" ${!s.lv[i] ? "disabled" : ""} onclick="captain(${i})" style="--tone:${heroes[i].color}">
+      const price = !s.energy[i] ? "Resting" : s.lv[i] ? "Select" : "Guest";
+      return `<button class="pick" onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
    <span class="war-label">${traitLabel(i)} · ${arenaRole(i)}</span>
    <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
@@ -551,7 +562,7 @@ function captainGrid() {
   return `<div class="war-roster"><h2>Choose your captain</h2>
  <p>Crown Tournament · ${difficultyNames[s.difficulty]} · Seven rounds</p>
  <div class="war-grid">${picks}</div>
- <p>Unlock captains through summons or League promotions. Drafts last one tournament.</p></div>`;
+ <p>All fighters can captain this run. Guests stay in the tournament. Only your captain casts POW!</p></div>`;
 }
 function paintWar() {
   if (!inWar || match) return;
@@ -846,6 +857,7 @@ function makeUnits(a, b) {
         k: k + (j ? a.board.length : 0),
         h: heroes[id],
         side: !!j,
+        captain: id === c.leader,
         max: u.hp,
       };
     }),

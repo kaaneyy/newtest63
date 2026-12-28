@@ -38,12 +38,19 @@ function selectDifficulty(j) {
   settings();
 }
 const divisions = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
+// Anchor rival growth to permanent levels, independent of manual swaps and fatigue.
+function rivalLevelLimit() {
+  const top = s.lv
+    .filter(Boolean)
+    .sort((a, b) => b - a)
+    .slice(0, 3);
+  return Math.min(40, Math.floor(sum(top) / top.length) + 3);
+}
 function leagueStanding() {
   const l = s.league,
     points = l.games + 2 * l.wins;
   const index = Math.min(divisions.length - 1, Math.floor(points / 9));
-  // Each division starts above the last division's maximum, even after losing streaks.
-  const level = Math.min(40, [9, 14, 20, 27, 34][index] + Math.floor((points - index * 9) / 3));
+  const level = Math.min(rivalLevelLimit(), 9 + Math.floor(points / 3));
   return { index, points, level };
 }
 function divisionTrack() {
@@ -55,7 +62,7 @@ function leagueHub() {
   const l = s.league;
   const recruit =
     leagueStanding().index < divisions.length - 1
-      ? `<p>${icon("gift")} Next promotion · ${s.lv.includes(0) ? "One random unowned fighter" : "3 bonus marks"}</p>`
+      ? `<p>${icon("gift")} Next promotion · 2 runes + ${s.lv.includes(0) ? "One random unowned fighter" : "3 bonus marks"}</p>`
       : "<p>Top division · Find more fighters through Star Summon.</p>";
   panel(
     "Star League",
@@ -123,7 +130,8 @@ function rewardLeague(win, difficulty) {
   let details = "+" + marks + " marks";
   const promoted = leagueStanding().index;
   if (promoted > previous) {
-    details += " · Promoted to " + divisions[promoted];
+    s.shards += 2;
+    details += " · Promoted to " + divisions[promoted] + " · +2 runes";
     const missing = ids.filter((id) => !s.lv[id]);
     if (missing.length) {
       const id = pick(missing);
@@ -164,7 +172,7 @@ function tournamentGate() {
     `<div class="leagueIntro crownIntro">${icon("trophy")}<small>Seven rounds · Eight covens · ${difficultyNames[s.difficulty]}</small><h3>The Moonveil Crown</h3>
  <p>Each victory banks 800 gold in the vault. Lose three times and the vault shatters. A loss also costs 24 rating and reduces your next draft budget.</p>
  <p>Finish first for ${fmt(crownPrize(0, s.difficulty))} bonus gold, 600 crystals and 3 runes. Podium finishes earn crystals and runes. Keep playing all seven rounds even if the vault breaks.</p></div>
- <small>Every recruit starts at Lv 1. Duplicates add one level up to Lv 5. Your permanent levels and mastery stay in League and Quick Duel.</small>${btn("Choose captain", "warHome()", true)}`,
+ <small>All fighters are available as captains. Each duplicate adds one level. Everyone shares the same round caps of Lv 1, 2, 2, 3, 3, 4 and 5. Your permanent levels and mastery stay in League and Quick Duel.</small>${btn("Choose captain", "warHome()", true)}`,
   );
 }
 function crownPrize(rank, difficulty) {

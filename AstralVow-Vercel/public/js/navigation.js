@@ -26,7 +26,11 @@ function refreshLandmarks() {
   const visits = owned.filter((i) => now() - s.friends[i].reward >= day).length;
   const bonus = owned.reduce((n, i) => n + (s.lv[i] < 40 ? bonusReps(i) : 0), 0);
   const tags = [
-    s.friends.some((a) => a.memory != null) ? "NEW STORY" : visits ? visits + " VISITS" : "",
+    s.friends.some((a, i) => s.lv[i] && a.memory != null)
+      ? "NEW STORY"
+      : visits
+        ? visits + " VISITS"
+        : "",
     war && !war.complete
       ? "ROUND " + war.round
       : war?.complete
@@ -92,7 +96,7 @@ function townMap() {
 function guide() {
   panel(
     "Master Sorcerer",
-    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Summon fighters in town or earn a random fighter on League promotion. Trade three marks for a rune. Each permanent level costs two runes. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Violet bars charge a unique POW from actual damage and healing, once per match. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
+    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Summon fighters in town or earn a random fighter on League promotion. Trade three marks for a rune. Each permanent level costs two runes. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Only captains charge the violet POW! meter through damage and healing. Each side can cast once. Your first fighter leads outside the tournament. Choose a board field with keys 1–4 or tap. Each field lasts five seconds.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
       btn("Back", "gameBack()", true),
   );
 }

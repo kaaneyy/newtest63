@@ -72,8 +72,17 @@ test("every fighter has a recording sheet with exact story choices and replies",
       join(__dirname, "../public/assets/audio/voices", hero.name.toLowerCase(), "README.md"),
       "utf8",
     );
-    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 17);
+    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 18);
+    assert.ok(sheet.includes("pow.mp3"));
     for (const story of c.journals[hero.id].stories)
       for (const line of story.lines) assert.ok(sheet.includes(line), hero.name + " " + line);
   }
+});
+test("each captain has her own POW clip path", async () => {
+  const { c, heard } = fixture();
+  for (const hero of c.heroes) await c.playVoice(hero.id, "pow");
+  assert.deepEqual(
+    heard,
+    Array.from(c.heroes, (h) => "assets/audio/voices/" + h.name.toLowerCase() + "/pow.mp3"),
+  );
 });

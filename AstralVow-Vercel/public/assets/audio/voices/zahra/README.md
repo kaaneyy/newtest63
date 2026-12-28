@@ -10,6 +10,7 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 | `gift-liked.mp3` | A solar scope! Hold my coffee. The smaller sun sets in three minutes. |
 | `gift-disliked.mp3` | What on earth am I going to measure with this? |
 | `captain-selected.mp3` | Take command of the team. |
+| `pow.mp3` | Break the dawn! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |
 | `summon.mp3` | Introduce yourself when revealed. |
