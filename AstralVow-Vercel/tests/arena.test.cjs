@@ -358,3 +358,24 @@ test("cinematic POW holds damage until release, then freezes the board for anoth
   assert.ok(m.t > time);
   assert.equal(m.events.filter((e) => e.type === "pow").length, 1);
 });
+
+test("only a ready Auto field decision draws a rank, never an idle poll", () => {
+  const m = arena([1], [0]);
+  const u = m.fighters[0];
+  u.x = 20;
+  u.y = 30;
+  let calls = 0;
+  const worst = (n) => {
+    calls++;
+    return n - 1;
+  };
+  assert.equal(chooseTactic(m, false, worst), undefined);
+  assert.equal(calls, 0);
+  u.x = 43;
+  assert.equal(chooseTactic(m, false), 1);
+  const card = chooseTactic(m, false, worst);
+  assert.notEqual(card, 1);
+  assert.ok(arenaOrder(m, card));
+  assert.equal(chooseTactic(m, false, worst), undefined);
+  assert.equal(calls, 1);
+});

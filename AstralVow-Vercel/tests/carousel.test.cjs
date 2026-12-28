@@ -138,3 +138,16 @@ test("a free upgrade at the shared round ceiling replaces a stale shop offer", (
   assert.equal(game.recruitCard(club, { id: 0 }), false);
   for (let i = 0; i < 10; i++) assert.ok(!game.offers(club).some((o) => o?.id === 0));
 });
+
+test("Auto carousel ranks rested options without changing manual or rival choices", () => {
+  const game = fixture();
+  game.s.energy[2] = 0;
+  game.s.streak = 5;
+  vm.runInContext("Math.random=()=>0;bestBoard=(club,offer)=>({score:offer.id})", game);
+  const choices = [2, 3, 4, 5, 6].map((id) => ({ id, tier: 1 }));
+  const [player, rival] = game.war.clubs;
+  assert.equal(game.carouselBest(player, choices), 4);
+  game.s.auto = true;
+  assert.equal(game.carouselBest(player, choices), 1);
+  assert.equal(game.carouselBest(rival, choices), 4);
+});

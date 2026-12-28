@@ -25,8 +25,8 @@ function carouselBest(c, choices) {
       selected = i;
     }
   });
-  if (c === me() && s.auto && ranked.length > 1 && autoMistake())
-    return ranked.sort((a, b) => b.score - a.score)[1].i;
+  const rank = c === me() && s.auto && autoRank(ranked.length);
+  if (rank) return ranked.sort((a, b) => b.score - a.score)[rank].i;
   return selected;
 }
 

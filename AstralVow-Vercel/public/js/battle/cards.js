@@ -156,7 +156,7 @@ function cardsHUD() {
 }
 function autoOrders(m) {
   if (m.t < m.nextAuto || !fieldReady(m)) return;
-  const j = chooseTactic(m, false);
+  const j = chooseTactic(m, false, autoRank);
   m.nextAuto = m.t + 0.24;
   if (j !== undefined) order(j, true);
 }

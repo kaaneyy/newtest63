@@ -293,7 +293,7 @@ function advice(afterFight = false) {
   );
 }
 function duelPlan() {
-  const places = autoEnabled() ? arenaFormation(s.team) : manualSlots();
+  const places = autoEnabled() ? autoFormation(s.team) : manualSlots();
   const exposed = s.team.filter((id) => !frontline(id) && places[id] % 3 !== 0);
   const tip = exposed.length
     ? "Drag " + exposed.map((id) => heroes[id].name).join(", ") + " to the back."

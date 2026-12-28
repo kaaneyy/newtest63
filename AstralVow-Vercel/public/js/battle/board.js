@@ -268,6 +268,18 @@ function formationLabel(id) {
 function planTeam() {
   return inWar ? me().board : s.team;
 }
+// Reuse each fighter's placement decision throughout a round, including
+// draft previews, formation advice, toggling Auto off, and the opening frame.
+function autoFormation(roster) {
+  const owner = inWar ? war : s;
+  const round = inWar ? war.round : s.league.games;
+  if (owner.autoPlacement?.round !== round) owner.autoPlacement = { round, ranks: {} };
+  const ranks = owner.autoPlacement.ranks;
+  return arenaFormation(roster, null, (id, count) => {
+    const rank = (ranks[id] ??= autoRank(count));
+    return Math.min(rank, count - 1);
+  });
+}
 function manualSlots() {
   const owner = inWar ? war : s;
   owner.formation = arenaFormation(planTeam(), owner.formation || {});
@@ -275,7 +287,7 @@ function manualSlots() {
 }
 function planningField() {
   const roster = planTeam(),
-    placements = autoEnabled() ? arenaFormation(roster) : manualSlots();
+    placements = autoEnabled() ? autoFormation(roster) : manualSlots();
   const bench = inWar ? ids.filter((i) => me().tiers[i] && !roster.includes(i)) : [];
   const positions = Array.from({ length: 9 }, (_, slot) => {
     const id = roster.find((i) => placements[i] === slot);
@@ -300,7 +312,7 @@ function refreshPlanSwitch() {
   const field = $("draftArt")?.parentElement;
   if (!field || (inWar && (!war || war.carousel || war.complete))) return false;
   const roster = planTeam();
-  const slots = s.auto ? arenaFormation(roster) : manualSlots();
+  const slots = s.auto ? autoFormation(roster) : manualSlots();
   const pieces = field.querySelectorAll(".pieceSlot");
   if (
     pieces.length !== roster.length ||
@@ -332,7 +344,7 @@ function redrawPlan() {
 function movePiece(from, to) {
   const roster = planTeam();
   const owner = inWar ? war : s;
-  const slots = autoEnabled() ? arenaFormation(roster) : manualSlots();
+  const slots = autoEnabled() ? autoFormation(roster) : manualSlots();
   const id = roster.find((i) => slots[i] === from),
     other = roster.find((i) => slots[i] === to);
   if (id === undefined || from === to || to < 0 || to > 8) return;

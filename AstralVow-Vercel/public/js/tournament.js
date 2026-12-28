@@ -295,12 +295,34 @@ function* lineups(pool, size, chosen = [], start = 0) {
 function autoErrorRate() {
   return Math.min(5, 1 + Math.max(0, s.streak || 0));
 }
-function autoMistake() {
-  return Math.random() * 100 < autoErrorRate();
+// Conditional percentages, ordered from worst through second best.
+const autoSeverity = [
+  [1, 3, 6, 10, 80],
+  [2, 6, 9, 12, 71],
+  [4, 9, 12, 14, 61],
+  [6, 13, 15, 16, 50],
+  [8, 16, 18, 18, 40],
+  [10, 20, 20, 20, 30],
+];
+function autoRank(count, random = Math.random) {
+  if (count < 2 || random() * 100 >= autoErrorRate()) return 0;
+  const streak = Math.min(5, Math.max(0, s.streak || 0));
+  const last = count - 1;
+  // Keep all five bands distinct when possible. Short lists merge adjacent
+  // bands and a missed decision never silently returns the best option.
+  const middle = Math.max(1, Math.floor(last / 2));
+  const below = last < 5 ? Math.max(1, last - 1) : Math.min(last - 2, Math.round(last * 0.75));
+  const ranks = [last, Math.max(1, last - 1), below, middle, 1];
+  const roll = random();
+  let cutoff = 0;
+  for (const [i, weight] of autoSeverity[streak].entries()) {
+    cutoff += weight;
+    if (roll < cutoff / 100) return ranks[i];
+  }
+  return 1;
 }
 function bestBoard(c, extra = null, planned = {}, autoPick = false) {
-  let runner = null,
-    second = -Infinity;
+  const ranked = autoPick && c === me() ? [] : null;
   let pool = ids.filter(
       (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
     ),
@@ -314,14 +336,10 @@ function bestBoard(c, extra = null, planned = {}, autoPick = false) {
     if (c === me()) {
       // Normalize to the existing shop's coin valuation.
       const score = lineupValue(a, clubPower(c, a, tiers)) / 7;
+      if (ranked) ranked.push({ list: a, score });
       if (score > best) {
-        second = best;
-        runner = list.length ? list : null;
         best = score;
         list = a;
-      } else if (score > second) {
-        second = score;
-        runner = a;
       }
       continue;
     }
@@ -350,9 +368,11 @@ function bestBoard(c, extra = null, planned = {}, autoPick = false) {
       list = a;
     }
   }
-  if (autoPick && runner && autoMistake()) {
-    list = runner;
-    best = second;
+  const rank = ranked && autoRank(ranked.length);
+  if (rank) {
+    const picked = ranked.sort((a, b) => b.score - a.score)[rank];
+    list = picked.list;
+    best = picked.score;
   }
   return { score: best, list: list.sort((a, b) => heroes[b].hp - heroes[a].hp) };
 }
@@ -388,7 +408,7 @@ function chooseOffer(c) {
     if (!valid || (!difficulty && picks.length > 1)) continue;
     const trial = bestBoard(c, null, extra);
     const score = trial.score - cost * (difficulty === 2 ? 0.7 : 1.5);
-    if (mine && s.auto && score > base.score)
+    if (mine && s.auto)
       alternatives.set(picks[0], Math.max(alternatives.get(picks[0]) ?? -Infinity, score));
     if (score > best) {
       best = score;
@@ -399,7 +419,8 @@ function chooseOffer(c) {
     if (alternatives.size > 1) {
       const key = JSON.stringify([war.round, c.shop, c.tiers, c.board, c.money, s.energy, s.streak]);
       if (c.autoOffer?.key === key && alternatives.has(c.autoOffer.choice)) return c.autoOffer.choice;
-      if (autoMistake()) choice = [...alternatives].sort((a, b) => b[1] - a[1])[1][0];
+      const rank = autoRank(alternatives.size);
+      if (rank) choice = [...alternatives].sort((a, b) => b[1] - a[1])[rank][0];
       c.autoOffer = { key, choice };
     }
     return choice;
@@ -756,7 +777,7 @@ function reserve() {
 function scoutWar() {
   const c = me(),
     best = bestBoard(c).list,
-    slots = s.auto ? arenaFormation(c.board) : manualSlots();
+    slots = s.auto ? autoFormation(c.board) : manualSlots();
   const exposed = c.board.filter((i) => !frontline(i) && slots[i] % 3 !== 0);
   const tip = exposed.length
     ? "Move " + exposed.map((i) => heroes[i].name).join(", ") + " to the back."
@@ -786,7 +807,7 @@ function auto() {
     const owner = inWar ? war : s;
     owner.formation = match
       ? Object.fromEntries(match.fighters.filter((u) => !u.side).map((u) => [u.id, u.slot]))
-      : arenaFormation(planTeam());
+      : autoFormation(planTeam());
   }
   s.auto = !s.auto;
   if (s.auto && !match && inWar && war && !war.complete && !war.carousel) {
@@ -878,8 +899,9 @@ function prepareCoach(field) {
     let title, detail;
     if (!inWar) {
       title = change.swaps.length ? "Lineup changed" : "Formation ready";
-      const guard = roster.find((i) => frontline(i) && i !== 3 && i !== 8);
-      const ranged = roster.find((i) => !frontline(i));
+      const slots = autoFormation(roster);
+      const guard = roster.find((i) => frontline(i) && i !== 3 && i !== 8 && slots[i] % 3 === 2);
+      const ranged = roster.find((i) => !frontline(i) && slots[i] % 3 === 0);
       detail =
         change.swaps.join(" · ") ||
         (s.promised != null && roster.includes(s.promised)
@@ -1039,7 +1061,7 @@ function startWar() {
     war: true,
     difficulty: war.difficulty ?? 1,
     auto: s.auto,
-    formation: s.auto ? null : war.formation || {},
+    formation: s.auto ? autoFormation(me().board) : war.formation || {},
   };
   if (s.boost) s.boost--;
   $("game").classList.remove("home", "war");

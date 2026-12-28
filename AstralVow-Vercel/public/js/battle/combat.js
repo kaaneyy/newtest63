@@ -46,7 +46,7 @@ function start() {
     league: inLeague,
     difficulty: s.difficulty,
     auto: autoEnabled(),
-    formation: autoEnabled() ? null : s.formation || {},
+    formation: autoEnabled() ? autoFormation(s.team) : s.formation || {},
   };
   $("game").classList.add("fighting");
   render();

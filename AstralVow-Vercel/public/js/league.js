@@ -223,19 +223,16 @@ function planTrio(allowError = s.auto) {
   })).sort((a, b) => b.score - a.score);
   const best = options[0].team;
   const eligible = promise ? options.filter((o) => o.team.includes(s.promised)) : options;
-  let promised = promise ? eligible[0]?.team : null;
   // Preserve the accepted swap when possible, even the choice of who rests.
-  if (promise && s.team.includes(s.promised) && s.team.every((id) => pool.includes(id)))
-    promised = s.team;
-  const chosen =
-    promised || (allowError && eligible.length > 1 && autoMistake() ? eligible[1].team : best);
+  const fixed = promise && s.team.includes(s.promised) && s.team.every((id) => pool.includes(id));
+  const chosen = fixed ? s.team : eligible[allowError ? autoRank(eligible.length) : 0].team;
   const additions = chosen.filter((id) => !s.team.includes(id));
   s.team = s.team.map((id) => (chosen.includes(id) ? id : (additions.shift() ?? id)));
   if (inLeague) syncRivalLevels();
   leaguePlanKey = leagueRosterKey();
   // Leave any unfillable slots for the normal energy recovery prompt.
   if (
-    promised &&
+    promise &&
     size === s.team.length &&
     power(false, best) > power() &&
     power() < power(true) * rivalScale[s.difficulty]

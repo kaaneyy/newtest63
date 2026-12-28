@@ -687,7 +687,7 @@ test("switching Auto off preserves planning cells and never resets live fighters
     s = c.player;
   s.auto = true;
   s.formation = { 0: 5, 1: 2 };
-  vm.runInContext("inLeague=true", c);
+  vm.runInContext("inLeague=true;Math.random=()=>0.5", c);
   c.auto();
   assert.deepEqual({ ...s.formation }, { 0: 3, 1: 5 });
   vm.runInContext(
@@ -1055,7 +1055,7 @@ test("Calla keeps the highest variant independently of levels and gains attack o
   assert.equal(attack(false), enemy);
   assert.deepEqual([s.variants[11], s.lv[11], s.league.rank[11]], [2, 12, 2]);
 });
-test("Auto scores League variants and picks the runner-up on a single missed decision", () => {
+test("League Auto ranks all rested teams by chemistry and power including variants", () => {
   const c = fixture(),
     s = c.player;
   s.auto = true;
@@ -1076,7 +1076,11 @@ test("Auto scores League variants and picks the runner-up on a single missed dec
   assert.equal(score(s.team), score(teams[0]));
   assert.ok(!s.team.includes(4));
   assert.ok(vm.runInContext("leaguePlanKey===leagueRosterKey()", c));
-  vm.runInContext("Math.random=()=>0.0099", c);
+  vm.runInContext("Math.random=()=>0", c);
+  c.planTrio();
+  assert.equal(score(s.team), score(teams.at(-1)));
+  assert.ok(!s.team.includes(4));
+  vm.runInContext("let draws=[0,.99];Math.random=()=>draws.shift()", c);
   c.planTrio();
   assert.equal(score(s.team), score(teams[1]));
   c.planTrio(false);
@@ -1085,10 +1089,14 @@ test("Auto scores League variants and picks the runner-up on a single missed dec
     s.streak = wins;
     const rate = Math.min(5, 1 + wins);
     assert.equal(c.autoErrorRate(), rate);
-    vm.runInContext("Math.random=()=>" + rate + "/100", c);
-    assert.equal(c.autoMistake(), false);
-    vm.runInContext("Math.random=()=>" + (rate - 0.01) + "/100", c);
-    assert.equal(c.autoMistake(), true);
+    assert.equal(
+      c.autoRank(6, () => rate / 100),
+      0,
+    );
+    assert.notEqual(
+      c.autoRank(6, () => (rate - 0.01) / 100),
+      0,
+    );
   }
 });
 
@@ -1241,4 +1249,82 @@ test("combat uses owned or guest rarity and simulates rival copies independently
   );
   assert.match(c.battleName({ ...rival, rarity: 1 }), /rarity1/);
   assert.equal(JSON.stringify(c.player), before);
+});
+
+test("Auto weights severity only after a miss, caps the streak, and merges ranks on short lists", () => {
+  const c = fixture();
+  assert.equal(
+    c.autoRank(1, () => assert.fail("only one legal option")),
+    0,
+  );
+  let prior;
+  for (let wins = 0; wins <= 7; wins++) {
+    c.player.streak = wins;
+    const histogram = [0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < 100; i++) {
+      const rolls = [0, (i + 0.5) / 100];
+      histogram[c.autoRank(6, () => rolls.shift())]++;
+      assert.equal(rolls.length, 0);
+      for (let n = 2; n <= 5; n++) {
+        const seq = [0, i / 100];
+        const index = c.autoRank(n, () => seq.shift());
+        assert.ok(index > 0 && index < n);
+      }
+    }
+    if (wins >= 5) assert.deepEqual(histogram, [0, 30, 20, 20, 20, 10]);
+    if (prior && wins <= 5) {
+      assert.ok(histogram[1] < prior[1]);
+      assert.ok(histogram[5] > prior[5]);
+    }
+    prior = histogram;
+  }
+  assert.deepEqual(
+    [0.05, 0.15, 0.4, 0.6, 0.8].map((r) => {
+      const draws = [0, r];
+      return c.autoRank(101, () => draws.shift());
+    }),
+    [100, 99, 75, 50, 1],
+  );
+});
+
+test("Auto places each fighter once per round, keeps slots on refresh, and leaves other formations alone", () => {
+  const c = fixture(),
+    s = c.player;
+  const team = [0, 1, 3];
+  vm.runInContext(
+    "s.auto=true;inLeague=true;s.streak=5;this.calls=0;Math.random=()=>{calls++;return 0}",
+    c,
+  );
+  const placed = c.autoFormation(team);
+  assert.deepEqual({ ...placed }, { 0: 8, 1: 6, 3: 3 });
+  assert.equal(c.calls, 6);
+  assert.deepEqual({ ...c.autoFormation(team) }, { ...placed });
+  assert.deepEqual({ ...c.arenaFormation(team, placed) }, { ...placed });
+  assert.equal(c.calls, 6);
+  s.league.games++;
+  vm.runInContext("Math.random=()=>.5", c);
+  assert.deepEqual({ ...c.autoFormation(team) }, { ...c.arenaFormation(team) });
+  vm.runInContext("inWar=true;war={round:1};Math.random=()=>0", c);
+  assert.deepEqual({ ...c.autoFormation(team) }, { ...placed });
+  vm.runInContext("Math.random=()=>.5;war.round++", c);
+  assert.deepEqual({ ...c.autoFormation(team) }, { ...c.arenaFormation(team) });
+});
+test("a weak draft choice stays affordable and the preview survives repeated evaluation", () => {
+  const c = fixture();
+  vm.runInContext(
+    "s.auto=true;s.streak=5;war={round:1,paid:[],clubs:[{leader:0,board:[0],tiers:{0:1},wins:0,money:1}]};this.club=me();Math.random=()=>0",
+    c,
+  );
+  const club = c.club;
+  club.shop = [1, 2, 3, 4].map((id) => ({ id, tier: 1, cost: id === 4 ? 2 : 1 }));
+  c.player.energy[3] = 0;
+  const expected = [0, 1].sort(
+    (a, b) => c.bestBoard(club, club.shop[a]).score - c.bestBoard(club, club.shop[b]).score,
+  )[0];
+  assert.equal(c.chooseOffer(club), expected);
+  vm.runInContext("Math.random=()=>.5", c);
+  assert.equal(c.chooseOffer(club), expected);
+  assert.equal(c.optimize(club), expected);
+  assert.equal(club.money, 0);
+  assert.ok(club.board.includes(0));
 });

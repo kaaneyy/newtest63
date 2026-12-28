@@ -27,7 +27,7 @@ const arenaBound = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 const rivalScale = [0.96, 1, 1.04];
 const arenaTick = 1 / 60;
 const assassin = (id) => heroes[id].traits.includes("Assassin");
-function arenaFormation(ids, manual = null) {
+function arenaFormation(ids, manual = null, chooseRank = null) {
   const places = {},
     taken = new Set();
   if (manual)
@@ -47,7 +47,8 @@ function arenaFormation(ids, manual = null) {
         : arenaKit[id][2] === 17
           ? [5, 2, 8, 4, 1, 7, 3, 0, 6]
           : [3, 0, 6, 4, 1, 7, 5, 2, 8];
-    const slot = slots.find((s) => !taken.has(s));
+    const available = slots.filter((slot) => !taken.has(slot));
+    const slot = available[chooseRank ? chooseRank(id, available.length) : 0];
     places[id] = slot;
     taken.add(slot);
   }
@@ -672,7 +673,7 @@ function fieldReady(m, side = false) {
   const team = m.tactics[+side];
   return !m.result && !m.pendingPower && !m.powScene && team.uses < fieldLimit && m.t >= team.readyAt;
 }
-function chooseTactic(m, side) {
+function chooseTactic(m, side, chooseRank = null) {
   if (!fieldReady(m, side)) return;
   const allies = m.fighters.filter((u) => u.side === side && u.hp && !u.jump);
   const canHeal = allies.some((u) => [2, 3, 7, 11].includes(u.id) || u.tier === 5);
@@ -684,15 +685,9 @@ function chooseTactic(m, side) {
     if (canHeal && insideField(u, 2)) scores[2] += Math.min(2, (1 - u.hp / u.max) * 4);
     if (insideField(u, 3) && u.charge < 0.94) scores[3] += 1 + u.charge;
   }
-  let choice,
-    best = 0;
-  scores.forEach((v, j) => {
-    if (v > best) {
-      choice = j;
-      best = v;
-    }
-  });
-  return choice;
+  const ranked = scores.map((_, j) => j).sort((a, b) => scores[b] - scores[a]);
+  if (!scores[ranked[0]]) return;
+  return ranked[chooseRank ? chooseRank(ranked.length) : 0];
 }
 function botOrders(m, side) {
   const team = m.tactics[+side];
