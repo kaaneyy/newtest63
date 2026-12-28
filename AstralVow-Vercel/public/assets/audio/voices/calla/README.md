@@ -5,8 +5,8 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “Shoes off, please. I just flooded the clinic and I’d like to keep the water clean.” |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | I miss the noise you all make after a win. |
+| `visit-happy.mp3` | Everyone’s home in one piece. Soup’s on me tonight! |
 | `gift-hint.mp3` | I need to call the rescue boats through thick fog in a single breath. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | Listen to that silver whistle! Even the boats beyond the fog bank are answering. |

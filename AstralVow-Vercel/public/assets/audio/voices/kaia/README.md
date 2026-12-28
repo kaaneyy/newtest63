@@ -5,8 +5,8 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “I made my first sword the year I chose my name. Now an apprentice wants to make hers.” |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | The forge is quiet without a sparring partner. |
+| `visit-happy.mp3` | Two wins and you’re still standing? Come on, give me a real challenge. |
 | `gift-hint.mp3` | My apprentice is ready to leave her mark on her first blade. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | A maker’s hammer! Come to the forge tonight. You get to stamp the first blade. |

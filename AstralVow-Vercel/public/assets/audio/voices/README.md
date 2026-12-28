@@ -14,13 +14,15 @@ Each sheet lists the exact in-game dialogue and player choices. Record the fight
 
 [Lyra](lyra/) · [Kaia](kaia/) · [Sylvie](sylvie/) · [Vesper](vesper/) · [Yuki](yuki/) · [Aurelia](aurelia/) · [Zahra](zahra/) · [Mimi](mimi/) · [Rhea](rhea/) · [Neris](neris/) · [Bruna](bruna/) · [Calla](calla/)
 
+Visits use the main greeting for Steady and Angry fighters. Sad and Inspired fighters have an even chance of using their mood recording. Empty, missing or invalid recordings fall back to the main greeting and subtitle. The scripts on each recording sheet must match the corresponding journal entry in `public/js/data/stories.js`.
+
 ## Filenames for every fighter
 
 | MP3 | When it plays |
 | --- | --- |
 | `visit.mp3` | Enter her room for a visit. A short greeting works across moods. |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | Sad only, 50% chance. Record the sad greeting on her sheet. |
+| `visit-happy.mp3` | Inspired only, 50% chance. Record the happy greeting on her sheet. |
 | `gift-hint.mp3` | Open her gift bag. |
 | `gift-received.mp3` | Give any gift successfully. Keep this acknowledgment short. |
 | `gift-liked.mp3` | After receipt of her favorite gift. |

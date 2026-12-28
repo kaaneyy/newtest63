@@ -215,7 +215,7 @@ function panel(title, body, key = "", reopen = null) {
     "</div>";
   const sheet = $("panel");
   const fighter = sheet.querySelector?.("[data-fighter]");
-  if (fighter) sheet.style.setProperty("--fighter", heroes[fighter.dataset.fighter].color);
+  if (fighter) sheet.style.setProperty("--fighter", moodBackground(+fighter.dataset.fighter));
   else sheet.style?.removeProperty("--fighter");
   sheet.scrollTop = top;
   checkEnergy();

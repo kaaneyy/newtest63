@@ -5,8 +5,8 @@ Patient, dry-witted, slow to forgive. Put MP3s in this folder. See the [full fil
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “My wife keeps the light on the point. I’m rebuilding the tower around her, one step a day.” |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | I used to save the warm side of the wall for you. |
+| `visit-happy.mp3` | The last stone fits. I might even take tomorrow off. |
 | `gift-hint.mp3` | I’ve got one last line to carve into the tower stone. The letters are tiny. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | That edge will cut a name into basalt. How do you spell yours? |

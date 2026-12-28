@@ -1,3 +1,10 @@
+#panel :is(.covenGrid .card, .roomtile) {
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--glint) 30%, #080e20),
+    color-mix(in srgb, var(--glint) 12%, #0b1022)
+  );
+}
 /* The accent follows the selected fighter across rooms and battle inspection. */
 #panel:has([data-fighter]) {
   width: min(560px, 100%);

@@ -42,6 +42,20 @@ const face = (i, extra = "") =>
   heroes[i].color +
   '"></span>';
 const heirlooms = (i) => s.friends[i].records.filter((x) => x === 3).length;
+function moodBackground(i) {
+  const color = heroes[i].color;
+  if (!s.lv[i]) return color;
+  switch (mood(i).name) {
+    case "Sad":
+      return `color-mix(in srgb, ${color} 32%, #06081c)`;
+    case "Angry":
+      return `color-mix(in srgb, ${color} 54%, #43051e)`;
+    case "Inspired":
+      return `color-mix(in srgb, ${color} 62%, #fff7d8)`;
+    default:
+      return color;
+  }
+}
 function castle() {
   ageBonds();
   const owned = ids.filter((i) => s.lv[i]);
@@ -63,7 +77,7 @@ function castle() {
             '<button class="card roomtile" onclick="visit(' +
             i +
             ')" style="--glint:' +
-            heroes[i].color +
+            moodBackground(i) +
             '">' +
             '<span class="faceSlot">' +
             face(i) +
@@ -118,7 +132,7 @@ function identity(i, short) {
     h = heroes[i];
   const summary = short ? `<h3>${h.name}</h3>` : `<h3>${j.role}</h3><p>${j.temper}</p>`;
   const spirit = mood(i);
-  return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${h.color}">
+  return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${moodBackground(i)}">
     ${face(i)}<section>${summary}${relationship(i)}
     ${short ? "" : `<small>${spirit.name}${spirit.name === "Steady" ? "" : " · " + spirit.text}</small>`}
     </section></div>`;

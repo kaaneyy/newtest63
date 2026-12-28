@@ -5,8 +5,8 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “I abdicated for a stage the size of a carriage. Excellent acoustics. Dreadful curtains.” |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | It’s a long wait in the wings. |
+| `visit-happy.mp3` | There you are, darling. I saved the best seat in the house. Mine. |
 | `gift-hint.mp3` | I miss the feel of velvet against my face before the curtain rises. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | Velvet against my cheek again. You’ve just earned a seat in the royal box. |

@@ -4,7 +4,7 @@ function team(slot = -1) {
     slot === -1 ? teamName() : "Replace " + heroes[s.team[slot]].name,
     (slot < 0 ? chemistrySummary(s.team) : "") +
       (s.refill ? '<small>Energy refill · <span class="remain"></span></small>' : "") +
-      '<div class="grid">' +
+      '<div class="grid covenGrid">' +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
         .map((i) => {
@@ -15,7 +15,7 @@ function team(slot = -1) {
             (j >= 0 ? "selected" : "") +
             '" onclick="' +
             (slot >= 0 ? "replace(" + i + ")" : "profile(" + i + ")") +
-            '"><span class="portrait">' +
+            `" style="--glint:${moodBackground(i)}"><span class="portrait">` +
             face(i) +
             '</span><span class="badge">' +
             (j === 0 ? "Captain" : j > 0 ? arenaRole(i) : "") +

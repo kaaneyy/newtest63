@@ -32,6 +32,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Come closer. I found a little star tucked behind yours.",
     moods: ["I kept a seat on the roof for you.", "I won’t keep redrawing plans you never use."],
   },
   {
@@ -66,6 +67,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Two wins and you’re still standing? Come on, give me a real challenge.",
     moods: ["The forge is quiet without a sparring partner.", "I sharpened that sword to use it."],
   },
   {
@@ -101,6 +103,7 @@ const journals = [
         ],
       },
     ],
+    happy: "The cloud kitten fell asleep on my sleeve. Can you stay a while?",
     moods: ["We saved you a place in the garden.", "Even the little ones notice when you don’t come."],
   },
   {
@@ -135,6 +138,7 @@ const journals = [
         ],
       },
     ],
+    happy: "There you are, darling. I saved the best seat in the house. Mine.",
     moods: ["It’s a long wait in the wings.", "If you’ve cut my part, tell me to my face."],
   },
   {
@@ -170,6 +174,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Guess who put snow in the captain’s boots. No, don’t look at me!",
     moods: ["Your snow chair is melting.", "I’ve had quite enough of standing still."],
   },
   {
@@ -204,6 +209,7 @@ const journals = [
         ],
       },
     ],
+    happy: "I saved you a seat. It’s good to have you here.",
     moods: ["I miss our rounds together.", "There are only so many times I can volunteer."],
   },
   {
@@ -238,6 +244,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Right on time. The eclipse starts in three breaths.",
     moods: ["I watched the light change without you.", "I crossed a desert to do more than wait."],
   },
   {
@@ -272,6 +279,7 @@ const journals = [
         ],
       },
     ],
+    happy: "That love song? I finally picked an ending. It’s you.",
     moods: ["I keep leaving a space for your verse.", "I won’t play another encore to an empty room."],
   },
   {
@@ -306,6 +314,7 @@ const journals = [
         ],
       },
     ],
+    happy: "The reef is clear. Come on. I know a shortcut.",
     moods: ["I walked the reef alone today.", "If you want me ashore, at least say why."],
   },
   {
@@ -340,6 +349,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Guess what I heard on the way back! You’re going to love this.",
     moods: ["I’ve run out of errands to pass the time.", "If you plan to keep me grounded, say so."],
   },
   {
@@ -374,6 +384,7 @@ const journals = [
         ],
       },
     ],
+    happy: "The last stone fits. I might even take tomorrow off.",
     moods: [
       "I used to save the warm side of the wall for you.",
       "Find another bench. This one’s gravel now.",
@@ -415,6 +426,7 @@ const journals = [
         ],
       },
     ],
+    happy: "Everyone’s home in one piece. Soup’s on me tonight!",
     moods: [
       "I miss the noise you all make after a win.",
       "I gave up a whole night’s sleep to sit here.",

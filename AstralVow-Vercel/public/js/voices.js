@@ -26,12 +26,17 @@ async function loadFighterLine(id, line, signal) {
   if (line === "visit" && typeof mood === "function") {
     const state = mood(id).name;
     const variant = state === "Sad" ? "sad" : state === "Inspired" ? "happy" : null;
-    if (variant) {
+    if (variant && Math.random() < 0.5) {
       const clip = await loadLine(folder + "visit-" + variant + ".mp3", signal);
-      if (clip || signal.aborted) return clip;
+      if (clip)
+        return {
+          buffer: clip,
+          subtitle: variant === "sad" ? journals[id].moods[0] : journals[id].happy,
+        };
+      if (signal.aborted) return {};
     }
   }
-  return loadLine(folder + line + ".mp3", signal);
+  return { buffer: await loadLine(folder + line + ".mp3", signal) };
 }
 
 async function playVoice(id, ...lines) {
@@ -44,7 +49,7 @@ async function playVoice(id, ...lines) {
     // Fetch gift receipt and reaction together, then play them in order.
     const clips = lines.map((line) => loadFighterLine(id, line, session.controller.signal));
     for (const clip of clips) {
-      const buffer = await clip;
+      const { buffer, subtitle } = await clip;
       if (currentVoice !== session || document.hidden || !s.sound) return;
       if (!buffer || ac.state !== "running") continue;
       const source = ac.createBufferSource();
@@ -58,6 +63,11 @@ async function playVoice(id, ...lines) {
         source.onended = resolve;
       });
       source.start();
+      // Change text only after the matching take has decoded and started in this room.
+      if (subtitle) {
+        const quote = document.querySelector(`[data-fighter="${id}"] + .voice`);
+        if (quote) quote.textContent = `“${subtitle}”`;
+      }
       await ended;
       source.disconnect();
       gain.disconnect();

@@ -5,8 +5,8 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “The Pride parade starts tomorrow. I need a rainbow that survives noon and a secret you can keep.” |
-| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
-| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-sad.mp3` | Your snow chair is melting. |
+| `visit-happy.mp3` | Guess who put snow in the captain’s boots. No, don’t look at me! |
 | `gift-hint.mp3` | Give me one ray of light. I want to turn it into seven. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | You found a prism! Quick, stand in the snow. I’m giving you rainbow antlers. |

@@ -72,6 +72,8 @@ test("every fighter has a recording sheet with exact story choices and replies",
       join(__dirname, "../public/assets/audio/voices", hero.name.toLowerCase(), "README.md"),
       "utf8",
     );
+    for (const line of [c.journals[hero.id].moods[0], c.journals[hero.id].happy])
+      assert.ok(sheet.includes(line));
     assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 21);
     assert.ok(sheet.includes("pow.mp3"));
     for (const story of c.journals[hero.id].stories)
@@ -112,6 +114,9 @@ test("every fighter has a distinct ElevenLabs voice for all her lines", () => {
 test("visit variants play once and unavailable takes fall back to the same fighter", async () => {
   const { c, heard } = fixture();
   const folder = "assets/audio/voices/kaia/";
+  const quote = {};
+  c.document.querySelector = () => quote;
+  vm.runInContext("Math.random=()=>0.4999", c);
   for (const hero of c.heroes) {
     for (const variant of ["sad", "happy"]) {
       assert.ok(
@@ -132,9 +137,22 @@ test("visit variants play once and unavailable takes fall back to the same fight
     ["Steady", "visit"],
     ["Angry", "visit"],
   ]) {
+    quote.textContent = c.journals[1].hello;
     c.mood = () => ({ name });
     await c.playVoice(1, "visit");
     assert.deepEqual(heard.splice(0), [folder + clip + ".mp3"]);
+    if (clip !== "visit") {
+      assert.equal(
+        quote.textContent,
+        `“${name === "Sad" ? c.journals[1].moods[0] : c.journals[1].happy}”`,
+      );
+      vm.runInContext("Math.random=()=>0.5", c);
+      quote.textContent = c.journals[1].hello;
+      await c.playVoice(1, "visit");
+      assert.deepEqual(heard.splice(0), [folder + "visit.mp3"]);
+      vm.runInContext("Math.random=()=>0.4999", c);
+    }
+    assert.equal(quote.textContent, c.journals[1].hello);
   }
   const original = c.fetch;
   for (const mode of ["empty", "broken", "missing"]) {
