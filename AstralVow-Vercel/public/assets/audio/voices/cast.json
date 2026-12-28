@@ -1,0 +1,54 @@
+{
+  "model_id": "eleven_v4",
+  "language_code": "en",
+  "characters": {
+    "aurelia": {
+      "name": "Sarah",
+      "voice_id": "EXAVITQu4vr4xnSDxMaL"
+    },
+    "bruna": {
+      "name": "Sorrel",
+      "voice_id": "U8IgIt6wJwcg8P18O4tl"
+    },
+    "calla": {
+      "name": "Bella",
+      "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+    },
+    "kaia": {
+      "name": "Lily",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku"
+    },
+    "lyra": {
+      "name": "Alice",
+      "voice_id": "Xb7hH8MSUJpSbSDYk0k2"
+    },
+    "mimi": {
+      "name": "Jessica",
+      "voice_id": "cgSgspJ2msm6clMCkdW9"
+    },
+    "neris": {
+      "name": "Laura",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5"
+    },
+    "rhea": {
+      "name": "Jess",
+      "voice_id": "6H1r4Tcvs5iefXXWRtbq"
+    },
+    "sylvie": {
+      "name": "Louise",
+      "voice_id": "eb80Cvby6IBjy5dVXwhu"
+    },
+    "vesper": {
+      "name": "Duchess",
+      "voice_id": "kfvIMuzo1IW4QLnsCT92"
+    },
+    "yuki": {
+      "name": "Elowen",
+      "voice_id": "3bMMFnv44fDwVPsFtKwZ"
+    },
+    "zahra": {
+      "name": "Matilda",
+      "voice_id": "XrExE9yKIg1WjnnlVkGX"
+    }
+  }
+}

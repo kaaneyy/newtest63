@@ -99,3 +99,13 @@ test("enemy POW uses a unique taunt and independent file for every captain", asy
     assert.deepEqual(urls.slice(-2), [dir + "pow.mp3", dir + "enemy-pow.mp3"]);
   }
 });
+
+test("every fighter has a distinct ElevenLabs voice for all her lines", () => {
+  const { c } = fixture();
+  const { characters } = require("../public/assets/audio/voices/cast.json");
+  const folders = Array.from(c.heroes, (hero) => hero.name.toLowerCase());
+  assert.deepEqual(Object.keys(characters).sort(), folders.sort());
+  const ids = folders.map((folder) => characters[folder].voice_id);
+  for (const id of ids) assert.match(id, /^[A-Za-z0-9]+$/);
+  assert.equal(new Set(ids).size, folders.length);
+});

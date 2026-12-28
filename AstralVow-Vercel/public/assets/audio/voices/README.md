@@ -4,6 +4,10 @@ Put an MP3 beside the recording sheet in the fighter’s folder, then commit and
 
 For example, put Lyra’s greeting in `AstralVow-Vercel/public/assets/audio/voices/lyra/visit.mp3`. Open Town → Kingdom Castle → Lyra to hear it. Check **Game audio** and **Voices** in Settings. Reload after deploying new clips.
 
+## ElevenLabs cast
+
+Use [cast.json](cast.json) for every new English line. Look up the lowercase fighter folder in `characters` and pass its `voice_id` with the listed model. Voice names can change. Keep the same ID across visits, stories, gifts and combat. If a voice becomes unavailable, check with the project owner before recasting. Each recording sheet describes the character’s delivery.
+
 ## Recording sheets
 
 Each sheet lists the exact in-game dialogue and player choices. Record the fighter’s words only. You can use your own lines for actions without dialogue.
