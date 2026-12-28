@@ -10,6 +10,7 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 | `gift-liked.mp3` | I know this shell. Listen, that’s the cove where I learned to swim. |
 | `gift-disliked.mp3` | What the hell am I meant to do with this? Give me something the sea left behind. |
 | `captain-selected.mp3` | Take command of the team. |
+| `enemy-pow.mp3` | All prey. No fight. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | From above! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |

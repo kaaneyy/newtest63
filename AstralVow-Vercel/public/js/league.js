@@ -38,19 +38,16 @@ function selectDifficulty(j) {
   settings();
 }
 const divisions = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
-// Anchor rival growth to permanent levels, independent of manual swaps and fatigue.
-function rivalLevelLimit() {
-  const top = s.lv
-    .filter(Boolean)
-    .sort((a, b) => b - a)
-    .slice(0, 3);
-  return Math.min(40, Math.floor(sum(top) / top.length) + 3);
+// Do not let high-level reserves set the opposition for a developing team.
+function teamLevel() {
+  return Math.max(1, Math.round(sum(s.team.map((id) => s.lv[id])) / s.team.length));
 }
 function leagueStanding() {
   const l = s.league,
     points = l.games + 2 * l.wins;
   const index = Math.min(divisions.length - 1, Math.floor(points / 9));
-  const level = Math.min(rivalLevelLimit(), 9 + Math.floor(points / 3));
+  const average = teamLevel();
+  const level = Math.max(1, average - 2, Math.min(average, 1 + Math.floor(points / 6)));
   return { index, points, level };
 }
 function divisionTrack() {
@@ -108,7 +105,7 @@ function setLeagueRivals() {
     [5, 6, 2],
     [5, 4, 7],
     [3, 6, 2],
-    [8, 5, 1],
+    [8, 4, 1],
     [0, 4, 6],
     [8, 3, 7],
     [1, 5, 7],
@@ -117,8 +114,18 @@ function setLeagueRivals() {
     [9, 8, 11],
   ];
   s.enemy = teams[step % teams.length].slice(0, s.team.length);
-  const { level } = leagueStanding();
-  s.levels = s.enemy.map(() => level);
+  syncRivalLevels(true);
+}
+// Refresh on deployment as Auto or a manual reserve can change the team average.
+function syncRivalLevels(league = inLeague) {
+  if (league) {
+    const { level } = leagueStanding();
+    s.levels = s.enemy.map(() => level);
+  } else {
+    const level = teamLevel();
+    const offset = Math.max(-1, Math.min(1, Math.trunc((s.rating - 1000) / 250)));
+    s.levels = s.enemy.map((_, j) => Math.max(1, Math.min(40, level + (j === 0 ? offset : 0))));
+  }
 }
 function rewardLeague(win, difficulty) {
   const l = s.league;
@@ -210,12 +217,13 @@ function planTrio() {
   const chosen = promised || best;
   const additions = chosen.filter((id) => !s.team.includes(id));
   s.team = s.team.map((id) => (chosen.includes(id) ? id : (additions.shift() ?? id)));
+  if (inLeague) syncRivalLevels();
   // Leave any unfillable slots for the normal energy recovery prompt.
   if (
     promised &&
     size === s.team.length &&
     power(false, best) > power() &&
-    power() < power(true) * [0.87, 1, 1.1][s.difficulty]
+    power() < power(true) * rivalScale[s.difficulty]
   )
     return best;
 }

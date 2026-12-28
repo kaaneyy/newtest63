@@ -24,6 +24,7 @@ const arenaBound = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 
 // Slots are row-major, from the back column to the front. Both sides use the
 // same formation coordinates, mirrored around the center of the battlefield.
+const rivalScale = [0.96, 1, 1.04];
 const arenaTick = 1 / 60;
 const assassin = (id) => heroes[id].traits.includes("Assassin");
 function arenaFormation(ids, manual = null) {
@@ -69,9 +70,7 @@ function initArena(m) {
       readyAt: 0,
       uses: 0,
       next:
-        side || m.sim
-          ? [2.8, 1.5, 0.7][m.difficulty ?? 1] + (m.random || Math.random)() * 0.65
-          : Infinity,
+        side || m.sim ? [2.1, 1.5, 1][m.difficulty ?? 1] + (m.random || Math.random)() * 0.65 : Infinity,
     })),
     random: m.random || Math.random,
   });
@@ -196,7 +195,7 @@ function arenaTarget(m, u, enemies) {
     const score =
       arenaDistance(u, v) +
       0.44 * Math.abs(v.y - u.lane - u.drift) +
-      pressure * (brain === 2 ? 2 : brain === 1 ? 9 : 14) -
+      pressure * (brain === 2 ? 5 : brain === 1 ? 9 : 12) -
       (brain === 2 && arenaDistance(u, v) <= u.reach + 5
         ? (v.hp < u.atk ? 22 : 0) + ([2, 7, 11].includes(v.id) ? 9 : 0) + (v.action?.special ? 5 : 0)
         : 0) +
@@ -699,7 +698,7 @@ function botOrders(m, side) {
   const team = m.tactics[+side];
   if (m.t < team.next) return;
   const j = chooseTactic(m, side);
-  team.next = m.t + [1.6, 0.6, 0.18][m.difficulty];
+  team.next = m.t + [1, 0.6, 0.35][m.difficulty];
   if (j === undefined) return;
   arenaOrder(m, j, side);
   team.next = team.readyAt;

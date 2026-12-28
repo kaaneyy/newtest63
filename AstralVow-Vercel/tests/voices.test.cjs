@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
-const { readFileSync } = require("node:fs");
+const { readFileSync, existsSync } = require("node:fs");
 const { join } = require("node:path");
 const source = ["data/characters", "data/stories", "voices"]
   .map((file) => readFileSync(join(__dirname, "../public/js", file + ".js"), "utf8"))
@@ -72,7 +72,7 @@ test("every fighter has a recording sheet with exact story choices and replies",
       join(__dirname, "../public/assets/audio/voices", hero.name.toLowerCase(), "README.md"),
       "utf8",
     );
-    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 18);
+    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 19);
     assert.ok(sheet.includes("pow.mp3"));
     for (const story of c.journals[hero.id].stories)
       for (const line of story.lines) assert.ok(sheet.includes(line), hero.name + " " + line);
@@ -85,4 +85,17 @@ test("each captain has her own POW clip path", async () => {
     heard,
     Array.from(c.heroes, (h) => "assets/audio/voices/" + h.name.toLowerCase() + "/pow.mp3"),
   );
+});
+test("enemy POW uses a unique taunt and independent file for every captain", async () => {
+  const { c, urls } = fixture();
+  const lines = vm.runInContext("enemyPowLines", c);
+  assert.equal(new Set(lines).size, c.heroes.length);
+  for (const hero of c.heroes) {
+    const dir = "assets/audio/voices/" + hero.name.toLowerCase() + "/";
+    const folder = join(__dirname, "../public", dir);
+    assert.ok(existsSync(join(folder, "enemy-pow.mp3")));
+    assert.ok(readFileSync(join(folder, "README.md"), "utf8").includes(lines[hero.id]));
+    for (const side of [0, 1]) await c.playCaptainPower({ id: hero.id, side });
+    assert.deepEqual(urls.slice(-2), [dir + "pow.mp3", dir + "enemy-pow.mp3"]);
+  }
 });

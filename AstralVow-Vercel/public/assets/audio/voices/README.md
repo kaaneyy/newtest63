@@ -20,7 +20,8 @@ Each sheet lists the exact in-game dialogue and player choices. Record the fight
 | `gift-liked.mp3` | After receipt of her favorite gift. |
 | `gift-disliked.mp3` | After receipt of any other gift. |
 | `captain-selected.mp3` | Select her as tournament captain. |
-| `pow.mp3` | Captain activates POW! Either side can trigger it once per fight. Keep it under 1.2 seconds for the fullscreen scene. |
+| `enemy-pow.mp3` | Rival captain taunt. Replace the empty placeholder with your recording. See each recording sheet for the onscreen line. |
+| `pow.mp3` | Allied captain activates POW! Once per fight. Keep it under 1.2 seconds for the fullscreen scene. |
 | `captain-win.mp3` | Her team wins a match. |
 | `captain-loss.mp3` | Her team loses a match. Forfeits stay silent. |
 | `summon.mp3` | Reveal her individually, including duplicates. |

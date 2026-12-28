@@ -109,7 +109,7 @@ function summonReward(id, free) {
   let result;
   if (!level) {
     unlockFighter(id);
-    result = "New fighter · Lv 11";
+    result = "New fighter · Lv 1";
   } else if (free && level < 40) {
     // The daily gift covers the whole level without draining the player's runes.
     const a = s.friends[id];

@@ -112,24 +112,52 @@ function synergyRows(team, enemy = false) {
     })
     .join("");
 }
-function showTrait(i, enemy) {
+// A missing portrait means absent from this side's board, regardless of ownership.
+function showTrait(i, enemy = false, group = "trait") {
   if (match) match.paused = true;
   const club = inWar ? (enemy ? opponent() : me()) : null;
   const team = club ? club.board : enemy ? s.enemy : s.team;
-  const name = synergyNames[i],
-    members = ids.filter((id) => traitCount([id], i));
-  const n = traitCount(team, i);
+  const categories = {
+    trait: { label: "Trait", values: (id) => heroes[id].traits },
+    rank: { label: "Rank", values: (id) => [tierOf(id).name] },
+    race: { label: "Race", values: (id) => [heroes[id].race] },
+    role: { label: "Role", values: (id) => [arenaRole(id)] },
+  };
+  const { label, values } = categories[group];
+  const names = group === "trait" ? synergyNames : [...new Set(ids.flatMap(values))];
+  const name = names[i];
+  const members = ids.filter((id) => values(id).includes(name));
+  const n = members.filter((id) => team.includes(id)).length;
   const levels = i === 3 ? [1, 2] : [2, 3];
+  const rules =
+    group === "trait"
+      ? levels
+          .map(
+            (l) =>
+              `<div class="bonusRule ${n >= l ? "met" : ""}">${icon(n >= l ? "check" : "lock")}<b>${l}</b><span>${traitBenefit(i, l)}</span><small>${n >= l ? "Active" : l - n + " more"}</small></div>`,
+          )
+          .join("")
+      : "";
+  const portraits = members
+    .map((id) => {
+      const active = team.includes(id);
+      const status = active ? "Deployed" : club?.tiers[id] ? "In reserve" : "Missing";
+      return `<div class="${active ? "deployed" : "missing"}">${face(id)}<b>${heroes[id].name}</b><small>${status}</small><small>${arenaRole(id)}</small></div>`;
+    })
+    .join("");
+  const tabs = Object.entries(categories)
+    .map(
+      ([key, item]) =>
+        `<button aria-pressed="${key === group}" onclick="showTrait(0,${enemy},'${key}')">${item.label}</button>`,
+    )
+    .join("");
   panel(
     name + " · " + n + " deployed",
-    levels
-      .map(
-        (l) =>
-          `<div class="bonusRule ${n >= l ? "met" : ""}">${icon(n >= l ? "check" : "lock")}<b>${l}</b> ${traitBenefit(i, l)}</div>`,
-      )
-      .join("") +
-      `<div class="traitRoster">${members.map((id) => `<div>${face(id)}<b>${heroes[id].name}</b><small>${team.includes(id) ? "Deployed" : club?.tiers[id] ? "In reserve" : arenaRole(id)}</small></div>`).join("")}</div>` +
+    `<div class="traitGuide"><div class="traitTabs">${tabs}</div>
+    <select aria-label="Select ${label}" onchange="showTrait(+this.value,${enemy},'${group}')">${names.map((v, k) => `<option value="${k}" ${i === k ? "selected" : ""}>${v} · ${team.filter((id) => values(id).includes(v)).length} / ${ids.filter((id) => values(id).includes(v)).length}</option>`).join("")}</select>
+    ${rules}<div class="traitRoster">${portraits}</div></div>` +
       btn(match ? "Resume" : "Back", "closePanel()", true),
+    "trait",
   );
 }
 function lineupRows(m, side) {

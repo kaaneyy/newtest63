@@ -10,6 +10,7 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 | `gift-liked.mp3` | A Moonstone! Hold it up. See that pair of stars? Those are ours. |
 | `gift-disliked.mp3` | I can chart its orbit straight into the cupboard. What am I meant to do with it? |
 | `captain-selected.mp3` | Take command of the team. |
+| `enemy-pow.mp3` | Even your stars gave up. (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Stars, sing! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |

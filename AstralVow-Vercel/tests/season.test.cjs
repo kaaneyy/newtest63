@@ -217,12 +217,12 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
   const { gems, shards } = s;
   assert.equal(c.drawSummons(5, true).length, 0);
   assert.equal(c.drawSummons(1, true).length, 1);
-  assert.equal(s.lv[8], 11);
+  assert.equal(s.lv[8], 1);
   assert.equal(c.drawSummons(1, true).length, 0);
   c.time++;
   s.friends[8].runes = 1;
   c.drawSummons(1, true);
-  assert.equal(s.lv[8], 12);
+  assert.equal(s.lv[8], 2);
   assert.equal(s.friends[8].runes, 1);
   assert.equal(s.shards, shards);
   s.lv[8] = 40;
@@ -238,7 +238,7 @@ test("crystal batches charge once and grant one rune for each duplicate, includi
     s = c.player;
   vm.runInContext("spinStrip=()=>({cards:[6],landing:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
-  assert.equal(s.lv[6], 11);
+  assert.equal(s.lv[6], 1);
   assert.equal(s.shards, 6);
   assert.equal(s.gems, 480);
   assert.equal(c.drawSummons(5).length, 0);
@@ -255,7 +255,7 @@ test("gold and marks cannot directly level or rank up a fighter", () => {
   const before = s.gold;
   c.upgrade(0);
   c.trainAbility(0);
-  assert.equal(s.lv[0], 12);
+  assert.equal(s.lv[0], 1);
   assert.equal(s.league.rank[0], 0);
   assert.equal(s.gold, before);
   assert.equal(s.league.marks, 20);
@@ -264,11 +264,11 @@ test("gold and marks cannot directly level or rank up a fighter", () => {
   c.upgrade(8);
   assert.equal(s.shards, 1);
   c.upgrade(0);
-  assert.equal(s.lv[0], 12);
+  assert.equal(s.lv[0], 1);
   assert.equal(s.shards, 1);
   s.shards++;
   c.upgrade(0);
-  assert.equal(s.lv[0], 13);
+  assert.equal(s.lv[0], 2);
   assert.equal(s.shards, 0);
 });
 test("all favorites are hidden until discovered and mismatches consume one item without bond", () => {
@@ -307,7 +307,7 @@ test("old gift inventory is preserved when expanding the catalog", () => {
   assert.deepEqual([...c.inventory], [2, 4, 6, ...Array(9).fill(0)]);
 });
 
-test("two starters, matched sides, tougher rivals and one unowned drop per promotion", () => {
+test("two Lv 1 starters, matched rivals and one Lv 1 recruit per promotion", () => {
   const c = fixture(),
     s = c.player;
   assert.deepEqual([...s.team], [0, 1]);
@@ -324,7 +324,7 @@ test("two starters, matched sides, tougher rivals and one unowned drop per promo
     assert.equal(s.enemy.length, s.team.length);
     assert.equal(s.team.length, index ? 3 : 2);
     assert.ok(s.levels.every((l) => l === level && l >= prev));
-    assert.equal(level, Math.min(9 + i + 1, 15));
+    assert.equal(level, 1);
     assert.equal(s.shards, 2 + index * 2);
     prev = level;
   }
@@ -399,7 +399,7 @@ test("pentagrams reflect level, mood and mastery without altering arena stats", 
   s.friends[0].benched = 0;
   s.league.rank[0] = 1;
   assert.ok(c.currentAptitudes(0).scores[0] > second[0]);
-  assert.ok(c.attributes(0).includes("Lv 13"));
+  assert.ok(c.attributes(0).includes("Lv 2"));
 });
 
 test("wand empowerment requires three wins even on a two-fighter team", () => {
@@ -517,6 +517,7 @@ test("Auto offers a choice only when a promised lineup is behind and a stronger 
   s.team = [3, 1, 2];
   s.lv[0] = 40;
   s.lv[3] = 1;
+  s.lv[1] = s.lv[2] = 12;
   s.levels.fill(1);
   assert.equal(c.planTrio(), undefined);
   s.levels.fill(40);
@@ -686,4 +687,37 @@ test("switching Auto off preserves planning cells and never resets live fighters
   c.auto();
   assert.deepEqual({ ...s.formation }, { 0: 6, 1: 2 });
   assert.equal(JSON.stringify(c.live), before);
+});
+test("rivals pace the deployed team and veterans keep their levels", () => {
+  const c = fixture(),
+    s = c.player;
+  assert.deepEqual([...fixture(true).player.lv.slice(0, 3)], [12, 14, 11]);
+  assert.deepEqual([...s.lv.filter(Boolean)], [1, 1]);
+  s.lv[0] = s.lv[1] = 3;
+  s.lv[9] = 40;
+  for (const [games, level] of [
+    [0, 1],
+    [6, 2],
+    [12, 3],
+    [240, 3],
+  ]) {
+    s.league.games = games;
+    c.setLeagueRivals();
+    assert.deepEqual([...s.levels], [level, level]);
+  }
+  s.rating = 4000;
+  c.syncRivalLevels(false);
+  assert.deepEqual([...s.levels], [4, 3]);
+});
+test("trait guide distinguishes missing members and shows both thresholds", () => {
+  const c = fixture();
+  vm.runInContext("panel=(title,body)=>{this.html=body}", c);
+  c.showTrait(1);
+  assert.equal((c.html.match(/class="missing"/g) || []).length, 4);
+  assert.match(c.html, /1 more/);
+  assert.match(c.html, /2 more/);
+  for (const group of ["race", "rank", "role"]) {
+    c.showTrait(0, false, group);
+    assert.match(c.html, /Lyra/);
+  }
 });

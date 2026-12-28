@@ -6,6 +6,7 @@ function start() {
   $("game").classList.remove("home");
   checkEnergy();
   if (inLeague && s.auto) planTrio();
+  else syncRivalLevels();
   if (s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();
   s.team.forEach((i) => s.energy[i]--);
@@ -16,7 +17,7 @@ function start() {
   let fighters = [...s.team, ...rivals].map((id, k) => {
     let { hp, atk } = stats(id, k < count ? s.lv[id] : s.levels[k - count], k < count);
     if (k >= count) {
-      const scale = [0.87, 1, 1.1][s.difficulty];
+      const scale = rivalScale[s.difficulty];
       hp = Math.round(hp * scale);
       atk *= scale;
     }

@@ -9,7 +9,7 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
-New saves begin with Lyra and Kaia. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, boosted training casts and the free daily summon.
+New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, boosted training casts and the free daily summon.
 
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 
@@ -23,7 +23,7 @@ Start in **Star League**. Finish three matches to unlock Quick Duel and the Crow
 
 Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
 
-A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals start at Lv 9 and gain one level per three points. League and Quick Duel opponents are capped at three levels above the average of your three highest permanent levels, rounded down (two fighters for new players), up to Lv 40.
+A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. Reserves do not affect either calculation.
 
 Trade three marks for a shared rune in League or the store. Permanent levels cost two runes each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
@@ -45,7 +45,7 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 11. An owned fighter gains one level with both runes covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
+Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 1. An owned fighter gains one level with both runes covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
 
 Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 55% Common (blue), 35% Epic (purple) and 10% Ultra rare (gold), with equal odds inside each rarity. The card under the center marker at the final stop is the reward. The game saves the result before animating the reel, so skipping the spin or reloading cannot change it. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
 
@@ -59,7 +59,7 @@ The five-point aptitude chart shows ratings out of 100, updated for level, mood,
 
 Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 
-Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its members and bonuses. Only traits represented on the team appear. Gray entries need another matching fighter. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
+Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its bonuses and how many more fighters each needs. Browse by trait, rarity rank, race or role. Deployed portraits appear in color and absent fighters in grayscale. Only traits represented on the team appear. Gray entries need another matching fighter. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
 Each fighter has a race and two traits. Race describes the fighter, and both traits count toward team bonuses. Two or three Gale fighters increase team attack speed by 8% or 14%. Two or three Ward fighters give each teammate an opening shield worth 8% or 14% of her maximum HP. Bonuses cap at three members.
 
@@ -89,7 +89,7 @@ All modes run continuous combat at 60 simulation steps per second with interpola
 
 Kaia’s Ember Fan, Yuki’s Ice Shards and Rhea’s Thorn Burst can split an ordinary attack across up to three rivals. The main target takes normal damage and the extra strikes have 62% power. Each fighter can trigger at most two split strikes in a match. Watch for the branching aim lines and tap the fighter for her count.
 
-Only captains can cast POW!, once per side per fight. The first deployed fighter leads in League and Quick Duel. Tournament captains keep command through board rearrangements. The violet meter fills from the captain’s own damage and effective healing. Tap her for the threshold. A defeated captain cannot pass her cast to a teammate. The battle clock freezes for a full-body casting animation. POW! lands as the arena returns. Only the casting captain and spell animate for 0.5 seconds before combat resumes. If both captains qualify, the second must still be alive and able to cast after the first impact. Add a short optional `pow.mp3` to each [voice folder](public/assets/audio/voices/).
+Only captains can cast POW!, once per side per fight. The first deployed fighter leads in League and Quick Duel. Tournament captains keep command through board rearrangements. The violet meter fills from the captain’s own damage and effective healing. Tap her for the threshold. A defeated captain cannot pass her cast to a teammate. The battle clock freezes for a full-body casting animation. POW! lands as the arena returns. Only the casting captain and spell animate for 0.5 seconds before combat resumes. If both captains qualify, the second must still be alive and able to cast after the first impact. Add `pow.mp3` for allied captains and replace the empty `enemy-pow.mp3` for rival taunts in each folder. Find the scripts in the README inside each [voice folder](public/assets/audio/voices/).
 
 Use a card or press **1–4** to activate a five-second field. All four cards share a 20-second cooldown. Each team can activate at most two fields per fight, including Auto and bots. Crosswind boosts speed on the flanks, Bastion reduces damage at center, Sanctuary improves incoming healing at home, and Conduit accelerates signature charge past midfield. The highlighted cells on each card show its area. Look for golden wind trails, blue crystal panels, green ripples or violet lightning on the field. Matching effects follow the allies receiving the bonus.
 

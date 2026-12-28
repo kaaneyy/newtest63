@@ -10,6 +10,7 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | `gift-liked.mp3` | Listen! The locket hums in thirds. I’ve found my duet partner. |
 | `gift-disliked.mp3` | Is it supposed to sing? Because so far it’s terrible at it. |
 | `captain-selected.mp3` | Take command of the team. |
+| `enemy-pow.mp3` | Your team’s a punchline! (Enemy captain · taunt, under 1.2 seconds.) |
 | `pow.mp3` | Sing with me! (Captain POW! · aim for under 1.2 seconds.) |
 | `captain-win.mp3` | Celebrate a win with the team. |
 | `captain-loss.mp3` | React to a defeat. |

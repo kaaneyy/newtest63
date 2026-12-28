@@ -325,7 +325,9 @@ function chooseOffer(c) {
   }
   if (choice !== -1) return choice;
   if (
-    difficulty === 2 &&
+    (difficulty === 2 ||
+      (difficulty === 1 && war.round % 2 === 0) ||
+      (!difficulty && war.round % 3 === 0)) &&
     c.money >= 6 &&
     c.rolled !== war.round &&
     (c.board.length < capacity(c) || c.board.some((id) => !atRoundCap(c, id)))
@@ -429,7 +431,7 @@ function unitStats(c, i, board = c.board, tiers = c.tiers) {
     spirit = tournamentMood(c, i);
   // Event stats use the fighter's base kit. Only temporary effects carry across.
   let boost =
-    (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : [0.87, 1, 1.1][war.difficulty ?? 1]);
+    (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : rivalScale[war.difficulty ?? 1]);
   let hp = Math.round(raw.hp * spirit.hp * boost * traitMultiplier(board, 2)),
     atk = Math.round(raw.atk * spirit.attack * boost * traitMultiplier(board, 1));
   return {

@@ -2,7 +2,7 @@ const initial = {
   gold: 12500,
   gems: 1280,
   team: [0, 1],
-  lv: ids.map((i) => [12, 14][i] ?? 0),
+  lv: ids.map((i) => (i < 2 ? 1 : 0)),
   energy: ids.map(() => 5),
   refill: 0,
   rating: 1000,
@@ -10,7 +10,7 @@ const initial = {
   loss: 0,
   enemy: [3, 5],
   bot: 0,
-  levels: [13, 12],
+  levels: [1, 1],
   auto: false,
   sound: true,
   motion: true,
@@ -76,7 +76,7 @@ function nameTeam(raw) {
 }
 function unlockFighter(id) {
   if (s.lv[id]) return;
-  s.lv[id] = 11;
+  s.lv[id] = 1;
   if (s.team.length < 3 && !s.team.includes(id)) {
     s.team.push(id);
     if (inLeague) setLeagueRivals();

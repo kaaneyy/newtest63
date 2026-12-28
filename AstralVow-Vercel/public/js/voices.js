@@ -60,3 +60,22 @@ async function playVoice(id, ...lines) {
     if (currentVoice === session) currentVoice = null;
   }
 }
+
+// Enemy captains have their own short callouts and never borrow the allied clip.
+const enemyPowLines = [
+  "Even your stars gave up.",
+  "That’s your best? Pathetic.",
+  "Back to the dirt, little weeds.",
+  "Kneel, little master.",
+  "Your coven cracks like ice.",
+  "Bow, false master.",
+  "You’re barely a shadow.",
+  "Your team’s a punchline!",
+  "All prey. No fight.",
+  "You call that a storm?",
+  "Paper shields. Paper team.",
+  "Sink with your coven.",
+];
+function playCaptainPower(u) {
+  return playVoice(u.id, u.side ? "enemy-pow" : "pow");
+}

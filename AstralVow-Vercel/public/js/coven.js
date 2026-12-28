@@ -256,12 +256,7 @@ function scout() {
   s.bot = (s.bot + 1) % bots.length;
   let pool = ids.filter((i) => !s.team.includes(i));
   s.enemy = shuffle(pool).slice(0, s.team.length);
-  s.levels = s.enemy.map(() =>
-    Math.min(
-      rivalLevelLimit(),
-      Math.max(7, 11 + Math.floor((s.rating - 1000) / 90) + pick([-2, 0, 1, 2, 3])),
-    ),
-  );
+  syncRivalLevels(false);
   render();
 }
 function advice(afterFight = false) {
