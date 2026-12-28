@@ -748,10 +748,7 @@ test("Summon keeps the reel, crystal costs and daily action without unrelated na
   );
   assert.match(c.html, /summonHistory\(\)/);
   assert.doesNotMatch(c.html.replace(/<[^>]*>/g, ""), /\d%/);
-  assert.doesNotMatch(
-    c.html,
-    /market\(|team\(|rune|odds|UTC|Lv 40|purse|wish|chances|guarantee|rates/i,
-  );
+  assert.doesNotMatch(c.html, /market\(|team\(|rune|odds|UTC|Lv 40|purse|wish|chances|guarantee|rates/i);
   vm.runInContext("s.lastFreeDay=summonDay()", c);
   c.summon();
   assert.match(c.html, /Free in \d\d:\d\d:\d\d/);
@@ -1092,4 +1089,76 @@ test("Auto scores League variants and picks the runner-up on a single missed dec
     vm.runInContext("Math.random=()=>" + (rate - 0.01) + "/100", c);
     assert.equal(c.autoMistake(), true);
   }
+});
+
+test("Vault seals each fighter's oath and rivalry reasons until all four records are read", () => {
+  const c = fixture(),
+    s = c.player;
+  s.lv.fill(20);
+  vm.runInContext("panel=(title,body)=>this.html=body;this.ties=warTies;this.lore=vaultLore", c);
+  for (const h of c.units) {
+    const id = h.id;
+    for (const k of [3, 0, 2, 1]) {
+      c.vaultShelf(id);
+      assert.ok(!c.html.includes(c.lore[id].oath));
+      for (const tie of c.ties[id]) {
+        assert.equal(c.html.includes(tie.note), tie.sign > 0);
+        assert.ok(c.html.includes(c.units[tie.id].name));
+      }
+      c.vaultRead(id, k);
+    }
+    assert.match(c.html, /rivalries revealed/);
+    c.vaultShelf(id);
+    assert.ok(c.html.includes(c.lore[id].oath));
+    for (const tie of c.ties[id]) assert.ok(c.html.includes(tie.note));
+  }
+});
+test("the fifth Ultra Rare awakens only its owner, including a daily draw, without changing level or the reel", () => {
+  const c = fixture(),
+    s = c.player;
+  vm.runInContext("spinStrip=()=>({cards:[{id:11,tier:2}],landing:0});s.gems=5000", c);
+  c.drawSummons(1);
+  assert.equal(s.ultraCopies[11], 1);
+  assert.throws(() => c.summonReward(11, false, 3), /Invalid draw tier/);
+  c.summonReward(1, false, 2);
+  c.summonReward(11, false, 1);
+  c.drawSummons(3);
+  assert.deepEqual([s.ultraCopies[1], s.ultraCopies[11], s.variants[11]], [1, 4, 2]);
+  assert.match(c.deadlyHint(11), /4\/5/);
+  const attack = () => vm.runInContext("stats(11,1,true,true).atk", c);
+  const ultra = attack();
+  s.summons.ultra = 199;
+  const [last] = c.drawSummons(1, true);
+  assert.equal(last.tier, 2);
+  assert.equal(last.awakened, true);
+  assert.deepEqual([s.summons.ultra, s.summons.epic], [0, 5]);
+  assert.deepEqual([s.lv[11], s.variants[11], c.variantBonus(11)], [1, 3, 20]);
+  assert.equal(c.deadlyHint(11), "");
+  assert.ok(attack() > ultra);
+  assert.equal(attack(), Math.round(c.units[11].atk * 1.07 * 1.2));
+  assert.equal(vm.runInContext("stats(11,1,true,false).atk", c), Math.round(c.units[11].atk * 1.07));
+  const shards = s.shards;
+  for (const tier of [0, 1, 2]) assert.equal(c.summonReward(11, false, tier).awakened, false);
+  assert.deepEqual([s.variants[11], s.ultraCopies[11], s.shards], [3, 5, shards + 3]);
+});
+test("existing Ultra Rare collections migrate once without losing or double-counting the original", () => {
+  const c = fixture();
+  function load(player) {
+    const ctx = vm.createContext({
+      localStorage: { getItem: () => JSON.stringify(player) },
+      document: { querySelectorAll: () => [] },
+      setInterval() {},
+    });
+    vm.runInContext(source + ";this.player=s", ctx);
+    return ctx.player;
+  }
+  const card = { id: 1, tier: 2, fresh: false, upgraded: false };
+  c.player.variants[0] = c.player.variants[1] = 2;
+  delete c.player.ultraCopies;
+  c.player.summons = { history: [card, card, { ...card, upgraded: true }] };
+  const migrated = load(c.player);
+  assert.deepEqual([...migrated.ultraCopies.slice(0, 2)], [1, 3]);
+  assert.equal(load(migrated).ultraCopies[1], 3);
+  c.player.summons.history = Array(4).fill(card);
+  assert.equal(load(c.player).variants[1], 3);
 });

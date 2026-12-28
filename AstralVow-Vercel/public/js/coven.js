@@ -8,8 +8,7 @@ function team(slot = -1) {
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
         .map((i) => {
-          let h = heroes[i],
-            j = s.team.indexOf(i);
+          const j = s.team.indexOf(i);
           return (
             '<button class="card ' +
             (j >= 0 ? "selected" : "") +
@@ -20,7 +19,7 @@ function team(slot = -1) {
             '</span><span class="badge">' +
             (j === 0 ? "Captain" : j > 0 ? arenaRole(i) : "") +
             "</span><span>" +
-            h.name +
+            rarityName(i) +
             `</span><small style="color:${tierOf(i).color}">${tierOf(i).name}</small><small>` +
             "Lv " +
             s.lv[i] +
@@ -92,7 +91,7 @@ function profile(i, enemy = -1) {
     ? `<div class="fighterActions">${levelButton(i)}${btn("Visit", "visit(" + i + ")")}${btn("Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
     : btn("Formation advice", "duelPlan()");
   panel(
-    h.name + " · " + arenaRole(i),
+    (own ? rarityName(i) : h.name) + " · " + arenaRole(i),
     fighterHeader(
       i,
       l,
@@ -103,6 +102,7 @@ function profile(i, enemy = -1) {
       (own
         ? `<small style="color:${tierOf(i).color}">${variantBonus(i) ? "+" + variantBonus(i) + "% ATK · League only" : "Common · Base League ATK"}</small>`
         : "") +
+      (own ? deadlyHint(i) : "") +
       skill +
       (shortScreen
         ? `<details class="fighterDetails"><summary>Aptitudes</summary>${chart}</details>`

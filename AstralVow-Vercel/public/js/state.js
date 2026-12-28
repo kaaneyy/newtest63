@@ -37,8 +37,22 @@ s.lv = ids.map((i) => s.lv?.[i] ?? 0);
 s.variants = ids.map((i) =>
   !s.lv[i] ? null : (s.variants?.[i] ?? (s === initial ? 0 : heroes[i].stars - 3)),
 );
+// Pre-Deadly saves have a short draw history. Never count the same receipt again.
+s.ultraCopies = ids.map((i) => {
+  if (s.variants[i] === 3) return deadlyCopies;
+  if (s.variants[i] !== 2) return 0;
+  let count = s.ultraCopies?.[i];
+  if (count == null) {
+    const receipts = (s.summons?.history || []).filter((card) => card.id === i && card.tier === 2);
+    // If the oldest visible copy was a duplicate, the original predates the log.
+    const oldest = receipts.at(-1);
+    count = receipts.length + Number(oldest?.fresh === false && oldest.upgraded === false);
+  }
+  if (count >= deadlyCopies) s.variants[i] = 3;
+  return Math.min(deadlyCopies, Math.max(1, count));
+});
 function variantBonus(i) {
-  return (s.variants[i] || 0) * 5;
+  return variantAttack[s.variants[i] ?? 0];
 }
 s.energy = ids.map((i) => s.energy?.[i] ?? 5);
 s.friends = ids.map(

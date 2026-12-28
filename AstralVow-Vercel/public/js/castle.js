@@ -103,8 +103,10 @@ function castle() {
             '<span class="faceSlot">' +
             face(i) +
             '</span><span class="who"><strong>' +
-            heroes[i].name +
+            rarityName(i) +
             "</strong><small>" +
+            tierOf(i).name +
+            " · " +
             mood(i).name +
             "</small></span>" +
             bar(i) +
@@ -150,9 +152,10 @@ function relationship(i) {
   );
 }
 function identity(i, short) {
-  let j = journals[i],
-    h = heroes[i];
-  const summary = short ? `<h3>${h.name}</h3>` : `<h3>${vaultLore[i].warTitle}</h3><p>${j.temper}</p>`;
+  const j = journals[i];
+  const summary = short
+    ? `<h3>${rarityName(i)}</h3>`
+    : `<h3>${vaultLore[i].warTitle}</h3><p>${j.temper}</p>`;
   const spirit = mood(i);
   return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${moodBackground(i)}">
     ${face(i)}<section>${summary}${relationship(i)}
@@ -282,7 +285,7 @@ function room(i, msg = "", mode = "", reaction = "") {
   } else {
     body += `<p class="voice">“${msg || j.hello}”</p>` + reaction + profileNotes(i);
     body += memoryLink(i);
-    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${j.role} · ${h.bio}</p>${attributes(i)}</details>`;
+    body += `<details class="fighterDetails"><summary>About ${rarityName(i)} · ${tierOf(i).name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${j.role} · ${h.bio}</p>${attributes(i)}</details>`;
     body +=
       '<div class="row roomActions">' +
       btn("All rooms", "castle()") +
@@ -291,7 +294,7 @@ function room(i, msg = "", mode = "", reaction = "") {
       "</div>";
   }
   panel(
-    giftsMode ? "Give a gift" : h.name + " · " + friends[i][0],
+    giftsMode ? "Give a gift" : rarityName(i) + " · " + friends[i][0],
     giftsMode
       ? body
       : `<div class="roomLayout"${asset ? ` data-media="${asset.layout}"` : ""}>
@@ -351,7 +354,7 @@ function encounterLink() {
   if (s.request != null) return requestLink();
   const i = s.friends.findIndex((a, i) => s.lv[i] && a.memory != null);
   if (i < 0) return "";
-  return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} wants to talk ${icon("chevron-right")}</button>`;
+  return `<button class="encounter" onclick="visit(${i})">${face(i)} ${rarityName(i)} wants to talk ${icon("chevron-right")}</button>`;
 }
 function memoryLink(i) {
   const a = s.friends[i],
@@ -506,7 +509,7 @@ function considerRequest(party) {
 function requestLink() {
   const id = s.request;
   if (!s.lv[id]) return "";
-  return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${heroes[id].name} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
+  return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${rarityName(id)} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
 }
 function readRequest() {
   const id = s.request;
@@ -517,7 +520,7 @@ function readRequest() {
       s.team
         .map(
           (other, k) =>
-            `<button onclick="replyRequest(${id},true,${k})">${face(other)}${heroes[other].name}</button>`,
+            `<button onclick="replyRequest(${id},true,${k})">${face(other)}${rarityName(other)}</button>`,
         )
         .join("") +
       "</div>";

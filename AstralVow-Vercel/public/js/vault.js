@@ -24,7 +24,7 @@ function openVault() {
     .map((i) => {
       const unread = vaultUnread(i);
       return `<button class="vaultFolio" onclick="vaultShelf(${i})" style="--ink:${heroes[i].color}">
-      ${face(i)}<span><b>${heroes[i].name}</b>
+      ${face(i)}<span><b>${rarityName(i)}</b>
       <small>${vaultOpenCount(i)} / ${vaultLevels.length} found</small></span>
       ${unread ? `<em aria-label="${unread} unread">${unread}</em>` : icon("chevron-right")}
     </button>`;
@@ -53,18 +53,20 @@ function vaultShelf(i) {
     </button>`;
     })
     .join("");
+  const readCount = vaultLevels.filter((_, k) => s.friends[i].readVault?.[k]).length;
+  const uncovered = readCount === vaultLevels.length;
   const ties = warTies[i]
     .map(({ id: j, note, sign }) => {
       const score = relation(i, j);
       const current = s.lv[j] ? `<small>Affinity ${score > 0 ? "+" : ""}${score}</small>` : "";
       return `<section class="${sign > 0 ? "allied" : "opposed"}"><strong>${icon(sign > 0 ? "shield" : "swords")}${sign > 0 ? "Ally" : "Rival"} · ${heroes[j].name}${current}</strong>
-      <p>${note}</p></section>`;
+      ${sign > 0 || uncovered ? `<p>${note}</p>` : ""}</section>`;
     })
     .join("");
   panel(
     "Vault",
-    `<div class="vaultByline">${face(i)}<span>${heroes[i].name} · Lv ${s.lv[i]}<small>${lore.warTitle}</small></span></div>
-    <blockquote class="warOath">“${lore.oath}”</blockquote>
+    `<div class="vaultByline">${face(i)}<span>${rarityName(i)} · Lv ${s.lv[i]}<small>${lore.warTitle}</small></span></div>
+    <blockquote class="warOath">${uncovered ? `“${lore.oath}”` : `${icon("lock")} Read all four parchments to uncover her oath and rivalries · ${readCount}/4`}</blockquote>
     <div class="vaultBindings">${records}</div>
     <div class="vaultTies"><small>War bonds · Allies grant +4% team ATK, rivals cost 4%. Affinity changes as you fight.</small>${ties}</div>`,
     "vaultShelf",
@@ -76,6 +78,7 @@ function vaultRead(i, k) {
   globalThis.recordDaily?.("read", i);
   const entry = vaultLore[i].entries[k];
   const read = (s.friends[i].readVault ??= []);
+  const completes = !read[k] && vaultLevels.every((_, index) => index === k || read[index]);
   if (!read[k]) {
     read[k] = true;
     save();
@@ -90,7 +93,7 @@ function vaultRead(i, k) {
     <p>${entry.text}</p>
     <div class="vaultEnd">Moonveil · ${volumeNumbers[k]}</div>
     </article>
-    ${k + 1 < vaultOpenCount(i) ? btn("Next record " + icon("chevron-right"), `vaultRead(${i},${k + 1})`) : btn("Return to " + heroes[i].name + "’s records", "gameBack()")}`,
+    ${completes ? btn("Oath & rivalries revealed", "gameBack()", true) : k + 1 < vaultOpenCount(i) ? btn("Next record " + icon("chevron-right"), `vaultRead(${i},${k + 1})`) : btn("Return to " + heroes[i].name + "’s records", "gameBack()")}`,
     "vaultRead",
     () => vaultRead(i, k),
   );

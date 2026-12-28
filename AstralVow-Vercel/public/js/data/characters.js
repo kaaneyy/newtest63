@@ -1,4 +1,6 @@
 // The numeric character IDs also index the animation sheets and saved rosters.
+const deadlyCopies = 5;
+const variantAttack = [0, 5, 10, 20];
 const heroes = [
   {
     id: 0,

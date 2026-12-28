@@ -175,7 +175,7 @@ function lineupRows(m, side) {
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
- <span><b>${u.captain ? "Captain · " : ""}${heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
+ <span><b>${u.captain ? "Captain · " : ""}${inLeague && !side ? rarityName(u.id) : heroes[u.id].name}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
     .join("");
@@ -281,7 +281,7 @@ function planningField() {
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
-   <span class="pieceTag"><span><b>${heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
+   <span class="pieceTag"><span><b>${inLeague ? rarityName(id) : heroes[id].name}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
   return `<div class="planningField ${inWar || inLeague ? "coachSpace" : ""} ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
  <div class="formationGrid">${["Back", "Middle", "Front"].map((label, col) => `<div class="laneTitle" style="--col:${col}">${label}${col === 2 ? icon("chevron-right") : ""}</div>`).join("")}

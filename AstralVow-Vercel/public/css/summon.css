@@ -657,3 +657,163 @@
   color: var(--tier);
   font: 14px heavy;
 }
+
+/* Keep the effects within the space of the name, including narrow formation tags. */
+span.rarityName {
+  display: inline-block;
+  position: relative;
+  width: auto;
+  color: white;
+  font: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+  isolation: isolate;
+  pointer-events: none;
+}
+span.rarity1 {
+  color: #79cdff;
+  text-shadow:
+    0 0 0.25em #1277ff,
+    0 0 0.7em #008cffbd;
+}
+span.rarity2 {
+  color: #ffe594;
+  text-shadow:
+    0 0 0.22em #ea8a0d,
+    0 0 0.65em #ffb304a0;
+}
+span.rarity2::before,
+span.rarity2::after,
+span.rarity3::after {
+  content: "✦";
+  position: absolute;
+  left: 8%;
+  top: -0.48em;
+  font:
+    0.64em/1 Georgia,
+    serif;
+  color: #fff7bb;
+  text-shadow:
+    1.5em 0.35em #ffc439,
+    3em -0.2em #fff6c4,
+    0 0 5px #ffbd21;
+}
+span.rarity2::after {
+  left: auto;
+  right: 5%;
+  top: 70%;
+  text-shadow:
+    -1.5em 0.3em #ffd052,
+    -3em -0.1em #ffbb32;
+}
+span.rarity3 {
+  color: #05020c;
+  -webkit-text-stroke: max(1.5px, 0.07em) #eee4ff;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0 0.16em white,
+    0 0 0.35em #ba90ff,
+    0 0 0.55em #9961ff;
+}
+span.rarity3::before {
+  content: "";
+  position: absolute;
+  inset: -0.08em -0.28em;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #291b42, #030109 68%, transparent 72%);
+  box-shadow:
+    0 0 0.3em 0.1em #04010d,
+    0 0 0.6em #6223c5;
+}
+span.rarity3::after {
+  content: "☾";
+  color: #d8bfff;
+  -webkit-text-stroke: 0;
+  left: auto;
+  right: -0.55em;
+  top: -0.52em;
+  font-size: 0.83em;
+  text-shadow:
+    -1.65em -0.1em 0 #0a0019,
+    -2.8em 1.4em 2px #06000d,
+    0 0 0.35em #a55cff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rarity2.shimmering::before,
+  .rarity2.shimmering::after {
+    animation: starRain 2.4s linear infinite;
+    top: -0.5em;
+  }
+  .rarity2.shimmering::after {
+    animation-delay: -1.3s;
+  }
+  .rarity3.shimmering::before {
+    animation: midnightAura 2.8s ease-in-out infinite alternate;
+  }
+  .rarity3.shimmering::after {
+    animation: lunarDrift 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes starRain {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.24em) scale(0.6);
+  }
+  20%,
+  75% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(0.9em) scale(0.72);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(2em) scale(0.8);
+  }
+}
+@keyframes midnightAura {
+  to {
+    transform: scale(1.05, 0.88);
+    box-shadow:
+      0 0 0.45em 0.15em black,
+      0 0 0.8em #8c52ff;
+  }
+}
+@keyframes lunarDrift {
+  to {
+    transform: translate(-0.28em, 0.16em) rotate(-22deg);
+  }
+}
+.deadlyHint {
+  background: radial-gradient(ellipse at left, #281649, #05030b 72%);
+  border: 1px solid #574178;
+  border-radius: 10px;
+  color: #d1bfff;
+  padding: 0 12px;
+}
+.deadlyHint summary {
+  cursor: pointer;
+  font: 14px/40px heavy;
+}
+.deadlyHint summary span {
+  margin-right: 12px;
+  color: #eee6ff;
+}
+.unveiling.nightfall {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #170e30 18%,
+    #05010c 32%,
+    #664397 33%,
+    #1c1234 36%,
+    #020107 68%
+  );
+  box-shadow: inset 0 0 35px #432373;
+}
+.nightfall .halo {
+  background: repeating-conic-gradient(black 0deg, transparent 5deg, #5b3882 9deg, black 14deg);
+}
+.nightfall .summonStone {
+  filter: grayscale(1) brightness(0.35) drop-shadow(0 0 20px #ba91ff);
+}

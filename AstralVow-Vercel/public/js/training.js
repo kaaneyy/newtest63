@@ -84,12 +84,12 @@ function showPractice() {
     .filter((i) => s.lv[i])
     .map(
       (i) =>
-        `<button aria-pressed="${id === i}" onclick="training(${i})" ${active}>${face(i)}<b>${heroes[i].name}</b><small>Lv ${s.lv[i]}</small></button>`,
+        `<button aria-pressed="${id === i}" onclick="training(${i})" ${active}>${face(i)}<b>${rarityName(i)}</b><small>Lv ${s.lv[i]}</small></button>`,
     )
     .join("")}</div>
  <section class="practiceStage">
  <div class="practiceActor">${sprite(id)}</div>
- <div class="drillStats"><small>${arenaRole(id)} · Lv ${lv}</small><h3>${hero.name}</h3>
+ <div class="drillStats"><small>${tierOf(id).name} · ${arenaRole(id)} · Lv ${lv}</small><h3>${rarityName(id)}</h3>
  <div class="xpRail"><i style="width:${max ? 100 : a.xp || 0}%"></i></div>
  <strong>${max ? "Max level" : (a.xp || 0) + " / 100 XP"}</strong>
  <div>${icon("heart")} ${current.hp}${max ? "" : " → " + next.hp} HP</div>

@@ -1,10 +1,22 @@
 // The free and crystal draws share one rarity table. All rewards settle before the animation.
 const summonTiers = [
-  { name: "Common", rate: 70, color: "#71d9ff" },
-  { name: "Epic", rate: 25, color: "#cf92ff" },
+  { name: "Common", rate: 70, color: "#ffffff" },
+  { name: "Epic", rate: 25, color: "#66bdff" },
   { name: "Ultra rare", rate: 5, color: "#ffcf60" },
 ];
-const tierOf = (id) => summonTiers[s.variants?.[id] ?? 0];
+// Deadly is an awakening, never a fourth result on the reel.
+const deadlyTier = { name: "Deadly", color: "#c7adff" };
+const tierOf = (id) => (s.variants[id] === 3 ? deadlyTier : summonTiers[s.variants[id] ?? 0]);
+function rarityName(id, tier = s.variants[id] ?? 0) {
+  const label = tier === 3 ? deadlyTier.name : summonTiers[tier].name;
+  const name = heroes[id].name;
+  return `<span class="rarityName rarity${tier}${s.motion ? " shimmering" : ""}" title="${label}" aria-label="${name}, ${label}">${name}</span>`;
+}
+function deadlyHint(id) {
+  if (s.variants[id] === 3) return "";
+  const count = s.ultraCopies[id];
+  return `<details class="deadlyHint"><summary><span>☾ Deadly</span> ${count}/${deadlyCopies} Ultra Rare</summary><p>Draw ${heroes[id].name} as Ultra Rare five times to awaken Deadly. +20% League ATK over Common.</p></details>`;
+}
 const summonDay = () => Math.floor(now() / day);
 function dailyReady() {
   return (s.lastFreeDay ?? -1) < summonDay();
@@ -123,13 +135,20 @@ function stopSummon() {
   }, 1050);
 }
 function summonReward(id, free, tier = 0) {
+  if (!Number.isInteger(tier) || !summonTiers[tier]) throw new RangeError("Invalid draw tier");
   const level = s.lv[id];
   const previous = s.variants[id] ?? 0;
-  const upgraded = !!level && tier > previous;
+  const copies = (s.ultraCopies ??= ids.map((i) => (s.variants[i] === 2 ? 1 : 0)));
+  const progress = tier === 2 && previous < 3;
+  if (progress) copies[id] = Math.min(deadlyCopies, copies[id] + 1);
+  const awakened = progress && copies[id] === deadlyCopies;
+  const upgraded = awakened || (!!level && tier > previous);
   let result;
   if (!level) {
     unlockFighter(id);
     result = "New fighter · Lv 1";
+  } else if (awakened) {
+    result = "Deadly awakened";
   } else if (upgraded) {
     result = summonTiers[previous].name + " → " + summonTiers[tier].name;
   } else if (free && level < 40) {
@@ -142,8 +161,9 @@ function summonReward(id, free, tier = 0) {
     s.shards++;
     result = "Duplicate · +1 shared rune";
   }
-  s.variants[id] = level ? Math.max(previous, tier) : tier;
-  return { id, tier, result, upgraded, fresh: !level };
+  if (progress && !awakened) result += " · Deadly " + copies[id] + "/" + deadlyCopies;
+  s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
+  return { id, tier, result, upgraded, awakened, fresh: !level };
 }
 function drawSummons(count, free = false) {
   if (match || inWar || !drawSizes.includes(count)) return [];
@@ -184,7 +204,7 @@ function summonHistory() {
     "Summon history",
     history.length
       ? `<small>Last ${history.length} draws · Newest first</small>
-    <div class="drawList">${history.map(({ id, result, free, pack, tier = heroes[id].stars - 3 }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${summonTiers[tier].name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>`
+    <div class="drawList">${history.map(({ id, result, free, pack, awakened, tier = heroes[id].stars - 3 }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${summonTiers[tier].name}</small><h3>${rarityName(id, awakened ? 3 : tier)}</h3></span><strong>${result}</strong></button>`).join("")}</div>`
       : "<p>No summons recorded yet.</p>",
     "summonHistory",
     summonHistory,
@@ -220,9 +240,9 @@ function pull(count, free = false) {
 function revealFighter() {
   if (!reveal) return;
   const { index, rewards, free } = reveal,
-    { id, result } = rewards[index],
+    { id, result, awakened } = rewards[index],
     h = heroes[id],
-    tier = summonTiers[rewards[index].tier],
+    tier = awakened ? deadlyTier : summonTiers[rewards[index].tier],
     stars = rewards[index].tier + 3,
     batch = rewards.length > 1;
   const moving = s.motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -234,15 +254,15 @@ function revealFighter() {
   panel(
     free ? "Daily gift" : batch ? "Summon " + (index + 1) + " / " + rewards.length : "Star Summon",
     `<div class="revealView" style="--tier:${tier.color}">
- <div class="summonStage unveiling ${moving ? "casting" : ""}">
+ <div class="summonStage unveiling ${awakened ? "nightfall" : ""} ${moving ? "casting" : ""}">
  <div class="halo"></div>${gateDial()}
  <div class="ghostPortrait">${face(id)}</div>
  <div class="summonStone">${itemArt(stars + 10)}</div>
  <div class="risingStar">${sprite(id)}</div>
  <div class="stardust">${glints}</div>
  <div class="flashLine"></div>
- <section aria-live="polite" class="summonTitle"><b>${rewards[index].fresh ? "NEW · " : rewards[index].upgraded ? "UPGRADE · " : ""}${tier.name}</b><h3>${h.name}</h3><p>${rewards[index].fresh ? vaultLore[id].warTitle : raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
- <strong>${result}</strong>${rewards[index].tier && (rewards[index].fresh || rewards[index].upgraded) ? `<small class="variantPower">+${rewards[index].tier * 5}% League ATK</small>` : ""}</section>
+ <section aria-live="polite" class="summonTitle"><b>${rewards[index].fresh ? "NEW · " : rewards[index].upgraded ? "UPGRADE · " : ""}${tier.name}</b><h3>${rarityName(id, awakened ? 3 : rewards[index].tier)}</h3><p>${rewards[index].fresh ? vaultLore[id].warTitle : raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
+ <strong>${result}</strong>${rewards[index].tier && (rewards[index].fresh || rewards[index].upgraded) ? `<small class="variantPower">+${variantAttack[awakened ? 3 : rewards[index].tier]}% League ATK</small>` : ""}</section>
  </div>
  <div class="row revealChoices">${batch ? (index === rewards.length - 1 ? btn("Results", "summonSummary()", true) : btn("Show all", "summonSummary()") + btn("Next", "nextReveal()", true)) : btn("View fighter", "profile(" + id + ")") + btn("Done", "summon()", true)}</div>
  </div>`,
@@ -275,7 +295,7 @@ function summonSummary() {
   if (modal !== "reveal" && modal !== "rolling") return;
   panel(
     "Summon results",
-    `<div class="drawList">${reveal.rewards.map(({ id, result, tier }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${summonTiers[tier].name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
+    `<div class="drawList">${reveal.rewards.map(({ id, result, tier, awakened }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${summonTiers[tier].name}</small><h3>${rarityName(id, awakened ? 3 : tier)}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
     "summary",
   );
 }

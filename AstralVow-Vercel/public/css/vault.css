@@ -354,3 +354,8 @@
     left: 74%;
   }
 }
+.warOath svg {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}

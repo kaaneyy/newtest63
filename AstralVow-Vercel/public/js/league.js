@@ -72,7 +72,7 @@ function leagueHub() {
    .map((i) => {
      const r = l.rank[i],
        cost = r + 1;
-     return `<div class="mastery">${face(i)}<div><b>${heroes[i].name} · +${6 * r}%</b><small>${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
+     return `<div class="mastery">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
  <button class="btn" ${r >= 5 || runeCount(i) < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + (cost === 1 ? " rune" : " runes")}</button></div>`;
    })
    .join("")}`,
