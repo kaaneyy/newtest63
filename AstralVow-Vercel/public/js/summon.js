@@ -27,12 +27,14 @@ function refreshDaily() {
   }
 }
 setInterval(refreshDaily, 1000);
-const drawSizes = [1, 5, 10];
+const drawSizes = [1, 3, 5, 10, 50];
 const drawPrice = 160;
 const epicLimit = 40,
   ultraLimit = 200;
 function summonLedger() {
-  return (s.summons ??= { epic: 0, ultra: 0, wish: null, history: [] });
+  const book = (s.summons ??= { epic: 0, ultra: 0, history: [] });
+  delete book.wish; // Retire the selected fighter from older saves.
+  return book;
 }
 function summonRates() {
   const { epic, ultra } = summonLedger();
@@ -41,17 +43,10 @@ function summonRates() {
   if (epic >= epicLimit - 1 || (epic === epicLimit - 2 && ultra === ultraLimit - 2)) return [0, 100, 0];
   return summonTiers.map((t) => t.rate);
 }
-function summonPool() {
-  const pool = [...ids],
-    wish = summonLedger().wish;
-  if (pool.includes(wish)) pool.push(wish);
-  return pool;
-}
-function spinStrip(target = null) {
-  const pool = target === null ? summonPool() : [target];
+function spinStrip() {
   const strip = shuffle(
     summonTiers.flatMap((t, tier) =>
-      Array.from({ length: (t.rate * 40) / 100 }, () => ({ id: pick(pool), tier })),
+      Array.from({ length: (t.rate * 40) / 100 }, () => ({ id: pick(ids), tier })),
     ),
   );
   const start = 4;
@@ -150,35 +145,27 @@ function summonReward(id, free, tier = 0) {
   s.variants[id] = level ? Math.max(previous, tier) : tier;
   return { id, tier, result, upgraded, fresh: !level };
 }
-const packPrices = { 1: 480, 3: 1320, 5: 2000 };
-function drawSummons(count, free = false, target = null) {
-  const pack = target !== null;
-  if (match || inWar || !Number.isInteger(count)) return [];
-  if (
-    pack
-      ? free || !ids.includes(target) || !Object.hasOwn(packPrices, count)
-      : !drawSizes.includes(count)
-  )
-    return [];
+function drawSummons(count, free = false) {
+  if (match || inWar || !drawSizes.includes(count)) return [];
   if (free) {
     if (count !== 1 || !dailyReady()) return [];
     s.lastFreeDay = summonDay();
   } else {
-    const price = pack ? packPrices[count] : drawPrice * count;
+    const price = drawPrice * count;
     if (s.gems < price) return [];
     s.gems -= price;
   }
   const book = summonLedger();
   const rewards = Array.from({ length: count }, () => {
-    const spin = spinStrip(target);
+    const spin = spinStrip();
     const { id, tier } = spin.cards[Math.round(spin.landing)];
     const reward = summonReward(id, free, tier);
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
-    book.history.unshift({ ...reward, free, pack });
+    book.history.unshift({ ...reward, free, pack: !free });
     return { ...reward, spin };
   });
-  book.history.splice(30);
+  book.history.splice(Math.max(...drawSizes));
   save();
   return rewards;
 }
@@ -190,77 +177,6 @@ function gateDial() {
   return `<svg class="gateDial" viewBox="0 0 200 200" aria-hidden="true" stroke="currentColor" fill="none" stroke-width=".65"><circle cx="100" cy="100" r="97"/><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="81"/>${ring}
  <path d="M100 19 148 166 23 75 177 75 52 166Z"/>
  ${[0, 72, 144, 216, 288].map((r) => `<path transform="rotate(${r} 100 100)" d="M100 12 104 19 100 26 96 19Z" fill="currentColor"/>`).join("")}</svg>`;
-}
-function variantRates() {
-  const rates = summonRates();
-  return `<div class="variantRates">${summonTiers.map((t, i) => `<span style="color:${t.color}">${t.name} <b>${rates[i]}%</b></span>`).join("")}</div>`;
-}
-function variantRules() {
-  return `<details><summary>Rates & guarantees</summary>
-  <p>Each card rolls a variant. Base odds are 70% Common, 25% Epic and 5% Ultra Rare. All summons and pack cards share the same counters.</p>
-  <p>Epic within 40 cards. Ultra Rare within 200. Only a matching card resets its counter. If deadlines coincide, Epic arrives one card early.</p>
-  <p>Keep the strongest copy. League ATK rises by 5% for Epic and 10% for Ultra Rare. A higher variant keeps your level. Other duplicates give a rune, or a daily level below Lv 40.</p></details>`;
-}
-function fighterPicker(selected, action) {
-  const pool = summonPool();
-  return `<section style="--tone:#ffda84"><div>${ids
-    .map(
-      (id) => `<button data-wish="${id}" aria-pressed="${id === selected}" onclick="${action}(${id})">
-    ${face(id)}<b>${heroes[id].name}</b><small>${action === "chooseWish" ? +((id === selected ? 200 : 100) / pool.length).toFixed(2) + "%" : s.lv[id] ? tierOf(id).name : "New"}</small>
-    </button>`,
-    )
-    .join("")}</div></section>`;
-}
-function summonDetails() {
-  const { history, wish } = summonLedger();
-  panel(
-    "Wishing star",
-    `<div class="wishBook">
-    <p>Give one fighter double weight on random draws. Tap again to clear. Variant odds stay the same.</p>
-    ${fighterPicker(wish, "chooseWish")}
-    <strong>Next card</strong>${variantRates()}${variantRules()}
-    ${btn("History · " + history.length, "summonHistory()")}
-    </div>`,
-    "wish",
-    summonDetails,
-  );
-}
-function fighterPacks(id = summonLedger().wish ?? ids.find((i) => !s.lv[i]) ?? 0) {
-  if (!ids.includes(id) || match || inWar) return;
-  panel(
-    "Fighter packs",
-    `<div class="wishBook">
-    <div class="row between"><b>Choose a fighter</b><span>${gem} ${fmt(s.gems)}</span></div>
-    ${fighterPicker(id, "fighterPacks")}
-    <strong>Every card is ${heroes[id].name} · Variant rolls per card</strong>
-    ${variantRates()}
-    <div class="packChoices">${Object.entries(packPrices)
-      .map(
-        ([count, cost]) =>
-          `<button class="btn" ${cost > s.gems ? "disabled" : ""} onclick="pull(${count},false,${id})"><b>Buy ×${count}</b><span>${gem}${fmt(cost)}</span></button>`,
-      )
-      .join("")}</div>
-    <div class="packCounters">${guaranteeText()}</div>${variantRules()}</div>`,
-    "fighterPacks",
-    () => fighterPacks(id),
-  );
-}
-function guaranteeText() {
-  const book = summonLedger(),
-    rates = summonRates();
-  const left = (n) => (n <= 1 ? "next" : "≤ " + n);
-  return `<b>Epic ${left(rates[1] === 100 ? 1 : epicLimit - book.epic)}</b><b>Ultra ${left(ultraLimit - book.ultra)}</b>`;
-}
-function chooseWish(id) {
-  if (modal !== "wish" || !ids.includes(id)) return;
-  const book = summonLedger();
-  book.wish = book.wish === id ? null : id;
-  save();
-  const sheet = $("panel"),
-    top = sheet.scrollTop;
-  summonDetails();
-  sheet.scrollTop = top;
-  sheet.querySelector(`[data-wish="${id}"]`)?.focus({ preventScroll: true });
 }
 function summonHistory() {
   const { history } = summonLedger();
@@ -275,7 +191,6 @@ function summonHistory() {
   );
 }
 function summon() {
-  const { wish } = summonLedger();
   panel(
     "Star Summon",
     `<div class="summonHall ${s.motion ? "animating" : ""}">
@@ -284,23 +199,19 @@ function summon() {
    5,
  )}</section>
  <div class="summonActions">
- <button class="wishStrip" onclick="summonDetails()" aria-label="Wishing star, draw chances and history">
-   <span>${wish === null ? icon("star") + " Wish" : face(wish) + heroes[wish].name}</span>
-   ${guaranteeText()}${icon("chevron-right")}
- </button>
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
- <div class="drawButtons">${drawSizes.map((n) => `<button aria-label="Summon ${n} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}>Summon ×${n} <span>${gem}${drawPrice * n}</span></button>`).join("")}</div>
- ${btn("Fighter packs", "fighterPacks()")}
+ <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}>Pack ×${n} <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
+ <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
  </div>`,
     "summon",
   );
 }
 let reveal = null;
-function pull(count, free = false, target = null) {
-  if (modal !== (target === null ? "summon" : "fighterPacks")) return;
-  const rewards = drawSummons(count, free, target);
+function pull(count, free = false) {
+  if (modal !== "summon") return;
+  const rewards = drawSummons(count, free);
   if (!rewards.length) return toast(free ? "Daily gift already claimed" : "Not enough crystals");
   render();
   reveal = { rewards, free, index: 0 };

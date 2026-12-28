@@ -31,7 +31,7 @@ function fixture(saved) {
     vaultLevelNotice: () => "",
     panel() {},
     face() {},
-    modal: "wish",
+    modal: "summon",
   });
   vm.runInContext(source + "\nMath.random=()=>0;this.units=heroes;", c);
   return c;
@@ -43,11 +43,11 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
   const pulls = Array.from({ length: 3 }, () => c.drawSummons(10)).flat();
   pulls.push(...c.drawSummons(5), ...c.drawSummons(1, true));
   c = fixture(c.saved);
-  const pack = c.drawSummons(5, false, 11);
-  assert.equal(c.s.gems, 100000 - 35 * 160 - 2000);
-  assert.ok(pack.every((x) => x.id === 11));
+  const pack = c.drawSummons(5);
+  assert.equal(c.s.gems, 100000 - 40 * 160);
   pulls.push(...pack);
-  for (let i = 0; i < 16; i++) pulls.push(...c.drawSummons(10));
+  for (let i = 0; i < 3; i++) pulls.push(...c.drawSummons(50));
+  pulls.push(...c.drawSummons(10));
   assert.deepEqual(
     pulls.flatMap((x, i) => (x.tier === 1 ? [i + 1] : [])),
     [40, 80, 120, 160, 199],
@@ -56,7 +56,7 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
     pulls.flatMap((x, i) => (x.tier === 2 ? [i + 1] : [])),
     [200],
   );
-  assert.equal(c.s.summons.history.length, 30);
+  assert.equal(c.s.summons.history.length, 50);
   assert.equal(c.s.summons.epic, 2);
   assert.equal(c.s.summons.ultra, 1);
   for (const { spin, id, tier } of pulls)
@@ -67,20 +67,14 @@ test("only the drawn variant resets its counter, including duplicate pack cards"
     book = c.summonLedger();
   book.epic = 39;
   book.ultra = 15;
-  c.chooseWish(0);
-  assert.equal(c.summonPool().length, 13);
-  assert.equal(c.summonPool().filter((x) => x === 0).length, 2);
-  c.chooseWish(10);
   assert.deepEqual([...c.summonRates()], [0, 100, 0]);
-  c.s.variants[10] = 2;
-  c.drawSummons(1, false, 10);
+  c.s.variants[0] = 2;
+  c.drawSummons(1);
   assert.deepEqual([book.epic, book.ultra], [0, 16]);
-  assert.equal(c.s.variants[10], 2);
+  assert.equal(c.s.variants[0], 2);
   book.ultra = 199;
-  c.drawSummons(3, false, 10);
+  c.drawSummons(3);
   assert.deepEqual([book.epic, book.ultra], [3, 2]);
-  c.chooseWish(10);
-  assert.equal(book.wish, null);
   assert.deepEqual([...c.summonRates()], [70, 25, 5]);
 });
 
@@ -91,11 +85,25 @@ test("rejected pulls cannot advance guarantees, spend balances or rewrite histor
   const before = JSON.stringify(c.s);
   assert.equal(c.drawSummons(10).length, 0);
   assert.equal(c.drawSummons(10, true).length, 0);
-  assert.equal(c.drawSummons(3, false, 1).length, 0);
-  assert.equal(c.drawSummons(1, false, -1).length, 0);
-  assert.equal(c.drawSummons(2, false, 1).length, 0);
-  assert.equal(c.drawSummons(1, true, 1).length, 0);
+  for (const n of [0, 2, 4, 6, 20, 49, 51, "1", 1.5]) assert.equal(c.drawSummons(n).length, 0);
+  assert.equal(c.drawSummons(3, true).length, 0);
+  assert.equal(c.drawSummons(50).length, 0);
   c.inWar = true;
   assert.equal(c.drawSummons(1).length, 0);
   assert.equal(JSON.stringify(c.s), before);
+});
+
+test("five pack sizes share pricing and roll all fighters despite a saved wish", () => {
+  const c = fixture();
+  c.s.summons = { epic: 0, ultra: 0, history: [], wish: 11 };
+  vm.runInContext("let seed=82; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)", c);
+  for (const n of [1, 3, 5, 10, 50]) {
+    const before = c.s.gems;
+    const cards = c.drawSummons(n);
+    assert.equal(cards.length, n);
+    assert.equal(c.s.gems, before - n * 160);
+    if (n > 1) assert.ok(new Set(cards.map((x) => x.id)).size > 1);
+    if (n === 50) assert.equal(new Set(cards.map((x) => x.id)).size, c.units.length);
+  }
+  assert.ok(!("wish" in c.s.summons));
 });

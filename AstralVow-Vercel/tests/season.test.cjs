@@ -742,7 +742,16 @@ test("Summon keeps the reel, crystal costs and daily action without unrelated na
   assert.match(c.html, /Free summon/);
   assert.match(c.html, /160 crystals/);
   assert.match(c.html, /pull\(5\)" disabled/);
-  assert.doesNotMatch(c.html, /market\(|team\(|rune|odds|UTC|Lv 40|purse/i);
+  assert.deepEqual(
+    [...c.html.matchAll(/onclick="pull\((\d+)\)"/g)].map((m) => Number(m[1])),
+    [1, 3, 5, 10, 50],
+  );
+  assert.match(c.html, /summonHistory\(\)/);
+  assert.doesNotMatch(c.html.replace(/<[^>]*>/g, ""), /\d%/);
+  assert.doesNotMatch(
+    c.html,
+    /market\(|team\(|rune|odds|UTC|Lv 40|purse|wish|chances|guarantee|rates/i,
+  );
   vm.runInContext("s.lastFreeDay=summonDay()", c);
   c.summon();
   assert.match(c.html, /Free in \d\d:\d\d:\d\d/);

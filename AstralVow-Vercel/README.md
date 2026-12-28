@@ -73,13 +73,13 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day. Random crystal draws cost 160 each in batches of 1, 5 or 10. In **Summon → Fighter packs** or **Store → Sets**, choose the fighter on every card for 480 crystals (one), 1,320 (three) or 2,000 (five). Each card rolls its own variant.
+Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each card costs 160 crystals and rolls a random fighter and variant independently. Repeats are possible.
 
 Every fighter comes in Common, Epic (+5% League attack) and Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants. New starters are Common. Existing saves keep each owned fighter’s former printed rarity.
 
-Base odds are 70% Common, 25% Epic and 5% Ultra Rare. All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
+All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Wish** to see the exact next-draw probabilities and the last 30 results. Choosing a fighter gives her twice the weight of each other fighter on random draws without changing variant odds. Switching wishes is free. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
+Tap **Summon history** to see the last 50 results. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
 
 ### Arcane Store and gifts
 
@@ -155,7 +155,7 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression
 | `public/js/render/` | Character animation, camera, effects and lighting |
 | `public/js/league.js` | League progression, mastery, difficulty and tournament entry |
 | `public/js/market.js` | Store, purchases and inventory artwork |
-| `public/js/summon.js` | Daily and crystal summons, odds, rewards and reveal sequences |
+| `public/js/summon.js` | Daily and crystal summons, rewards and reveal sequences |
 | `public/js/training.js` | Individual practice, targeting drills and permanent XP |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |
