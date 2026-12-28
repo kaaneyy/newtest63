@@ -24,14 +24,14 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | The crowd loved the aria. I was singing to one empty seat. |
-| `story-1-reply-a.mp3` | Someone you miss? | My old prompter. She knew my lines better than I ever did. |
-| `story-1-reply-b.mp3` | May I sit there tomorrow? | Only if you promise to mouth the difficult bits. |
+| `story-1-intro.mp3` | Opening | Rhea keeps a seat at every opening. She sends a shell to sit in it. |
+| `story-1-reply-a.mp3` | Is she shy? | She’s a dragon, darling. Last time she applauded, we lost the balcony. |
+| `story-1-reply-b.mp3` | Why a shell? | Hold it close. Hear the crowd? Those are the women who cheered when I laid down my crown. |
 
 ## 2 · The last verse
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | I thought I’d miss the crown. Turns out I miss the wardrobe. |
-| `story-2-reply-a.mp3` | What did you keep? | A mask and the most scandalous pair of boots. |
-| `story-2-reply-b.mp3` | What would you wear now? | Something with pockets. Royalty is terribly impractical. |
+| `story-2-intro.mp3` | Opening | Lyra caught me stitching her stars into my gown. You’d think I’d stolen the moon. |
+| `story-2-reply-a.mp3` | Did you steal the chart? | I borrowed the sky. She’s very particular about who gets to follow it. |
+| `story-2-reply-b.mp3` | Sing me the ending. | Closer, darling. After the twelfth stroke, I hold my breath. The harbor sings the rest. |

@@ -24,14 +24,14 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | My little sister addressed a letter to ‘Neris, somewhere above the rain.’ It arrived. |
-| `story-1-reply-a.mp3` | How did they find you? | Every courier on the coast knows where I stop for custard buns. |
-| `story-1-reply-b.mp3` | What did she write? | ‘Look down.’ She’d planted my initials in yellow flowers. |
+| `story-1-intro.mp3` | Opening | Aurelia lets me leave my mailbag by her fire. Once I fell asleep on it for a whole watch. |
+| `story-1-reply-a.mp3` | Who took your route? | She did. In full armor. My sister still talks about the day the post came clanking. |
+| `story-1-reply-b.mp3` | What woke you? | The bell after midnight. Felt it right through the bag. All the wax seals had gone soft. |
 
-## 2 · The last crossing
+## 2 · A quiet landing
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | I was meant to deliver a wedding ring today. The bride asked me to take her instead. |
-| `story-2-reply-a.mp3` | Where did she want to go? | To her mother’s orchard. She needed somewhere quiet to think. |
-| `story-2-reply-b.mp3` | How did you carry her? | In the sling we use for lighthouse oil. We laughed the whole way. |
+| `story-2-intro.mp3` | Opening | Bruna says I make too much noise landing on her tower. I’ve started taking off my boots. |
+| `story-2-reply-a.mp3` | Has that helped? | Now she says my feathers whistle. I’d like to see her land in a crosswind. |
+| `story-2-reply-b.mp3` | What’s she listening for? | Something under the stairs. She puts her ear to the stone when the fog rolls in. |

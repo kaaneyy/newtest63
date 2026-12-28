@@ -24,14 +24,14 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | My wife lights a lantern when I’m coming off watch. I can see it from the gate. |
-| `story-1-reply-a.mp3` | What color is it? | Amber. Even in fog, I can find that little sun. |
-| `story-1-reply-b.mp3` | I can cover the last bell. | Then I might make it home while the bread is warm. |
+| `story-1-intro.mp3` | Opening | Neris brings me a note from my wife halfway through every watch. Even in a gale. |
+| `story-1-reply-a.mp3` | What’s in tonight’s? | A sketch of two cups and a loaf. She thinks I’ll come home sooner if I’m hungry. |
+| `story-1-reply-b.mp3` | What does Neris get? | The heel of the loaf. And on fog nights, my spare lantern for the flight back. |
 
 ## 2 · A borrowed shield
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | A recruit returned my shield polished on both sides. |
-| `story-2-reply-a.mp3` | Thorough work. | She saw her face in it and stood taller. I remember that feeling. |
-| `story-2-reply-b.mp3` | Let her keep it. | I already engraved her initials on the rim. |
+| `story-2-intro.mp3` | Opening | Kaia borrowed my shield to mend the rim. She’s stamped a tiny key on it. The nerve. |
+| `story-2-reply-a.mp3` | What does it mean? | Ask any sailor with a new key to my gate. You’ll find the same little mark on the brass. |
+| `story-2-reply-b.mp3` | Will you polish it off? | No. When that extra bell rings, I find myself running my thumb over it. |

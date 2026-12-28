@@ -89,7 +89,9 @@ function castle() {
       owned.reduce((n, i) => n + journals[i].stories.length, 0) +
       " keepsakes</strong>" +
       btn(icon("gift") + " Gifts", "shopGifts()") +
-      '</div><div class="grid wings">' +
+      "</div>" +
+      vaultDoor(owned) +
+      '<div class="grid wings">' +
       owned
         .map(
           (i) =>
@@ -118,6 +120,7 @@ function castle() {
 }
 function visit(i) {
   if (!s.lv[i]) return;
+  globalThis.recordDaily?.("visit", i);
   ageBonds();
   let a = s.friends[i],
     v = 0;
@@ -281,8 +284,9 @@ function room(i, msg = "", mode = "", reaction = "") {
     body += memoryLink(i);
     body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${attributes(i)}</details>`;
     body +=
-      '<div class="row">' +
+      '<div class="row roomActions">' +
       btn("All rooms", "castle()") +
+      btn(icon("book-open") + " Vault", "vaultShelf(" + i + ")") +
       btn(icon("gift") + " Give gift", "room(" + i + ",0,'give')") +
       "</div>";
   }
@@ -413,7 +417,10 @@ function replyTo(i, k, x) {
       (fresh
         ? `<div class="relic">${icon("sparkles")}<div><h3>${story.relic}</h3>+3% HP & attack · +1 rune</div></div>`
         : "") +
-      btn("Back to room", "room(" + i + ")", true),
+      '<div class="row">' +
+      btn(icon("book-open") + " Vault", "vaultShelf(" + i + ")") +
+      btn("Back to room", "room(" + i + ")", true) +
+      "</div>",
     "memory",
   );
   playVoice(i, "story-" + (k + 1) + (x === 1 ? "-reply-a" : "-reply-b"));

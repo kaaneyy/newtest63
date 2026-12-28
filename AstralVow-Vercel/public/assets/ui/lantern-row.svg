@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 168" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#171732"/><stop offset=".48" stop-color="#554679"/>
+      <stop offset=".72" stop-color="#d18b82"/><stop offset=".73" stop-color="#655384"/><stop offset="1" stop-color="#1f1e49"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff8c5" stop-opacity=".9"/><stop offset="1" stop-color="#ffc785" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#100f26"/><stop offset=".46" stop-color="#100f26" stop-opacity=".75"/><stop offset=".79" stop-color="#100f26" stop-opacity="0"/>
+    </linearGradient>
+    <g id="house">
+      <path d="M0 0v-30l15-20 15 20V0" fill="#292344"/>
+      <path d="M5-25h4v6H5zm14 0h4v6h-4zM7-10h4v6H7z" fill="#ffc687"/>
+    </g>
+    <g id="row">
+      <use href="#house"/><use href="#house" x="28" y="6"/>
+      <use href="#house" x="55" y="-10"/><use href="#house" x="85" y="7"/>
+      <path d="M0-4h115v12H0z" fill="#201e43"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h720v168H0z"/>
+  <circle cx="530" cy="69" r="94" fill="url(#glow)"/>
+  <circle cx="530" cy="69" r="42" fill="#ffe6af"/>
+  <circle cx="530" cy="69" r="48" stroke="#ffe8b8" opacity=".6"/>
+  <path d="M300 126l100-81 52 52 27-17 31 26 66-26 41-34 52 26 51-47v101" fill="#494169" opacity=".75"/>
+  <use href="#row" x="345" y="116"/><use href="#row" x="605" y="116"/>
+  <path d="M527 136h8m-23-5h40m-35 10h24m-19 9h11m-81-23h65m15 0h49m-77 30h25m47-20h102m-245 7h56" stroke="#ffca91" stroke-width="2" opacity=".8"/>
+  <path d="M572 114V58h8v55h32V58h8v62l33 6H555l17-6M558 57q25-8 38-52 13 44 38 52z" fill="#161630"/>
+  <path d="M596 5V0m-40 57h80m-56 7h32m-16 0v8" stroke="#b98e66" stroke-width="2"/>
+  <path d="M585 93c7-5 0-20 11-20s4 15 11 20z" fill="#312039" stroke="#dfa565"/>
+  <circle cx="596" cy="96" r="3" fill="#e8b874"/>
+  <path d="M651 0v36m47-36v65m-24-65v22" stroke="#13132c" stroke-width="2"/>
+  <path d="M644 36h14l-3 16h-8zM691 65h14l-3 16h-8zM668 22h12l-2 12h-8z" fill="#ffb864" stroke="#27152a" stroke-width="3"/>
+  <path d="M411 14v6m-3-3h6m50 19v8m-4-4h8m14-26v4m-2-2h4m161 65v6m-3-3h6" stroke="#fff0c3"/>
+  <path fill="url(#shade)" d="M0 0h720v168H0z"/>
+</svg>

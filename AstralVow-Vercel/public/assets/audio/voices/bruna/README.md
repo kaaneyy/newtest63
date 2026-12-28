@@ -24,14 +24,14 @@ Patient, dry-witted, slow to forgive. Put MP3s in this folder. See the [full fil
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | I’ve left a little hollow under the seventh step of the tower. |
-| `story-1-reply-a.mp3` | For a time capsule? | For my wife’s spare spectacles. She gets that far before she remembers them. |
-| `story-1-reply-b.mp3` | Can you hear it when you walk? | Just a low note. My wife hums it when I’m working late. |
+| `story-1-intro.mp3` | Opening | Kaia made me a chisel thin enough to carve my wedding vows on the edge of a step. |
+| `story-1-reply-a.mp3` | Which step? | Seventh. My wife always stops there to check her pockets for her spectacles. |
+| `story-1-reply-b.mp3` | How long were your vows? | Four words. ‘I’ll leave a light.’ Kaia made me practice on a potato first. |
 
 ## 2 · A small commission
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Sylvie asked me to build a bridge. She neglected to mention it was for snails. |
-| `story-2-reply-a.mp3` | How’s the traffic? | We’ve had a queue since Tuesday. I’m adding a second lane. |
-| `story-2-reply-b.mp3` | That must take a steady hand. | I held my breath for the last arch. Then one of them sneezed. |
+| `story-2-intro.mp3` | Opening | Neris asked for a landing perch. I’ve lined it with felt. Twice. |
+| `story-2-reply-a.mp3` | Still too loud? | I can tell you how many letters she’s carrying by the sound her knees make. |
+| `story-2-reply-b.mp3` | What do you need quiet for? | There’s a hollow under the seventh step. On fog nights you can hear a street full of people. |

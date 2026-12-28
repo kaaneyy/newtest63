@@ -24,14 +24,14 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | There’s thunder in my pocket. Please don’t make any sudden noises. |
-| `story-1-reply-a.mp3` | Can I see? | Just a peek. See the little cloud with whiskers? |
-| `story-1-reply-b.mp3` | I’ll whisper. | She likes your voice. That rumbling is a purr. |
+| `story-1-intro.mp3` | Opening | Calla sent me a kitten in her soup basket. My girlfriend’s been trying to dry her for hours. |
+| `story-1-reply-a.mp3` | Is she all right? | Oh, yes. She’s a cloud kitten. Every time we rub her with the towel, she rains. |
+| `story-1-reply-b.mp3` | Where did Calla find her? | On a roof tile in the harbor. Still warm, Calla said. That’s the part I can’t explain. |
 
 ## 2 · An open window
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | We let the last fledgling go. My girlfriend keeps setting out three bowls. |
-| `story-2-reply-a.mp3` | Leave the window open. | I will. Maybe we’ll get a postcard in the form of a feather. |
-| `story-2-reply-b.mp3` | How are you doing? | Oh, I set out four bowls yesterday. |
+| `story-2-intro.mp3` | Opening | Yuki’s ice foxes are lovely. I spent all morning thawing a sparrow’s feet off one. |
+| `story-2-reply-a.mp3` | Did you tell Yuki? | She brought him a scarf. He weighs less than the tassel. She’s trying. |
+| `story-2-reply-b.mp3` | Will he fly again? | He’s on the sill now. Every night he turns to the sea just before the last bell. |

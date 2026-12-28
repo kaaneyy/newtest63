@@ -34,7 +34,11 @@ function pairKey(a, b) {
 function relation(a, b) {
   if (a === b) return 0;
   let k = pairKey(a, b);
-  return s.pairs?.[k] ?? (sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1);
+  if (s.pairs?.[k] != null) return s.pairs[k];
+  // Their history sets the first encounter. Fights can change it in either direction.
+  if (vaultLore[a].ally === b) return 5;
+  if (vaultLore[a].rival === b) return -5;
+  return sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1;
 }
 // Each active fighter counts once for trait coverage. Scale pair affinity
 // by the number of pairs so larger boards have no automatic advantage.

@@ -39,6 +39,18 @@ Auto compares all legal lineups, including rested reserves, and rechecks energy 
 
 League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
 
+### Daily jobs
+
+Open **Jobs** from Home or Town. Progress counts before you open the board. Visit two different recruits for 500 gold, land three correct training casts for 30 crystals and finish two matches for 50 crystals. Wins and losses count. Forfeits do not. Claim each reward once before midnight UTC to earn one additional shared rune with the last claim. The jobs and free summon reset independently using the device clock.
+
+### The Thirteenth Bell
+
+Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has three records, unlocked at levels 1, 5 and 12. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
+
+The first Castle conversation offers a clue about an ally and the second about a rival. The Vault remembers their original history. In the arena, allies begin at +5 affinity and rivals at −5. Saved pair scores take precedence. Fighting together or against each other changes those scores, which feed team chemistry and banter. This leaves room for rivals to become friends.
+
+[Vault records](public/js/data/vault.js) and [Castle memories](public/js/data/stories.js) share stable fighter IDs. Update both branches in the relevant recording sheet before recording a revised conversation.
+
 ### Training Grounds
 
 Open Training from Town, League or the Coven. Choose an unlocked fighter and practice five casts. Read her cue and pick one of three targets. Sylvie heals the ally with the lowest HP, while Yuki freezes the rival with the most spell charge.

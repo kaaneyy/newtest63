@@ -15,6 +15,7 @@ function dailyText() {
     : "Free in " + new Date(day - (now() % day)).toISOString().slice(11, 19);
 }
 function refreshDaily() {
+  globalThis.refreshJobs?.();
   if ($("game").classList.contains("map")) refreshLandmarks();
   const badge = $("freeBadge");
   if (badge) badge.hidden = !dailyReady();
@@ -116,7 +117,7 @@ function summonReward(id, free) {
     a.runes = (a.runes || 0) + levelCost;
     spendRunes(id, levelCost);
     advanceLevel(id);
-    result = "Level up · Lv " + level + " → " + s.lv[id];
+    result = "Level up · Lv " + level + " → " + s.lv[id] + vaultLevelNotice(id);
   } else {
     s.shards++;
     result = (level >= 40 ? "Max level" : "Duplicate") + " · +1 shared rune";

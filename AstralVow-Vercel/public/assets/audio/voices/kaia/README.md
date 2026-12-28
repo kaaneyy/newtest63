@@ -24,14 +24,14 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | My apprentice stamped her name on her first blade today. I had to go outside for a minute. |
-| `story-1-reply-a.mp3` | Proud of her? | More than I knew how to tell her. I’ll try tomorrow. |
-| `story-1-reply-b.mp3` | Who made your stamp? | I did, the day I chose my name. I still carry it. |
+| `story-1-intro.mp3` | Opening | Bruna cut my first stamp. I’d only been Kaia for an hour and there it was, in steel. |
+| `story-1-reply-a.mp3` | How did you pick your name? | Tried a dozen in the forge. Kaia was the one I shouted back when the iron rang. |
+| `story-1-reply-b.mp3` | Did she help with your first blade? | Held the tongs herself. Huge hands, steady as stone. Mine shook for a week. |
 
-## 2 · The open ring
+## 2 · One more key
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | I’m opening the practice ring to beginners. I’ve forgotten what being new feels like. |
-| `story-2-reply-a.mp3` | Try fighting left-handed. | I just did. The fence won. |
-| `story-2-reply-b.mp3` | I’ll be your first student. | Good. First lesson is how to fall without biting your tongue. |
+| `story-2-intro.mp3` | Opening | Aurelia ordered a lock for the sea gate. We disagree about how many keys a lock needs. |
+| `story-2-reply-a.mp3` | Did you make one for me? | Can you row in the fog? Rescue crews get first pick. Come on, I’ll teach you. |
+| `story-2-reply-b.mp3` | Why risk her temper? | I once slept on those steps in a wet coat. The practice ring was right there, behind that gate. |

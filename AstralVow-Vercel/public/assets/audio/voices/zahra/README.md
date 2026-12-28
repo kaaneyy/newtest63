@@ -24,14 +24,14 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | Two shadows at noon. I have waited twelve years to say that out loud. |
-| `story-1-reply-a.mp3` | Say it again. | Two shadows. At noon. Oh, that really is lovely. |
-| `story-1-reply-b.mp3` | Did anyone else see? | A camel. I’m afraid the academy expects a second witness. |
+| `story-1-intro.mp3` | Opening | I crossed a desert for proof of a second sun. Lyra found it over breakfast. |
+| `story-1-reply-a.mp3` | Over breakfast? | One coffee cup. Two shadows, three degrees apart. I made her sign the saucer as a witness. |
+| `story-1-reply-b.mp3` | Who gets the credit? | Lyra gets a thank you. My camel saw it first, but she’s dreadful at taking notes. |
 
 ## 2 · A skeptical letter
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | The academy sent back my paper with a question mark on every page. |
-| `story-2-reply-a.mp3` | I’d frame it. | Right beside the first photograph of my second sun. |
-| `story-2-reply-b.mp3` | Write back? | Already did. One page. One very large exclamation mark. |
+| `story-2-intro.mp3` | Opening | Mimi’s latest ballad has me chasing five suns and a kiss. I sent her three corrections. |
+| `story-2-reply-a.mp3` | Did she take them? | She sang them. In rhyme. The audience demanded a sixth sun. |
+| `story-2-reply-b.mp3` | What did she get right? | The kiss, if you must know. And the shadow that ran uphill when the tide turned. |

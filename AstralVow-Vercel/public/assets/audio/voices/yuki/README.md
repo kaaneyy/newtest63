@@ -24,14 +24,14 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | My Pride sculpture melts by sunset. Every year I tell myself that’s fine. |
-| `story-1-reply-a.mp3` | I’ll sketch it for you. | Draw the children in the puddles too. They’re my favorite part. |
-| `story-1-reply-b.mp3` | I’ll watch it melt with you. | Bring two cups. We’ll catch the last rainbow. |
+| `story-1-intro.mp3` | Opening | Mimi paid me a whole tart to hide a love note in the Pride arch. Then the sun came out. |
+| `story-1-reply-a.mp3` | Who read it first? | Half the parade. We had six marriage proposals by lunch. Two were for the arch. |
+| `story-1-reply-b.mp3` | Did you save any of it? | One word, frozen in this pin. Tilt it. See? She dots her i’s with little hearts. |
 
-## 2 · The fox thief
+## 2 · A fox on the quay
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | A fox has been stealing my carving tools one at a time. |
-| `story-2-reply-a.mp3` | Is she any good? | Better at ears than I am. I refuse to discuss it. |
-| `story-2-reply-b.mp3` | Want a hand following her? | Quiet feet, then. She knows the sound of my tails. |
+| `story-2-intro.mp3` | Opening | Sylvie’s banned ice foxes from the garden. Fair. One of them caught a sparrow. |
+| `story-2-reply-a.mp3` | What are you making now? | A fox out of snow. Soft paws. Warm little perch on its head. Don’t tell her yet. |
+| `story-2-reply-b.mp3` | Where’s the old one? | On the quay. I swear I carved its ears flat. They perk up at midnight. |

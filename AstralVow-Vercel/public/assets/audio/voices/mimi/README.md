@@ -24,14 +24,14 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | I wrote a love song with three endings. Now the tavern is taking bets. |
-| `story-1-reply-a.mp3` | Which ending pays best? | The one where the princess runs off with the baker. |
-| `story-1-reply-b.mp3` | Play your favorite. | It’s the quiet one. Come a little closer. |
+| `story-1-intro.mp3` | Opening | Yuki hid my love note in the Pride arch. Now six people want a wedding song. |
+| `story-1-reply-a.mp3` | Which ending will you play? | The one where the princess kisses the baker. Want to help me rehearse? |
+| `story-1-reply-b.mp3` | Did anyone win your heart? | Yuki came close. Then I saw you licking the jam off your thumb. |
 
 ## 2 · A song for two
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | I promised someone a duet and forgot to ask if she sings. |
-| `story-2-reply-a.mp3` | And does she? | Like a kettle. A very pretty kettle. |
-| `story-2-reply-b.mp3` | Try a dance instead. | You’re a genius. She can lead, I have two left paws. |
+| `story-2-intro.mp3` | Opening | Zahra sent me a very stern letter about my five suns. It scans beautifully. |
+| `story-2-reply-a.mp3` | Sing me a little. | ‘The sun is high, the dunes are dry…’ Oh, her face when I got to ‘thigh.’ |
+| `story-2-reply-b.mp3` | Where’d the tune come from? | A woman humming under the pier. Come with me tonight, sweetheart. I hate going alone. |

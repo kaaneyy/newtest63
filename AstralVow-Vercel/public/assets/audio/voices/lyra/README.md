@@ -24,16 +24,16 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | My wife put a little heart on the chart where our ship went aground. |
-| `story-1-reply-a.mp3` | Quite a first date. | She was laughing so hard she dropped the anchor twice. |
-| `story-1-reply-b.mp3` | Did you keep the chart? | Every crease. Including the one where she folded it into a ring. |
+| `story-1-intro.mp3` | Opening | Zahra came up to our roof with a pot of coffee. My wife quietly got out the spare eyepiece. |
+| `story-1-reply-a.mp3` | The same star again? | Yes. It turned blue at midnight. Zahra spilled coffee all over my calculations. |
+| `story-1-reply-b.mp3` | Do you always work so late? | Only in fog. We take turns sleeping. Zahra has yet to take hers. |
 
 ## 2 · A line home
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | I can find the harbor in a storm. I still get lost in this castle. |
-| `story-2-reply-a.mp3` | Let’s get lost together. | You lead. My route ends at the laundry every time. |
-| `story-2-reply-b.mp3` | Follow the smell of tea. | That was my first theory. There are eleven kitchens. |
+| `story-2-intro.mp3` | Opening | Vesper wants my chart for her new opera. She’s already stitched half of it onto a skirt. |
+| `story-2-reply-a.mp3` | Which half did she leave out? | The route through the reef. I’d hate to lose a boat to a bad costume change. |
+| `story-2-reply-b.mp3` | What did you tell her? | I offered to paint her a false sky. She asked if I’d lie to a sailor’s daughter. |
 
 POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `5PrRmIzXqOernG5TPkFt`. Trimmed and time-compressed for the cutscene.

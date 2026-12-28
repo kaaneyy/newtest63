@@ -24,14 +24,14 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | Three short notes mean someone needs help. A gull learned the signal yesterday. |
-| `story-1-reply-a.mp3` | Was she hurt? | She’d got a fishhook in one foot. Clever little thing flew straight to my window. |
-| `story-1-reply-b.mp3` | Did you answer? | Two long notes for ‘coming.’ She waited on the sill like a proper patient. |
+| `story-1-intro.mp3` | Opening | Sylvie brought my very first patient back at three this morning. I recognized the whistle. |
+| `story-1-reply-a.mp3` | Who was it? | A gull. Same hook, same foot. She stole my lunch again, too. |
+| `story-1-reply-b.mp3` | Do you whistle back? | Two long notes for ‘coming.’ This morning something under the jetty answered first. |
 
 ## 2 · Soup at sunrise
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | A woman leaves hot broth on the jetty after every night shift. Today there were two bowls. |
-| `story-2-reply-a.mp3` | Did she stay for breakfast? | Yes. We watched the fishing boats come in. I forgot to ask her name again. |
-| `story-2-reply-b.mp3` | What will you bring tomorrow? | A blanket big enough for two. And a list of jokes, in case I panic. |
+| `story-2-intro.mp3` | Opening | Rhea won’t give me a reef chart. She’ll swim ahead of my boat for six hours, though. |
+| `story-2-reply-a.mp3` | Do you trust her? | With my life. It’s the seventh hour I worry about. Even dragons need sleep. |
+| `story-2-reply-b.mp3` | Did she stay for breakfast? | Two bowls of broth and a lecture about nets. I let her have the last dumpling anyway. |

@@ -8,6 +8,8 @@ const source = [
   "data/characters",
   "data/room-media",
   "data/stories",
+  "data/vault",
+  "vault",
   "state",
   "voices",
   "battle/engine",
@@ -789,5 +791,77 @@ test("Every room reserves its indexed media space before showing the mood and gr
     assert.ok(note > c.html.indexOf("Sad · −6% attack") && note < c.html.indexOf('class="voice"'));
     assert.equal((c.profileNotes(id).match(/role="img"/g) || []).length, 3);
     assert.doesNotMatch(c.profileNotes(id), />\s*(Loves|Avoids|Favorite)\s*</);
+  }
+});
+
+test("Vault is gated by permanent levels, including old saves, and only marks opened records read", () => {
+  const c = fixture();
+  vm.runInContext("panel=(title,body)=>this.html=body;this.lore=vaultLore", c);
+  c.openVault();
+  assert.equal((c.html.match(/class="vaultFolio"/g) || []).length, 2);
+  const home = c.html;
+  c.vaultShelf(3);
+  c.vaultRead(3, 0);
+  c.vaultRead(0, 1);
+  assert.equal(c.html, home);
+  assert.equal(c.vaultUnread(0), 1);
+  c.vaultRead(0, 0);
+  assert.ok(c.html.includes(c.lore[0].entries[0].text));
+  assert.equal(c.vaultUnread(0), 0);
+  for (const [level, count] of [
+    [4, 1],
+    [5, 2],
+    [11, 2],
+    [12, 3],
+    [40, 3],
+  ]) {
+    c.player.lv[0] = level;
+    c.vaultShelf(0);
+    assert.equal(c.vaultOpenCount(0), count);
+    assert.equal(c.vaultUnread(0), count - 1);
+    assert.equal((c.html.match(/Sealed until/g) || []).length, 3 - count);
+    assert.equal(c.html.includes(c.lore[0].entries[2].title), level >= 12);
+  }
+  assert.equal(fixture(true).vaultUnread(0), 3);
+});
+
+test("allies and rivals are reciprocal, influence first meetings and yield to earned affinity", () => {
+  const c = fixture();
+  const lore = vm.runInContext("vaultLore", c);
+  assert.equal(lore.length, c.units.length);
+  for (const [i, record] of lore.entries()) {
+    assert.equal(record.entries.length, 3);
+    assert.equal(lore[record.ally].ally, i);
+    assert.equal(lore[record.rival].rival, i);
+    assert.ok(c.relation(i, record.ally) > 0);
+    assert.ok(c.relation(i, record.rival) < 0);
+  }
+  c.player.pairs["0-3"] = 0;
+  assert.equal(c.relation(3, 0), 0);
+  c.changePair(0, 3, 4);
+  assert.equal(c.relation(3, 0), 4);
+});
+
+test("each memory names its Vault connection and its branches match the voice sheet", () => {
+  const c = fixture();
+  const lore = vm.runInContext("vaultLore", c);
+  const journals = vm.runInContext("journals", c);
+  for (const { id, name } of c.units) {
+    const sheet = readFileSync(
+      join(__dirname, "../public/assets/audio/voices", name.toLowerCase(), "README.md"),
+      "utf8",
+    );
+    for (const [k, other] of [lore[id].ally, lore[id].rival].entries()) {
+      const lines = journals[id].stories[k].lines;
+      assert.ok(lines.join(" ").includes(c.units[other].name), name);
+      for (const [suffix, context, spoken] of [
+        ["intro", "Opening", lines[0]],
+        ["reply-a", lines[1], lines[2]],
+        ["reply-b", lines[3], lines[4]],
+      ]) {
+        const row = "| `story-" + (k + 1) + "-" + suffix + ".mp3` | " + context + " | " + spoken + " |";
+        assert.ok(sheet.includes(row), name + " " + row);
+      }
+    }
   }
 });

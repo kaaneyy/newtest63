@@ -24,14 +24,14 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | Everyone expects a dragon’s hoard to glitter. Mine rattles. |
-| `story-1-reply-a.mp3` | Let me hear it. | Close your eyes. A hundred little beaches at once. |
-| `story-1-reply-b.mp3` | Which shell came first? | A broken spiral. My sister thought it sounded like home. |
+| `story-1-intro.mp3` | Opening | Vesper gave me a jewel from her crown. I traded it for a sack of shells. |
+| `story-1-reply-a.mp3` | Does she know? | She drove the bargain. Got me a second sack and a ride home. |
+| `story-1-reply-b.mp3` | Can I hear one? | Take the pink one. Her first night as a free woman. You can still hear the cheering. |
 
 ## 2 · A map in glass
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | The tide washed my whole map away this morning. |
-| `story-2-reply-a.mp3` | Shall we draw another? | Yes. You mark the shallows. I’ll take the deep water. |
-| `story-2-reply-b.mp3` | Where were you headed? | A reef that only appears at dawn. Tomorrow, come with me. |
+| `story-2-intro.mp3` | Opening | Calla wants a map of my reef. Last time I gave one away, the coral went to market. |
+| `story-2-reply-a.mp3` | How does she get through? | I swim ahead of her boat. She hates waiting. I hate finding nets. |
+| `story-2-reply-b.mp3` | Show me the shallows. | At low tide. Look for blue light under the water. Keep that part between us. |

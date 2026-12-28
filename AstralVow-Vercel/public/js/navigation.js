@@ -93,6 +93,7 @@ function guide() {
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
     <p><b>Training</b> · Trade 3 marks for a rune. A level costs 2 runes. Tournament levels start at 1.</p>
+    <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5 and 12.</p>
     <p><b>Recovery</b> · Energy refills in 5 hours. Visits and battles lift spirits.</p>`,
   );
 }
@@ -119,14 +120,16 @@ function landing() {
  <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
  <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
+  const jobs = dailyBadge();
   $("nav").innerHTML = [
     [showHome ? "Home" : "Town", showHome ? "homePage()" : "openMap()", 0],
     ["Coven", "team()", 2],
+    ["Jobs", "openDaily()", 4],
     ["Rankings", "ranks()", 5],
   ]
     .map(
       ([name, action, art]) =>
-        `<button onclick="${action}"><span class="navArt" style="--at:${(art % 3) * 50}% ${art > 2 ? 100 : 0}%"></span>${name}</button>`,
+        `<button onclick="${action}"><span class="navArt" style="--at:${(art % 3) * 50}% ${art > 2 ? 100 : 0}%"></span>${name}${art === 4 ? `<span id="jobsBadge" ${jobs ? "" : "hidden"}>${jobs}</span>` : ""}</button>`,
     )
     .join("");
 }

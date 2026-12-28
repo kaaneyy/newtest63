@@ -138,7 +138,7 @@ function upgrade(i) {
   }
   chime([440, 660, 880]);
   playVoice(i, "level-up");
-  toast(heroes[i].name + " reached level " + s.lv[i]);
+  toast(heroes[i].name + " reached level " + s.lv[i] + vaultLevelNotice(i));
 }
 // Preserve the outgoing fighter's exact cell when a rested reserve joins.
 function substitute(slot, id) {
