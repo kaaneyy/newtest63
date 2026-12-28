@@ -1,10 +1,10 @@
 const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
-  ["Moon Nectar", 850, "Refresh every fighter by 1 energy, up to 5."],
-  ["Enhancement Rune", 900, "Two runes add a level. Also used for ability ranks."],
-  ["Battle Charm", 1200, "Boost HP and attack by 10% in your next fight."],
-  ["160 Crystals", 2000, "Open the gate for one Star Summon."],
+  ["Moon Nectar", 850, "+1 energy for everyone"],
+  ["Enhancement Rune", 900, "2 runes per level"],
+  ["Battle Charm", 1200, "+10% HP and attack next fight"],
+  ["160 Crystals", 2000, "1 summon"],
 ];
 // The last three treasure-atlas slots belong to summon gems. Keep the new
 // gifts separate so a saved gift index can never change a summon illustration.
@@ -59,9 +59,6 @@ function itemArt(id) {
   // The atlas has some optical padding above the lower two rows.
   return `<i aria-hidden="true" class="treasure" style="--item:${((id % 4) * 100) / 3}% ${[0, 31, 63, 96][Math.floor(id / 4)]}%"></i>`;
 }
-function balance() {
-  return `<div class="purse"><span>${coin}${fmt(s.gold)}</span><span>${gem}${fmt(s.gems)}</span><span>${itemArt(1)}${s.shards} runes</span></div>`;
-}
 function market() {
   showBoutique(false);
 }
@@ -72,38 +69,39 @@ function showBoutique(isGift, i = -1) {
   const who = i >= 0 ? heroes[i].name : "";
   const needsEnergy = s.energy.some((e) => e < 5);
   const status = [
-    needsEnergy ? "Instant" : "Fully charged",
+    needsEnergy ? "" : "Full energy",
     s.shards + " shared",
-    s.boost + " ready",
-    "1 summon",
+    s.boost ? s.boost + " ready" : "",
+    fmt(s.gems) + " owned",
   ];
   const entries = isGift ? gifts : supplies;
   const cards = entries
     .map(([name, cost, info], j) => {
       const available = s.gold >= cost && (isGift || j !== 0 || needsEnergy);
+      const tag = isGift
+        ? [s.gifts[j] ? s.gifts[j] + " owned" : "", giftNote(i, j).replace(/^ · /, "")]
+            .filter(Boolean)
+            .join(" · ")
+        : status[j];
       return `<article class="ware">
-  <div class="wareArt">${isGift ? giftArt(j) : itemArt(j)}<small>${isGift ? s.gifts[j] + " owned" + giftNote(i, j) : status[j]}</small></div>
+  <div class="wareArt">${isGift ? giftArt(j) : itemArt(j)}${tag ? `<small>${tag}</small>` : ""}</div>
   <div><h3>${name}</h3><p>${info}</p></div>
   <button class="storePrice" aria-label="Buy ${name} for ${cost} gold" ${available ? "" : "disabled"} onclick="${isGift ? "buyGift(" + j + "," + i + ")" : "buy(" + j + "," + i + ")"}">${coin}${fmt(cost)} <span>Buy</span></button>
  </article>`;
     })
     .join("");
-  const feature = isGift
-    ? who
+  const recipient =
+    isGift && who
       ? `<div class="recipient">${face(i)}<p><strong>${who}</strong> · “${giftVoices[i][0]}”</p>${btn("Gift bag", "room(" + i + ",0,'give')", true)}</div>`
-      : `<button class="counterBanner" onclick="castle()">${face(3)}<span><b>Find her favorite</b>Visit the castle for clues. A perfect gift earns +15 bond.</span>${icon("chevron-right")}</button>`
-    : `<button class="counterBanner" onclick="summon()">${itemArt(15)}<span><b>${dailyReady() ? "Free daily summon" : "Star Summon"}</b>${dailyReady() ? "Meet a new fighter or level up one you know." : "Use crystals to summon a fighter."}</span>${icon("chevron-right")}</button>`;
+      : "";
   panel(
     "Arcane Store",
-    `<div class="boutique">${balance()}
- <div class="shelfTabs"><button aria-pressed="${!isGift}" onclick="showBoutique(false,${i})">${icon("store")} Supplies</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">${icon("gift")} Gifts</button></div>
- ${feature}
+    `<div class="boutique">
+ <div class="storeTop"><div class="shelfTabs"><button aria-pressed="${!isGift}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
+ <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
+ ${recipient}
  <div class="shelf ${isGift ? "keeps" : "stock"}">${cards}</div>
- ${
-   isGift
-     ? `<small>Each gift is used once. A mismatch earns no bond. All prices are in earned gold.</small>${who ? btn("Return to " + who, "room(" + i + ",0,'give')") : btn("Visit the castle", "castle()")}`
-     : `<div class="row">${exchangeButton()}${btn("View Coven", "team()")}</div><small>${s.league.marks} League marks · All prices use earned gold. Charms activate automatically.</small>`
- }
+ ${isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
  </div>`,
     "store",
     () => showBoutique(isGift, i),
@@ -178,6 +176,6 @@ function ranks() {
         "Rating",
       ) +
       `<small>All modes · ${s.wins}W / ${s.loss}L${total ? " · " + Math.round((s.wins / total) * 100) + "% wins" : ""}</small>
- <small>Quick Duel +25 / −12 · Tournament +38 / −24<br>Rival bots gain what you lose and lose what you gain. League matches award marks and leave ratings unchanged.</small>`,
+`,
   );
 }

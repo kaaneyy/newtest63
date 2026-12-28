@@ -28,7 +28,7 @@ function roundMap() {
         history = war.history?.[r];
       const prize = war.picks?.[r];
       const reward = isCarouselRound(r)
-        ? `<div class="rewardLine">${icon("gift")} ${prize ? "Carousel · " + heroes[prize.id].name + " · Lv " + prize.tier : r < war.round ? "Carousel complete" : "Free pick · Recruit or level up"}</div>`
+        ? `<div class="rewardLine">${icon("gift")} ${prize ? "Carousel · " + heroes[prize.id].name + " · Lv " + prize.tier : r < war.round ? "Carousel complete" : "Free pick"}</div>`
         : "";
       const status = history
         ? history.quit
@@ -51,7 +51,7 @@ function roundMap() {
     "War schedule",
     `<div class="schedule">${list}</div>` +
       btn("Standings", "league()") +
-      btn(match ? "Resume" : "Back", "closePanel()", true),
+      (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
 function boardBanner(m, side) {
@@ -68,7 +68,7 @@ function boardBanner(m, side) {
   return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup, chemistry ${chemistry} out of 100">
  <span class="flagPortrait">${face(id)}</span>
  <span class="flagBody"><span><b>${name}</b><em class="chemMark" title="Chemistry">${icon("users-round")}${chemistry}/100</em><strong id="units${+side}">${m ? "" : icon("swords") + " " + fmt(club ? clubPower(club) : power())}</strong></span>
- ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length + "/" + s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
+ ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
  </span></button>`;
 }
 // Keep every fighter inspectable even during a melee.
@@ -156,7 +156,7 @@ function showTrait(i, enemy = false, group = "trait") {
     `<div class="traitGuide"><div class="traitTabs">${tabs}</div>
     <select aria-label="Select ${label}" onchange="showTrait(+this.value,${enemy},'${group}')">${names.map((v, k) => `<option value="${k}" ${i === k ? "selected" : ""}>${v} · ${team.filter((id) => values(id).includes(v)).length} / ${ids.filter((id) => values(id).includes(v)).length}</option>`).join("")}</select>
     ${rules}<div class="traitRoster">${portraits}</div></div>` +
-      btn(match ? "Resume" : "Back", "closePanel()", true),
+      (match ? btn("Resume", "closePanel()", true) : ""),
     "trait",
   );
 }
@@ -187,7 +187,7 @@ function openLineup(side) {
     club ? club.name : side ? bots[s.bot] : teamName(),
     chemistrySummary(club ? club.board : side ? s.enemy : s.team) +
       `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
-      btn(match ? "Resume" : "Back", "closePanel()", true),
+      (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
 function leaderboard() {
@@ -211,16 +211,15 @@ function scoutClub(j) {
     chemistrySummary(club.board) +
       `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
  <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${club.tiers[id]}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
-      btn(match ? "Resume" : "Back", "closePanel()", true),
+      (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
 function positionGuide() {
   panel(
     "Formation",
-    `<p>Drag a fighter onto any position, or use the arrow keys while she is selected. Dropping her on a teammate swaps them. Tap a fighter to inspect her.</p>
- <p>Front is on the right, closest to the enemy. Place mages, artillery and healers in back. Vesper and Rhea can leap behind the back line, so keep a protector nearby.</p>
- <p>${inWar || inLeague ? "Auto places fighters by role. Moving a fighter turns Auto off and saves your layout." : "Choose your formation, cast fields and use the wand manually in Quick Duel."}</p>` +
-      btn("Got it", "closePanel()", true),
+    `<p>Drag or use arrow keys to move. Drop on a teammate to swap. Tap to inspect.</p>
+ <p>Keep ranged fighters and healers in back. Guard them against Vesper and Rhea.</p>
+ ${inWar || inLeague ? "<p>Moving a fighter saves your formation and turns off Auto.</p>" : ""}`,
   );
 }
 function boardRail() {
@@ -461,9 +460,7 @@ function draftHistory() {
         const action = draftSummary(event);
         return `<div class="mastery">${event.reroll ? icon("refresh-cw") : face(event.id)}<div><b>${action.title}</b><small>${action.detail}</small></div></div>`;
       })
-      .join("") +
-      btn("Formation guide", "positionGuide()") +
-      btn("Resume", "closePanel()", true),
+      .join("") + btn("Formation guide", "positionGuide()"),
   );
 }
 function highlightDraft(event, index) {

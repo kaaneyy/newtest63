@@ -142,13 +142,14 @@ function pauseBattle() {
     "Battle paused",
     '<p><b style="color:#48ecff">● ' +
       teamName() +
-      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Only captains charge violet meters from damage and healing. POW! fires automatically once per team. Your team has two field casts with a shared 20-second cooldown. Fields cover a region for five seconds and affect only your fighters inside it. ' +
-      fields.map((o) => o.name + " · " + o.detail).join(" ") +
-      " Tap a card or press 1–4. " +
-      (match.war || match.league
-        ? "Auto plays tactics and casts your spell."
-        : "Quick Duel uses manual field and wand controls.") +
-      '</p><p>Two wins unlock one wand prompt. Three empower it. Tap it or press Space. Starfall hits all rivals, Soul Drain also heals your team and Time Rift freezes enemies.</p><p>After 30s, damage rises and healing drops. At 40s the team with the highest sum of remaining health percentages wins. Ties favor the defending team.</p><div class="row">' +
+      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p>' +
+      `<details class="fighterDetails"><summary>Battle guide</summary>
+      <p>Tap a fighter or team to inspect. Gold charges skills. Violet charges the captain’s automatic POW! once per fight.</p>
+      <p><b>Fields</b> · Tap a card or press 1–4. Two casts per fight, 5s duration, 20s cooldown.</p>
+      ${fields.map((o) => `<p><b>${o.name}</b> · ${o.detail}</p>`).join("")}
+      <p><b>Wand</b> · Two straight wins unlock a spell. Three boost it. Tap the prompt or press Space.</p>
+      <p>Damage rises and healing drops at 30s. At 40s, the highest combined HP percentage wins. Ties go to the defenders.</p></details>
+      <div class="row">` +
       btn("Sound " + (s.sound ? "on" : "off"), "sound();pauseBattle()") +
       btn(maybeForfeit(), "finish(false,true)") +
       btn("Resume", "closePanel()", true) +
@@ -198,36 +199,15 @@ function settleBattle(win, quit) {
       teamName() +
       " vs " +
       bots[s.bot] +
-      "</h3><strong>" +
-      s.streak +
-      " win streak · " +
-      streakText() +
-      "</strong><p>" +
-      m.t.toFixed(1) +
-      "s · " +
-      m.tactics[0].uses +
-      " tactics · " +
-      m.casts +
-      " wand casts · " +
-      (win ? "+25" : "−12") +
-      ' rating</p><div class="row item">' +
-      coin +
-      "+" +
-      gold +
-      " &nbsp; " +
-      gem +
-      "+" +
-      gems +
-      "</div>" +
+      "</h3>" +
+      (s.streak ? `<strong>${s.streak} in a row · ${streakText()}</strong>` : "") +
+      `<p>${m.t.toFixed(1)}s · ${win ? "+25" : "−12"} rating</p>` +
+      (quit ? "" : `<div class="row item">${coin}+${gold} &nbsp; ${gem}+${gems}</div>`) +
       encounterLink() +
       matchReport(m) +
-      "<p>" +
-      advice(true) +
-      "</p><small>Energy remaining · " +
-      s.team.map((i) => heroes[i].name + " " + s.energy[i] + "/5").join(" · ") +
-      '</small><div class="row">' +
+      '<div class="row">' +
       btn("Compare teams", "compare()") +
-      btn("Next bot", "scout();closePanel()") +
+      btn("Next rival", "scout();closePanel()") +
       btn("Rematch", "start()", true) +
       "</div></div>",
   );

@@ -3,18 +3,21 @@
 const drills = [
   ["Blast the largest enemy cluster.", "rivals", "sparkles", true],
   ["Cut through the weakest armor.", "armor", "sword", false],
-  ["Heal the ally with the least health.", "HP", "heart", false],
-  ["Drain the rival with the most health.", "HP", "moon", true],
-  ["Freeze the caster closest to casting.", "charge", "zap", true],
+  ["Heal the ally with the least HP.", "HP", "heart", false],
+  ["Drain the rival with the most HP.", "HP", "moon", true],
+  ["Freeze the most charged caster.", "charge", "zap", true],
   ["Shield the ally facing the most strikes.", "strikes", "shield", true],
-  ["Hit the farthest target with sunlight.", "paces", "target", true],
+  ["Hit the farthest rival.", "paces", "target", true],
   ["Sing to the group with the most wounds.", "wounds", "heart", true],
-  ["Dive onto the weakest rival.", "HP", "swords", false],
-  ["Aim for the rival with the strongest attack.", "ATK", "target", true],
-  ["Shield the ally with the lowest share of health remaining.", "HP left", "shield", false],
-  ["Heal the ally with the lowest percentage of health left.", "HP left", "heart", false],
+  ["Dive on the rival with the least HP.", "HP", "swords", false],
+  ["Aim for the highest ATK.", "ATK", "target", true],
+  ["Shield the ally with the lowest HP percentage.", "HP left", "shield", false],
+  ["Heal the ally with the lowest HP percentage.", "HP left", "heart", false],
 ];
 let practice = null;
+function targetLabel(value, unit) {
+  return value + (unit === "charge" || unit === "HP left" ? "%" : "") + " " + unit;
+}
 function trainingWave(id) {
   const [, unit, , high] = drills[id];
   const pool = shuffle(ids.filter((i) => i !== id));
@@ -86,27 +89,25 @@ function showPractice() {
     .join("")}</div>
  <section class="practiceStage">
  <div class="practiceActor">${sprite(id)}</div>
- <div class="drillStats"><small>${arenaRole(id)} · League Lv ${lv}</small><h3>${hero.name}</h3>
+ <div class="drillStats"><small>${arenaRole(id)} · Lv ${lv}</small><h3>${hero.name}</h3>
  <div class="xpRail"><i style="width:${max ? 100 : a.xp || 0}%"></i></div>
- <strong>${max ? "Maximum level" : (a.xp || 0) + " / 100 XP"}</strong>
+ <strong>${max ? "Max level" : (a.xp || 0) + " / 100 XP"}</strong>
  <div>${icon("heart")} ${current.hp}${max ? "" : " → " + next.hp} HP</div>
  <div>${icon("sword")} ${current.atk}${max ? "" : " → " + next.atk} ATK</div></div>
  </section>
- <div class="practiceHead"><b>${icon(ic)} ${hero.skill}</b><small>${done ? "Set complete" : "Cast " + (reps + 1) + " / 5"} · ${hits} hits</small></div>
+ <div class="practiceHead"><b>${icon(ic)} ${hero.skill}</b><small>${done ? "Best " + (a.bestDrill || 0) + "/5" : "Cast " + (reps + 1) + "/5 · " + hits + (hits === 1 ? " hit" : " hits")}</small></div>
  ${
    done
-     ? `<div class="drillResult"><strong>${hits}/5 · +${earned} XP${lv > startLevel ? " · Level up!" : practice.runeEarned ? " · +1 personal rune" : ""}</strong>
- <p>${lv > startLevel ? hero.name + " · Lv " + startLevel + " → " + lv : hero.desc} Best set · ${a.bestDrill || 0}/5</p>
+     ? `<div class="drillResult"><strong>${hits}/5${earned ? " · +" + earned + " XP" : ""}${practice.runeEarned ? " · +1 rune" : ""}${lv > startLevel ? " · Lv " + startLevel + " → " + lv : ""}</strong>
  ${btn("Practice again", "training(" + id + ")", true)}</div>`
      : `<p class="practiceCue" aria-live="polite">${cue}</p>
- <div class="targets">${choices.map((o, j) => `<button class="drillTarget" onclick="castPractice(${j})"><span>${face(o.id)}</span><b>${o.value}${unit === "charge" || unit === "HP left" ? "%" : ""} ${unit}</b><i style="--pct:${(o.value / (["rivals", "strikes", "wounds"].includes(unit) ? 6 : 100)) * 100}%"></i></button>`).join("")}</div>
- <small class="practiceFeedback" role="status">${max ? "Practice at full power" : left ? left + " daily boosts left · +20 XP per hit" : "Extra practice · +5 XP per hit"} · No energy cost</small>`
+ <div class="targets">${choices.map((o, j) => `<button class="drillTarget" onclick="castPractice(${j})"><span>${face(o.id)}</span><b>${targetLabel(o.value, unit)}</b><i style="--pct:${(o.value / (["rivals", "strikes", "wounds"].includes(unit) ? 6 : 100)) * 100}%"></i></button>`).join("")}</div>
+ <small class="practiceFeedback" role="status">${max ? "" : left ? "+20 XP per hit · " + left + (left === 1 ? " boost left" : " boosts left") : "+5 XP per hit"}</small>`
  }
- <div class="drillFoot runeActions"><div><b>${a.runes || 0} personal · ${s.shards} shared</b><small>100 XP earns 1 personal rune</small></div>
- ${levelButton(id)}
+ <div class="drillFoot runeActions"><div><b>${a.runes || 0} personal · ${s.shards} shared</b>${max ? "" : "<small>100 XP = 1 personal rune</small>"}</div>
+ ${levelButton(id, false)}
  <button class="btn" ${r >= 5 || runeCount(id) < cost || active ? "disabled" : ""} onclick="trainAbility(${id})">${r >= 5 ? "Max rank" : "Rank " + r + "/5 · " + cost + (cost === 1 ? " rune" : " runes")}</button></div>
- <details class="trainingChart" ${chartOpen ? "open" : ""}><summary>View aptitudes · Lv ${lv} · ${mood(id).name}</summary>${attributes(id)}</details>
- <small class="trainingHint">Personal runes are spent first. Levels and ability ranks apply in League and Quick Duel.</small>`;
+ <details class="trainingChart" ${chartOpen ? "open" : ""}><summary>Aptitudes</summary>${attributes(id)}</details>`;
   const selected = room.querySelector('[aria-pressed="true"]');
   const rail = room.querySelector(".trainingRoster");
   rail.scrollLeft = selected.offsetLeft - (rail.clientWidth - selected.offsetWidth) / 2;
@@ -137,11 +138,11 @@ function castPractice(j) {
   const feedback = room.querySelector(".practiceFeedback");
   feedback.textContent = hit
     ? earnedRune
-      ? "Personal rune earned!"
+      ? "+1 personal rune"
       : gained
-        ? "Good cast · +" + gained + " XP"
+        ? "+" + gained + " XP"
         : "Perfect cast"
-    : "Aim for " + p.choices[p.target].value + " " + drills[p.id][1];
+    : "Aim for " + targetLabel(p.choices[p.target].value, drills[p.id][1]);
   if (hit) {
     sample([2, 5, 7, 10, 11].includes(p.id) ? "bloom" : "steel", 0.45, 1.3);
     chime(earnedRune ? [440, 659, 880, 1319] : [440, 554 + p.hits * 50]);

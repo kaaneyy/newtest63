@@ -172,7 +172,7 @@ function advanceLevel(id) {
   if (s.lv[id] === 40) s.friends[id].xp = 0;
 }
 function exchangeButton() {
-  return `<button class="btn" onclick="exchangeRune()" ${s.league.marks < 3 ? "disabled" : ""}>Trade 3 League marks for 1 rune</button>`;
+  return `<button class="btn" onclick="exchangeRune()" ${s.league.marks < 3 ? "disabled" : ""}>3 marks → 1 rune</button>`;
 }
 function exchangeRune() {
   if (match || inWar || s.league.marks < 3) return;

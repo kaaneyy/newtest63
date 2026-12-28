@@ -29,25 +29,17 @@ function refreshLandmarks() {
     s.friends.some((a, i) => s.lv[i] && a.memory != null)
       ? "NEW STORY"
       : visits
-        ? visits + " VISITS"
+        ? visits + (visits === 1 ? " VISIT" : " VISITS")
         : "",
     war && !war.complete
       ? "ROUND " + war.round
       : war?.complete
         ? "RESULTS"
-        : s.league.qualified
-          ? "CROWN CUP"
-          : s.league.games + "/3 PLAYED",
-    owned.some((i) => !s.energy[i])
-      ? "NECTAR"
-      : s.league.marks >= 3
-        ? "TRADE MARKS"
-        : s.gifts.some(Boolean)
-          ? "GIFTS"
-          : s.gold >= 900
-            ? "RUNES"
-            : "",
-    bonus ? bonus + " XP BOOSTS" : "",
+        : !s.league.qualified
+          ? s.league.games + "/3 MATCHES"
+          : "",
+    owned.some((i) => !s.energy[i]) ? "NECTAR" : s.league.marks >= 3 ? "TRADE MARKS" : "",
+    bonus ? bonus + (bonus === 1 ? " BOOST" : " BOOSTS") : "",
   ];
   tags.forEach((text, i) => {
     const badge = $("placeTag" + i);
@@ -59,7 +51,7 @@ function refreshLandmarks() {
 }
 function townMap() {
   let places = [
-    ["Kingdom Castle", "crown", "castle()", 50, 29, 51, 26, "#bd7528"],
+    ["Castle", "crown", "castle()", 50, 29, 51, 26, "#bd7528"],
     ["Arena", "swords", "s.league.qualified?tournamentGate():leagueHub()", 19, 50, 21, 46, "#c0484c"],
     ["Store", "store", "market()", 81, 51, 81, 49, "#268785"],
     ["Training", "target", "training()", 25, 84, 25, 82, "#347676"],
@@ -95,9 +87,13 @@ function townMap() {
 }
 function guide() {
   panel(
-    "Master Sorcerer",
-    "<p>Play three League matches to qualify for the Crown Tournament and Quick Duel. Summon fighters in town or earn a random fighter on League promotion. Trade three marks for a rune. Each permanent level costs two runes. Relaxed rivals take longer to react. Expert rivals hunt vulnerable targets and draft for synergies.</p><p>Drag melee fighters to the right and ranged fighters to the left. Auto plans your formation in League and drafts in tournaments. Quick Duel keeps you in charge of positioning, fields and wand casts. Gold bars charge regular spells. Only captains charge the violet POW! meter through damage and healing. Each side can cast once. Your first fighter leads outside the tournament. Choose a board field with keys 1–4 or tap. Fields last five seconds. Each team gets two casts with a shared 20-second cooldown.</p><p>Train each fighter in the Training Grounds for permanent League and Quick Duel levels. Tournament levels reset to 1 with each new run. Playing together and visiting the castle lift spirits. Occasional conversations unlock keepsakes. Energy refills five hours after the first spend. Progress saves locally.</p>" +
-      btn("Back", "gameBack()", true),
+    "How to play",
+    `<p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Promotions earn recruits.</p>
+    <p><b>Formation</b> · Drag melee fighters forward and ranged fighters back. Auto handles League formations and tournament drafts.</p>
+    <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
+    <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
+    <p><b>Training</b> · Trade 3 marks for a rune. A level costs 2 runes. Tournament levels start at 1.</p>
+    <p><b>Recovery</b> · Energy refills in 5 hours. Visits and battles lift spirits.</p>`,
   );
 }
 
@@ -116,15 +112,9 @@ function landing() {
   let active = war && !war.complete;
   const l = s.league;
   $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
- <div class="eyebrow">${active ? "Crown Tournament · " + difficultyNames[war.difficulty ?? 1] + " · Round " + war.round + " / 7" : s.teamName || "Season I · Moonveil"}</div><h1>${active ? "Crown Cup" : "Star League"}</h1>
- <div class="lead">${active ? crownStatus() : l.qualified ? "Recruit allies and master their abilities." : l.games + " / 3 League placements to unlock all modes"}</div>
- <div class="records">${[
-   ["trophy", s.rating, "Rating"],
-   ["swords", s.wins, "Wins"],
-   ["sparkles", l.marks, "Marks"],
- ]
-   .map(([ic, n, label]) => `<span>${icon(ic)}${fmt(n)}<small>${label}</small></span>`)
-   .join("<i></i>")}</div>
+ ${s.teamName ? `<div class="eyebrow">${s.teamName}</div>` : ""}
+ <h1>${active ? "Crown Cup" : "Star League"}</h1>
+ <div class="lead">${active ? "Round " + war.round + "/7 · " + crownStatus() : l.qualified ? divisions[leagueStanding().index] + " · " + fmt(l.marks) + " marks" : l.games + "/3 matches to unlock all modes"}</div>
  <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
  <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
  <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
@@ -216,9 +206,11 @@ function panel(title, body, key = "", reopen = null) {
   $("panel").innerHTML =
     '<div class="stack"><div class="row between"><button class="returnBtn" aria-label="Go back" onclick="gameBack()">← Back</button><h2>' +
     title +
-    '</h2><button aria-label="Close" class="circle" onclick="closePanel()">' +
-    icon("x") +
-    "</button></div>" +
+    "</h2>" +
+    (pathStack.length
+      ? '<button aria-label="Close" class="circle" onclick="closePanel()">' + icon("x") + "</button>"
+      : "") +
+    "</div>" +
     body +
     "</div>";
   const sheet = $("panel");
@@ -241,25 +233,26 @@ function settings() {
   panel(
     "Settings",
     `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
-    <label for="teamName">Team name</label><small>${s.teamName ? "Change for " + fmt(renameCost) + " gold" : "First name free · Later changes cost " + fmt(renameCost) + " gold"}</small>
+    <label for="teamName">Coven name</label>${s.teamName ? "" : `<small>Free · Renames cost ${fmt(renameCost)} gold</small>`}
     <input id="teamName" autocomplete="off" maxlength="18" required placeholder="Your Coven" value="${s.teamName || ""}">
-    <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Name team"}</button>
+    <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Save"}</button>
     <small role="alert" id="nameError"></small></form>` +
-      "<small>Opponent difficulty · applies to new matches and tournaments</small>" +
+      "<small>Difficulty</small>" +
       difficultyPicker() +
-      '<div class="row between item">Game audio' +
+      '<div class="row between item">Sound' +
       btn(s.sound ? "On" : "Off", "sound();settings()") +
       "</div>" +
-      soundSliders() +
+      (s.sound ? `<div class="mixLevels">${soundSliders()}</div>` : "") +
       '<div class="row between item">Arena lighting' +
       btn(s.lighting !== false ? "On" : "Off", "s.lighting=s.lighting===false;save();settings()") +
-      '</div><div class="row between item">Motion &amp; sparks' +
+      '</div><div class="row between item">Motion' +
       btn(s.motion ? "On" : "Off", "s.motion=!s.motion;save();settings()") +
       "</div>" +
-      btn("Meet your guide", "welcome()") +
+      '<div class="row">' +
+      (!match && !inLeague && !inWar ? btn("Tutorial", "welcome()") : "") +
       btn(icon("book-open") + " How to play", "guide()") +
-      (!match && !inWar ? btn("New game", "confirmNewGame()") : "") +
-      "<small>Astral Vow • Offline edition • All purchases use earned currency.</small>",
+      "</div>" +
+      (!match && !inWar ? btn("New game", "confirmNewGame()") : ""),
     "settings",
   );
 }
@@ -267,7 +260,7 @@ function confirmNewGame() {
   if (match || inWar || modal !== "settings") return;
   panel(
     "Start a new game?",
-    "<p>This permanently erases your coven, recruits, currency, rankings, tournament and settings on this device. You’ll return to the guide with two starting fighters.</p>" +
+    "<p>This permanently erases all progress and settings on this device.</p>" +
       btn("Keep playing", "gameBack()", true) +
       btn("Erase save and start over", "startNewGame()"),
     "new-game",

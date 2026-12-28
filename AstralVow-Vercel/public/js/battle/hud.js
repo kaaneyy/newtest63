@@ -264,11 +264,11 @@ function inspectArena(k) {
   if (!u || m.result) return;
   m.paused = true;
   panel(
-    u.h.name + " · " + u.role,
+    u.h.name,
     fighterHeader(
       u.id,
       u.level,
-      u.captain ? "Captain" : arenaRole(u.id),
+      u.captain ? "Captain · " + arenaRole(u.id) : arenaRole(u.id),
       `${Math.ceil(u.hp)} / ${u.max} HP`,
     ) +
       fighterSkills(

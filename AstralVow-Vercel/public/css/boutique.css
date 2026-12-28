@@ -24,10 +24,6 @@
   gap: 12px;
   min-width: 0;
 }
-.boutique > small,
-.summonHall > small {
-  text-align: center;
-}
 .treasure {
   display: block;
   aspect-ratio: 1;
@@ -35,27 +31,29 @@
   mix-blend-mode: screen;
   flex: none;
 }
-.purse {
+.storeTop {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: clamp(14px, 4vw, 32px);
-  font-size: clamp(13px, 2.7vw, 16px);
+  gap: 12px;
 }
-.purse span,
+.storeTop .shelfTabs {
+  flex: 1;
+}
+.storeTop span {
+  font: 14px heavy;
+  color: var(--gold);
+}
+.storeTop span,
 .storePrice,
 .drawButtons span {
   display: flex;
   align-items: center;
   gap: 6px;
 }
-.purse .currency,
+.storeTop .currency,
 .storePrice .currency,
 .drawButtons .currency {
   font-size: 12px;
-}
-.purse .treasure {
-  width: 26px;
 }
 .shelfTabs,
 .drawButtons {
@@ -80,38 +78,19 @@
   color: var(--gold);
   box-shadow: inset 0 0 0 1px #fedaa45e;
 }
-.counterBanner,
 .recipient {
-  padding: 4px 14px 4px 4px;
   display: flex;
   align-items: center;
-  border: 1px solid #e7bd745e;
-  border-radius: 16px;
-  background:
-    linear-gradient(95deg, #110b23, #452b51e0 85%),
-    url(../assets/scenes/room.webp) center/cover;
-  text-align: left;
-  gap: 12px;
+  gap: 10px;
 }
-.counterBanner span:not(.likeness),
 .recipient p {
   flex: 1;
   font-size: 14px;
   line-height: 1.3;
 }
-.counterBanner b {
-  display: block;
-  color: var(--gold);
-  font: 19px royal;
-}
-.counterBanner .treasure,
-.counterBanner .likeness,
 .recipient .likeness {
   width: 76px;
   border-radius: 12px;
-}
-.counterBanner svg {
-  color: #ffd88b;
 }
 .shelf {
   display: grid;
@@ -291,17 +270,11 @@
     font-size: 14px;
     gap: 4px;
   }
-  .counterBanner span:not(.likeness),
   .recipient p {
     font-size: 12px;
   }
-  .counterBanner .treasure,
-  .recipient .likeness,
-  .counterBanner .likeness {
+  .recipient .likeness {
     width: 56px;
-  }
-  .counterBanner b {
-    font-size: 16px;
   }
   .recipient {
     gap: 5px;

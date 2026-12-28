@@ -130,7 +130,7 @@ function warSave() {
 function captain(i) {
   if (war || match) return;
   if (!heroes[i]) return;
-  if (!s.energy[i]) return toast("Out of energy · Visit the store for Moon Nectar");
+  if (!s.energy[i]) return toast("Out of energy · Moon Nectar in Store");
   closePanel();
   s.captains ??= {};
   s.captains[i] = true;
@@ -456,7 +456,7 @@ function clubPower(c, board = c.board, tiers = c.tiers) {
 function swapWar(i, j) {
   let a = me().board,
     k = a.indexOf(i);
-  if (!canField(i)) return toast("No energy · Buy Moon Nectar in town");
+  if (!canField(i)) return toast("Out of energy · Moon Nectar in Store");
   if (k >= 0) [a[k], a[j]] = [a[j], a[k]];
   else if (j === a.length) a.push(i);
   else if (a[j] !== me().leader) {
@@ -477,27 +477,22 @@ function inspect(i, bot = false) {
     u = unitStats(c, i),
     h = heroes[i],
     k = c.board.indexOf(i);
-  let action = bot
-    ? ""
-    : k === -1
-      ? "<p>Choose a slot for " +
-        h.name +
-        '.</p><div class="row">' +
-        (c.board.length < capacity(c)
-          ? btn("Deploy", "swapWar(" + i + "," + c.board.length + ")", true)
-          : "") +
-        c.board
-          .map((x, j) =>
-            x === c.leader ? "" : btn("Replace " + heroes[x].name, "swapWar(" + i + "," + j + ")"),
-          )
-          .join("") +
-        "</div>"
-      : '<div class="row">' +
-        ids
-          .filter((x) => c.tiers[x] && !c.board.includes(x) && i !== c.leader)
-          .map((x) => btn("Swap for " + heroes[x].name, "swapWar(" + x + "," + k + ")"))
-          .join("") +
-        "</div>";
+  const actions =
+    bot || i === c.leader
+      ? ""
+      : k === -1
+        ? (c.board.length < capacity(c)
+            ? btn("Deploy", "swapWar(" + i + "," + c.board.length + ")", true)
+            : "") +
+          c.board
+            .map((x, j) =>
+              x === c.leader ? "" : btn("Replace " + heroes[x].name, "swapWar(" + i + "," + j + ")"),
+            )
+            .join("")
+        : ids
+            .filter((x) => c.tiers[x] && !c.board.includes(x))
+            .map((x) => btn("Swap for " + heroes[x].name, "swapWar(" + x + "," + k + ")"))
+            .join("");
   let other = c.board
     .filter((x) => x !== i)
     .map((x) => heroes[x].name + " · " + moods(i, x))
@@ -518,8 +513,7 @@ function inspect(i, bot = false) {
       (bot ? "" : `<small>${mood(i).name} · ${mood(i).text}</small>`) +
       attributes(i, u.level, !bot, true) +
       (other ? `<small>Team bonds · ${other}</small>` : "") +
-      action +
-      btn("Back", "closePanel()"),
+      (actions ? `<div class="row">${actions}</div>` : ""),
   );
 }
 function standings() {
@@ -549,7 +543,7 @@ function tableHTML() {
 function league() {
   if (match) match.paused = true;
   panel(
-    "Arena War",
+    "Standings",
     rankList(
       standings().map((c) => ({
         name: c.name,
@@ -559,26 +553,27 @@ function league() {
       })),
       "Wins · Margin · Chemistry",
     ) +
-      "<small>Seven rounds. Ties use cumulative surviving health percentage, then squad power.</small>" +
-      (war.results.length
-        ? "<h3>Last round</h3><p>" + war.summary + "</p><p>" + war.results.join("<br>") + "</p>"
-        : "") +
+      "<small>Tiebreaks use HP margin, then power.</small>" +
+      (war.results.length ? "<h3>Last round</h3><p>" + war.results.join("<br>") + "</p>" : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
       (war.complete || match || war.carousel ? "" : btn("Formation advice", "scoutWar()")) +
-      btn("Close standings", "closePanel()"),
+      (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
 function rules() {
   panel(
-    "Arena War",
-    `
- <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
- <p>Fight all seven rival covens. Only captains cast POW! Every coven shares the same level cap. Round caps are ${roundCaps.slice(1).join(", ")}. Upgrades cost the new level in coins. Each level makes another copy rarer in the shop. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
- <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
- <p>Tap a draft card to recruit or upgrade. Drafted fighters are only recruited for this tournament. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
- <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Two Gale fighters increase attack speed by 8%. Two Ward fighters grant a shield worth 8% of max HP. Both bonuses rise to 14% at three. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
- <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
-      btn("Got it", "closePanel()", true),
+    "Tournament guide",
+    `<p><b>7 rounds</b> · Win +38 rating and bank 800 gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
+ <p><b>Draft</b> · Each duplicate adds one level. Get a free pick after rounds 3 and 6. Auto handles drafts and spells.</p>
+ <p><b>Team</b> · First deployment costs 1 energy per fighter. Only your captain casts POW!</p>
+ <details class="fighterDetails"><summary>Level caps and upgrades</summary>
+ <p>Round caps · ${roundCaps.slice(1).join(" → ")}</p>
+ <p>Upgrades cost the new level in coins and add 18% of base stats. Higher levels make duplicates rarer.</p>
+ <p>Lv 3 barrier · Lv 4 critical chance · Lv 5 life drain</p>
+ <p>Mood and battle charms carry over. Training, mastery and keepsakes stay out of the tournament.</p></details>
+ <details class="fighterDetails"><summary>Formation and slots</summary>
+ <p>Wins 1, 2 and 4 add slots. Rounds 3, 5 and 7 guarantee at least 3, 4 and 5 slots respectively.</p>
+ <p>Drag fighters to move. Tap a trait for bonuses.</p></details>`,
   );
 }
 function avatar(id, t = 1) {
@@ -593,10 +588,7 @@ function avatar(id, t = 1) {
   );
 }
 function lastWarReport() {
-  panel(
-    "Last battle",
-    "<p>" + war.summary + "</p>" + matchReport(war.lastReport) + btn("Close", "closePanel()"),
-  );
+  panel("Last battle", "<p>" + war.summary + "</p>" + matchReport(war.lastReport));
 }
 function captainGrid() {
   const picks = ids
@@ -609,9 +601,8 @@ function captainGrid() {
     })
     .join("");
   return `<div class="war-roster"><h2>Choose your captain</h2>
- <p>Crown Tournament · ${difficultyNames[s.difficulty]} · Seven rounds</p>
- <div class="war-grid">${picks}</div>
- <p>All fighters can captain this run. Guests stay in the tournament. Only your captain casts POW!</p></div>`;
+ <p>${difficultyNames[s.difficulty]} · Guests join for this tournament only</p>
+ <div class="war-grid">${picks}</div></div>`;
 }
 function paintWar() {
   if (!inWar || match) return;
@@ -666,7 +657,7 @@ function reserve() {
             )
             .join("") +
           "</div>"
-      : "<p>Buy extra cards when your board is full. Tap a reserve to swap her in.</p>",
+      : "<p>New recruits join reserves when the board is full.</p>",
   );
 }
 function scoutWar() {
@@ -675,8 +666,8 @@ function scoutWar() {
     slots = s.auto ? arenaFormation(c.board) : manualSlots();
   const exposed = c.board.filter((i) => !frontline(i) && slots[i] % 3 !== 0);
   const tip = exposed.length
-    ? "Move " + exposed.map((i) => heroes[i].name).join(", ") + " to the back column on the left."
-    : "Keep a melee fighter near your back line to intercept assassins.";
+    ? "Move " + exposed.map((i) => heroes[i].name).join(", ") + " to the back."
+    : "Guard the back line against assassins.";
   panel(
     "Formation advice",
     `<p>${tip}</p><p>${traitText(c.board)}</p><h3>Suggested squad</h3>${chemistrySummary(best)}<strong>${fmt(clubPower(c, best))} power</strong><p>${best.map((id) => heroes[id].name + " · " + formationLabel(id)).join("<br>")}</p>` +
@@ -722,7 +713,7 @@ function auto() {
     else render();
   }
   if (match) return;
-  if (!s.auto) toast("Auto off · You control the lineup");
+  if (!s.auto) toast("Auto off");
 }
 // A plan is only a preview. Re-evaluate at purchase time after any player intervention.
 let leagueBefore = [];
@@ -734,7 +725,7 @@ function autoLineup() {
     const name = heroes[s.promised].name;
     panel(
       "Auto · Tough matchup",
-      `<p>We’re likely to lose with ${name}’s lineup. We can field a stronger team.</p>
+      `<p>Likely defeat with ${name}. Swap teams?</p>
       <div class="item"><b>${teamChange(s.team, stronger).swaps.join(" · ")}</b><br>
       <small>Team power ${fmt(power())} → ${fmt(power(false, stronger))}</small></div>` +
         btn("Keep " + name + "’s lineup", "closePanel()", true) +
@@ -793,7 +784,7 @@ function prepareCoach(field) {
     let portrait = inWar ? me().leader : (change.added[0] ?? roster[0]);
     let title, detail;
     if (!inWar) {
-      title = change.swaps.length ? "Auto · Lineup change" : "Auto · Formation ready";
+      title = change.swaps.length ? "Lineup changed" : "Formation ready";
       const guard = roster.find((i) => frontline(i) && i !== 3 && i !== 8);
       const ranged = roster.find((i) => !frontline(i));
       detail =
@@ -809,7 +800,7 @@ function prepareCoach(field) {
       const events = war.draftLog || [];
       const levels = events.filter((e) => e.from).length;
       const recruits = events.filter((e) => !e.reroll && !e.from).length;
-      title = "Ready · " + roster.length + "/" + capacity(me()) + " deployed";
+      title = "Formation ready";
       detail = [
         levels ? levels + " upgrade" + (levels > 1 ? "s" : "") : "",
         recruits ? recruits + " new" : "",
@@ -821,14 +812,14 @@ function prepareCoach(field) {
       chime([660, 880, 1047]);
     } else if (offer) {
       portrait = offer.id;
-      title = "Auto · " + (me().tiers[portrait] ? "Upgrade " : "Recruit ") + heroes[portrait].name;
+      title = (me().tiers[portrait] ? "Upgrade " : "Recruit ") + heroes[portrait].name;
       detail =
         offer.cost +
         " coins · " +
         (me().tiers[portrait] ? passives[merged(me(), offer)] : roleReason(portrait));
     } else {
-      title = next === -2 ? "Auto · Refresh shop" : "Auto · Checking lineup";
-      detail = next === -2 ? "2 coins for new choices" : "Comparing roles and traits";
+      title = next === -2 ? "Refresh shop" : "Checking lineup";
+      detail = next === -2 ? "2 coins" : "Comparing roles and traits";
     }
     banner.innerHTML = face(portrait) + "<span><b>" + title + "</b><small>" + detail + "</small></span>";
     field.append(banner);
@@ -1021,11 +1012,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
     (quit ? "Forfeit" : win ? "Victory" : "Defeat") +
     " vs " +
     other.name +
-    " · +" +
-    gold +
-    " gold · +" +
-    gems +
-    " crystals";
+    (quit ? "" : ` · +${gold} gold · +${gems} crystals`);
   if (war.round === 7) {
     war.complete = true;
     const rank = standings().indexOf(c);

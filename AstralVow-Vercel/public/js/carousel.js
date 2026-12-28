@@ -116,7 +116,7 @@ function showCarouselChoice() {
   $("orbit-info").innerHTML = `<b>${h.name} <span>${traitLabel(id)} · ${arenaRole(id)}</span></b>
     <p><strong>${h.skill}</strong> · ${h.desc}</p>
     <small>${note} · ${tierNames[tier]} · ${passives[tier]}</small>`;
-  $("orbit-claim").innerHTML = `${icon("gift")}${action} ${h.name} free`;
+  $("orbit-claim").innerHTML = `${icon("gift")}${action} ${h.name}`;
   $("orbit-stage")
     .querySelectorAll(".orbit-card")
     .forEach((btn, i) => {
@@ -153,11 +153,10 @@ function paintCarousel() {
     `<section class="orbit ${s.motion ? "" : "orbit-still"}" aria-labelledby="orbit-title">
     <div class="orbit-bar">
       <button onclick="gameBack()" aria-label="Go back">←</button>
-      <b><span>Arena War · </span>Round ${war.round}</b>
+      <b><span>Crown · </span>Round ${war.round}</b>
       <button id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span><span id="orbit-time"></span></button>
     </div>
-    <div class="orbit-intro"><h2 id="orbit-title">Celestial Carousel</h2>
-      <p>Recruit at Lv 1 or gain one level for free.</p></div>
+    <div class="orbit-intro"><h2 id="orbit-title">Free pick</h2></div>
     <div id="orbit-stage" role="group" aria-label="Choose a card" data-turn="${selected}" style="--turn:${selected};--count:${n}">
       <div class="orbit-dial" aria-hidden="true"><i></i></div>
       <div class="orbit-jewel" aria-hidden="true">✦</div>

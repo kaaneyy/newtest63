@@ -4,14 +4,11 @@ function welcome(step = 0) {
   const named = !!s.teamName;
   const steps = ["Your coven", "Formation", "Battle signals"];
   const intro = [
-    "I’m Lyra, your star mage. You lead our coven. What should the herald call us?",
-    "Kaia can hold the front while I cast from behind her. Tap our portraits to try the two positions.",
-    "Watch the blue team. We fight on our own. You can change the outcome with a well-timed field.",
+    "I’m Lyra, your star mage. You lead our coven.",
+    "Kaia guards the front. I cast from the back.",
+    "We’re blue. We fight while you cast fields.",
   ];
-  const title =
-    step === 0 && named
-      ? "Welcome back, Master Sorcerer. Let’s get " + teamName() + " ready for battle."
-      : intro[step];
+  const title = step === 0 && named ? "Welcome back, " + teamName() + "!" : intro[step];
   let content;
   if (!step) {
     content = named
@@ -20,19 +17,19 @@ function welcome(step = 0) {
    <label for="covenName">Name your coven</label>
    <input id="covenName" autocomplete="off" required maxlength="18" placeholder="Silver Horizon">
    <button class="btn gold">Continue</button>
-   <small>First name free · Later changes cost ${fmt(renameCost)} gold</small><small role="alert" id="nameError"></small></form>
-   <button class="later" onclick="welcome(1)">Name it later in Settings</button>`;
+   <small>Free · Renames cost ${fmt(renameCost)} gold</small><small role="alert" id="nameError"></small></form>
+   <button class="later" onclick="welcome(1)">Name later</button>`;
   } else if (step === 1) {
-    content = `<div class="practicePair"></div><p id="lessonHint" role="status"></p>${btn("Learn battle signals", "welcome(2)", true)}`;
+    content = `<div class="practicePair"></div><p id="lessonHint" role="status"></p>${btn("Next", "welcome(2)", true)}`;
   } else {
-    content = `<div class="signals"><div><b>Gold</b>Signature spell charging</div><div><b>Violet</b>Captain POW! charges from damage and healing, once per team</div><div><b>Cards</b>Two field casts per team · 5s effect · 20s shared cooldown</div></div>
-  <p>Complete three League matches to open Quick Duel and tournaments. Find your free daily summon in Town.</p>
-  ${btn("Plan a League match", "closePanel();enterLeague()", true)}${btn("Explore Town", "openMap()")}`;
+    content = `<div class="signals"><div><b>Gold</b>Spell charge</div><div><b>Violet</b>Captain POW! · Once per team</div><div><b>Cards</b>2 casts · 5s effect · 20s cooldown</div></div>
+  ${s.league.qualified ? "" : "<p>Play 3 League matches to unlock all modes.</p>"}
+  ${btn("Play League", "closePanel();enterLeague()", true)}${btn("Visit Town", "openMap()")}`;
   }
   panel(
     "Field guide",
-    `<section class="guideCard"><div class="guideHero">${face(0)}<div><small>LYRA   /   ${step + 1} OF 3</small><h2>${steps[step]}</h2></div></div><p>${title}</p>${content}
- <button class="later" onclick="closePanel()">Skip guide</button></section>`,
+    `<section class="guideCard"><div class="guideHero">${face(0)}<div><small>LYRA · ${step + 1}/3</small><h2>${steps[step]}</h2></div></div><p>${title}</p>${content}
+</section>`,
     "guide" + step,
     () => welcome(step),
   );
@@ -58,7 +55,7 @@ function tryPositions(correct) {
     )
     .join("");
   $("lessonHint").textContent = correct
-    ? "That’s it! In planning, drag us into place or switch on Auto to arrange us by role."
-    : "I’m exposed at the front. Swap us so Kaia can protect me.";
+    ? "Perfect! In battle prep, drag us or use Auto."
+    : "Tap a portrait to swap us.";
   if (correct) chime([523, 659, 784]);
 }

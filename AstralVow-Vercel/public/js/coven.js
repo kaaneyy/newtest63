@@ -1,13 +1,10 @@
 function team(slot = -1) {
   swap = slot;
   panel(
-    slot === -1 ? teamName() : "Choose a replacement",
-    chemistrySummary(s.team) +
-      '<div class="row between"><p>' +
-      (slot < 0
-        ? "Your first fighter is captain. Swap her to change who casts POW!"
-        : "Replacing " + heroes[s.team[slot]].name + " • Select an owned ally.") +
-      '</p><small>Full refill · <span class="remain"></span></small></div><div class="grid">' +
+    slot === -1 ? teamName() : "Replace " + heroes[s.team[slot]].name,
+    (slot < 0 ? chemistrySummary(s.team) : "") +
+      (s.refill ? '<small>Energy refill · <span class="remain"></span></small>' : "") +
+      '<div class="grid">' +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
         .map((i) => {
@@ -25,7 +22,7 @@ function team(slot = -1) {
             "</span><span>" +
             h.name +
             "</span><small>" +
-            "Lv." +
+            "Lv " +
             s.lv[i] +
             ' · <span class="energy">' +
             icon("zap") +
@@ -37,11 +34,8 @@ function team(slot = -1) {
           );
         })
         .join("") +
-      '</div><div class="row">' +
-      btn("Training", "training()") +
-      btn("Summon", "summon()") +
-      btn("Formation advice", "duelPlan()", true) +
-      "</div>",
+      "</div>" +
+      (slot < 0 ? btn("Formation", "duelPlan()", true) : ""),
     "team",
   );
 }
@@ -83,7 +77,7 @@ function profile(i, enemy = -1) {
   const info = own
     ? `<small>${mood(i).name} · ${mood(i).text} · Mastery ${s.league.rank[i]}/5</small>`
     : "";
-  const bonus = h.volley ? `<small>${h.volley} · Up to 3 targets, twice per fight</small>` : "";
+  const bonus = h.volley ? `<small>${h.volley} · 3 targets max · twice per fight</small>` : "";
   const skill = fighterSkills(
     i,
     bonus,
@@ -92,7 +86,7 @@ function profile(i, enemy = -1) {
   );
   const chart = attributes(i, l, own);
   const shortScreen = typeof matchMedia === "function" && matchMedia("(max-height: 710px)").matches;
-  const details = `<details class="fighterDetails"><summary>About ${h.name} · Preferences</summary><p>${h.bio}</p>${profileNotes(i)}</details>`;
+  const details = `<details class="fighterDetails"><summary>About ${h.name}</summary><p>${h.bio}</p>${own && heirlooms(i) ? `<p>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</p>` : ""}${profileNotes(i)}</details>`;
   const actions = own
     ? `<div class="fighterActions">${levelButton(i)}${btn("Visit", "visit(" + i + ")")}${btn("Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
     : btn("Formation advice", "duelPlan()");
@@ -102,9 +96,8 @@ function profile(i, enemy = -1) {
       info +
       skill +
       (shortScreen
-        ? `<details class="fighterDetails"><summary>Aptitudes · Lv ${l}</summary>${chart}</details>`
+        ? `<details class="fighterDetails"><summary>Aptitudes</summary>${chart}</details>`
         : chart) +
-      (own ? `<small>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</small>` : "") +
       details +
       actions,
     "profile",
@@ -121,11 +114,15 @@ function deploy(i) {
       "</div>",
   );
 }
-function levelButton(id) {
+function levelButton(id, showBalance = true) {
   if (s.lv[id] >= 40) return "<small>Max level</small>";
   const n = runeCount(id);
   return n >= levelCost
-    ? btn("Level up · " + levelCost + " runes (" + n + " owned)", "upgrade(" + id + ")", true)
+    ? btn(
+        "Level up · " + levelCost + " runes" + (showBalance ? " (" + n + " owned)" : ""),
+        "upgrade(" + id + ")",
+        true,
+      )
     : btn("Get runes · " + n + "/" + levelCost, "market()", true);
 }
 function upgrade(i) {
@@ -170,19 +167,20 @@ function energySwap() {
   );
   const canSwap = old !== club?.leader && reserves.length > 0;
   panel(
-    "Rest needed",
-    `<p>${heroes[old].name} is out of energy. Full refill in <span class="remain"></span>.</p>
+    heroes[old].name + " needs rest",
+    `<small>Energy refill · <span class="remain"></span></small>
  ${
    canSwap
-     ? `<h3>Replace ${heroes[old].name}</h3><div class="restedGrid">${reserves.map((i) => `<button onclick="chooseReserve(${slot},${i})">${face(i)}<span><b>${heroes[i].name}</b><small>${arenaRole(i)} · Lv ${club ? club.tiers[i] : s.lv[i]}</small></span><strong>${icon("zap")}${club?.tiers[i] && war.paid.includes(i) ? "Ready" : s.energy[i] + "/5"}</strong></button>`).join("")}</div>`
+     ? `<h3>Choose a reserve</h3><div class="restedGrid">${reserves.map((i) => `<button onclick="chooseReserve(${slot},${i})">${face(i)}<span><b>${heroes[i].name}</b><small>${arenaRole(i)} · Lv ${club ? club.tiers[i] : s.lv[i]}</small></span><strong>${icon("zap")}${club?.tiers[i] && war.paid.includes(i) ? "Ready" : s.energy[i] + "/5"}</strong></button>`).join("")}</div>`
      : "<p>" +
        (old === club?.leader
-         ? "Your captain needs to recharge."
-         : "No rested reserves. " +
-           (club ? "Draft a fighter or restore energy." : "Summon a fighter or restore energy.")) +
+         ? "Captains can’t be swapped."
+         : club
+           ? "No rested reserves. Draft a fighter."
+           : "No rested reserves.") +
        "</p>"
  }
- <div class="row">${btn("Back", "closePanel()")}${!club && !canSwap ? btn("Summon", "summon()") : ""}${btn("Moon Nectar", (club ? "leaveWar();" : "") + "market()", !canSwap)}</div>`,
+ <div class="row">${!club && !canSwap ? btn("Summon", "summon()") : ""}${btn("Moon Nectar", (club ? "leaveWar();" : "") + "market()", !canSwap)}</div>`,
     "energy",
   );
 }
@@ -266,12 +264,12 @@ function advice(afterFight = false) {
     );
   return (
     (!s.team.some(frontline)
-      ? "Bring a melee fighter to protect your back line. "
+      ? "Add melee cover. "
       : !s.team.some(medic)
-        ? "Add a healer to benefit from Sanctuary. "
+        ? "Pair a healer with Sanctuary. "
         : afterFight && s.enemy.some(medic)
-          ? "Try an assassin to break through to the rival healer. "
-          : "Play Bastion as rivals charge their spells to protect the center. ") +
+          ? "Send an assassin after their healer. "
+          : "Cast Bastion as enemies charge spells. ") +
     (bench !== undefined
       ? "Swap " + heroes[low].name + " for " + heroes[bench].name + " to raise your power. "
       : s.lv[low] < 40
@@ -287,10 +285,8 @@ function duelPlan() {
   const places = autoEnabled() ? arenaFormation(s.team) : manualSlots();
   const exposed = s.team.filter((id) => !frontline(id) && places[id] % 3 !== 0);
   const tip = exposed.length
-    ? "Drag " +
-      exposed.map((id) => heroes[id].name).join(", ") +
-      " into the back column to protect them."
-    : "Watch for assassins behind your back line.";
+    ? "Drag " + exposed.map((id) => heroes[id].name).join(", ") + " to the back."
+    : "Guard against assassins.";
   panel(
     inLeague ? "League formation" : "Duel formation",
     `<h3>${teamName()} · ${fmt(power())} power</h3>${chemistrySummary(s.team)}<p>${tip}</p><p>${traitText(s.team)}</p><p>${advice()}</p>` +
@@ -337,7 +333,7 @@ function compare() {
       fmt(power(true)) +
       "</strong></div><p>" +
       advice(true) +
-      "</p><small>Ranked vs bot · 1 energy each · " +
+      "</p><small>1 energy each · " +
       streakText() +
       '</small><div class="row">' +
       btn("Edit team", "team()") +

@@ -11,8 +11,8 @@ function dailyReady() {
 }
 function dailyText() {
   return dailyReady()
-    ? icon("gift") + " Summon free"
-    : "Next free draw · " + new Date(day - (now() % day)).toISOString().slice(11, 19);
+    ? icon("gift") + " Free summon"
+    : "Free in " + new Date(day - (now() % day)).toISOString().slice(11, 19);
 }
 function refreshDaily() {
   if ($("game").classList.contains("map")) refreshLandmarks();
@@ -58,10 +58,10 @@ function spinSummon() {
   const batch = rewards.length > 1;
   panel(
     free ? "Daily gift" : batch ? "Summon " + (index + 1) + " / " + rewards.length : "Star Summon",
-    `<section class="reelScene">${gateDial()}<h3>Celestial Assembly</h3>
+    `<section class="reelScene">${gateDial()}
  ${reelMarkup(cards, start)}
- <div class="reelResult" role="status">The center marker selects your fighter</div>
- </section><div class="row">${batch ? btn("Show all", "summonSummary()") : ""}${btn("Skip spin", "stopSummon()", true)}</div>`,
+ <div class="reelResult" role="status"></div>
+ </section><div class="row">${batch ? btn("Show all", "summonSummary()") : ""}${btn("Skip", "stopSummon()", true)}</div>`,
     "rolling",
   );
   const scene = $("panel").querySelector(".reelScene"),
@@ -153,13 +153,12 @@ function summon() {
   panel(
     "Star Summon",
     `<div class="summonHall ${s.motion ? "animating" : ""}">
- ${balance()}
- <section class="reelScene preview">${gateDial()}<h3>Celestial Assembly</h3>${reelMarkup([7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2], 5)}<small>All ${heroes.length} fighters · Equal chances within each rarity</small></section>
- <div class="odds">${summonTiers.map((t, i) => `<span style="color:${t.color}">${itemArt(13 + i)}<b>${t.name}</b> ${t.rate}%</span>`).join("")}</div>
- <div class="dailyBox"><button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button><small>Daily gift · Resets at midnight UTC. Unlock a fighter or give her a level. At Lv 40, get a shared rune.</small></div>
- <div class="drawButtons">${[1, 5].map((n) => `<button onclick="pull(${n})" ${s.gems < n * 160 ? "disabled" : ""}>Summon ×${n} <span>${gem}${160 * n}</span></button>`).join("")}</div>
- <small>Crystal draw duplicates give 1 shared rune each.</small>
- <div class="summonLinks">${btn("Store", "market()")}${btn("Coven", "team()")}</div>
+ <section class="reelScene preview">${gateDial()}${reelMarkup([7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2], 5)}</section>
+ <div class="summonActions">
+ <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
+ <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
+ <div class="drawButtons">${[1, 5].map((n) => `<button aria-label="Summon ${n} for ${160 * n} crystals" onclick="pull(${n})" ${s.gems < n * 160 ? "disabled" : ""}>Summon ×${n} <span>${gem}${160 * n}</span></button>`).join("")}</div>
+ </div>
  </div>`,
     "summon",
   );
@@ -199,7 +198,7 @@ function revealFighter() {
  <section aria-live="polite" class="summonTitle"><b>${tier.name}</b><h3>${h.name}</h3><p>${raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
  <strong>${result}</strong></section>
  </div>
- <div class="row revealChoices">${batch ? btn("Show all", "summonSummary()") + btn(index === rewards.length - 1 ? "Results" : "Next fighter", "nextReveal()", true) : btn("View fighter", "profile(" + id + ")") + btn("Done", "summon()", true)}</div>
+ <div class="row revealChoices">${batch ? (index === rewards.length - 1 ? btn("Results", "summonSummary()", true) : btn("Show all", "summonSummary()") + btn("Next", "nextReveal()", true)) : btn("View fighter", "profile(" + id + ")") + btn("Done", "summon()", true)}</div>
  </div>`,
     "reveal",
   );
@@ -230,7 +229,7 @@ function summonSummary() {
   if (modal !== "reveal" && modal !== "rolling") return;
   panel(
     "Summon results",
-    `<div class="drawList">${reveal.rewards.map(({ id, result }) => `<button onclick="profile(${id})" style="--tier:${tierOf(id).color}">${face(id)}<span><small>${tierOf(id).name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>${balance()}${btn("Done", "summon()", true)}`,
+    `<div class="drawList">${reveal.rewards.map(({ id, result }) => `<button onclick="profile(${id})" style="--tier:${tierOf(id).color}">${face(id)}<span><small>${tierOf(id).name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
     "summary",
   );
 }

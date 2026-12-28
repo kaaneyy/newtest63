@@ -166,3 +166,19 @@
     font-size: 13px;
   }
 }
+#panel > .stack > .row:first-child:has(h2:last-child)::after {
+  content: "";
+  width: clamp(40px, 12vw, 72px);
+}
+.mixLevels {
+  display: grid;
+  gap: 4px;
+  padding: 0 12px;
+}
+.mixLevels label.item {
+  padding: 0;
+  background: none;
+  border: none;
+  min-height: 40px;
+  font-size: 14px;
+}

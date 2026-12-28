@@ -27,7 +27,7 @@ function difficultyLocked() {
 }
 function difficultyPicker() {
   if (difficultyLocked())
-    return `<small>Difficulty locked · ${difficultyNames[war && !war.complete ? (war.difficulty ?? 1) : s.difficulty]} · Finish your game to change it.</small>`;
+    return `<small>${difficultyNames[war && !war.complete ? (war.difficulty ?? 1) : s.difficulty]} · Locked during play</small>`;
   return `<div class="difficulty" aria-label="Opponent difficulty">${difficultyNames.map((name, j) => `<button aria-pressed="${s.difficulty === j}" onclick="selectDifficulty(${j})">${name}</button>`).join("")}</div>`;
 }
 function selectDifficulty(j) {
@@ -59,15 +59,14 @@ function leagueHub() {
   const l = s.league;
   const recruit =
     leagueStanding().index < divisions.length - 1
-      ? `<p>${icon("gift")} Next promotion · 2 runes + ${s.lv.includes(0) ? "One random unowned fighter" : "3 bonus marks"}</p>`
-      : "<p>Top division · Find more fighters through Star Summon.</p>";
+      ? `<p>${icon("gift")} Next promotion · 2 runes + ${s.lv.includes(0) ? "a new fighter" : "3 bonus marks"}</p>`
+      : "";
   panel(
     "Star League",
-    `<div class="leagueIntro"><small>Season I · ${l.games} matches · ${l.wins} wins</small>
- ${divisionTrack()}${l.qualified ? "" : "<h3>" + l.games + " / 3 placements</h3>"}
- <p>${l.qualified ? "Battles award 3 division points for a win and 1 for a loss." : "Finish three matches to open Quick Duel and the Crown tournament."} Earn ${3 + s.difficulty} marks for a win or 2 for a loss. Forfeits earn nothing.</p>${recruit}</div>
- <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan League match", "enterLeague()", true)}</div>
- <div class="row between"><h3>Ability mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>Use personal runes first, then shared runes. Each rank permanently adds 6% to base attack, healing and spell strength in League and Quick Duel.</small>
+    `<div class="leagueIntro"> ${divisionTrack()}
+ ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${recruit}</div>
+ <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
+ <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
@@ -162,7 +161,7 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}<p>+${gold} gold · +${gems} crystals · ${s.league.games} matches</p></div>${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
+    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
   );
 }
 function openDuel() {
@@ -176,10 +175,10 @@ function tournamentGate() {
   if (war) return warHome();
   panel(
     "Crown Tournament",
-    `<div class="leagueIntro crownIntro">${icon("trophy")}<small>Seven rounds · Eight covens · ${difficultyNames[s.difficulty]}</small><h3>The Moonveil Crown</h3>
- <p>Each victory banks 800 gold in the vault. Lose three times and the vault shatters. A loss also costs 24 rating and reduces your next draft budget.</p>
- <p>Finish first for ${fmt(crownPrize(0, s.difficulty))} bonus gold, 600 crystals and 3 runes. Podium finishes earn crystals and runes. Keep playing all seven rounds even if the vault breaks.</p></div>
- <small>All fighters are available as captains. Each duplicate adds one level. Everyone shares the same round caps of Lv 1, 2, 2, 3, 3, 4 and 5. Your permanent levels and mastery stay in League and Quick Duel.</small>${btn("Choose captain", "warHome()", true)}`,
+    `<div class="leagueIntro crownIntro">${icon("trophy")}<small>7 rounds · 8 covens · ${difficultyNames[s.difficulty]}</small>
+ <h3>1st prize</h3><p>${fmt(crownPrize(0, s.difficulty))} gold · 600 crystals · 3 runes</p>
+ <p>Bank 800 gold per win. Each loss costs 24 rating and cuts your draft budget. Three losses empty the vault.</p></div>
+ <small>All fighters start at Lv 1 for this tournament.</small>${btn("Choose captain", "warHome()", true)}`,
   );
 }
 function crownPrize(rank, difficulty) {

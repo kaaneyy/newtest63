@@ -55,7 +55,7 @@ function castle() {
       " / " +
       owned.reduce((n, i) => n + journals[i].stories.length, 0) +
       " keepsakes</strong>" +
-      btn(icon("gift") + " Rare gifts", "shopGifts()") +
+      btn(icon("gift") + " Gifts", "shopGifts()") +
       '</div><div class="grid wings">' +
       owned
         .map(
@@ -79,7 +79,7 @@ function castle() {
             "</button>",
         )
         .join("") +
-      "</div><small>Conversations appear occasionally after matches or on visits. Both replies earn the same keepsake. Play twice together for Inspired. Three matches benched bring sadness, five bring anger. Visit, give a gift or deploy her to lift her spirits.</small>",
+      "</div>",
     "castle",
   );
 }
@@ -116,26 +116,12 @@ function relationship(i) {
 function identity(i, short) {
   let j = journals[i],
     h = heroes[i];
-  return (
-    '<div class="biocard ' +
-    (short ? "miniBio" : "") +
-    '" data-fighter="' +
-    i +
-    '" style="--glint:' +
-    h.color +
-    '">' +
-    face(i) +
-    "<section><small>" +
-    raceTraits(i) +
-    "</small><h3>" +
-    j.role +
-    "</h3><p>" +
-    j.temper +
-    "</p>" +
-    relationship(i) +
-    `<small>${mood(i).name} · ${mood(i).text}</small>` +
-    "</section></div>"
-  );
+  const summary = short ? `<h3>${h.name}</h3>` : `<h3>${j.role}</h3><p>${j.temper}</p>`;
+  const spirit = mood(i);
+  return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${h.color}">
+    ${face(i)}<section>${summary}${relationship(i)}
+    ${short ? "" : `<small>${spirit.name}${spirit.name === "Steady" ? "" : " · " + spirit.text}</small>`}
+    </section></div>`;
 }
 function profileNotes(i) {
   let j = journals[i];
@@ -163,19 +149,24 @@ function room(i, msg = "", mode = "", reaction = "") {
   let giftsMode = mode === "give",
     body = identity(i, giftsMode);
   if (giftsMode) {
-    body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}<div class="row">${btn("Back to room", "room(" + i + ")")}${btn("Browse gifts", "shopGifts(" + i + ")", true)}</div>`;
+    body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}${btn("Shop gifts", "shopGifts(" + i + ")", true)}`;
   } else {
     body +=
       '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + reaction + profileNotes(i);
     body += memoryLink(i);
-    body += `<details class="fighterDetails"><summary>Aptitudes &amp; story · Lv ${s.lv[i]}</summary>${attributes(i)}<p>${h.bio}</p></details>`;
+    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${attributes(i)}</details>`;
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
       btn(icon("gift") + " Give gift", "room(" + i + ",0,'give')") +
       "</div>";
   }
-  panel(h.name + " · " + friends[i][0], body, mode === "give" ? "bag" : "room", () => room(i, "", mode));
+  panel(
+    giftsMode ? "Give a gift" : h.name + " · " + friends[i][0],
+    body,
+    mode === "give" ? "bag" : "room",
+    () => room(i, "", mode),
+  );
   if (giftsMode) playVoice(i, "gift-hint");
 }
 function mood(i) {
@@ -226,7 +217,7 @@ function encounterLink() {
   if (s.request != null) return requestLink();
   const i = s.friends.findIndex((a, i) => s.lv[i] && a.memory != null);
   if (i < 0) return "";
-  return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} has a moment to talk ${icon("chevron-right")}</button>`;
+  return `<button class="encounter" onclick="visit(${i})">${face(i)} ${heroes[i].name} wants to talk ${icon("chevron-right")}</button>`;
 }
 function memoryLink(i) {
   const a = s.friends[i],
@@ -242,10 +233,7 @@ function memoryLink(i) {
     journals[i].stories
       .map((story, j) =>
         a.records[j] === 3
-          ? btn(
-              icon("sparkles") + " " + story.relic + " · Remember",
-              "conversation(" + i + "," + j + ")",
-            )
+          ? btn(icon("sparkles") + " Replay · " + story.relic, "conversation(" + i + "," + j + ")")
           : "",
       )
       .join("")
@@ -309,8 +297,8 @@ function giftList(i) {
     )
     .join("");
   return items
-    ? `<small>Give one item. Only her favorite earns bond.</small><div class="giftBag">${items}</div>`
-    : "<p>Your gift bag is empty. Browse the gift shop for ideas.</p>";
+    ? `<small>Favorite gift · up to +15 bond</small><div class="giftBag">${items}</div>`
+    : "<p>No gifts yet.</p>";
 }
 function giftNote(i, j) {
   if (i < 0) return "";
@@ -337,7 +325,7 @@ function give(i, j) {
   render();
   const result = correct
     ? (discovered ? "Favorite gift" : "Favorite discovered") + " · +" + gained + " bond"
-    : "Gift used · Bond unchanged";
+    : "Bond unchanged";
   const reaction = `<div class="giftReaction ${correct ? "delighted" : ""} ${s.motion ? "reacting" : ""}" role="status">${giftArt(j)}<div><b>${gifts[j][0]}</b><small>${result}</small></div>${icon(correct ? "heart" : "x")}</div>`;
   room(i, correct ? journals[i].thanks : giftVoices[i][1], "", reaction);
   playVoice(i, "gift-received", correct ? "gift-liked" : "gift-disliked");
@@ -387,8 +375,8 @@ function readRequest() {
   const id = s.request;
   if (!s.lv[id] || match || inWar) return;
   const swapOptions = s.team.includes(id)
-    ? btn("Keep her in the lineup", "replyRequest(" + id + ",true)")
-    : '<small>Choose who rests for the next League match</small><div class="callOptions">' +
+    ? btn("Keep in lineup", "replyRequest(" + id + ",true)")
+    : '<small>Who sits out next match?</small><div class="callOptions">' +
       s.team
         .map(
           (other, k) =>
@@ -397,10 +385,10 @@ function readRequest() {
         .join("") +
       "</div>";
   panel(
-    "A word before battle",
+    "Lineup request",
     identity(id, true) +
       `<p class="voice">“${requests[id]}”</p>` +
-      (s.energy[id] ? swapOptions : btn("Restore energy in the store", "market()")) +
+      (s.energy[id] ? swapOptions : btn("Get energy", "market()")) +
       btn("Maybe later", "replyRequest(" + id + ",false)"),
   );
   playVoice(id, "request");

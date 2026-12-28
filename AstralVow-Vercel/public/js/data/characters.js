@@ -166,18 +166,18 @@ const raceTraits = (id) => heroes[id].race + " · " + traitLabel(id);
 const sharesTrait = (a, b) => heroes[a].traits.some((t) => heroes[b].traits.includes(t));
 // Saved inventories use the gift index. Keep the first three in their original order.
 const gifts = [
-  ["Moonstone", 1600, "Twin stars shimmer when you hold it to the night sky."],
-  ["Eternal Rose", 1400, "One cutting can fill a whole garden with blooms."],
-  ["Siren’s Locket", 1800, "Hum a melody and it sings the harmony back."],
-  ["Ember Hammer", 1250, "Stamps a smith’s signature into warm steel."],
-  ["Velvet Masque", 1750, "An opera house relic, still scented with stage smoke."],
-  ["Aurora Prism", 1350, "Turns a single snowflake into a tiny rainbow."],
-  ["Dawn Letter", 1050, "Write at dusk. Your words glow at first light."],
-  ["Sunseeker", 1850, "Brass field scope with a lens for a double sunset."],
-  ["Tide Shell", 1150, "Put it to your ear to hear the reef at low tide."],
-  ["Storm Satchel", 1550, "Waxed canvas keeps letters dry even in a summer squall."],
-  ["Star Chisel", 1650, "Cuts fine lettering in the hardest basalt without a chip."],
-  ["Silver Whistle", 1450, "Three clear notes carry all the way across a foggy harbor."],
+  ["Moonstone", 1600, "Twin stars in a night sky"],
+  ["Eternal Rose", 1400, "One cutting blooms forever"],
+  ["Siren’s Locket", 1800, "Harmonizes with a hum"],
+  ["Ember Hammer", 1250, "Leaves a smith’s mark"],
+  ["Velvet Masque", 1750, "Still scented with stage smoke"],
+  ["Aurora Prism", 1350, "Turns snow into rainbows"],
+  ["Dawn Letter", 1050, "Glows at dawn"],
+  ["Sunseeker", 1850, "A scope for twin sunsets"],
+  ["Tide Shell", 1150, "Echoes the reef at low tide"],
+  ["Storm Satchel", 1550, "Keeps letters dry in storms"],
+  ["Star Chisel", 1650, "Carves letters into basalt"],
+  ["Silver Whistle", 1450, "Three notes pierce the fog"],
 ];
 // Room and secret favorite. Only show the answer after a successful gift.
 const friends = [

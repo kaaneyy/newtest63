@@ -721,3 +721,18 @@ test("trait guide distinguishes missing members and shows both thresholds", () =
     assert.match(c.html, /Lyra/);
   }
 });
+
+test("Summon keeps the reel, crystal costs and daily action without unrelated navigation", () => {
+  const c = fixture();
+  vm.runInContext("panel=(title,body)=>{this.html=body}", c);
+  c.player.gems = 160;
+  c.summon();
+  assert.match(c.html, /reelWindow/);
+  assert.match(c.html, /Free summon/);
+  assert.match(c.html, /160 crystals/);
+  assert.match(c.html, /pull\(5\)" disabled/);
+  assert.doesNotMatch(c.html, /market\(|team\(|rune|odds|UTC|Lv 40|purse/i);
+  vm.runInContext("s.lastFreeDay=summonDay()", c);
+  c.summon();
+  assert.match(c.html, /Free in \d\d:\d\d:\d\d/);
+});
