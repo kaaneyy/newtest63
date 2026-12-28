@@ -60,12 +60,14 @@ function initArena(m) {
     result: null,
     count: 0,
     powSpent: [false, false],
+    pendingPower: null,
     shots: [],
     echoes: [],
     tactics: [false, true].map((side) => ({
       field: -1,
       until: 0,
-      readyAt: [0, 0, 0, 0],
+      readyAt: 0,
+      uses: 0,
       next:
         side || m.sim
           ? [2.8, 1.5, 0.7][m.difficulty ?? 1] + (m.random || Math.random)() * 0.65
@@ -457,7 +459,7 @@ function finishArenaIfNeeded(m) {
 }
 
 function arenaStep(m, dt) {
-  if (m.result || dt <= 0) return;
+  if (m.result || m.pendingPower || m.powScene || dt <= 0) return;
   m.t = Math.min(m.limit, m.t + dt);
   if (finishArenaIfNeeded(m)) return;
   botOrders(m, true);
@@ -495,7 +497,16 @@ function arenaStep(m, dt) {
   for (const echo of m.echoes)
     if (echo.end <= m.t && echo.from.hp) arenaContact(m, echo.from, echo.to, echo.a);
   m.echoes = m.echoes.filter((e) => e.end > m.t);
-  for (const u of active) resolvePower(m, u);
+  checkCaptains(m);
+}
+
+// Check the next captain only after the preceding effect lands. A knockout
+// or freeze can cancel a rival who would otherwise cast on this tick.
+function checkCaptains(m) {
+  for (const u of m.fighters) {
+    resolvePower(m, u);
+    if (m.pendingPower) return;
+  }
   finishArenaIfNeeded(m);
 }
 
@@ -519,7 +530,7 @@ const powers = [
   ["High Tide", "Heal the weakest ally and accelerate the whole team’s spell charge.", 0.6],
 ];
 function resolvePower(m, u) {
-  if (!u.captain || m.powSpent[+u.side]) return;
+  if (m.pendingPower || !u.captain || m.powSpent[+u.side]) return;
   if (!u.hp || u.powUsed || u.jump || u.frozenUntil > m.t || u.damage + u.healing < u.powGoal) return;
   const allies = m.fighters
     .filter((v) => v.hp && v.side === u.side)
@@ -532,16 +543,25 @@ function resolvePower(m, u) {
   if ([2, 7, 11].includes(id) && allies[0].hp === allies[0].max) return;
   m.powSpent[+u.side] = true;
   u.powUsed = true;
-  u.powTime = m.t;
   const a = {
     name: powers[id][0],
     kind: [5, 10].includes(id) ? "shield" : [2, 7, 11].includes(id) ? "heal" : "bolt",
     special: true,
     pow: true,
   };
+  m.pendingPower = { from: u, to: u, allies, foes, type: "pow", ...a };
+  arenaEvent(m, "pow", u, u, a);
+  if (!m.cinematic) releasePower(m);
+}
+function releasePower(m) {
+  if (!m.pendingPower) return;
+  const a = m.pendingPower;
+  m.pendingPower = null;
+  const { from: u, allies, foes } = a;
+  const id = u.id;
+  u.powTime = m.t;
   const power = u.atk * (u.skill || 1);
   const hit = (v, x) => arenaDamage(m, u, v, power * x, a);
-  arenaEvent(m, "pow", u, u, a);
   switch (id) {
     case 0:
       foes.forEach((v) => hit(v, 1.55 / Math.sqrt(foes.length)));
@@ -647,10 +667,14 @@ function empoweredTile(m, u, j) {
   const team = m.tactics[+u.side];
   return team.field === j && team.until > m.t && !u.jump && insideField(u, j);
 }
-const orderCooldown = [12, 13, 12, 14];
+const fieldCooldown = 20,
+  fieldLimit = 2;
+function fieldReady(m, side = false) {
+  const team = m.tactics[+side];
+  return !m.result && !m.pendingPower && !m.powScene && team.uses < fieldLimit && m.t >= team.readyAt;
+}
 function chooseTactic(m, side) {
-  const t = m.tactics[+side];
-  if (t.until > m.t) return;
+  if (!fieldReady(m, side)) return;
   const allies = m.fighters.filter((u) => u.side === side && u.hp && !u.jump);
   const canHeal = allies.some((u) => [2, 3, 7, 11].includes(u.id) || u.tier === 5);
   const scores = [0, 0, 0, 0];
@@ -664,7 +688,7 @@ function chooseTactic(m, side) {
   let choice,
     best = 0;
   scores.forEach((v, j) => {
-    if (v > best && m.t >= t.readyAt[j]) {
+    if (v > best) {
       choice = j;
       best = v;
     }
@@ -678,20 +702,21 @@ function botOrders(m, side) {
   team.next = m.t + [1.6, 0.6, 0.18][m.difficulty];
   if (j === undefined) return;
   arenaOrder(m, j, side);
-  team.next = team.until + [3.5, 1, 0.1][m.difficulty] + m.random() * 0.5;
+  team.next = team.readyAt;
   if (m.emit) m.emit({ type: "order", side, j });
 }
 function arenaOrder(m, j, side = false) {
   const team = m.tactics[+side];
-  if (m.result || !fields[j] || m.t < team.readyAt[j] || m.t < team.until) return "";
+  if (!fields[j] || !fieldReady(m, side)) return "";
   team.field = j;
   team.until = m.t + 5;
-  team.readyAt[j] = m.t + orderCooldown[j];
+  team.uses++;
+  team.readyAt = m.t + fieldCooldown;
   return fields[j].name + " · " + fields[j].area + " · 5s";
 }
 
 function arenaWand(m, type, empowered) {
-  if (m.result) return;
+  if (m.result || m.pendingPower || m.powScene) return;
   const amp = empowered ? 1.35 : 1;
   const a = { kind: "bolt", name: type, special: true };
   for (const v of m.fighters.filter((v) => v.hp)) {

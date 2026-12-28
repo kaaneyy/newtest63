@@ -134,6 +134,14 @@ function actorsForFrame(m, dt) {
     d.x = d.u.jump ? d.tx : mix(d.x, d.tx, blend);
     d.y = d.u.jump ? d.ty : mix(d.y, d.ty, blend);
     actorPose(d, m.visualTime, m.h);
+    const cast = m.powScene;
+    if (cast?.u === d.u && !m.pendingPower) {
+      const phase = cast.motion ? clamp(cast.elapsed * 2) : 0.5;
+      d.pose = phase < 0.78 ? "strike" : "wind";
+      d.px = d.x + d.u.dir * d.z * (cast.motion ? 0.18 * Math.sin(pi * phase) : 0);
+      d.py = d.y;
+      d.angle = 0;
+    }
     d.u.screen = [d.px, d.py - d.z * 0.46];
     d.u.screenSize = d.z;
   }
@@ -176,6 +184,7 @@ function drawScene() {
   for (const d of all) shadowAndTell(c, m, d);
   for (const d of all) telegraphAction(c, m, d);
   for (const d of all) paintActor(c, m, d);
+  if (m.powScene && !m.pendingPower) drawCaptainImpact(c, m);
   for (const shot of m.shots) spellFlight(c, m, shot);
   for (const v of m.visuals) contactFx(c, m, v);
   m.textBounds = [];

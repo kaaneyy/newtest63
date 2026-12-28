@@ -76,7 +76,7 @@ test("simultaneous lethal strikes both connect on the same tick", () => {
   assert.equal(m.events.filter((e) => e.type === "ko").length, 2);
   assert.equal(m.result, "loss");
 });
-test("fields affect only occupants, have one shared duration and separate cooldowns", () => {
+test("fields last five seconds and share two uses with a 20-second cooldown per side", () => {
   const m = arena([1, 7], [0, 4]);
   const [front, back, rival] = m.fighters;
   const hit = { kind: "bolt", name: "probe" };
@@ -90,10 +90,20 @@ test("fields affect only occupants, have one shared duration and separate cooldo
   m.t = 5;
   assert.equal(arenaDamage(m, rival, front, 40, hit), 40);
   assert.equal(arenaOrder(m, 1), "");
+  assert.equal(arenaOrder(m, 2), "");
+  assert.ok(arenaOrder(m, 3, true));
+  m.t = 19.99;
+  assert.equal(chooseTactic(m, false), undefined);
+  assert.equal(arenaOrder(m, 0), "");
+  m.t = 20;
   assert.ok(arenaOrder(m, 2));
   const hp = back.hp;
   arenaHeal(m, front, back, 20, hit);
   assert.equal(back.hp - hp, 24);
+  m.t = 40;
+  assert.equal(arenaOrder(m, 1), "");
+  assert.equal(m.tactics[0].uses, 2);
+  assert.equal(m.tactics[1].uses, 1);
   assert.equal(chooseTactic(m, false), undefined);
 });
 test("each fighter as captain earns one automatic POW from damage or effective healing", () => {
@@ -312,4 +322,35 @@ test("both captains can fire once, even with matching IDs and reordered boards",
   next.fighters[2].damage = 9999;
   resolvePower(next, next.fighters[2]);
   assert.equal(next.powSpent[1], true);
+});
+test("cinematic POW holds damage until release, then freezes the board for another half second", () => {
+  const m = arena([0, 1], [6, 2]);
+  const caster = m.fighters[0],
+    target = m.fighters[2];
+  const hud = readFileSync(join(__dirname, "../public/js/battle/hud.js"), "utf8");
+  const advance = vm.runInNewContext(source + "\n" + hud + "\nstatusHUD=()=>{};advanceCaptainScene");
+  m.cinematic = true;
+  caster.damage = caster.powGoal;
+  const hp = target.hp;
+  arenaStep(m, arenaTick);
+  assert.equal(m.pendingPower.from, caster);
+  m.powScene = { u: caster, motion: false, layer: { remove() {} }, elapsed: 0 };
+  const time = m.t;
+  advance(m, 1.39);
+  arenaStep(m, arenaTick);
+  assert.equal(m.t, time);
+  assert.equal(target.hp, hp);
+  advance(m, 0.02);
+  assert.ok(target.hp < hp);
+  const post = target.hp;
+  advance(m, 0.49);
+  arenaStep(m, arenaTick);
+  assert.equal(m.t, time);
+  assert.equal(arenaOrder(m, 0), "");
+  advance(m, 0.01);
+  assert.equal(m.powScene, null);
+  assert.equal(target.hp, post);
+  arenaStep(m, arenaTick);
+  assert.ok(m.t > time);
+  assert.equal(m.events.filter((e) => e.type === "pow").length, 1);
 });

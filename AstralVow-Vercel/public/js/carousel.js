@@ -58,7 +58,11 @@ function claimCarousel() {
   const slot = me().shop?.findIndex((o) => o?.id === id) ?? -1;
   if (slot >= 0 && war.hand) {
     const replacement = atRoundCap(me(), id)
-      ? draftPool(me()).find((i) => !me().shop.some((o) => o?.id === i))
+      ? shopDraw(
+          me(),
+          draftPool(me()).filter((i) => !me().shop.some((o) => o?.id === i)),
+          1,
+        )[0]
       : id;
     war.hand[slot] = me().shop[slot] = replacement == null ? null : draftCard(me(), replacement);
   }

@@ -8,9 +8,6 @@ function launchScene() {
   initArena(m);
   warmPoses(m.fighters);
   Object.assign(m, {
-    readyAt: m.tactics[0].readyAt,
-    lockUntil: 0,
-    ordersUsed: 0,
     acc: 0,
     nextAuto: 1.3,
     casts: 0,
@@ -18,7 +15,7 @@ function launchScene() {
     offerAt: s.streak >= 2 ? 2.8 + Math.random() * 3.3 : Infinity,
     nextHUD: 0,
     soundTimes: {},
-    powQueue: [],
+    cinematic: true,
     noticeUntil: 0,
     priority: 0,
     paused: false,
@@ -125,9 +122,14 @@ function statusHUD(m) {
     ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until
       ? (autoEnabled() ? "Auto · " : "") + fields[m.tactics[0].field].detail
-      : autoEnabled()
-        ? "Auto · Reading the board"
-        : "Choose a field · 5s";
+      : m.tactics[0].uses >= fieldLimit || m.tactics[0].readyAt >= m.limit
+        ? "No field casts left this fight"
+        : m.tactics[0].readyAt > m.t
+          ? "Field recharge · " + Math.ceil(m.tactics[0].readyAt - m.t) + "s"
+          : (autoEnabled() ? "Auto" : "Choose a field") +
+            " · " +
+            (fieldLimit - m.tactics[0].uses) +
+            " left · 20s recharge";
   if (message !== m.lastLine) {
     line.innerHTML = message;
     m.lastLine = message;
@@ -154,33 +156,56 @@ function playNotice(m, html, color, seconds, priority) {
       { duration: 130 },
     );
 }
-// A shared, real-time intermission keeps simultaneous casts readable at any speed.
-// The engine resolves both actions on the same tick, including offscreen matches.
-function captainScene(m, dt) {
-  if (m.powScene) {
-    m.powTimeLeft -= dt;
-    if (m.powTimeLeft > 0) return true;
-    m.powScene.remove();
-    m.powScene = null;
-  }
-  const event = m.powQueue.shift();
-  if (!event) return false;
-  const u = event.from;
-  const scene = document.createElement("div");
-  scene.className = "powScene" + (s.motion ? " animated" : "");
-  scene.setAttribute("role", "status");
-  scene.style.setProperty("--side", u.side ? "#ff9459" : "#50eaff");
-  scene.style.setProperty("--aura", u.h.color);
-  scene.innerHTML = `<div class="powBurst"></div>
-    <div class="powSeal">${face(u.id)}<i>${icon("crown")}</i></div>
+// The movie and impact run on real time. Neither consumes a combat tick.
+function beginCaptainScene(m) {
+  const event = m.pendingPower,
+    u = event.from;
+  const layer = document.createElement("div");
+  const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  layer.className = "powScene" + (motion ? " animated" : "");
+  layer.setAttribute("role", "status");
+  layer.style.setProperty("--side", u.side ? "#ff9459" : "#50eaff");
+  layer.style.setProperty("--aura", u.h.color);
+  layer.innerHTML = `<div class="powBurst"></div><canvas class="powStage" width="720" height="720"></canvas>
     <div class="powTitle"><small>${u.side ? "Rival" : "Ally"} captain · ${u.h.name}</small>
     <b>POW!</b><strong>${event.name}</strong></div>`;
-  $("live").append(scene);
-  m.powScene = scene;
-  m.powTimeLeft = 1.4;
+  $("live").append(layer);
+  m.powScene = {
+    layer,
+    ctx: layer.querySelector("canvas").getContext("2d"),
+    motion,
+    u,
+    targets: new Set(),
+    elapsed: 0,
+  };
+  // Drive the CSS accents with the same real-time clock as the casting poses.
+  m.powScene.accents = layer.getAnimations({ subtree: true });
+  for (const animation of m.powScene.accents) animation.pause();
+  drawCaptainCast(m.powScene);
   arenaAudio(m, event);
   playVoice(u.id, "pow");
-  return true;
+}
+function advanceCaptainScene(m, dt) {
+  const shot = m.powScene;
+  shot.elapsed += dt;
+  if (m.pendingPower) {
+    if (shot.elapsed < 1.4) {
+      if (shot.motion) {
+        for (const animation of shot.accents) animation.currentTime = shot.elapsed * 1000;
+        drawCaptainCast(shot);
+      }
+      return;
+    }
+    shot.layer.remove();
+    shot.elapsed = 0;
+    releasePower(m);
+    statusHUD(m);
+    return;
+  }
+  if (shot.elapsed < 0.5) return;
+  m.powScene = null;
+  checkCaptains(m);
+  if (m.pendingPower) beginCaptainScene(m);
 }
 function onArenaEvent(m, e) {
   if (e.from && (e.type === "pow" || (e.type === "start" && e.special)) && s.motion) {
@@ -192,16 +217,14 @@ function onArenaEvent(m, e) {
       430,
     );
   }
-  if (e.type === "pow") {
-    m.powQueue.push(e);
-    return;
-  }
+  if (e.type === "pow") return;
   if (e.type === "order") {
     arenaAudio(m, e);
     const card = orders[e.j];
     playNotice(m, icon(card.icon) + " Rivals · " + card.name, "#ffa363", 1.2, 2);
     return;
   }
+  if (m.powScene && e.from === m.powScene.u && e.to) m.powScene.targets.add(e.to);
   arenaVisual(m, e);
   let { type, from, to, special, name } = e;
   const c = from ? (from.side ? "#ffa363" : "#68edff") : "#ffdf8e";

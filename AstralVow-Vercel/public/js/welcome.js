@@ -25,7 +25,7 @@ function welcome(step = 0) {
   } else if (step === 1) {
     content = `<div class="practicePair"></div><p id="lessonHint" role="status"></p>${btn("Learn battle signals", "welcome(2)", true)}`;
   } else {
-    content = `<div class="signals"><div><b>Gold</b>Signature spell charging</div><div><b>Violet</b>Captain POW! charges from damage and healing, once per team</div><div><b>Cards</b>Tap one to boost allies in the highlighted area for 5 seconds</div></div>
+    content = `<div class="signals"><div><b>Gold</b>Signature spell charging</div><div><b>Violet</b>Captain POW! charges from damage and healing, once per team</div><div><b>Cards</b>Two field casts per team · 5s effect · 20s shared cooldown</div></div>
   <p>Complete three League matches to open Quick Duel and tournaments. Find your free daily summon in Town.</p>
   ${btn("Plan a League match", "closePanel();enterLeague()", true)}${btn("Explore Town", "openMap()")}`;
   }

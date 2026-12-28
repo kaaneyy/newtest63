@@ -785,9 +785,9 @@
   justify-content: center;
   isolation: isolate;
   overflow: hidden;
-  gap: 7vmin;
+  gap: 1vmin;
   color: white;
-  background: radial-gradient(ellipse at center, #19122de6, #060717fa);
+  background: radial-gradient(ellipse at center, #19122d, #060717);
 }
 .powScene::before,
 .powScene::after {
@@ -820,46 +820,10 @@
   opacity: 0.34;
   mask-image: radial-gradient(transparent 2%, black 23%, transparent 50%);
 }
-.powSeal {
-  position: relative;
-  width: 48vmin;
+.powStage {
+  width: min(80vh, 49vw);
   aspect-ratio: 1;
-  border: 3px solid var(--side);
-  border-radius: 50%;
-  box-shadow:
-    0 0 4vmin var(--aura),
-    0 0 0 1.5vmin #111024;
-}
-.powSeal::before,
-.powSeal::after {
-  content: "";
-  position: absolute;
-  inset: -7%;
-  border-radius: 50%;
-  border: 1px solid var(--side);
-}
-.powSeal::after {
-  inset: -10%;
-  background: repeating-conic-gradient(#fff4b8 0 1deg, transparent 1deg 10deg);
-  mask-image: radial-gradient(closest-side, transparent 94%, black 95%);
-}
-.powSeal i {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% -50%;
-  background: #25162f;
-  display: grid;
-  place-items: center;
-  width: 10vmin;
-  height: 10vmin;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-  color: #ffe496;
-}
-.powSeal svg {
-  width: 60%;
-  height: 60%;
+  flex: none;
 }
 .powTitle {
   display: grid;
@@ -888,10 +852,10 @@
 @media (max-aspect-ratio: 13/10) {
   #live .powScene {
     flex-direction: column;
-    gap: 9vmin;
+    gap: 0;
   }
-  .powSeal {
-    width: min(58vw, 42vh);
+  .powStage {
+    width: min(99vw, 54vh);
   }
   .powTitle small {
     font-size: 3.8vmin;
@@ -906,9 +870,6 @@
   }
   .powScene.animated .powBurst {
     animation: powRays 1.4s ease-out both;
-  }
-  .powScene.animated .powSeal {
-    animation: powFocus 1.4s ease-out both;
   }
   .powScene.animated .powTitle {
     animation: powSlash 0.34s cubic-bezier(0.12, 0.85, 0.24, 1.18) both;
@@ -932,20 +893,6 @@
   }
   to {
     transform: scale(1.18) rotate(18deg);
-  }
-}
-@keyframes powFocus {
-  from {
-    transform: scale(0.48) rotate(-18deg);
-  }
-  20% {
-    transform: scale(1.07);
-  }
-  40% {
-    transform: scale(0.99);
-  }
-  to {
-    transform: scale(1.06);
   }
 }
 @keyframes powSlash {

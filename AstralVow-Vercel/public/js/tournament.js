@@ -145,21 +145,27 @@ function draftCard(c, id) {
   const tier = merged(c, { id });
   return { id, tier, cost: Math.max(2, tier) };
 }
+// Weighted sampling without replacement. A reroll always uses the latest tiers.
+function shopDraw(c, pool, count, random = Math.random) {
+  const weights = [100, 55, 28, 13, 5];
+  const options = pool.map((id) => ({ id, weight: weights[c.tiers[id] || 0] }));
+  const result = [];
+  while (options.length && result.length < count) {
+    let roll = random() * sum(options.map((o) => o.weight));
+    const j = options.findIndex((o) => (roll -= o.weight) < 0);
+    result.push(options.splice(j, 1)[0].id);
+  }
+  return result;
+}
 function offers(c) {
-  let pool = shuffle(draftPool(c)),
-    r = war.round;
-  if (r === 1) {
+  let pool = draftPool(c);
+  if (war.round === 1) {
+    pool = shuffle(pool);
     const allies = pool.filter((i) => i !== c.leader && (c !== me() || canField(i)));
     const partner = allies.find((i) => frontline(i) !== frontline(c.leader));
     const pair = allies.find((i) => sharesTrait(i, c.leader));
     pool = [...new Set([partner, pair, ...allies, ...pool].filter((i) => i !== undefined))];
-  }
-  if (r > 1) {
-    // Offer at least one upgrade for a deployed fighter whenever possible.
-    const upgrades = pool.filter((id) => c.board.includes(id)).slice(0, 2);
-    const recruit = pool.find((id) => !c.tiers[id]);
-    pool = [...new Set([...upgrades, recruit, ...pool].filter((id) => id !== undefined))];
-  }
+  } else pool = shopDraw(c, pool, 4);
   const cards = pool.slice(0, 4).map((id) => draftCard(c, id));
   return shuffle(cards).concat(Array(4 - cards.length).fill(null));
 }
@@ -524,7 +530,7 @@ function rules() {
     "Arena War",
     `
  <p>Each victory earns 38 rating and puts 800 gold in your vault. A defeat costs 24 rating. Three defeats break the vault. Podium finishes earn extra crystals and runes.</p>
- <p>Fight all seven rival covens. Only captains cast POW! Every coven shares the same level cap. Round caps are ${roundCaps.slice(1).join(", ")}. Upgrades cost the new level in coins. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
+ <p>Fight all seven rival covens. Only captains cast POW! Every coven shares the same level cap. Round caps are ${roundCaps.slice(1).join(", ")}. Upgrades cost the new level in coins. Each level makes another copy rarer in the shop. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Drafted fighters are only recruited for this tournament. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
  <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Two Gale fighters increase attack speed by 8%. Two Ward fighters grant a shield worth 8% of max HP. Both bonuses rise to 14% at three. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>

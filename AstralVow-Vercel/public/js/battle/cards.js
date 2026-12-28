@@ -92,7 +92,7 @@ function battleCards() {
   return orders
     .map(
       (o, j) => `<button class="tactic handCard" id="card${j}"
-    title="${o.detail} Lasts 5s." aria-label="${o.name} · ${o.detail}" aria-keyshortcuts="${j + 1}" style="--tone:${o.color}"
+    title="${o.detail} Lasts 5s. Two casts per team, 20s shared cooldown." aria-label="${o.name} · ${o.detail}" aria-keyshortcuts="${j + 1}" style="--tone:${o.color}"
     onpointerdown="if(event.button===0)order(${j})" onclick="if(!event.detail)order(${j})">
     <span class="fieldArt">${Array.from({ length: 15 }, (_, i) => '<i class="' + (insideField({ x: 12 + 19 * (i % 5), y: 13 + 17 * Math.floor(i / 5) }, j) ? "lit" : "") + '"></i>').join("")}</span><kbd>${j + 1}</kbd>
     <span class="deckLabel"><b>${icon(o.icon)}${o.name}</b><small>${o.area} · ${o.text}</small></span>
@@ -106,7 +106,7 @@ function order(j, automatic = false) {
     card = orders[j];
   if (!m || m.paused || m.powScene || m.result || !artReady || !card) return;
   let b = $("card" + j);
-  if (m.readyAt[j] > m.t || m.lockUntil > m.t) {
+  if (!fieldReady(m)) {
     if (!automatic) {
       if (s.motion) b.animate([{ translate: "-2px" }, { translate: "2px" }, { translate: "0" }], 140);
       tone(135, 0.09, "triangle", 0.08, 66);
@@ -115,9 +115,7 @@ function order(j, automatic = false) {
   }
   let message = arenaOrder(m, j);
   if (!message) return;
-  m.lockUntil = m.tactics[0].until;
-  m.nextAuto = m.lockUntil + 0.08;
-  m.ordersUsed++;
+  m.nextAuto = m.tactics[0].readyAt;
   cardSound(j);
   if (s.motion) {
     b.animate(
@@ -132,29 +130,32 @@ function order(j, automatic = false) {
 }
 function cardsHUD() {
   const m = match;
-  for (let j of orders.keys()) {
-    let b = $("card" + j),
-      left = m.readyAt[j] - m.t,
-      rest = Math.max(left, m.lockUntil - m.t, 0);
-    const active = m.tactics[0].field === j && m.tactics[0].until > m.t;
+  const team = m.tactics[0],
+    remaining = team.readyAt - m.t;
+  const spent = team.uses >= fieldLimit || team.readyAt >= m.limit;
+  for (const j of orders.keys()) {
+    const b = $("card" + j);
+    const active = team.field === j && team.until > m.t;
     b.classList.toggle("activeField", active);
-    b.classList.toggle("resting", left > 0);
-    b.classList.toggle("locked", left <= 0 && rest > 0);
-    b.setAttribute("aria-disabled", String(rest > 0));
-    if (left > 0) {
-      b.style.setProperty("--elapsed", (100 * (1 - left / orderCooldown[j])).toFixed(2) + "%");
-      let label = active
-        ? "LIVE " + Math.ceil(m.tactics[0].until - m.t)
-        : left < 1
-          ? left.toFixed(1)
-          : Math.ceil(left).toString();
-      let txt = b.querySelector("strong");
+    b.classList.toggle("resting", spent || remaining > 0);
+    b.setAttribute("aria-disabled", String(!fieldReady(m)));
+    if (spent || remaining > 0) {
+      b.style.setProperty(
+        "--elapsed",
+        spent ? "0%" : (100 * (1 - remaining / fieldCooldown)).toFixed(2) + "%",
+      );
+      const label = active
+        ? "LIVE " + Math.ceil(team.until - m.t)
+        : spent
+          ? "Used"
+          : Math.ceil(remaining) + "s";
+      const txt = b.querySelector("strong");
       if (txt.textContent !== label) txt.textContent = label;
     }
   }
 }
 function autoOrders(m) {
-  if (m.t < m.nextAuto || m.t < m.lockUntil) return;
+  if (m.t < m.nextAuto || !fieldReady(m)) return;
   const j = chooseTactic(m, false);
   m.nextAuto = m.t + 0.24;
   if (j !== undefined) order(j, true);

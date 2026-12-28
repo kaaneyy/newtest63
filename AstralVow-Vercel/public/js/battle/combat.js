@@ -58,7 +58,7 @@ function start() {
 function fight(dt) {
   const m = match;
   if (!m || m.paused) return;
-  if (m.powScene && captainScene(m, dt)) return;
+  if (m.powScene) return advanceCaptainScene(m, dt);
   if (m.endDelay !== undefined) {
     m.endDelay -= dt;
     if (m.endDelay <= 0) finish(m.result === "win");
@@ -69,13 +69,9 @@ function fight(dt) {
   while (m.acc >= arenaTick && !m.result) {
     m.acc -= arenaTick;
     arenaStep(m, arenaTick);
-    if (m.powQueue.length) {
-      captainScene(m, 0);
-      break;
-    }
+    if (m.pendingPower) return beginCaptainScene(m);
     if (!m.result && autoEnabled()) autoOrders(m);
   }
-  if (m.powScene) return;
   if (!m.result) updateWand(m, dt);
   if (m.t >= m.nextHUD || m.result) {
     statusHUD(m);
@@ -145,7 +141,7 @@ function pauseBattle() {
     "Battle paused",
     '<p><b style="color:#48ecff">● ' +
       teamName() +
-      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Only captains charge violet meters from damage and healing. POW! fires automatically once per team. Fields cover a region for five seconds and affect only your fighters inside it. ' +
+      '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p><p>Fighters move and attack independently. Gold bars fill toward signature abilities. Tap a fighter to inspect her or a team name to see its lineup.</p><p>Only captains charge violet meters from damage and healing. POW! fires automatically once per team. Your team has two field casts with a shared 20-second cooldown. Fields cover a region for five seconds and affect only your fighters inside it. ' +
       fields.map((o) => o.name + " · " + o.detail).join(" ") +
       " Tap a card or press 1–4. " +
       (match.war || match.league
@@ -208,7 +204,7 @@ function settleBattle(win, quit) {
       "</strong><p>" +
       m.t.toFixed(1) +
       "s · " +
-      m.ordersUsed +
+      m.tactics[0].uses +
       " tactics · " +
       m.casts +
       " wand casts · " +

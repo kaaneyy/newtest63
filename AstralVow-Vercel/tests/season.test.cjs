@@ -603,7 +603,7 @@ test("tournament upgrades respect round pacing and retain each captain after boa
   );
   const [a, b] = c.clubs,
     hand = c.offers(a).filter(Boolean);
-  assert.equal(hand.find((o) => o.id === 0).cost, 2);
+  assert.equal(c.draftCard(a, 0).cost, 2);
   assert.ok(!hand.some((o) => o.id === 1));
   assert.ok(!c.draftPool(b).includes(2));
   assert.deepEqual(
@@ -615,4 +615,23 @@ test("tournament upgrades respect round pacing and retain each captain after boa
   );
   vm.runInContext("war.round=4", c);
   assert.ok(c.draftPool(b).includes(2));
+});
+test("four-card shops favor recruits and progressively reduce higher-level copies", () => {
+  const c = fixture(),
+    club = { tiers: { 0: 1, 1: 2, 2: 3, 3: 4, 4: 5 }, board: [0, 1, 2, 3, 4] };
+  c.club = club;
+  vm.runInContext(
+    "war={round:7,clubs:[club],paid:[]};let seed=951; Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)",
+    c,
+  );
+  const counts = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < 5000; i++) {
+    const hand = c.offers(club).map((o) => o.id);
+    assert.equal(new Set(hand).size, 4);
+    for (const id of hand) if (id < 6) counts[id]++;
+  }
+  const [one, two, three, four, max, fresh] = counts;
+  assert.equal(max, 0);
+  assert.ok(fresh > one && one > two && two > three && three > four);
+  assert.ok(four < fresh / 10 && four > 0);
 });
