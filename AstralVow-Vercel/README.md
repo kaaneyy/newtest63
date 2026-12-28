@@ -5,7 +5,7 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 ## Deploy on Vercel
 
 1. Import the GitHub repository in Vercel. Set **Root Directory** to `AstralVow-Vercel` and choose **Other** as the framework.
-2. Deploy. The configuration serves `public/` directly. No build command, package install, environment variables, or database are required.
+2. Deploy. Vercel runs `node scripts/room-media.cjs` to index castle animations and serves `public/`. No package install, environment variables, or database are required.
 
 ## Play
 
@@ -47,7 +47,7 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 1. An owned fighter gains one level with both runes covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
 
-Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 55% Common (blue), 35% Epic (purple) and 10% Ultra rare (gold), with equal odds inside each rarity. The card under the center marker at the final stop is the reward. The game saves the result before animating the reel, so skipping the spin or reloading cannot change it. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
+Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 70% Common (blue), 25% Epic (purple) and 5% Ultra rare (gold), with equal odds inside each rarity. The card under the center marker at the final stop is the reward. The game saves the result before animating the reel, so skipping the spin or reloading cannot change it. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
 
 ### Arcane Store and gifts
 
@@ -96,6 +96,12 @@ Use a card or press **1–4** to activate a five-second field. All four cards sh
 After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter. The report button shows damage and healing by fighter.
 
 At 30 seconds, damage rises and healing falls. At 40 seconds, the greater sum of surviving HP fractions wins. Ties favor the defending team.
+
+## Castle animations
+
+Upload `visit.mp4` or `visit.gif` to the fighter’s lowercase folder in [public/assets/characters](public/assets/characters). For example, use `public/assets/characters/kaia/visit.mp4`. Vercel detects new files at deploy time. When testing locally after a media change, run `node scripts/room-media.cjs` first.
+
+Use a muted H.264 MP4 or a GIF exported to loop forever. Portrait (360 × 640) and landscape (16:9) clips fit without cropping. MP4 takes priority, followed by GIF. Rooms without a clip use the original portrait. The game reserves the frame before the clip loads so controls stay in place.
 
 ## Run locally
 

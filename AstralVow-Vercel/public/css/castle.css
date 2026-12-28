@@ -208,12 +208,45 @@
   width: 100%;
 }
 .roomMedia {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
   width: 100%;
-  height: auto;
-  object-fit: contain;
+  min-width: 0;
+  aspect-ratio: 9/16;
   align-self: center;
   border-radius: 16px;
   background: #100e1e;
+}
+.roomLayout[data-media="wide"] .roomMedia {
+  aspect-ratio: 16/9;
+}
+.roomMedia > .likeness {
+  position: absolute;
+  width: min(100%, 360px);
+  border-radius: 0;
+}
+.roomMedia > :is(video, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #100e1e;
+}
+.roomMedia .roomClip {
+  opacity: 0;
+  z-index: 1;
+  transition: opacity 120ms ease-out;
+}
+.roomMedia .playing {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roomMedia .roomClip {
+    transition: none;
+  }
 }
 @media (max-width: 759px), (min-width: 760px) and (max-height: 540px) {
   .roomLayout[data-media="portrait"] {

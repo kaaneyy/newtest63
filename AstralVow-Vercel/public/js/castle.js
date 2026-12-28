@@ -56,9 +56,28 @@ function moodBackground(i) {
       return color;
   }
 }
+function roomAsset(i) {
+  return roomMediaIndex[heroes[i].name.toLowerCase()];
+}
+
+// Keep at most one upcoming clip warm. Don't download the whole roster.
+let pendingRoomMedia = null;
+function warmRoom(i) {
+  const asset = roomAsset(i);
+  const url = asset?.sources[0];
+  if (!url || pendingRoomMedia?.url === url || navigator.connection?.saveData) return;
+  const el = document.createElement(url.endsWith(".mp4") ? "video" : "img");
+  if (asset.poster) el.poster = asset.poster;
+  el.preload = "auto";
+  el.src = url;
+  pendingRoomMedia = { url, el };
+}
+
 function castle() {
   ageBonds();
   const owned = ids.filter((i) => s.lv[i]);
+  const animated = owned.filter((i) => roomAsset(i));
+  if (animated.length === 1 && typeof window !== "undefined") warmRoom(animated[0]);
   let count = owned.reduce((n, i) => n + heirlooms(i), 0);
   panel(
     "Kingdom Castle",
@@ -74,7 +93,7 @@ function castle() {
       owned
         .map(
           (i) =>
-            '<button class="card roomtile" onclick="visit(' +
+            `<button class="card roomtile" onpointerenter="warmRoom(${i})" onpointerdown="warmRoom(${i})" onfocus="warmRoom(${i})" onclick="visit(` +
             i +
             ')" style="--glint:' +
             moodBackground(i) +
@@ -153,9 +172,9 @@ function profileNotes(i) {
     .join("")}</div>`;
 }
 
-// Keep the portrait and the normal room layout until a playable asset is ready.
+// Reserve the final footprint before measuring the room. Playback only changes opacity.
 let disposeRoom = null;
-function setupRoom(vesper) {
+function setupRoom(i, asset) {
   const panel = $("panel");
   const layout = panel.querySelector?.(".roomLayout");
   if (!layout) return;
@@ -186,38 +205,41 @@ function setupRoom(vesper) {
     media.removeAttribute("src");
     if (media.tagName === "VIDEO") media.load();
     media = null;
-    delete layout.dataset.media;
   }
   disposeRoom = () => {
     window.removeEventListener("resize", fit);
     clearMedia();
     disposeRoom = null;
   };
-  if (!vesper) return;
-  const base = "assets/characters/vesper/visit";
-  function attempt(video) {
-    const el = document.createElement(video ? "video" : "img");
+  if (!asset) return;
+  const frame = layout.querySelector(".roomMedia");
+  if (asset.poster) {
+    const poster = new Image();
+    poster.alt = "";
+    poster.onerror = () => poster.remove();
+    poster.src = asset.poster;
+    frame.append(poster);
+  }
+  function attempt(index) {
+    const url = asset.sources[index];
+    if (!url) return;
+    const video = url.endsWith(".mp4");
+    const warm = pendingRoomMedia?.url === url ? pendingRoomMedia.el : null;
+    if (warm) pendingRoomMedia = null;
+    const el = warm || document.createElement(video ? "video" : "img");
     media = el;
-    el.className = "roomMedia";
-    el.hidden = true;
-    el.setAttribute("aria-label", "Vesper");
-    layout.prepend(el);
+    el.className = "roomClip";
+    frame.append(el);
     function fail() {
       if (media !== el) return;
       clearMedia();
-      fit();
-      if (video) attempt(false);
+      attempt(index + 1);
     }
     function ready() {
       if (media !== el) return;
       clearTimeout(timer);
-      if (!el.hidden) return;
-      const w = video ? el.videoWidth : el.naturalWidth;
-      const h = video ? el.videoHeight : el.naturalHeight;
-      if (!w || !h) return fail();
-      layout.dataset.media = w > h ? "wide" : "portrait";
-      el.hidden = false;
-      fit();
+      if (!(video ? el.videoWidth : el.naturalWidth)) return fail();
+      el.classList.add("playing");
     }
     const watchdog = () => {
       clearTimeout(timer);
@@ -234,21 +256,23 @@ function setupRoom(vesper) {
       el.onpause = () => {
         if (!document.hidden) fail();
       };
-      el.src = base + ".mp4";
+      if (!warm) el.src = url;
       el.play().catch(fail);
     } else {
-      el.alt = "Vesper";
+      el.alt = heroes[i].name;
       el.onload = ready;
-      el.src = base + ".gif";
+      if (!warm) el.src = url;
+      else if (el.complete) ready();
     }
   }
-  attempt(true);
+  attempt(0);
 }
 function room(i, msg = "", mode = "", reaction = "") {
   if (!s.lv[i]) return;
   const j = journals[i],
     h = heroes[i];
   const giftsMode = mode === "give";
+  const asset = giftsMode ? null : roomAsset(i);
   let body = identity(i, giftsMode);
   if (giftsMode) {
     body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}${btn("Shop gifts", "shopGifts(" + i + ")", true)}`;
@@ -264,12 +288,16 @@ function room(i, msg = "", mode = "", reaction = "") {
   }
   panel(
     giftsMode ? "Give a gift" : h.name + " · " + friends[i][0],
-    giftsMode ? body : `<div class="roomLayout"><div class="roomInfo">${body}</div></div>`,
+    giftsMode
+      ? body
+      : `<div class="roomLayout"${asset ? ` data-media="${asset.layout}"` : ""}>
+    ${asset ? `<div class="roomMedia" role="img" aria-label="${h.name}">${face(i)}</div>` : ""}
+    <div class="roomInfo">${body}</div></div>`,
     mode === "give" ? "bag" : "room",
     () => room(i, "", mode),
   );
   if (giftsMode) playVoice(i, "gift-hint");
-  else setupRoom(h.name === "Vesper");
+  else setupRoom(i, asset);
 }
 function mood(i) {
   const a = s.friends[i],

@@ -6,6 +6,7 @@ const { readFileSync } = require("node:fs"),
 const source = [
   "core",
   "data/characters",
+  "data/room-media",
   "data/stories",
   "state",
   "voices",
@@ -384,7 +385,7 @@ test("the reel awards its actual stopping card and shows every rarity", () => {
     const strip = spin.cards.slice(0, 40);
     assert.deepEqual(
       [3, 4, 5].map((stars) => strip.filter((x) => c.units[x].stars === stars).length),
-      [22, 14, 4],
+      [28, 10, 2],
     );
   }
 });
@@ -770,14 +771,20 @@ test("castle visits and Coven bios match recorded greetings even when sad or ang
   }
 });
 
-test("Vesper alone gets room media and the mood note follows the modifier", () => {
+test("Every room reserves its indexed media space before showing the mood and greeting", () => {
   const c = fixture();
-  vm.runInContext("panel=(title,body)=>this.html=body;setupRoom=useMedia=>this.withMedia=useMedia", c);
+  vm.runInContext("panel=(title,body)=>this.html=body;this.index=roomMediaIndex", c);
   for (const { id, name } of c.units) {
     c.player.lv[id] = 1;
     c.player.friends[id].value = 10;
+    const key = name.toLowerCase();
+    delete c.index[key];
     c.room(id);
-    assert.equal(c.withMedia, name === "Vesper");
+    assert.doesNotMatch(c.html, /class="roomMedia"/);
+    c.index[key] = { layout: "portrait", sources: ["assets/characters/" + key + "/visit.gif"] };
+    c.room(id);
+    assert.match(c.html, /data-media="portrait"/);
+    assert.ok(c.html.includes(`class="roomMedia" role="img" aria-label="${name}"`));
     const note = c.html.indexOf(c.mood(id).line);
     assert.ok(note > c.html.indexOf("Sad · −6% attack") && note < c.html.indexOf('class="voice"'));
     assert.equal((c.profileNotes(id).match(/role="img"/g) || []).length, 3);
