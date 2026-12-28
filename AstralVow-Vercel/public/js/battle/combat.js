@@ -152,6 +152,13 @@ function pauseBattle() {
   );
 }
 function finish(win, quit = false) {
+  // Only the tournament has a formal captain. In the other modes the
+  // first deployed ally speaks, even if the lineup changes after victory.
+  const leader = match.war ? me().leader : match.fighters.find((u) => !u.side)?.id;
+  settleBattle(win, quit);
+  if (!quit) playVoice(leader, win ? "captain-win" : "captain-loss");
+}
+function settleBattle(win, quit) {
   let m = match,
     margin = healthMargin();
   match = null;

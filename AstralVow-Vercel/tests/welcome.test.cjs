@@ -4,7 +4,16 @@ const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 const vm = require("node:vm");
 
-const source = ["core", "data/characters", "state", "castle", "league", "navigation", "welcome"]
+const source = [
+  "core",
+  "data/characters",
+  "state",
+  "voices",
+  "castle",
+  "league",
+  "navigation",
+  "welcome",
+]
   .map((name) => readFileSync(join(__dirname, "../public/js", name + ".js"), "utf8"))
   .join("\n");
 

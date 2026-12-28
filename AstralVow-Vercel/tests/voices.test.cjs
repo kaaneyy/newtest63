@@ -1,0 +1,79 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const source = ["data/characters", "data/stories", "voices"]
+  .map((file) => readFileSync(join(__dirname, "../public/js", file + ".js"), "utf8"))
+  .join("\n");
+
+function fixture() {
+  const heard = [],
+    urls = [];
+  const c = vm.createContext({
+    setTimeout,
+    clearTimeout,
+    AbortController,
+    master: {},
+    document: { hidden: false },
+    s: { sound: true },
+    fetch: async (url) => {
+      urls.push(url);
+      if (url.includes("offline")) throw Error("offline");
+      return { ok: !url.includes("missing"), arrayBuffer: async () => Buffer.from(url) };
+    },
+    ac: {
+      state: "running",
+      decodeAudioData: async (data) => {
+        if (data.includes("broken")) throw Error("invalid mp3");
+        return data.toString();
+      },
+      createGain: () => ({ gain: {}, connect() {}, disconnect() {} }),
+      createBufferSource: () => ({
+        start() {
+          heard.push(this.buffer);
+          queueMicrotask(this.onended);
+        },
+        stop() {},
+        connect() {},
+        disconnect() {},
+      }),
+    },
+  });
+  vm.runInContext(source + "\nthis.heroes=heroes;this.journals=journals", c);
+  return { c, heard, urls };
+}
+test("gift recordings play in order and missing, offline and broken clips are skipped", async () => {
+  const { c, heard } = fixture();
+  await c.playVoice(11, "gift-received", "gift-liked");
+  await c.playVoice(1, "offline", "missing", "broken", "gift-disliked");
+  assert.deepEqual(
+    heard,
+    ["calla/gift-received", "calla/gift-liked", "kaia/gift-disliked"].map(
+      (path) => "assets/audio/voices/" + path + ".mp3",
+    ),
+  );
+});
+test("stale lines cannot play after a new action, and muted voices do not fetch", async () => {
+  const { c, heard, urls } = fixture();
+  await Promise.all([c.playVoice(1, "visit"), c.playVoice(2, "visit")]);
+  assert.deepEqual(heard, ["assets/audio/voices/sylvie/visit.mp3"]);
+  c.s.sound = false;
+  await c.playVoice(1, "visit");
+  c.s.sound = true;
+  c.s.voiceVolume = 0;
+  await c.playVoice(0, "request");
+  assert.equal(urls.length, 2);
+});
+test("every fighter has a recording sheet with exact story choices and replies", () => {
+  const { c } = fixture();
+  for (const hero of c.heroes) {
+    const sheet = readFileSync(
+      join(__dirname, "../public/assets/audio/voices", hero.name.toLowerCase(), "README.md"),
+      "utf8",
+    );
+    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 17);
+    for (const story of c.journals[hero.id].stories)
+      for (const line of story.lines) assert.ok(sheet.includes(line), hero.name + " " + line);
+  }
+});

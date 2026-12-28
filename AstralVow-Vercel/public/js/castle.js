@@ -98,6 +98,7 @@ function visit(i) {
   save();
   render();
   room(i);
+  playVoice(i, "visit");
   if (v) toast("Visit · +" + v + " bond");
 }
 function relationship(i) {
@@ -172,6 +173,7 @@ function room(i, msg = "", mode = "", reaction = "") {
       "</small>";
   }
   panel(h.name + " · " + friends[i][0], body, mode === "give" ? "bag" : "room", () => room(i, "", mode));
+  if (giftsMode) playVoice(i, "gift-hint");
 }
 function mood(i) {
   const a = s.friends[i],
@@ -263,6 +265,7 @@ function conversation(i, k) {
       ')">Maybe later</button>',
     "memory",
   );
+  playVoice(i, "story-" + (k + 1) + "-intro");
 }
 function replyTo(i, k, x) {
   const a = s.friends[i],
@@ -289,6 +292,7 @@ function replyTo(i, k, x) {
       btn("Back to room", "room(" + i + ")", true),
     "memory",
   );
+  playVoice(i, "story-" + (k + 1) + (x === 1 ? "-reply-a" : "-reply-b"));
 }
 function giftList(i) {
   const items = gifts
@@ -330,6 +334,7 @@ function give(i, j) {
     : "Gift used · Bond unchanged";
   const reaction = `<div class="giftReaction ${correct ? "delighted" : ""} ${s.motion ? "reacting" : ""}" role="status">${giftArt(j)}<div><b>${gifts[j][0]}</b><small>${result}</small></div>${icon(correct ? "heart" : "x")}</div>`;
   room(i, correct ? journals[i].thanks : giftVoices[i][1], "", reaction);
+  playVoice(i, "gift-received", correct ? "gift-liked" : "gift-disliked");
   if (correct) chime([440, 659, 880, 1319]);
   else chime([330, 247, 196]);
 }
@@ -392,6 +397,7 @@ function readRequest() {
       (s.energy[id] ? swapOptions : btn("Restore energy in the store", "market()")) +
       btn("Maybe later", "replyRequest(" + id + ",false)"),
   );
+  playVoice(id, "request");
 }
 function replyRequest(id, accept, slot) {
   if (id !== s.request || match || inWar) return;

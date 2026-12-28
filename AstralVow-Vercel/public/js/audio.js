@@ -88,6 +88,7 @@ function chime(notes) {
 }
 function sound() {
   s.sound = !s.sound;
+  if (!s.sound) stopVoice();
   if (master) master.gain.setTargetAtTime(s.sound ? 0.87 : 0, ac.currentTime, 0.008);
   save();
   if (s.sound) chime([550, 830]);

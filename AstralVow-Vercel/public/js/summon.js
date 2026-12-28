@@ -215,6 +215,7 @@ function revealFighter() {
       sample("bloom", 0.64, h.stars === 5 ? 0.84 : 1.14);
       if (h.stars > 3) sample("glass", 0.46, 1.45);
       uiCue("reveal", h.stars);
+      playVoice(id, "summon");
     },
     moving ? 775 : 0,
   );

@@ -80,6 +80,7 @@ window.addEventListener("resize", () => {
   }
 });
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopVoice();
   if (document.hidden && match && !match.paused) pauseBattle();
 });
 document.addEventListener("keydown", (e) => {

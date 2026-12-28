@@ -8,6 +8,7 @@ const source = [
   "data/characters",
   "data/stories",
   "state",
+  "voices",
   "battle/engine",
   "battle/combat",
   "castle",

@@ -1,0 +1,37 @@
+# Optional character voices
+
+Put an MP3 beside the recording sheet in the fighter’s folder, then commit and redeploy. Keep folder names and filenames lowercase. Use real MP3 audio, with no extra extension. No import, build or recording manifest is required. Start with one clip and leave the rest out.
+
+For example, put Lyra’s greeting in `AstralVow-Vercel/public/assets/audio/voices/lyra/visit.mp3`. Open Town → Kingdom Castle → Lyra to hear it. Check **Game audio** and **Voices** in Settings. Reload after deploying new clips.
+
+## Recording sheets
+
+Each sheet lists the exact in-game dialogue and player choices. Record the fighter’s words only. You can use your own lines for actions without dialogue.
+
+[Lyra](lyra/) · [Kaia](kaia/) · [Sylvie](sylvie/) · [Vesper](vesper/) · [Yuki](yuki/) · [Aurelia](aurelia/) · [Zahra](zahra/) · [Mimi](mimi/) · [Rhea](rhea/) · [Neris](neris/) · [Bruna](bruna/) · [Calla](calla/)
+
+## Filenames for every fighter
+
+| MP3 | When it plays |
+| --- | --- |
+| `visit.mp3` | Enter her room for a visit. A short greeting works across moods. |
+| `gift-hint.mp3` | Open her gift bag. |
+| `gift-received.mp3` | Give any gift successfully. Keep this acknowledgment short. |
+| `gift-liked.mp3` | After receipt of her favorite gift. |
+| `gift-disliked.mp3` | After receipt of any other gift. |
+| `captain-selected.mp3` | Select her as tournament captain. |
+| `captain-win.mp3` | Her team wins a match. |
+| `captain-loss.mp3` | Her team loses a match. Forfeits stay silent. |
+| `summon.mp3` | Reveal her individually, including duplicates. |
+| `level-up.mp3` | Spend runes to raise her permanent level. |
+| `request.mp3` | Open her request to join the lineup. |
+| `story-1-intro.mp3` | Open her first memory. |
+| `story-1-reply-a.mp3` | Her response to choice A in memory 1. |
+| `story-1-reply-b.mp3` | Her response to choice B in memory 1. |
+| `story-2-intro.mp3` | Open her second memory. |
+| `story-2-reply-a.mp3` | Her response to choice A in memory 2. |
+| `story-2-reply-b.mp3` | Her response to choice B in memory 2. |
+
+The tournament captain speaks after each round. League and Quick Duel use the first ally in the deployed lineup. Story A and B follow the **choice text** shown in each sheet, even when the game shuffles the choices. Replay a completed memory to check both replies.
+
+All clips are optional. Missing, empty or undecodable clips are skipped independently, so a reaction can play without a receipt. The game stops old lines when another voice starts or you leave the relevant screen. Clips load on demand with a 4.5-second fetch timeout. Short, consistently leveled mono recordings work well.

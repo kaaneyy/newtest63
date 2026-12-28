@@ -196,6 +196,7 @@ function gameBack() {
   homePage();
 }
 function panel(title, body, key = "", reopen = null) {
+  stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
   const id = key || title;
   if (currentView && currentView.id !== id && currentView.open) {
@@ -220,6 +221,7 @@ function panel(title, body, key = "", reopen = null) {
   checkEnergy();
 }
 function closePanel() {
+  stopVoice();
   currentView = null;
   pathStack = [];
   if (match) match.paused = false;

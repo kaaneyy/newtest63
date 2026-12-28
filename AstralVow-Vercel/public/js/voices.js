@@ -1,0 +1,62 @@
+// Optional voice packs share the game's audio context and master mute.
+// Only request clips for an event that has actually occurred.
+let currentVoice = null;
+function stopVoice() {
+  const last = currentVoice;
+  currentVoice = null;
+  if (!last) return;
+  last.controller.abort();
+  if (last.source) last.source.stop();
+}
+
+async function loadLine(url, signal) {
+  try {
+    const response = await fetch(url, { signal });
+    if (!response.ok) return null;
+    const bytes = await response.arrayBuffer();
+    if (!signal.aborted && bytes.byteLength) return await ac.decodeAudioData(bytes);
+  } catch {
+    // Missing, aborted, offline and undecodable recordings are all optional.
+  }
+  return null;
+}
+
+async function playVoice(id, ...lines) {
+  stopVoice();
+  if (!s.sound || s.voiceVolume === 0 || !ac || !master || document.hidden || !heroes[id]) return;
+  const folder = heroes[id].name.toLowerCase();
+  const session = { controller: new AbortController(), source: null };
+  currentVoice = session;
+  const timeout = setTimeout(() => session.controller.abort(), 4500);
+  try {
+    // Fetch gift receipt and reaction together, then play them in order.
+    const clips = lines.map((line) =>
+      loadLine("assets/audio/voices/" + folder + "/" + line + ".mp3", session.controller.signal),
+    );
+    for (const clip of clips) {
+      const buffer = await clip;
+      if (currentVoice !== session || document.hidden || !s.sound) return;
+      if (!buffer || ac.state !== "running") continue;
+      const source = ac.createBufferSource();
+      session.source = source;
+      const gain = ac.createGain();
+      gain.gain.value = (s.voiceVolume ?? 85) / 100;
+      source.buffer = buffer;
+      source.connect(gain);
+      gain.connect(master);
+      const ended = new Promise((resolve) => {
+        source.onended = resolve;
+      });
+      source.start();
+      await ended;
+      source.disconnect();
+      gain.disconnect();
+      session.source = null;
+    }
+  } catch {
+    // Audio device changes must never interrupt the game.
+  } finally {
+    clearTimeout(timeout);
+    if (currentVoice === session) currentVoice = null;
+  }
+}

@@ -153,6 +153,7 @@ function upgrade(i) {
     $("panel").scrollTop = scroll;
   }
   chime([440, 660, 880]);
+  playVoice(i, "level-up");
   toast(heroes[i].name + " reached level " + s.lv[i]);
 }
 // Preserve the outgoing fighter's exact cell when a rested reserve joins.

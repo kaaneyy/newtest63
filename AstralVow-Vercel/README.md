@@ -61,7 +61,7 @@ Each fighter has a race and two traits. Race describes the fighter, and both tra
 
 ### Sound
 
-Tap a skill name in a Coven profile to preview its sound, even for a locked fighter. The soundtrack changes between Town, tournament drafts and battle. Music and Effects have independent sliders in Settings. Game audio mutes both. Playback starts after the first interaction and the mix is saved locally.
+Tap a skill name in a Coven profile to preview its sound, even for a locked fighter. The soundtrack changes between Town, tournament drafts and battle. Music, Effects and Voices have independent sliders in Settings. Game audio mutes all three. Add optional MP3s using the [voice pack guide and per-fighter scripts](public/assets/audio/voices/). Playback starts after the first interaction and the mix is saved locally.
 
 ### Crown Tournament
 

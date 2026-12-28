@@ -118,6 +118,7 @@ function captain(i) {
   newRound();
   chime([392, 523, 784]);
   paintWar();
+  playVoice(i, "captain-selected");
 }
 const me = () => war.clubs[0],
   opponent = () => war.clubs[war.round];
@@ -820,6 +821,7 @@ function startWar() {
     paintWar();
     return energySwap();
   }
+  stopVoice();
   me().board.forEach((i) => {
     if (!war.paid.includes(i)) {
       s.energy[i]--;

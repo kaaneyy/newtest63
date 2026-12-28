@@ -108,6 +108,7 @@ function soundSliders() {
   return [
     ["fxVolume", "Effects", 100],
     ["musicVolume", "Music", 52],
+    ["voiceVolume", "Voices", 85],
   ]
     .map(([key, title, base]) => {
       const level = s[key] ?? base;
@@ -125,7 +126,7 @@ function adjustMix(control, key) {
   if (key === "fxVolume") {
     setFxVolume();
     uiPress(null);
-  } else scoreLevel();
+  } else if (key === "musicVolume") scoreLevel();
 }
 function scoreLevel() {
   if (scoreBus)
