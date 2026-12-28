@@ -5,6 +5,8 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “I wrote a love song with three endings. I like all three. This is becoming a problem.” |
+| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
 | `gift-hint.mp3` | I wish I could carry a second voice around my neck. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | Listen! The locket hums in thirds. I’ve found my duet partner. |

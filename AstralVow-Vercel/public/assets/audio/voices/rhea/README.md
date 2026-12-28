@@ -5,6 +5,8 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “The court wants a dragon’s hoard. Fine. I’ll show them a beach.” |
+| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
 | `gift-hint.mp3` | There’s a little spiral on the shore that remembers the sound of home. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | I know this shell. Listen, that’s the cove where I learned to swim. |

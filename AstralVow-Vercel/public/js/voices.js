@@ -21,18 +21,28 @@ async function loadLine(url, signal) {
   return null;
 }
 
+async function loadFighterLine(id, line, signal) {
+  const folder = "assets/audio/voices/" + heroes[id].name.toLowerCase() + "/";
+  if (line === "visit" && typeof mood === "function") {
+    const state = mood(id).name;
+    const variant = state === "Sad" ? "sad" : state === "Inspired" ? "happy" : null;
+    if (variant) {
+      const clip = await loadLine(folder + "visit-" + variant + ".mp3", signal);
+      if (clip || signal.aborted) return clip;
+    }
+  }
+  return loadLine(folder + line + ".mp3", signal);
+}
+
 async function playVoice(id, ...lines) {
   stopVoice();
   if (!s.sound || s.voiceVolume === 0 || !ac || !master || document.hidden || !heroes[id]) return;
-  const folder = heroes[id].name.toLowerCase();
   const session = { controller: new AbortController(), source: null };
   currentVoice = session;
   const timeout = setTimeout(() => session.controller.abort(), 4500);
   try {
     // Fetch gift receipt and reaction together, then play them in order.
-    const clips = lines.map((line) =>
-      loadLine("assets/audio/voices/" + folder + "/" + line + ".mp3", session.controller.signal),
-    );
+    const clips = lines.map((line) => loadFighterLine(id, line, session.controller.signal));
     for (const clip of clips) {
       const buffer = await clip;
       if (currentVoice !== session || document.hidden || !s.sound) return;

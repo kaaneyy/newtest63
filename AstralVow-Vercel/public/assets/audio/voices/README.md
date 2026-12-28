@@ -19,6 +19,8 @@ Each sheet lists the exact in-game dialogue and player choices. Record the fight
 | MP3 | When it plays |
 | --- | --- |
 | `visit.mp3` | Enter her room for a visit. A short greeting works across moods. |
+| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
 | `gift-hint.mp3` | Open her gift bag. |
 | `gift-received.mp3` | Give any gift successfully. Keep this acknowledgment short. |
 | `gift-liked.mp3` | After receipt of her favorite gift. |

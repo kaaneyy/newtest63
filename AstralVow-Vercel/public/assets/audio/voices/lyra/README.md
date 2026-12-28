@@ -5,6 +5,8 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “My wife marked a star that shouldn’t be there. I’ve made tea. We may be here awhile.” |
+| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
 | `gift-hint.mp3` | My wife and I used to carry the night sky in our pockets. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | A Moonstone! Hold it up. See that pair of stars? Those are ours. |

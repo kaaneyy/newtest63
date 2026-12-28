@@ -5,6 +5,8 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 | MP3 | Recording or direction |
 | --- | --- |
 | `visit.mp3` | General greeting for any mood. Her usual greeting is “A bolt struck my bow halfway across the strait. My feathers still crackle when I sneeze.” |
+| `visit-sad.mp3` | Sad · Same greeting, subdued delivery. Empty or invalid clips fall back to `visit.mp3`. |
+| `visit-happy.mp3` | Inspired · Same greeting, upbeat delivery. Empty or invalid clips fall back to `visit.mp3`. |
 | `gift-hint.mp3` | Rain soaked the mail again. I need something I can sling over one shoulder in a storm. |
 | `gift-received.mp3` | A short acknowledgment before she reacts. |
 | `gift-liked.mp3` | A waterproof satchel! I can finally carry the mail outside my shirt. |

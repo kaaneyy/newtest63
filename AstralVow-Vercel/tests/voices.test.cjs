@@ -72,7 +72,7 @@ test("every fighter has a recording sheet with exact story choices and replies",
       join(__dirname, "../public/assets/audio/voices", hero.name.toLowerCase(), "README.md"),
       "utf8",
     );
-    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 19);
+    assert.equal(new Set(sheet.match(/[a-z0-9-]+\.mp3/g)).size, 21);
     assert.ok(sheet.includes("pow.mp3"));
     for (const story of c.journals[hero.id].stories)
       for (const line of story.lines) assert.ok(sheet.includes(line), hero.name + " " + line);
@@ -108,4 +108,45 @@ test("every fighter has a distinct ElevenLabs voice for all her lines", () => {
   const ids = folders.map((folder) => characters[folder].voice_id);
   for (const id of ids) assert.match(id, /^[A-Za-z0-9]+$/);
   assert.equal(new Set(ids).size, folders.length);
+});
+test("visit variants play once and unavailable takes fall back to the same fighter", async () => {
+  const { c, heard } = fixture();
+  const folder = "assets/audio/voices/kaia/";
+  for (const hero of c.heroes) {
+    for (const variant of ["sad", "happy"]) {
+      assert.ok(
+        existsSync(
+          join(
+            __dirname,
+            "../public/assets/audio/voices",
+            hero.name.toLowerCase(),
+            "visit-" + variant + ".mp3",
+          ),
+        ),
+      );
+    }
+  }
+  for (const [name, clip] of [
+    ["Sad", "visit-sad"],
+    ["Inspired", "visit-happy"],
+    ["Steady", "visit"],
+    ["Angry", "visit"],
+  ]) {
+    c.mood = () => ({ name });
+    await c.playVoice(1, "visit");
+    assert.deepEqual(heard.splice(0), [folder + clip + ".mp3"]);
+  }
+  const original = c.fetch;
+  for (const mode of ["empty", "broken", "missing"]) {
+    c.mood = () => ({ name: "Sad" });
+    c.fetch = async (url) =>
+      url.endsWith("visit-sad.mp3")
+        ? {
+            ok: mode !== "missing",
+            arrayBuffer: async () => Buffer.from(mode === "empty" ? "" : "broken"),
+          }
+        : original(url);
+    await c.playVoice(1, "visit");
+    assert.deepEqual(heard.splice(0), [folder + "visit.mp3"]);
+  }
 });
