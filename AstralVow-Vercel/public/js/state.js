@@ -2,7 +2,7 @@ const initial = {
   gold: 12500,
   gems: 1280,
   team: [0, 1],
-  lv: [12, 14, 0, 0, 0, 0, 0, 0, 0],
+  lv: ids.map((i) => [12, 14][i] ?? 0),
   energy: ids.map(() => 5),
   refill: 0,
   rating: 1000,
@@ -31,15 +31,21 @@ const day = 86400000,
 s.streak ??= 0;
 s.gifts = gifts.map((_, j) => s.gifts?.[j] || 0);
 s.shards ??= 0;
-s.friends ??= ids.map(() => ({
-  value: 30,
-  decay: now(),
-  visit: 0,
-  reward: 0,
-  chat: 0,
-  turn: 0,
-  trained: 0,
-}));
+// Roster additions append by stable ID so existing saves keep their original progress.
+s.lv = ids.map((i) => s.lv?.[i] ?? 0);
+s.energy = ids.map((i) => s.energy?.[i] ?? 5);
+s.friends = ids.map(
+  (i) =>
+    s.friends?.[i] ?? {
+      value: 30,
+      decay: now(),
+      visit: 0,
+      reward: 0,
+      chat: 0,
+      turn: 0,
+      trained: 0,
+    },
+);
 for (let a of s.friends) {
   a.records ??= [-1, -1];
 }
@@ -103,8 +109,8 @@ const stats = (i, l = s.lv[i], own = true) => {
 };
 function power(r = false) {
   const team = r ? s.enemy : s.team;
-  const hpBonus = traitMultiplier(team, 2),
-    atkBonus = traitMultiplier(team, 1);
+  const hpBonus = traitMultiplier(team, 2) * traitMultiplier(team, 5),
+    atkBonus = traitMultiplier(team, 1) * traitMultiplier(team, 4);
   const skillWeight = 1 + 0.3 * (traitMultiplier(team, 0) - 1);
   return Math.round(
     sum(

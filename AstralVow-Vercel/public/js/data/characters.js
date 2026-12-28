@@ -2,6 +2,7 @@
 const heroes = [
   {
     id: 0,
+    traits: ["Star", "Ward"],
     name: "Lyra",
     race: "Moon elf",
     skill: "Astral Nova",
@@ -14,6 +15,7 @@ const heroes = [
   },
   {
     id: 1,
+    traits: ["Blade", "Gale"],
     name: "Kaia",
     volley: "Ember Fan",
     race: "Human",
@@ -27,6 +29,7 @@ const heroes = [
   },
   {
     id: 2,
+    traits: ["Bloom", "Ward"],
     name: "Sylvie",
     race: "Wind sylph",
     skill: "Bloom",
@@ -39,6 +42,7 @@ const heroes = [
   },
   {
     id: 3,
+    traits: ["Blade", "Assassin"],
     name: "Vesper",
     race: "High demon",
     skill: "Crimson Reap",
@@ -51,6 +55,7 @@ const heroes = [
   },
   {
     id: 4,
+    traits: ["Star", "Gale"],
     name: "Yuki",
     volley: "Ice Shards",
     race: "Snow kitsune",
@@ -64,6 +69,7 @@ const heroes = [
   },
   {
     id: 5,
+    traits: ["Bloom", "Ward"],
     name: "Aurelia",
     race: "Seraph",
     skill: "Dawn Guard",
@@ -76,6 +82,7 @@ const heroes = [
   },
   {
     id: 6,
+    traits: ["Star", "Blade"],
     name: "Zahra",
     race: "Sunborn",
     skill: "Solar Flare",
@@ -88,6 +95,7 @@ const heroes = [
   },
   {
     id: 7,
+    traits: ["Bloom", "Gale"],
     name: "Mimi",
     race: "Rose catfolk",
     skill: "Heart Pulse",
@@ -100,6 +108,7 @@ const heroes = [
   },
   {
     id: 8,
+    traits: ["Blade", "Assassin"],
     name: "Rhea",
     volley: "Thorn Burst",
     race: "Jade drake",
@@ -111,7 +120,50 @@ const heroes = [
     stars: 5,
     bio: "A dragon knight who collects seashells instead of treasure.",
   },
+  {
+    id: 9,
+    traits: ["Gale", "Star"],
+    name: "Neris",
+    race: "Sky harpy",
+    skill: "Stormseeker",
+    desc: "An electric arrow hunts the enemy with the highest attack.",
+    hp: 122,
+    atk: 23,
+    color: "#71bfff",
+    stars: 4,
+    bio: "An island courier who reads the wind by the way it catches her feathers.",
+  },
+  {
+    id: 10,
+    traits: ["Ward", "Blade"],
+    name: "Bruna",
+    race: "Basalt giant",
+    skill: "Stonehaven",
+    desc: "Raises a stone shield around the ally with the lowest health percentage.",
+    hp: 187,
+    atk: 16,
+    color: "#fa884e",
+    stars: 5,
+    bio: "A master mason rebuilding the lighthouse where she met her wife.",
+  },
+  {
+    id: 11,
+    traits: ["Bloom", "Star"],
+    name: "Calla",
+    race: "Pearl merfolk",
+    skill: "Tidepool",
+    desc: "Restores the most wounded ally and washes away her freeze.",
+    hp: 120,
+    atk: 18,
+    color: "#62e5cd",
+    stars: 3,
+    bio: "A night-shift medic who knows every fishing boat in the harbor by its bell.",
+  },
 ];
+const ids = heroes.map((h) => h.id);
+const traitLabel = (id) => heroes[id].traits.join(" · ");
+const raceTraits = (id) => heroes[id].race + " · " + traitLabel(id);
+const sharesTrait = (a, b) => heroes[a].traits.some((t) => heroes[b].traits.includes(t));
 // Saved inventories use the gift index. Keep the first three in their original order.
 const gifts = [
   ["Moonstone", 1600, "Twin stars shimmer when you hold it to the night sky."],
@@ -123,6 +175,9 @@ const gifts = [
   ["Dawn Letter", 1050, "Write at dusk. Your words glow at first light."],
   ["Sunseeker", 1850, "Brass field scope with a lens for a double sunset."],
   ["Tide Shell", 1150, "Put it to your ear to hear the reef at low tide."],
+  ["Storm Satchel", 1550, "Waxed canvas keeps letters dry even in a summer squall."],
+  ["Star Chisel", 1650, "Cuts fine lettering in the hardest basalt without a chip."],
+  ["Silver Whistle", 1450, "Three clear notes carry all the way across a foggy harbor."],
 ];
 // Room and secret favorite. Only show the answer after a successful gift.
 const friends = [
@@ -135,6 +190,9 @@ const friends = [
   ["Sun Tower", 7],
   ["Music Hall", 2],
   ["Tide Chamber", 8],
+  ["Courier Loft", 9],
+  ["Stoneworks", 10],
+  ["Harbor Clinic", 11],
 ];
 // Strength, intelligence, charisma, force, discipline, agility (out of 10).
 // Force and discipline share the lower-left spoke, which plots their mean.
@@ -148,4 +206,25 @@ const aptitudes = [
   [6, 10, 5, 10, 7, 6],
   [3, 7, 10, 7, 5, 9],
   [9, 6, 4, 8, 8, 10],
+  [6, 7, 6, 9, 7, 10],
+  [10, 7, 5, 8, 10, 3],
+  [4, 9, 9, 7, 8, 7],
 ];
+
+const factions = ["Star", "Blade", "Bloom", "Assassin", "Gale", "Ward"],
+  traitStats = ["skill strength", "attack", "health", "ambush", "attack speed", "opening shield"],
+  traitBonuses = [[22, 34], [16, 25], [18, 28], [25], [8, 14], [8, 14]];
+function traitCount(list, j) {
+  return list.filter((id) => heroes[id].traits.includes(factions[j])).length;
+}
+function traitMultiplier(list, j) {
+  return 1 + (traitBonuses[j][Math.min(3, traitCount(list, j)) - 2] || 0) / 100;
+}
+function traitBenefit(j, n) {
+  if (j === 3)
+    return n === 1
+      ? "Leap behind the rival back line"
+      : "Both assassins deal +25% damage for the first 3s";
+  if (j === 5) return "Start with a shield worth " + traitBonuses[j][Math.min(n, 3) - 2] + "% of max HP";
+  return "+" + traitBonuses[j][Math.min(n, 3) - 2] + "% team " + traitStats[j];
+}

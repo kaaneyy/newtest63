@@ -237,9 +237,11 @@ function settings() {
     <small role="alert" id="nameError"></small></form>` +
       "<small>Opponent difficulty · applies to new matches and tournaments</small>" +
       difficultyPicker() +
-      '<div class="row between item">Sound effects' +
+      '<div class="row between item">Game audio' +
       btn(s.sound ? "On" : "Off", "sound();settings()") +
-      '</div><div class="row between item">Arena lighting' +
+      "</div>" +
+      soundSliders() +
+      '<div class="row between item">Arena lighting' +
       btn(s.lighting !== false ? "On" : "Off", "s.lighting=s.lighting===false;save();settings()") +
       '</div><div class="row between item">Motion &amp; sparks' +
       btn(s.motion ? "On" : "Off", "s.motion=!s.motion;save();settings()") +

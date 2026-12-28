@@ -1,26 +1,6 @@
 const tierNames = ["", "Dawn", "Azure", "Mystic", "Solar", "Eclipse"],
   tints = ["", "#bdcce6", "#69dfff", "#d397ff", "#ffd16b", "#ff83ac"];
-const traits = ["Star", "Blade", "Bloom", "Blade", "Star", "Bloom", "Star", "Bloom", "Blade"];
-const factions = ["Star", "Blade", "Bloom"],
-  traitStats = ["skill strength", "attack", "health"],
-  traitBonuses = [
-    [22, 34],
-    [16, 25],
-    [18, 28],
-  ];
-function traitCount(list, j) {
-  return list.filter((id) => (j === 3 ? assassin(id) : traits[id] === factions[j])).length;
-}
-function traitMultiplier(list, j) {
-  return 1 + (traitBonuses[j][traitCount(list, j) - 2] || 0) / 100;
-}
-function traitBenefit(j, n) {
-  if (j === 3)
-    return n === 1
-      ? "Leap behind the rival back line"
-      : "Both assassins deal +25% damage for the first 3s";
-  return "+" + traitBonuses[j][n - 2] + "% team " + traitStats[j];
-}
+
 const passives = [
   "",
   "Base form",
@@ -39,7 +19,7 @@ const shuffle = (a) => {
 };
 function traitText(list) {
   return (
-    [...factions, "Assassin"]
+    factions
       .map((n, j) => {
         const c = traitCount(list, j);
         return c >= (j === 3 ? 1 : 2) ? n + " " + c + " · " + traitBenefit(j, c) : "";
@@ -54,9 +34,7 @@ function pairKey(a, b) {
 function relation(a, b) {
   if (a === b) return 0;
   let k = pairKey(a, b);
-  return (
-    s.pairs[k] ?? (traits[a] === traits[b] ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1)
-  );
+  return s.pairs[k] ?? (sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1);
 }
 function changePair(a, b, d) {
   if (a !== b) s.pairs[pairKey(a, b)] = Math.max(-9, Math.min(9, relation(a, b) + d));
@@ -152,15 +130,15 @@ function canField(i) {
   return s.energy[i] > 0 || war.paid.includes(i);
 }
 // Opening hands include a complementary fighter and a trait partner.
-const frontline = (i) => [1, 3, 5, 8].includes(i);
-const medic = (i) => i === 2 || i === 7;
+const frontline = (i) => [1, 3, 5, 8, 10].includes(i);
+const medic = (i) => i === 2 || i === 7 || i === 11;
 function offers(c) {
   let pool = shuffle(ids.filter((id) => c.tiers[id] !== 5)),
     r = war.round;
   if (r === 1) {
     const allies = pool.filter((i) => i !== c.leader && (c !== me() || canField(i)));
     const partner = allies.find((i) => frontline(i) !== frontline(c.leader));
-    const pair = allies.find((i) => traits[i] === traits[c.leader]);
+    const pair = allies.find((i) => sharesTrait(i, c.leader));
     pool = [...new Set([partner, pair, ...allies, ...pool].filter((i) => i !== undefined))];
   }
   if (r > 1) {
@@ -217,11 +195,11 @@ function bestBoard(c, extra = null, planned = {}) {
         );
       }),
     );
-    for (let j = 0; j < 3; j++)
-      if (a.filter((i) => traits[i] === factions[j]).length >= 2)
-        score += a.length * (c.style === j ? 9 : 6) * (traitCount(a, j) === 3 ? 1.45 : 1);
+    for (let j = 0; j < factions.length; j++)
+      if (j !== 3 && traitCount(a, j) >= 2)
+        score += a.length * (c.style === j ? 9 : 6) * (traitCount(a, j) >= 3 ? 1.45 : 1);
     if (a.includes(3) && a.includes(8)) score += 10;
-    if (a.some((i) => i === 5 || i === 1) && a.some(medic)) score += 10;
+    if (a.some((i) => i === 5 || i === 1 || i === 10) && a.some(medic)) score += 10;
     if (a.some(frontline)) score += 19;
     if (a.some((i) => !frontline(i) && !medic(i))) score += 14;
     if (a.some(medic)) score += cap >= 3 ? 28 : 8;
@@ -322,7 +300,7 @@ function buyWar(j) {
   sample(old ? "steel" : "draw", 0.65, 1.62);
   sample("bloom", 0.72, 1.4 - t * 0.08, 0.06);
   thump(0.65 + 0.14 * t);
-  chime(fresh ? [493, 659, 988, 1319] : old ? [587, 880, 1174] : [659, 880, 1047]);
+  uiCue("draft", t);
   if (el && s.motion) {
     let r = el.getBoundingClientRect();
     el.animate(
@@ -356,7 +334,7 @@ function reroll() {
   delay = 0;
   warSave();
   paintWar();
-  tone(260, 0.24, "triangle", 0.1, 810);
+  uiCue("refresh");
 }
 function unitStats(c, i) {
   const t = c.tiers[i],
@@ -438,7 +416,9 @@ function inspect(i, bot = false) {
     '<div class="row"><div class="portrait">' +
       sprite(i) +
       "</div><div><strong>" +
-      formationLabel(i) +
+      raceTraits(i) +
+      " · " +
+      arenaRole(i) +
       " · " +
       h.skill +
       "</strong><p>" +
@@ -506,7 +486,7 @@ function rules() {
  <p>Fight all seven rival covens. Wins 1, 2 and 4 open more slots. Teams reach at least three slots in round 3, four in round 5 and five in round 7. Your captain always fights. Each ally spends one energy on her first deployment this war.</p>
  <p>After rounds 3 and 6, the carousel lets you choose one free recruit or upgrade. Tap the stage track for the schedule. Auto picks for you.</p>
  <p>Tap a draft card to recruit or upgrade. Drafted fighters are only recruited for this tournament. Every fighter starts at Lv 1. Each duplicate gives one level and adds 18% of base stats, up to Lv 5. Lv 3 adds a barrier, Lv 4 adds critical chance and Lv 5 adds life drain. Training, mastery and keepsakes apply outside the tournament. Mood and battle charms still matter.</p>
- <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
+ <p>Pair two Star fighters for 22% stronger skills, two Blade for 16% more attack or two Bloom for 18% more health. Three of a kind give 34%, 25% or 28% respectively. Two Gale fighters increase attack speed by 8%. Two Ward fighters grant a shield worth 8% of max HP. Both bonuses rise to 14% at three. Drag units to place them. Vesper and Rhea leap behind enemy lines.</p>
  <p>Everyone fights at once. Give orders during battle or let Auto draft and command your squad. Win twice in a row to unlock a timed wand spell. Three wins empower it.</p>` +
       btn("Got it", "closePanel()", true),
   );
@@ -534,7 +514,7 @@ function captainGrid() {
       const price = !s.lv[i] ? "Locked" : !s.energy[i] ? "Resting" : "Select";
       return `<button class="pick" ${!s.lv[i] ? "disabled" : ""} onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
-   <span class="war-label">${traits[i]} · ${arenaRole(i)}</span>
+   <span class="war-label">${traitLabel(i)} · ${arenaRole(i)}</span>
    <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
     })
     .join("");
@@ -591,7 +571,7 @@ function reserve() {
                 " · " +
                 tierNames[me().tiers[i]] +
                 " · " +
-                traits[i] +
+                traitLabel(i) +
                 "</small></button>",
             )
             .join("") +
@@ -664,8 +644,8 @@ function roleReason(id) {
 function newBonus(before, after) {
   for (let j = 0; j < factions.length; j++) {
     const n = traitCount(after, j);
-    if (n >= 2 && n > traitCount(before, j))
-      return factions[j] + " ×" + n + " · +" + traitBonuses[j][n - 2] + "% " + ["skill", "ATK", "HP"][j];
+    if (n >= 2 && n <= 3 && n > traitCount(before, j))
+      return factions[j] + " ×" + n + " · " + traitBenefit(j, n);
   }
   if (after.includes(3) && after.includes(8) && !(before.includes(3) && before.includes(8)))
     return "Assassins · +25% opening damage";
@@ -861,7 +841,7 @@ function startWar() {
   $("war").innerHTML = "";
   render();
   warSave();
-  chime([220, 330, 440, 660]);
+  uiCue("engage");
 }
 
 // Offscreen matches run the same clock and rules without touching the live match.
@@ -952,7 +932,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
   if (!win && losses === 3) toast("Third loss · Prize vault shattered");
   else if (!war.complete && !war.carousel) toast(war.note);
   if (war.complete && war.finalRank < 3) {
-    chime([392, 523, 659, 784, 1047, 1319, 1568]);
+    uiCue("podium");
     if (s.motion) burst(innerWidth * 0.5, innerHeight * 0.27, "#ffd070", 28);
-  } else chime(win ? [523, 659, 784, 1047] : [440, 370, 290]);
+  } else uiCue(quit ? "leave" : win ? "victory" : "defeat");
 }

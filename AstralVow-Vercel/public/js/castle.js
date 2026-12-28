@@ -31,6 +31,7 @@ function bar(i) {
 const face = (i, extra = "") =>
   '<span class="likeness ' +
   extra +
+  (i >= 9 ? " recruit" + i : "") +
   '" role="img" aria-label="' +
   heroes[i].name +
   '" style="--face:' +
@@ -50,7 +51,9 @@ function castle() {
       icon("sparkles") +
       " " +
       count +
-      " / 18 keepsakes</strong>" +
+      " / " +
+      ids.reduce((n, i) => n + journals[i].stories.length, 0) +
+      " keepsakes</strong>" +
       btn(icon("gift") + " Rare gifts", "shopGifts()") +
       '</div><div class="grid wings">' +
       ids
@@ -118,7 +121,7 @@ function identity(i, short) {
     '">' +
     face(i) +
     "<section><small>" +
-    h.race +
+    raceTraits(i) +
     "</small><h3>" +
     j.role +
     "</h3><p>" +
@@ -292,7 +295,7 @@ function giftList(i) {
     .map(([name], j) =>
       !s.gifts[j]
         ? ""
-        : `<button class="giveItem" onclick="give(${i},${j})">${itemArt(j + 4)}<span><b>${name}</b><small>${s.gifts[j]} owned ${giftNote(i, j)}</small></span><strong>Give</strong></button>`,
+        : `<button class="giveItem" onclick="give(${i},${j})">${giftArt(j)}<span><b>${name}</b><small>${s.gifts[j]} owned ${giftNote(i, j)}</small></span><strong>Give</strong></button>`,
     )
     .join("");
   return items
@@ -325,7 +328,7 @@ function give(i, j) {
   const result = correct
     ? (discovered ? "Favorite gift" : "Favorite discovered") + " · +" + gained + " bond"
     : "Gift used · Bond unchanged";
-  const reaction = `<div class="giftReaction ${correct ? "delighted" : ""} ${s.motion ? "reacting" : ""}" role="status">${itemArt(j + 4)}<div><b>${gifts[j][0]}</b><small>${result}</small></div>${icon(correct ? "heart" : "x")}</div>`;
+  const reaction = `<div class="giftReaction ${correct ? "delighted" : ""} ${s.motion ? "reacting" : ""}" role="status">${giftArt(j)}<div><b>${gifts[j][0]}</b><small>${result}</small></div>${icon(correct ? "heart" : "x")}</div>`;
   room(i, correct ? journals[i].thanks : giftVoices[i][1], "", reaction);
   if (correct) chime([440, 659, 880, 1319]);
   else chime([330, 247, 196]);
@@ -342,6 +345,9 @@ const requests = [
   "I can see the whole arena from this balcony. I’d like to see it from the field again.",
   "I’ve written a new chorus for the team. Can I sing it from the front row next fight?",
   "I’ve been grounded long enough. Give me the next dive, will you?",
+  "No deliveries until dusk. Put me on the ridge and I’ll pick out their hardest hitter.",
+  "I hear the front line’s taking a beating. Let me stand with them this time.",
+  "I traded my shift for the next match. Can I bring my kit?",
 ];
 function considerRequest(party) {
   const round = (s.played = (s.played || 0) + 1);

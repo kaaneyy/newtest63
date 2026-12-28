@@ -171,11 +171,11 @@ function onArenaEvent(m, e) {
       1.4,
       5,
     );
-    sample("bloom", 0.55, 1.3);
-    chime([392, 587, 784]);
+    arenaAudio(m, e);
     return;
   }
   if (e.type === "order") {
+    arenaAudio(m, e);
     const card = orders[e.j];
     playNotice(m, icon(card.icon) + " Rivals · " + card.name, "#ffa363", 1.2, 2);
     return;
@@ -220,7 +220,7 @@ function inspectArena(k) {
   m.paused = true;
   panel(
     u.h.name + " · " + u.role,
-    `<div class="row">${face(u.id, "big")}<div class="stack"><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}<b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
+    `<div class="row">${face(u.id, "big")}<div class="stack"><small>${raceTraits(u.id)}</small><h3>${u.h.skill}</h3><p>${u.h.desc}</p>${u.h.volley ? `<p>${u.h.volley} · ${u.volleys}/2 split strikes used</p>` : ""}<b>POW · ${powers[u.id][0]} · ${u.powUsed ? "Used" : Math.min(u.powGoal, u.damage + u.healing) + "/" + u.powGoal}</b><small>${powers[u.id][1]}</small><strong>${Math.ceil(u.hp)} / ${u.max} HP</strong><p>${Math.round(u.damage || 0)} damage · ${Math.round(u.healing || 0)} healing</p></div></div>` +
       attributes(u.id, u.level, !u.side, m.war) +
       btn("Resume", "closePanel()", true),
   );

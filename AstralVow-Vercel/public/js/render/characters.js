@@ -3,6 +3,13 @@
 const reliefs = new Map(),
   costumes = new Map();
 function sheetCell(f, pose) {
+  if (f.id >= 9) {
+    const im = pictures.coast;
+    if (!im?.naturalWidth) return;
+    const size = im.width / 3;
+    const row = pose === "strike" || pose === "leap" ? 2 : 1;
+    return [im, (f.id - 9) * size + 2, row * size + 3, size - 4, size - 6];
+  }
   let key = pose || (f.id >= 6 ? "more" : "units"),
     im = pictures[key];
   if (!im?.naturalWidth) return;
@@ -60,7 +67,7 @@ function relief(f, pose, key) {
     map = new Uint8Array(a.length);
   for (let i = 0; i < h.length; i++) {
     let k = i * 4;
-    if (pose === "leap") a[k + 3] = 255 * clamp((a[k + 3] - 160) / 53);
+    if (pose === "leap" && f.id < 9) a[k + 3] = 255 * clamp((a[k + 3] - 160) / 53);
     h[i] = (a[k + 3] / 255) * (0.76 + (a[k] + 2 * a[k + 1] + a[k + 2]) / 1600);
   }
   for (let i = 2 * n; i < h.length - 2 * n; i++) {

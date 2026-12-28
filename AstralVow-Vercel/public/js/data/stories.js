@@ -308,6 +308,118 @@ const journals = [
     ],
     moods: ["I walked the reef alone today.", "If you want me ashore, at least say why."],
   },
+  {
+    role: "Courier of the outer isles",
+    temper: "Restless, precise, an incurable eavesdropper",
+    likes: "Dry envelopes, lightning races, gossip from home",
+    dislikes: "Reading someone else’s mail",
+    hello: "A bolt struck my bow halfway across the strait. My feathers still crackle when I sneeze.",
+    thanks: "A waterproof satchel! I can finally carry the mail outside my shirt.",
+    quips: ["Catch me if you can!", "I know your route.", "Your aim’s three islands off."],
+    stories: [
+      {
+        name: "Return address",
+        relic: "Cloud stamp",
+        lines: [
+          "My little sister addressed a letter to ‘Neris, somewhere above the rain.’ It arrived.",
+          "How did they find you?",
+          "Every courier on the coast knows where I stop for custard buns.",
+          "What did she write?",
+          "‘Look down.’ She’d planted my initials in yellow flowers.",
+        ],
+      },
+      {
+        name: "The last crossing",
+        relic: "Blue flight feather",
+        lines: [
+          "I was meant to deliver a wedding ring today. The bride asked me to take her instead.",
+          "Where did she want to go?",
+          "To her mother’s orchard. She needed somewhere quiet to think.",
+          "How did you carry her?",
+          "In the sling we use for lighthouse oil. We laughed the whole way.",
+        ],
+      },
+    ],
+    moods: ["I’ve run out of errands to pass the time.", "If you plan to keep me grounded, say so."],
+  },
+  {
+    role: "Mason of the breakwater",
+    temper: "Patient, dry-witted, slow to forgive",
+    likes: "Fine lettering, salt bread, the click of a perfect fit",
+    dislikes: "Being asked to hurry a repair",
+    hello: "My wife keeps the light on the point. I’m rebuilding the tower around her, one step a day.",
+    thanks: "That edge will cut a name into basalt. How do you spell yours?",
+    quips: ["Solid stance, friend.", "You’ve got a crack in your guard.", "I’ve met tougher plaster."],
+    stories: [
+      {
+        name: "The seventh step",
+        relic: "Basalt heart",
+        lines: [
+          "I’ve left a little hollow under the seventh step of the tower.",
+          "For a time capsule?",
+          "For my wife’s spare spectacles. She gets that far before she remembers them.",
+          "Can you hear it when you walk?",
+          "Just a low note. My wife hums it when I’m working late.",
+        ],
+      },
+      {
+        name: "A small commission",
+        relic: "Pocket arch",
+        lines: [
+          "Sylvie asked me to build a bridge. She neglected to mention it was for snails.",
+          "How’s the traffic?",
+          "We’ve had a queue since Tuesday. I’m adding a second lane.",
+          "That must take a steady hand.",
+          "I held my breath for the last arch. Then one of them sneezed.",
+        ],
+      },
+    ],
+    moods: [
+      "I used to save the warm side of the wall for you.",
+      "Find another bench. This one’s gravel now.",
+    ],
+  },
+  {
+    role: "Night medic of the harbor",
+    temper: "Bright, resourceful, terrible at taking breaks",
+    likes: "Clear signals in fog, hot broth, terrible jokes",
+    dislikes: "Being told to smile",
+    hello: "Shoes off, please. I just flooded the clinic and I’d like to keep the water clean.",
+    thanks: "Listen to that silver whistle! Even the boats beyond the fog bank are answering.",
+    quips: [
+      "Meet me for soup after?",
+      "I’ve seen that limp before.",
+      "You’ll need stitches for that ego.",
+    ],
+    stories: [
+      {
+        name: "Three short notes",
+        relic: "Rescue pennant",
+        lines: [
+          "Three short notes mean someone needs help. A gull learned the signal yesterday.",
+          "Was she hurt?",
+          "She’d got a fishhook in one foot. Clever little thing flew straight to my window.",
+          "Did you answer?",
+          "Two long notes for ‘coming.’ She waited on the sill like a proper patient.",
+        ],
+      },
+      {
+        name: "Soup at sunrise",
+        relic: "Pearl spoon",
+        lines: [
+          "A woman leaves hot broth on the jetty after every night shift. Today there were two bowls.",
+          "Did she stay for breakfast?",
+          "Yes. We watched the fishing boats come in. I forgot to ask her name again.",
+          "What will you bring tomorrow?",
+          "A blanket big enough for two. And a list of jokes, in case I panic.",
+        ],
+      },
+    ],
+    moods: [
+      "I miss the noise you all make after a win.",
+      "I gave up a whole night’s sleep to sit here.",
+    ],
+  },
 ];
 
 // Each visitor has her own clue and response to a mismatched gift.
@@ -347,5 +459,17 @@ const giftVoices = [
   [
     "There’s a little spiral on the shore that remembers the sound of home.",
     "What the hell am I meant to do with this? Give me something the sea left behind.",
+  ],
+  [
+    "Rain soaked the mail again. I need something I can sling over one shoulder in a storm.",
+    "What the hell am I meant to do with that at three thousand feet?",
+  ],
+  [
+    "I’ve got one last line to carve into the tower stone. The letters are tiny.",
+    "I could use it as a doorstop, I suppose. Have you got a door that needs stopping?",
+  ],
+  [
+    "I need to call the rescue boats through thick fog in a single breath.",
+    "And what am I supposed to do with this? Teach it to swim?",
   ],
 ];

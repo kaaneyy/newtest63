@@ -27,15 +27,14 @@ document.addEventListener(
 function tapFeedback(e) {
   let b = e.target.closest("button");
   if (b?.closest("#commands, #spell, .formationGrid")) return;
-  if (b) {
-    tone(280, 0.085, "triangle", 0.13, 90);
-    tone(b.matches(".gold,.landmark") ? 880 : 660, 0.14, "sine", 0.065, 900, 0.025);
-    tone(1320, 0.12, "sine", 0.024, 1580, 0.05);
+  if (e.target.closest("input,textarea") || b?.disabled) return;
+  uiPress(b);
+  if (b && s.motion) {
     b.animate(
       [{ transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
       225,
     );
-  } else tone(560, 0.07, "sine", 0.024, 640);
+  }
   if (!s.motion) return;
   let el = document.createElement("div");
   el.id = "tap";
@@ -53,6 +52,7 @@ function tapFeedback(e) {
 
 let last = performance.now();
 function frame(now) {
+  scoreTick();
   let dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (match && !match.paused) {

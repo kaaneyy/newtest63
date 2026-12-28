@@ -11,6 +11,9 @@ const arenaKit = [
   ["Artillery", "Sun spear", 61, 1.93, 7.8],
   ["Healer", "Serenade", 46, 1.61, 7.6],
   ["Hunter", "Fang", 17, 1.58, 7.1],
+  ["Ranger", "Storm arrow", 57, 1.62, 7],
+  ["Guardian", "Hammerfall", 17, 1.73, 6.2],
+  ["Healer", "Pearl spray", 45, 1.59, 6.6],
 ];
 function arenaRole(id) {
   return assassin(id) ? "Assassin" : arenaKit[id][0];
@@ -22,7 +25,7 @@ const arenaBound = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 // Slots are row-major, from the back column to the front. Both sides use the
 // same formation coordinates, mirrored around the center of the battlefield.
 const arenaTick = 1 / 60;
-const assassin = (id) => id === 3 || id === 8;
+const assassin = (id) => heroes[id].traits.includes("Assassin");
 function arenaFormation(ids, manual = null) {
   const places = {},
     taken = new Set();
@@ -75,6 +78,9 @@ function initArena(m) {
       team.map((u) => u.id),
       side ? null : m.formation,
     );
+    const roster = team.map((u) => u.id);
+    const speed = traitMultiplier(roster, 4);
+    const opening = traitMultiplier(roster, 5) - 1;
     const pair = team.filter((u) => assassin(u.id)).length === 2;
     team.forEach((u, i) => {
       const slot = slots[u.id],
@@ -88,7 +94,7 @@ function initArena(m) {
         volleyAt: heroes[u.id].volley ? 2.4 + m.random() * 3.1 : Infinity,
         drift: 0,
         reach,
-        period,
+        period: period / speed,
         chargeTime,
         slot,
         lane,
@@ -108,7 +114,7 @@ function initArena(m) {
         healing: 0,
         healReady: 0,
         absorbed: 0,
-        shield: u.shield || 0,
+        shield: (u.shield || 0) + Math.round(opening * u.max),
         charge: 0.08 + m.random() * 0.27,
         next: 0.28 + 0.1 * i + m.random() * 0.42,
         mark: null,
@@ -187,7 +193,7 @@ function arenaTarget(m, u, enemies) {
       0.44 * Math.abs(v.y - u.lane - u.drift) +
       pressure * (brain === 2 ? 2 : brain === 1 ? 9 : 14) -
       (brain === 2 && arenaDistance(u, v) <= u.reach + 5
-        ? (v.hp < u.atk ? 22 : 0) + ([2, 7].includes(v.id) ? 9 : 0) + (v.action?.special ? 5 : 0)
+        ? (v.hp < u.atk ? 22 : 0) + ([2, 7, 11].includes(v.id) ? 9 : 0) + (v.action?.special ? 5 : 0)
         : 0) +
       (v.hp / v.max) * (u.id === 8 ? 30 : 7) -
       (v === u.mark ? 8 : 0) -
@@ -208,19 +214,26 @@ function arenaPlan(m, u, allies, enemies) {
     name: special ? u.h.skill : arenaKit[u.id][1],
   };
   let target = u.mark;
-  if (u.id === 2 || u.id === 7) {
+  if ([2, 7, 11].includes(u.id)) {
     const patient = arenaWeakest(allies);
     const urgent = patient.hp / patient.max < 0.78;
-    const canHeal = patient.hp < patient.max && allies.length > 1;
+    const canHeal =
+      allies.length > 1 &&
+      (patient.hp < patient.max || (special && u.id === 11 && patient.frozenUntil > m.t));
     if (canHeal && (special || (urgent && m.t >= u.healReady))) {
       target = patient;
       attack.kind = "heal";
-      if (!special) attack.name = u.id === 2 ? "Dewdrop" : "Lullaby";
+      if (!special) attack.name = u.id === 2 ? "Dewdrop" : u.id === 11 ? "Seafoam" : "Lullaby";
     } else if (special && !canHeal) {
       // Alone, a support unit still needs to be able to close out a duel.
       attack.special = false;
       attack.name = arenaKit[u.id][1];
     }
+  }
+  if (special && u.id === 9) target = enemies.reduce((a, b) => (a.atk >= b.atk ? a : b));
+  if (special && u.id === 10) {
+    attack.kind = "shield";
+    target = arenaWeakest(allies);
   }
   if (special && u.id === 5) {
     attack.kind = "shield";
@@ -229,9 +242,14 @@ function arenaPlan(m, u, allies, enemies) {
   // Healers can cover the whole team. A blocked melee unit can overextend
   // slightly to reach around another fighter without walking on top of them.
   const reach = u.reach + (attack.kind === "melee" && m.t > u.next + 1 ? 3 : 0);
-  if (attack.kind !== "heal" && arenaDistance(u, target) > reach + 0.7) return;
+  if (
+    !["heal", "shield"].includes(attack.kind) &&
+    !(special && u.id === 9) &&
+    arenaDistance(u, target) > reach + 0.7
+  )
+    return;
   const targets =
-    (special && attack.kind === "heal" && u.id === 7) || attack.kind === "shield"
+    (special && attack.kind === "heal" && u.id === 7) || (attack.kind === "shield" && u.id === 5)
       ? allies
       : special && (u.id === 0 || u.id === 6)
         ? enemies
@@ -381,6 +399,7 @@ function arenaContact(m, u, v, a) {
     return;
   }
   if (a.kind === "heal") {
+    if (a.special && u.id === 11) v.frozenUntil = 0;
     arenaHeal(m, u, v, power * (a.special ? (u.id === 7 ? 1.45 : 2.25) : u.id === 2 ? 1.1 : 0.9), a);
     return;
   }
@@ -389,7 +408,7 @@ function arenaContact(m, u, v, a) {
   let damage = power * 0.63 * (0.92 + m.random() * 0.16) * (crit ? 1.48 : 1);
   if (a.special) {
     if (u.id === 0 || u.id === 6) damage *= (u.id === 0 ? 2.26 : 2.42) / Math.sqrt(a.targets.length);
-    else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3][u.id];
+    else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3, 2.55, 1, 1][u.id];
   }
   if (a.volley && v !== a.target) damage *= 0.62;
   if (u.pairedAssassin && m.t < 3) damage *= 1.25;
@@ -488,6 +507,13 @@ const powers = [
   ["Daybreak", "Pierce the healthiest enemy and scorch the others.", 0.65],
   ["Rose Chorus", "Restore the team and clear freezes.", 0.62],
   ["Emerald Dive", "Strike the enemy farthest behind the front.", 0.5],
+  ["Thunderhead", "Lightning hits the two strongest attackers.", 0.56],
+  [
+    "Breakwater",
+    "Strike and stun the nearest rival for one second, then shield the weakest ally.",
+    0.32,
+  ],
+  ["High Tide", "Heal the weakest ally and accelerate the whole team’s spell charge.", 0.6],
 ];
 function resolvePower(m, u) {
   if (!u.hp || u.powUsed || u.jump || u.frozenUntil > m.t || u.damage + u.healing < u.powGoal) return;
@@ -499,12 +525,12 @@ function resolvePower(m, u) {
     .sort((a, b) => arenaDistance(a, u) - arenaDistance(b, u));
   if (!foes.length) return;
   const id = u.id;
-  if ((id === 2 || id === 7) && allies[0].hp === allies[0].max) return;
+  if ([2, 7, 11].includes(id) && allies[0].hp === allies[0].max) return;
   u.powUsed = true;
   u.powTime = m.t;
   const a = {
     name: powers[id][0],
-    kind: id === 5 ? "shield" : id === 2 || id === 7 ? "heal" : "bolt",
+    kind: [5, 10].includes(id) ? "shield" : [2, 7, 11].includes(id) ? "heal" : "bolt",
     special: true,
     pow: true,
   };
@@ -547,6 +573,21 @@ function resolvePower(m, u) {
         v.frozenUntil = 0;
         arenaHeal(m, u, v, (power * 1.85) / Math.sqrt(allies.length), a);
       });
+      break;
+    case 9:
+      foes
+        .sort((a, b) => b.atk - a.atk)
+        .slice(0, 2)
+        .forEach((v) => hit(v, 1.05));
+      break;
+    case 10:
+      hit(foes[0], 0.82);
+      arenaFreeze(m, u, foes[0], 1, a);
+      arenaShield(m, u, allies[0], power * 1.25, a);
+      break;
+    case 11:
+      arenaHeal(m, u, allies[0], power * 1.75, a);
+      allies.forEach((v) => (v.charge = Math.min(1, v.charge + 0.22)));
       break;
     case 8:
       hit(foes.sort((a, b) => (u.side ? a.x - b.x : b.x - a.x))[0], 1.95);
@@ -606,7 +647,7 @@ function chooseTactic(m, side) {
   const t = m.tactics[+side];
   if (t.until > m.t) return;
   const allies = m.fighters.filter((u) => u.side === side && u.hp && !u.jump);
-  const canHeal = allies.some((u) => [2, 3, 7].includes(u.id) || u.tier === 5);
+  const canHeal = allies.some((u) => [2, 3, 7, 11].includes(u.id) || u.tier === 5);
   const scores = [0, 0, 0, 0];
   for (const u of allies) {
     const threat = m.fighters.some((v) => v.hp && v.side !== side && v.mark === u);

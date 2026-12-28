@@ -121,7 +121,7 @@ test("each fighter has a distinct drill and independent permanent training progr
   const rules = vm.runInContext("drills", c);
   assert.equal(new Set(rules.map((r) => r[0])).size, s.lv.length);
   s.lv.fill(11);
-  s.shards = 10;
+  s.shards = s.lv.length + 1;
   for (let id = 0; id < s.lv.length; id++) {
     assert.equal(s.lv[id], 11);
     for (let j = 0; j < 5; j++) {
@@ -135,7 +135,7 @@ test("each fighter has a distinct drill and independent permanent training progr
     assert.equal(s.friends[id].runes, 1);
     c.upgrade(id);
     assert.equal(s.friends[id].runes, 0);
-    assert.equal(s.shards, 9 - id);
+    assert.equal(s.shards, s.lv.length - id);
     assert.equal(s.lv[id], 12);
     assert.equal(s.friends[id].xp, 0);
     assert.equal(c.awardPractice(id), 5);
@@ -269,15 +269,15 @@ test("gold and marks cannot directly level or rank up a fighter", () => {
   assert.equal(s.lv[0], 13);
   assert.equal(s.shards, 0);
 });
-test("all nine favorites are hidden until discovered and mismatches consume one item without bond", () => {
+test("all favorites are hidden until discovered and mismatches consume one item without bond", () => {
   const c = fixture(),
     s = c.player;
   const { friends, gifts } = vm.runInContext("room=()=>{};({friends,gifts})", c);
-  assert.equal(gifts.length, 9);
-  assert.equal(new Set(friends.map((f) => f[1])).size, 9);
-  for (let i = 0; i < 9; i++) {
+  assert.equal(gifts.length, s.lv.length);
+  assert.equal(new Set(friends.map((f) => f[1])).size, s.lv.length);
+  for (let i = 0; i < s.lv.length; i++) {
     const j = friends[i][1],
-      bad = (j + 1) % 9;
+      bad = (j + 1) % gifts.length;
     const before = s.friends[i].value;
     assert.match(c.profileNotes(i), /Undiscovered/);
     s.gifts[j] = s.gifts[bad] = 1;
@@ -301,7 +301,7 @@ test("old gift inventory is preserved when expanding the catalog", () => {
     setInterval() {},
   });
   vm.runInContext(source + "\nthis.inventory=s.gifts", c);
-  assert.deepEqual([...c.inventory], [2, 4, 6, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual([...c.inventory], [2, 4, 6, ...Array(9).fill(0)]);
 });
 
 test("two starters, matched sides, tougher rivals and one unowned drop per promotion", () => {
@@ -455,4 +455,27 @@ test("Back reopens the parent view at the same scroll position", () => {
   assert.equal(elements.panel.scrollTop, 115);
   c.gameBack();
   assert.equal(elements.shade.hidden, true);
+});
+
+test("a nine-fighter save gains three locked slots without losing progress", () => {
+  const old = {
+    team: [8, 4, 2],
+    lv: [12, 14, 11, 0, 15, 0, 0, 0, 20],
+    energy: [5, 5, 4, 5, 3, 5, 5, 5, 1],
+    friends: Array.from({ length: 9 }, () => ({ value: 51 })),
+    league: { games: 6, wins: 4, marks: 17, qualified: true, rank: [0, 0, 0, 0, 2, 0, 0, 0, 4] },
+  };
+  const c = vm.createContext({
+    document: { querySelectorAll: () => [] },
+    localStorage: { getItem: () => JSON.stringify(old) },
+    setInterval() {},
+  });
+  const s = vm.runInContext(source + "\ns", c);
+  assert.deepEqual([...s.team], old.team);
+  assert.deepEqual([...s.lv], [...old.lv, 0, 0, 0]);
+  assert.deepEqual([...s.energy], [...old.energy, 5, 5, 5]);
+  assert.deepEqual([...s.league.rank], [...old.league.rank, 0, 0, 0]);
+  assert.equal(s.friends[8].value, 51);
+  assert.equal(s.friends[11].value, 30);
+  assert.equal(s.league.marks, 17);
 });

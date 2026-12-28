@@ -10,6 +10,9 @@ const drills = [
   ["Hit the farthest target with sunlight.", "paces", "target", true],
   ["Sing to the group with the most wounds.", "wounds", "heart", true],
   ["Dive onto the weakest rival.", "HP", "swords", false],
+  ["Aim for the rival with the strongest attack.", "ATK", "target", true],
+  ["Shield the ally with the lowest share of health remaining.", "HP left", "shield", false],
+  ["Heal the ally with the lowest percentage of health left.", "HP left", "heart", false],
 ];
 let practice = null;
 function trainingWave(id) {
@@ -96,7 +99,7 @@ function showPractice() {
  <p>${lv > startLevel ? hero.name + " · Lv " + startLevel + " → " + lv : hero.desc} Best set · ${a.bestDrill || 0}/5</p>
  ${btn("Practice again", "training(" + id + ")", true)}</div>`
      : `<p class="practiceCue" aria-live="polite">${cue}</p>
- <div class="targets">${choices.map((o, j) => `<button class="drillTarget" onclick="castPractice(${j})"><span>${face(o.id)}</span><b>${o.value}${unit === "charge" ? "%" : ""} ${unit}</b><i style="--pct:${(o.value / (["rivals", "strikes", "wounds"].includes(unit) ? 6 : 100)) * 100}%"></i></button>`).join("")}</div>
+ <div class="targets">${choices.map((o, j) => `<button class="drillTarget" onclick="castPractice(${j})"><span>${face(o.id)}</span><b>${o.value}${unit === "charge" || unit === "HP left" ? "%" : ""} ${unit}</b><i style="--pct:${(o.value / (["rivals", "strikes", "wounds"].includes(unit) ? 6 : 100)) * 100}%"></i></button>`).join("")}</div>
  <small class="practiceFeedback" role="status">${max ? "Practice at full power" : left ? left + " daily boosts left · +20 XP per hit" : "Extra practice · +5 XP per hit"} · No energy cost</small>`
  }
  <div class="drillFoot runeActions"><div><b>${a.runes || 0} personal · ${s.shards} shared</b><small>100 XP earns 1 personal rune</small></div>
@@ -140,7 +143,7 @@ function castPractice(j) {
         : "Perfect cast"
     : "Aim for " + p.choices[p.target].value + " " + drills[p.id][1];
   if (hit) {
-    sample([2, 5, 7].includes(p.id) ? "bloom" : "steel", 0.45, 1.3);
+    sample([2, 5, 7, 10, 11].includes(p.id) ? "bloom" : "steel", 0.45, 1.3);
     chime(earnedRune ? [440, 659, 880, 1319] : [440, 554 + p.hits * 50]);
   } else tone(160, 0.12, "triangle", 0.09, 110);
   if (s.motion) {

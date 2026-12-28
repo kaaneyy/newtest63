@@ -51,7 +51,7 @@ function start() {
   if (boost) s.boost--;
   save();
   $("mode").textContent = "Fight!";
-  chime([220, 330, 440, 660]);
+  uiCue("engage");
 }
 
 function fight(dt) {
@@ -173,13 +173,13 @@ function finish(win, quit = false) {
   if (!m.league) s.rating = Math.max(0, s.rating + (m.war ? (win ? 38 : -24) : win ? 25 : -12));
   if (win) s.wins++;
   else s.loss++;
+  if (!m.war) uiCue(quit ? "leave" : win ? "victory" : "defeat");
   if (m.league) return leagueResult(win, quit, m, gold, gems);
   if (!quit) prepareEncounter();
   if (m.war) return roundOver(win, quit, m, margin, gold, gems);
   $("game").classList.remove("fighting");
   $("mode").textContent = "Ranked Match";
   render();
-  chime(win ? [523, 659, 784, 1047, 1318] : [440, 392, 330, 247]);
   if (win) burst(innerWidth / 2, innerHeight / 3, "#ffca49", 20);
   panel(
     win ? "Victory!" : quit ? "Match forfeited" : "Defeat",

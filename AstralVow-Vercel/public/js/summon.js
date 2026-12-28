@@ -1,8 +1,8 @@
 // The free and crystal draws share one rarity table. All rewards settle before the animation.
 const summonTiers = [
-  { name: "Common", rate: 55, color: "#71d9ff", notes: [392, 523, 784] },
-  { name: "Epic", rate: 35, color: "#cf92ff", notes: [392, 523, 659, 784, 1047] },
-  { name: "Ultra rare", rate: 10, color: "#ffcf60", notes: [523, 659, 784, 1047, 1319, 1568, 2093] },
+  { name: "Common", rate: 55, color: "#71d9ff" },
+  { name: "Epic", rate: 35, color: "#cf92ff" },
+  { name: "Ultra rare", rate: 10, color: "#ffcf60" },
 ];
 const tierOf = (id) => summonTiers[heroes[id].stars - 3];
 const summonDay = () => Math.floor(now() / day);
@@ -77,7 +77,7 @@ function spinSummon() {
     strip.style.setProperty("--offset", -offset - 0.5);
     if (Math.round(offset) !== last) {
       last = Math.round(offset);
-      tone(800 + 260 * p, 0.045, "triangle", 0.056, 360);
+      uiCue("reel", p);
     }
     if (p < 1) requestAnimationFrame(frame);
     else stopSummon();
@@ -99,7 +99,7 @@ function stopSummon() {
   scene.querySelector(".reelResult").innerHTML = `<b>${heroes[id].name}</b> · ${result}`;
   $("panel").querySelector('[onclick="stopSummon()"]').textContent = "Reveal";
   thump(0.75);
-  chime(t.notes);
+  uiCue("land");
   setTimeout(() => {
     if (scene.isConnected && modal === "rolling") revealFighter();
   }, 1050);
@@ -154,7 +154,7 @@ function summon() {
     "Star Summon",
     `<div class="summonHall ${s.motion ? "animating" : ""}">
  ${balance()}
- <section class="reelScene preview">${gateDial()}<h3>Celestial Assembly</h3>${reelMarkup([7, 4, 6, 0, 2, 8, 3, 5, 1], 4)}<small>All nine fighters · Equal chances within each rarity</small></section>
+ <section class="reelScene preview">${gateDial()}<h3>Celestial Assembly</h3>${reelMarkup([7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2], 5)}<small>All ${heroes.length} fighters · Equal chances within each rarity</small></section>
  <div class="odds">${summonTiers.map((t, i) => `<span style="color:${t.color}">${itemArt(13 + i)}<b>${t.name}</b> ${t.rate}%</span>`).join("")}</div>
  <div class="dailyBox"><button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button><small>Daily gift · Resets at midnight UTC. Unlock a fighter or give her a level. At Lv 40, get a shared rune.</small></div>
  <div class="drawButtons">${[1, 5].map((n) => `<button onclick="pull(${n})" ${s.gems < n * 160 ? "disabled" : ""}>Summon ×${n} <span>${gem}${160 * n}</span></button>`).join("")}</div>
@@ -196,7 +196,7 @@ function revealFighter() {
  <div class="risingStar">${sprite(id)}</div>
  <div class="stardust">${glints}</div>
  <div class="flashLine"></div>
- <section aria-live="polite" class="summonTitle"><b>${tier.name}</b><h3>${h.name}</h3><p>${h.race} · ${arenaRole(id)} · ${h.skill}</p>
+ <section aria-live="polite" class="summonTitle"><b>${tier.name}</b><h3>${h.name}</h3><p>${raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
  <strong>${result}</strong></section>
  </div>
  <div class="row revealChoices">${batch ? btn("Show all", "summonSummary()") + btn(index === rewards.length - 1 ? "Results" : "Next fighter", "nextReveal()", true) : btn("View fighter", "profile(" + id + ")") + btn("Done", "summon()", true)}</div>
@@ -214,7 +214,7 @@ function revealFighter() {
       thump(h.stars * 0.21);
       sample("bloom", 0.64, h.stars === 5 ? 0.84 : 1.14);
       if (h.stars > 3) sample("glass", 0.46, 1.45);
-      chime(tier.notes);
+      uiCue("reveal", h.stars);
     },
     moving ? 775 : 0,
   );

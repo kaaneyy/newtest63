@@ -96,8 +96,8 @@ function arenaHeader(m) {
  ${m ? battleRoster(m, false) + battleRoster(m, true) : ""}
  </div>`;
 }
-const crestIcons = ["sparkles", "sword", "flower-2", "moon"];
-const synergyNames = [...factions, "Assassin"];
+const crestIcons = ["sparkles", "sword", "flower-2", "moon", "zap", "shield"];
+const synergyNames = factions;
 function synergyRows(team, enemy = false) {
   return synergyNames
     .map((name, i) => {
@@ -214,7 +214,7 @@ function inspectBoardAt(e) {
 }
 
 function formationLabel(id) {
-  return traits[id] + " · " + arenaRole(id);
+  return traitLabel(id) + " · " + arenaRole(id);
 }
 function planTeam() {
   return inWar ? me().board : s.team;
@@ -416,11 +416,11 @@ function highlightDraft(event, index) {
   const color = event.from ? "#ffda75" : "#74ffdd";
   banner.style.setProperty("--noticeColor", color);
   if (event.reroll) {
-    chime([330, 490]);
+    uiCue("refresh");
     return;
   }
   sample(event.from ? "steel" : "draw", 0.6, 1.38);
-  chime(event.from ? [523, 659, 784, 1047] : [440, 660]);
+  uiCue("draft", event.to);
   if (!s.motion) return;
   banner.animate([{ opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1.05 }, { scale: 1 }], 280);
   card?.animate(

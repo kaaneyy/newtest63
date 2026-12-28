@@ -41,7 +41,7 @@ Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws gr
 
 ### Arcane Store and gifts
 
-Shop for energy, shared runes, battle charms, crystals or nine illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
+Shop for energy, shared runes, battle charms, crystals or twelve illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
 
 The five-point aptitude chart shows ratings out of 100, updated for level, mood, mastery and keepsakes. Tournament charts use event levels and omit permanent upgrades. The fourth point averages Force and Discipline and lists both scores in the key. These ratings describe her fighting style. Combat still uses the level, attack, health and abilities shown in the profile.
 
@@ -49,7 +49,19 @@ The five-point aptitude chart shows ratings out of 100, updated for level, mood,
 
 Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 
-Planning tags show faction, role and the level used for that fight. Tap a synergy on the right to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
+Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
+
+Each fighter has a race and two traits. Race describes the fighter, and both traits count toward team bonuses. Two or three Gale fighters increase team attack speed by 8% or 14%. Two or three Ward fighters give each teammate an opening shield worth 8% or 14% of her maximum HP. Bonuses cap at three members.
+
+| Fighter | Race | Traits | Signature |
+| --- | --- | --- | --- |
+| Neris | Sky harpy | Gale · Star | Stormseeker targets the strongest attacker. |
+| Bruna | Basalt giant | Ward · Blade | Stonehaven protects the ally with the lowest health percentage. |
+| Calla | Pearl merfolk | Bloom · Star | Tidepool heals the most wounded ally and clears her freeze. |
+
+### Sound
+
+Tap a skill name in a Coven profile to preview its sound, even for a locked fighter. The soundtrack changes between Town, tournament drafts and battle. Music and Effects have independent sliders in Settings. Game audio mutes both. Playback starts after the first interaction and the mix is saved locally.
 
 ### Crown Tournament
 

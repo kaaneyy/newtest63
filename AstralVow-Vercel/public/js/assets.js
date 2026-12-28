@@ -1,5 +1,6 @@
 const pictures = {};
 const imagePaths = {
+  coast: "assets/characters/coast.webp",
   units: "assets/characters/idle-main.webp",
   more: "assets/characters/idle-extra.webp",
   hurt: "assets/characters/hurt.webp",

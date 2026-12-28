@@ -77,7 +77,7 @@ test("simultaneous lethal strikes both connect on the same tick", () => {
   assert.equal(m.result, "loss");
 });
 test("fields affect only occupants, have one shared duration and separate cooldowns", () => {
-  const m = arena([1, 7], [0, 2]);
+  const m = arena([1, 7], [0, 4]);
   const [front, back, rival] = m.fighters;
   const hit = { kind: "bolt", name: "probe" };
   assert.ok(arenaOrder(m, 1));
@@ -97,12 +97,12 @@ test("fields affect only occupants, have one shared duration and separate cooldo
   assert.equal(chooseTactic(m, false), undefined);
 });
 test("each fighter earns one automatic POW from damage or effective healing", () => {
-  for (let id = 0; id < 9; id++) {
+  for (let id = 0; id < heroes.length; id++) {
     const m = arena([id], [0]);
     const [u, v] = m.fighters;
     u.jump = null;
     u.hp -= 10;
-    const stat = [2, 7].includes(id) ? "healing" : "damage";
+    const stat = [2, 7, 11].includes(id) ? "healing" : "damage";
     u[stat] = u.powGoal - 1;
     resolvePower(m, u);
     assert.equal(u.powUsed, false);
@@ -245,4 +245,41 @@ test("split strikes cannot trigger against a lone rival", () => {
   const m = arena([4], [1]);
   simulate(m);
   assert.ok(!m.events.some((e) => e.volley));
+});
+
+test("new recruits activate mixed roster Gale and Ward bonuses on either side", () => {
+  const m = arena([9, 1, 4], [0, 10, 7]);
+  const base = arena([9], [0]);
+  assert.equal(heroes.length, 12);
+  for (const h of heroes) {
+    assert.ok(h.race);
+    assert.equal(new Set(h.traits).size, 2);
+  }
+  assert.ok(Math.abs(m.fighters[0].period - base.fighters[0].period / 1.14) < 1e-10);
+  for (const u of m.fighters) assert.equal(u.shield, u.side ? Math.round(0.08 * u.max) : 0);
+  simulate(m);
+  assert.ok(m.result);
+});
+test("coastal recruits use targeted signatures and distinct powers", () => {
+  const m = arena([9, 10, 11], [5, 1, 6]);
+  const [archer, guard, healer, tank, blade, mage] = m.fighters;
+  guard.hp = 23;
+  guard.frozenUntil = 0;
+  for (const u of [archer, guard, healer]) {
+    u.charge = 1;
+    u.next = 0;
+  }
+  arenaStep(m, arenaTick);
+  assert.equal(archer.action.target, mage);
+  assert.equal(guard.action.kind, "shield");
+  assert.equal(guard.action.targets.length, 1);
+  assert.equal(healer.action.target, guard);
+  for (const u of [archer, guard, healer]) {
+    u.damage = u.powGoal;
+    resolvePower(m, u);
+  }
+  assert.equal(m.events.filter((e) => e.type === "pow").length, 3);
+  assert.ok(guard.shield > 0 && guard.hp > 23 && archer.charge > 0);
+  assert.ok(blade.hp < blade.max && mage.hp < mage.max);
+  simulate(m);
 });

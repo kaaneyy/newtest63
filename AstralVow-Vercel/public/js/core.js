@@ -7,13 +7,12 @@ const $ = (id) => document.getElementById(id),
     '"></use></svg>',
   fmt = (n) => n.toLocaleString("en-US"),
   pick = (a) => a[Math.floor(Math.random() * a.length)],
-  sum = (a) => a.reduce((x, y) => x + y, 0),
-  ids = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  sum = (a) => a.reduce((x, y) => x + y, 0);
 document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 function sprite(i) {
   return (
     '<span class="sprite ' +
-    (i >= 6 ? "extra" : "") +
+    (i >= 9 ? "recruit" + i : i >= 6 ? "extra" : "") +
     '" style="--pos:' +
     (i % 3) * 50 +
     "% " +

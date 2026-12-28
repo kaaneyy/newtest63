@@ -1,7 +1,16 @@
 let bank = null,
   output = null,
   master = null,
-  prepared = false;
+  prepared = false,
+  fxLevel = null;
+function setFxVolume() {
+  if (fxLevel)
+    fxLevel.gain.setTargetAtTime(
+      Math.min(100, Math.max(0, s.fxVolume ?? 100)) / 100,
+      ac.currentTime,
+      0.015,
+    );
+}
 function initSound() {
   if (!ac || prepared) return;
   prepared = true;
@@ -13,7 +22,11 @@ function initSound() {
   output.release.value = 0.135;
   master = ac.createGain();
   master.gain.value = s.sound ? 0.87 : 0;
-  output.connect(master);
+  fxLevel = ac.createGain();
+  fxLevel.gain.value = (s.fxVolume ?? 100) / 100;
+  output.connect(fxLevel);
+  fxLevel.connect(master);
+  buildSoundStage();
   master.connect(ac.destination);
   fetch("assets/audio/effects.mp3")
     .then((response) => {
@@ -50,117 +63,11 @@ function sample(which, volume = 1, speed = 1, delay = 0, pan = 0, maxLen = 2) {
   gain.gain.setValueAtTime(volume, t + len * 0.48);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
   src.connect(gain);
-  if (ac.createStereoPanner) {
-    let stereo = ac.createStereoPanner();
-    stereo.pan.value = pan;
-    gain.connect(stereo);
-    stereo.connect(output);
-  } else gain.connect(output);
+  gain.connect(soundLane(pan));
   src.start(t, offset);
   src.stop(t + len);
 }
-function thump(force = 1, lag = 0) {
-  tone(165 + 20 * force, 0.18 + 0.13 * force, "sine", 0.18 * force, 42, lag);
-  tone(440, 0.06, "triangle", 0.12 * force, 85, lag);
-}
-function cardSound(j, parry = false) {
-  if (j === 0) {
-    sample("steel", 0.55, 1.68);
-    tone(115, 0.19, "sawtooth", 0.045, 480);
-    thump(0.77);
-  }
-  if (j === 1) {
-    sample("glass", 0.98, 0.78);
-    sample("steel", parry ? 1.15 : 0.52, 0.84);
-    tone(510, 0.42, "sine", 0.075, 490);
-    tone(764, 0.33, "sine", 0.052, 749);
-    thump(parry ? 1.25 : 0.65);
-  }
-  if (j === 2) {
-    sample("bloom", 1.24, 1.24);
-    tone(293, 0.41, "sine", 0.127, 440);
-    [587, 740, 880, 1174].forEach((hz, n) => tone(hz, 0.38, "sine", 0.049, hz * 1.005, 0.043 * n));
-  }
-  if (j === 3) {
-    sample("draw", 0.95, 2.05, 0, 0, 0.36);
-    sample("shock", 0.44, 1.94, 0.09);
-    thump(0.54, 0.09);
-    [1047, 1568, 2093].forEach((hz, n) => tone(hz, 0.092, "triangle", 0.103, hz * 0.92, 0.054 * n));
-  }
-}
-function windSound(a) {
-  let i = a.f.id,
-    p = a.f.side ? 0.35 : -0.35;
-  if (a.support) {
-    sample("bloom", 0.57, i === 5 ? 0.87 : 1.42, 0, p);
-    return;
-  }
-  if (a.melee) {
-    swipe(true, a.heavy);
-    if (a.heavy) sample("draw", 0.82, 2.45, 0, p, 0.35);
-    if (i === 3) tone(365, 0.18, "triangle", 0.09, 115);
-    if (i === 8) tone(110, 0.21, "sawtooth", 0.04, 295);
-  } else {
-    let hz = [435, 0, 640, 0, 1240, 0, 245, 815, 0][i];
-    tone(hz, 0.25, "triangle", 0.08, hz * (i === 4 ? 0.35 : 2));
-    sample(i === 4 ? "glass" : "draw", 0.45, i === 4 ? 1.65 : 2.45, 0, p, 0.33);
-  }
-}
-function hitSound(a, weight, pan) {
-  let h = weight >= 1.4,
-    id = a?.f.id ?? -1,
-    rate = h ? 0.85 : 1.15,
-    g = h ? 0.94 : 0.62;
-  switch (id) {
-    case 0:
-      sample("shock", g, rate * 1.38, 0, pan);
-      tone(860, 0.17, "triangle", 0.073, 130);
-      break;
-    case 1:
-      sample("steel", g, rate, 0, pan);
-      sample("fire", h ? 0.79 : 0.26, rate, 0.017, pan);
-      break;
-    case 2:
-      sample("bloom", 0.95, 1.75, 0, pan);
-      tone(830, 0.2, "sine", 0.085, 290);
-      break;
-    case 3:
-      sample("steel", g, 0.73 * rate, 0, pan);
-      tone(300, 0.27, "sawtooth", 0.05, 58);
-      break;
-    case 4:
-      sample("glass", 1.57, rate, 0, pan);
-      tone(1760, 0.29, "triangle", 0.054, 1350);
-      break;
-    case 5:
-      sample("slam", g, 1.2 * rate, 0, pan);
-      sample("steel", 0.42, 0.82, 0, pan);
-      break;
-    case 6:
-      sample("fire", g, rate * 1.11, 0, pan);
-      tone(320, 0.3, "triangle", 0.09, 84);
-      break;
-    case 7:
-      sample("glass", 0.78, 0.87, 0, pan);
-      tone(740, 0.21, "sine", 0.085, 1480);
-      tone(988, 0.23, "sine", 0.08, 495, 0.04);
-      break;
-    case 8:
-      sample("shock", g, rate, 0, pan);
-      sample("steel", 0.42, 1.5, 0.045, pan);
-      break;
-    default:
-      sample("shock", 1.04, 0.94, 0, pan);
-  }
-  thump(weight * ([2, 4, 7].includes(id) && !h ? 1.45 : 0.85));
-  if (h) {
-    sample("slam", 0.97, weight > 1.9 ? 0.73 : 0.95, 0.012, pan);
-    tone(81, 0.45, "sine", 0.22, 32, 0.016);
-    sample("glass", 0.37, 0.67, 0.07, -pan);
-  }
-}
-
-function tone(hz = 550, len = 0.12, type = "sine", vol = 0.07, end = hz, delay = 0) {
+function tone(hz = 550, len = 0.12, type = "sine", vol = 0.07, end = hz, delay = 0, pan = 0) {
   if (!s.sound || !ac) return;
   let o = ac.createOscillator(),
     g = ac.createGain(),
@@ -172,7 +79,7 @@ function tone(hz = 550, len = 0.12, type = "sine", vol = 0.07, end = hz, delay =
   g.gain.exponentialRampToValueAtTime(vol, t + 0.009);
   g.gain.exponentialRampToValueAtTime(0.0001, t + len);
   o.connect(g);
-  g.connect(output || ac.destination);
+  g.connect(soundLane(pan));
   o.start(t);
   o.stop(t + len);
 }
@@ -186,53 +93,281 @@ function sound() {
   if (s.sound) chime([550, 830]);
   toast(s.sound ? "Sound on" : "Sound off");
 }
+// One reusable stereo stage rather than a new panner per spark. Two quiet,
+// filtered reflections give impacts depth without a long tail over the next hit.
+const soundLanes = new Map();
+let arenaWalls;
+function soundLane(pan) {
+  if (!pan || !ac.createStereoPanner) return output || ac.destination;
+  const key = Math.round(Math.max(-1, Math.min(1, pan)) * 10);
+  if (!soundLanes.has(key)) {
+    const node = ac.createStereoPanner();
+    node.pan.value = key / 10;
+    node.connect(output);
+    node.connect(arenaWalls);
+    soundLanes.set(key, node);
+  }
+  return soundLanes.get(key);
+}
+function buildSoundStage() {
+  soundLanes.clear();
+  const walls = ac.createBiquadFilter();
+  arenaWalls = walls;
+  walls.type = "lowpass";
+  walls.frequency.value = 2400;
+  for (const [seconds, level, pan] of [
+    [0.046, 0.112, -0.73],
+    [0.094, 0.073, 0.73],
+  ]) {
+    const tap = ac.createDelay(0.1),
+      gain = ac.createGain();
+    tap.delayTime.value = seconds;
+    gain.gain.value = level;
+    walls.connect(tap);
+    tap.connect(gain);
+    if (ac.createStereoPanner) {
+      const p = ac.createStereoPanner();
+      p.pan.value = pan;
+      gain.connect(p);
+      p.connect(output);
+    } else gain.connect(output);
+  }
+}
+function thump(force = 1, lag = 0, pan = 0) {
+  // Upper transient remains audible on small speakers without the sub.
+  tone(164 + 20 * force, 0.15 + 0.09 * force, "sine", 0.17 * force, 50, lag, pan);
+  tone(440, 0.066, "triangle", 0.105 * force, 88, lag, pan);
+}
 let noiseBuf;
-function swipe(melee, boost) {
+function air(start, end, len, level, pan = 0, lag = 0, peak = 0.23) {
   if (!ac || !s.sound) return;
   if (!noiseBuf) {
-    noiseBuf = ac.createBuffer(1, Math.floor(0.4 * ac.sampleRate), ac.sampleRate);
-    let v = noiseBuf.getChannelData(0);
-    for (let i = 0; i < v.length; i++) v[i] = Math.random() * 2 - 1;
+    noiseBuf = ac.createBuffer(1, Math.ceil(0.85 * ac.sampleRate), ac.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
-  let src = ac.createBufferSource(),
-    b = ac.createBiquadFilter(),
-    g = ac.createGain(),
-    t = ac.currentTime;
+  const src = ac.createBufferSource(),
+    filter = ac.createBiquadFilter(),
+    amp = ac.createGain(),
+    t = ac.currentTime + lag;
   src.buffer = noiseBuf;
-  b.type = "bandpass";
-  b.Q.value = 2;
-  b.frequency.setValueAtTime(melee ? 3900 : 480, t);
-  b.frequency.exponentialRampToValueAtTime(melee ? 280 : 2600, t + 0.22);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(boost ? 0.24 : 0.12, t + 0.09);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.31);
-  src.connect(b);
-  b.connect(g);
-  g.connect(output || ac.destination);
-  src.start();
+  filter.type = "bandpass";
+  filter.Q.value = 1.45;
+  filter.frequency.setValueAtTime(start, t);
+  filter.frequency.exponentialRampToValueAtTime(end, t + len);
+  amp.gain.setValueAtTime(0.0001, t);
+  amp.gain.linearRampToValueAtTime(level, t + len * peak);
+  amp.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  src.connect(filter);
+  filter.connect(amp);
+  amp.connect(soundLane(pan));
+  src.start(t, Math.random() * 0.12, len);
+}
+function swipe(melee, boost, pan = 0) {
+  air(melee ? 3800 : 470, melee ? 310 : 2600, 0.29, boost ? 0.185 : 0.095, pan, 0, 0.43);
+}
+function cardSound(j, parry = false, rival = false) {
+  if (!s.sound || !ac) return;
+  // Rivals cast a shorter, distant echo of the same material.
+  const k = rival ? 0.38 : 1,
+    p = rival ? 0.52 : -0.4;
+  switch (j) {
+    case 0:
+      air(600, 3200, 0.48, 0.24 * k, p, 0, 0.36);
+      air(2800, 350, 0.58, 0.23 * k, -p, 0.12, 0.47);
+      sample("steel", 0.38 * k, 1.75, 0.1, -p, 0.28);
+      tone(246, 0.3, "sine", 0.068 * k, 740, 0.02, p);
+      break;
+    case 1:
+      sample("glass", 0.76 * k, 0.86, 0, p);
+      sample("steel", 0.52 * k, 0.9, 0.012, -p);
+      thump((parry ? 1.25 : 0.83) * k, 0, p);
+      [294, 443, 882].forEach((n, i) =>
+        tone(n, 0.64, "sine", 0.07 * k, n * 0.991, 0.04 * i, i === 1 ? p : -p),
+      );
+      break;
+    case 2:
+      sample("bloom", 0.85 * k, 1.16, 0, p);
+      air(400, 1600, 0.61, 0.095 * k, -p, 0.01, 0.52);
+      [392, 587, 740, 880].forEach((n, i) =>
+        tone(n, 0.51, "sine", 0.085 * k, n * 1.002, i * 0.077, i % 2 ? p : -p),
+      );
+      break;
+    case 3:
+      sample("shock", 0.72 * k, 1.46, 0, p);
+      thump(0.65 * k, 0.045, p);
+      for (const [i, t] of [0, 0.056, 0.159, 0.2].entries()) {
+        tone(1800 + i * 170, 0.085, "triangle", 0.065 * k, 385, t, i % 2 ? p : -p);
+        air(6500, 1800, 0.109, 0.205 * k, i % 2 ? p : -p, t, 0.04);
+      }
+      break;
+  }
 }
 
-// Rate limit by real time, so a team-wide impact sounds like one heavy hit.
+// Material, playback ratio, tuned body, melodic interval, attack character.
+// A fighter's charge, hit and POW share a timbre, with the hit pitched down.
+const attackVoices = [
+  ["shock", 1.45, 523, 1.5, "star"],
+  ["steel", 1.12, 294, 1.5, "ember"],
+  ["bloom", 1.74, 659, 1.25, "leaf"],
+  ["steel", 0.74, 220, 0.5, "reap"],
+  ["glass", 1.51, 988, 1.5, "ice"],
+  ["slam", 1.22, 196, 2, "bronze"],
+  ["fire", 1.15, 330, 2, "sun"],
+  ["bloom", 1.24, 784, 1.25, "song"],
+  ["steel", 1.68, 392, 0.75, "fang"],
+  ["shock", 1.6, 440, 1.5, "storm"],
+  ["slam", 0.74, 147, 0.5, "stone"],
+  ["bloom", 0.85, 494, 1.5, "tide"],
+];
+function voiceOf(id) {
+  return attackVoices[id] || ["shock", 0.95, 262, 2, "arcane"];
+}
+function actorPan(u) {
+  return u ? Math.max(-0.78, Math.min(0.78, ((u.x ?? 50) - 50) * 0.014 + (u.side ? 0.12 : -0.12))) : 0;
+}
+function windSound(a) {
+  const [clip, rate, hz, step, material] = voiceOf(a.f.id),
+    pan = actorPan(a.f),
+    g = a.heavy ? 1 : 0.62;
+  if (a.melee) swipe(true, a.heavy, pan);
+  if (material === "storm") {
+    // Bowstring tension and a short metallic release.
+    tone(155, 0.26, "triangle", 0.1, 490, 0, pan);
+    sample("steel", 0.32, 2.24, 0.21, pan, 0.17);
+  } else if (material === "tide" || material === "leaf") {
+    air(470, 2000, 0.33, 0.14, pan, 0, 0.57);
+    tone(hz * 0.65, 0.24, "sine", 0.066, hz, 0, pan);
+  } else if (material === "stone") {
+    air(300, 82, 0.31, 0.44, pan);
+    tone(73, 0.25, "triangle", 0.12, 120, 0, pan);
+  } else {
+    tone(hz, 0.25, a.support ? "sine" : "triangle", 0.073 * g, hz * step, 0, pan);
+  }
+  if (a.heavy || a.support) sample(a.support ? "bloom" : clip, 0.39 * g, rate * 1.31, 0.055, pan, 0.31);
+}
+function hitSound(a, weight, pan) {
+  const [clip, rate, hz, step, material] = voiceOf(a?.f.id);
+  const heavy = weight >= 1.4;
+  const pitch = rate * (heavy ? 0.79 : 1.04);
+  // The bloom and glass tails sit well below the drums in the source bank.
+  const soft = clip === "glass" || clip === "bloom";
+  const level = (heavy ? 0.83 : 0.5) * (soft ? 1.65 : 1);
+  sample(clip, level, pitch, 0, pan, heavy ? 0.76 : 0.41);
+  thump(weight * (!heavy && soft ? 1.18 : 0.84), 0, pan);
+  switch (material) {
+    case "ember":
+    case "sun":
+      air(1750, 180, 0.41, level * 0.42, pan, 0, 0.06);
+      sample("fire", level * 0.52, 0.93, 0.045, -pan, 0.46);
+      break;
+    case "stone":
+      // Loose rock fragments land after the main strike.
+      for (const [i, t] of [0, 0.049, 0.13].entries())
+        air(1750, 300, 0.14, level * (0.61 - 0.16 * i), pan, t, 0.05);
+      tone(105, 0.32, "triangle", 0.11, 45, 0.021, pan);
+      break;
+    case "storm":
+      air(6000, 450, 0.24, 0.31, pan, 0, 0.037);
+      tone(1180, 0.13, "triangle", 0.09, 127, 0.034, -pan);
+      break;
+    case "bronze":
+    case "ice":
+      for (const [i, ratio] of [1, 1.51, 2.09].entries())
+        tone(hz * ratio, 0.34, "sine", 0.08 * level, hz * ratio * 0.987, i * 0.013, pan);
+      break;
+    case "song":
+    case "leaf":
+    case "tide":
+      tone(hz, 0.25, "sine", 0.078, hz * step, 0.02, pan);
+      tone(hz * 0.5, 0.24, "sine", 0.055, hz, 0.105, -pan);
+      break;
+    default:
+      tone(hz * 1.5, 0.18, "triangle", 0.082, hz * 0.37, 0.01, pan);
+  }
+  if (heavy) {
+    sample("slam", 0.6, 0.86, 0.02, pan, 0.59);
+    tone(95, 0.42, "sine", 0.175, 36, 0.019, pan);
+    air(3700, 380, 0.22, 0.23, -pan, 0.01, 0.045);
+  }
+}
+
+// Limit by real time so simultaneous strikes remain legible at every speed.
 function arenaAudio(m, e) {
   if (!ac || !s.sound) return;
-  const { from, to, special, kind, type, crit } = e;
+  const { type, from, to, kind, special, crit, volley } = e;
+  const time = ac.currentTime,
+    limits = m.soundTimes;
   const ready = (key, seconds) => {
-    if (m.soundTimes[key] > ac.currentTime) return false;
-    m.soundTimes[key] = ac.currentTime + seconds;
+    if (limits[key] > time) return false;
+    limits[key] = time + seconds;
     return true;
   };
-  if (type === "start" && e.volley) chime([392, 587, 988]);
-  if (type === "start" && ready(special ? "skill" : "wind", 0.21)) {
-    windSound({
-      f: from,
-      heavy: special,
-      melee: kind === "melee",
-      support: kind === "heal" || kind === "shield",
-    });
+  const pan = actorPan(to);
+  if (type === "order") return cardSound(e.j, false, e.side);
+  if (type === "pow" && ready("pow", 0.37)) {
+    const [clip, rate, hz, step] = voiceOf(from.id);
+    sample(clip, 0.58, rate * 0.79, 0.035, pan);
+    air(500, 3700, 0.38, 0.18, pan, 0, 0.29);
+    [hz * 0.5, hz, hz * step].forEach((n, i) =>
+      tone(n, 0.46, "triangle", 0.099, n * 0.992, 0.06 * i, i === 1 ? -pan : pan),
+    );
+    limits.wind = time + 0.26;
+    limits.hit = time + 0.23;
+  } else if (type === "start") {
+    if (volley && ready("split", 0.28)) {
+      const hz = voiceOf(from.id)[2];
+      for (let i = 0; i < volley; i++)
+        tone(hz * (1 + i * 0.25), 0.22, "triangle", 0.083, hz * 1.5, 0.05 * i, (i - 1) * 0.5);
+    }
+    if (ready(special ? "skill" : "wind", special ? 0.23 : 0.17))
+      windSound({
+        f: from,
+        heavy: special,
+        melee: kind === "melee",
+        support: kind === "heal" || kind === "shield",
+      });
   } else if (type === "hit") {
+    if (!e.amount) {
+      if (ready("block", 0.25)) {
+        sample("steel", 0.43, 1.4, 0, pan, 0.22);
+        tone(650, 0.19, "sine", 0.078, 430, 0, pan);
+      }
+      return;
+    }
     const heavy = special || crit;
-    if (ready(heavy ? "crash" : "hit", heavy ? 0.26 : 0.115))
-      hitSound(from ? { f: from } : null, heavy ? 1.55 : 0.65, (to.x / 100 - 0.5) * 0.8);
-  } else if (type === "heal" && from && ready("heal", 0.44)) chime([660, 990]);
-  else if (type === "ko" && ready("ko", 0.42)) chime(to.side ? [440, 660, 880] : [392, 294, 196]);
+    if (!ready(heavy ? "crash" : "hit", heavy ? 0.24 : 0.122)) return;
+    if (heavy) limits.hit = time + 0.14;
+    hitSound(from ? { f: from } : null, heavy ? (crit && special ? 1.88 : 1.56) : 0.69, pan);
+  } else if (type === "heal" && e.amount > 0 && ready("heal", 0.39)) {
+    const hz = voiceOf(from?.id)[2];
+    tone(hz, 0.35, "sine", 0.078, hz, 0, pan);
+    tone(hz * 1.5, 0.39, "sine", 0.062, hz * 1.5, 0.089, pan);
+  } else if (type === "shield" && ready("shield", 0.48)) {
+    sample("glass", 0.49, 0.94, 0, pan, 0.42);
+    tone(392, 0.42, "sine", 0.073, 395, 0, pan);
+  } else if (type === "freeze" && ready("freeze", 0.51)) {
+    air(4200, 760, 0.44, 0.22, pan);
+    sample("glass", 0.5, 1.71, 0, pan);
+  } else if (type === "ko" && ready("ko", 0.45)) chime(to.side ? [440, 660, 880] : [392, 294, 196]);
+}
+
+// Preview the same wind-up and contact used by the arena, without starting a match.
+function previewSkill(button, id) {
+  if (!s.sound || s.fxVolume === 0) return toast("Turn on Game audio and Effects in Settings");
+  if (!ac || !master) return toast("Audio unavailable");
+  const from = { id, x: 40 },
+    to = { x: 60, side: true };
+  const type = medic(id) ? "heal" : [5, 10].includes(id) ? "shield" : "hit";
+  const kind = type === "hit" ? (frontline(id) ? "melee" : "bolt") : type;
+  const event = { from, to, kind, special: true, amount: 1 };
+  const preview = { soundTimes: {} };
+  button.disabled = true;
+  arenaAudio(preview, { ...event, type: "start" });
+  setTimeout(() => {
+    if (button.isConnected && !$("shade").hidden) arenaAudio(preview, { ...event, type });
+  }, 410);
+  setTimeout(() => {
+    button.disabled = false;
+  }, 1000);
 }

@@ -349,3 +349,40 @@
     white-space: nowrap;
   }
 }
+.trait4 {
+  --tone: #84d9ff;
+}
+.trait5 {
+  --tone: #ffe294;
+}
+@media (orientation: portrait) and (max-width: 850px), (max-width: 530px) {
+  #live .synergyRail {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+    left: 3px;
+    right: 3px;
+  }
+  #live .synergyRail .traitLine {
+    font: clamp(9px, 2.55vw, 12px) heavy;
+    gap: 2px;
+    text-align: center;
+  }
+  #live .synergyRail .traitLine i {
+    display: none;
+  }
+  #live .synergyRail .traitLine strong {
+    font-size: 1em;
+  }
+  #live .synergyRail .traitLine span b {
+    letter-spacing: -0.3px;
+  }
+}
+@media (max-height: 480px) {
+  .synergyRail .traitLine {
+    padding: 1px 3px;
+    font-size: 10px;
+  }
+  .synergyRail {
+    gap: 2px;
+  }
+}

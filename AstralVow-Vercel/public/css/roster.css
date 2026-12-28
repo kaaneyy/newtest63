@@ -186,3 +186,51 @@
   opacity: 0.48;
   cursor: default;
 }
+.recruit9 {
+  --column: 0.4%;
+}
+.recruit10 {
+  --column: 50%;
+}
+.recruit11 {
+  --column: 99.6%;
+}
+.likeness:is(.recruit9, .recruit10, .recruit11),
+.sprite:is(.recruit9, .recruit10, .recruit11) {
+  background-image: url("../assets/characters/coast.webp");
+  background-size: 303% 303%;
+  background-position: var(--column) 0.25%;
+  background-repeat: no-repeat;
+}
+.sprite:is(.recruit9, .recruit10, .recruit11) {
+  background-position: var(--column) 50%;
+}
+.likeness:is(.recruit9, .recruit10, .recruit11) {
+  background-color: #292340;
+}
+#panel .card .origin {
+  font: clamp(10px, 2.9vw, 13px) / 1.35 body;
+  color: #c1d8fd;
+  white-space: normal;
+  text-align: center;
+  min-height: 2.7em;
+}
+.skillPreview {
+  font: 15px heavy;
+  gap: 7px;
+  color: #ffdc96;
+  padding: 6px 12px;
+  align-self: flex-start;
+  min-height: 38px;
+  border-radius: 12px;
+  border: 1px solid #ffdb924f;
+  background: #14172e;
+}
+.skillPreview svg {
+  width: 17px;
+  height: 17px;
+}
+.skillPreview:disabled {
+  background: #594670;
+  color: white;
+}

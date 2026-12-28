@@ -27,7 +27,9 @@ function team(slot = -1) {
             "</span><small>" +
             (s.lv[i]
               ? "Lv." + s.lv[i] + ' · <span class="energy">' + icon("zap") + s.energy[i] + "/5</span>"
-              : h.race) +
+              : "Locked") +
+            '</small><small class="origin">' +
+            raceTraits(i) +
             "</small></button>"
           );
         })
@@ -59,7 +61,7 @@ function profile(i, enemy = -1) {
     j = s.team.indexOf(i),
     st = stats(i, l, own);
   panel(
-    h.name + " · " + h.race,
+    h.name + " · " + arenaRole(i),
     '<div class="row">' +
       face(i, "big") +
       '<div style="flex:1;min-width:170px" class="stack"><strong>' +
@@ -67,10 +69,15 @@ function profile(i, enemy = -1) {
       " · " +
       (l ? "Lv. " + l : "Unowned") +
       "</strong><h3>" +
-      formationLabel(i) +
-      " · " +
+      raceTraits(i) +
+      '</h3><button class="skillPreview" onclick="previewSkill(this,' +
+      i +
+      ')" aria-label="Preview ' +
       h.skill +
-      "</h3><p>" +
+      ' sound">' +
+      icon("volume-2") +
+      h.skill +
+      "</button><p>" +
       h.desc +
       (h.volley
         ? `</p><p><b>${h.volley}</b> · Occasional split strike against up to 3 rivals, twice per fight at most.`

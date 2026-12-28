@@ -6,6 +6,7 @@ s.league ??= {
   rank: ids.map(() => 0),
   qualified: !!(war || s.wins || s.loss || s !== initial),
 };
+s.league.rank = ids.map((i) => s.league.rank?.[i] ?? 0);
 s.difficulty ??= 1;
 // Carry unfinished castle visits over to the new, unscored format.
 for (const a of s.friends) {
@@ -104,6 +105,9 @@ function setLeagueRivals() {
     [0, 4, 6],
     [8, 3, 7],
     [1, 5, 7],
+    [10, 9, 4],
+    [11, 1, 7],
+    [9, 8, 11],
   ];
   s.enemy = teams[step % teams.length].slice(0, s.team.length);
   const { level } = leagueStanding();
@@ -186,9 +190,13 @@ function planTrio() {
       for (let k = j + 1; k < pool.length; k++) {
         const team = [pool[i], pool[j], pool[k]];
         if (pool.includes(s.promised) && !team.includes(s.promised)) continue;
-        let score = values[i] + values[j] + values[k];
+        let score =
+          values[i] +
+          values[j] +
+          values[k] +
+          [4, 5].reduce((v, t) => v + 5000 * (traitMultiplier(team, t) - 1), 0);
         if (team.some(medic)) score += 1300;
-        if (team.some((id) => id === 5 || id === 1)) score += 1050;
+        if (team.some((id) => id === 5 || id === 1 || id === 10)) score += 1050;
         if (team.some((id) => !frontline(id) && !medic(id))) score += 550;
         score += sum(
           [0.3, 0.55, 0.45].map((weight, index) => weight * (traitMultiplier(team, index) - 1) * score),

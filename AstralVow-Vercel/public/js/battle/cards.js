@@ -20,11 +20,11 @@ function shopHTML() {
       if (!item) return '<button class="offer handCard" disabled>Sold out</button>';
       const { id, cost } = item;
       const hero = heroes[id],
-        trait = traits[id],
+        trait = traitLabel(id),
         owned = c.tiers[id];
       const tier = offer ? merged(c, item) : owned || item.tier;
-      const matching = traitCount(c.board, factions.indexOf(trait));
-      const pair = !owned && matching > 0;
+      const matching = Math.max(...hero.traits.map((t) => traitCount(c.board, factions.indexOf(t))));
+      const pair = !owned && matching > 0 && matching < 3;
       const state = !offer ? "taken" : owned === 5 ? "maxed" : cost > c.money ? "short" : "";
       const status = !offer
         ? owned > 1
@@ -39,7 +39,7 @@ function shopHTML() {
                 ? "Trio"
                 : "Pair"
               : "";
-      const title = `${hero.name} · ${tierNames[tier]} · ${trait} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
+      const title = `${hero.name} · ${tierNames[tier]} · ${raceTraits(id)} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
       return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
       aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Level ${tier}${offer ? " · " + cost + " coins" : ""}"
       onclick="buyWar(${j})" ${offer ? "" : "disabled"}>

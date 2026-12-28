@@ -15,7 +15,7 @@ function fixture(round = 4) {
       querySelectorAll: () => [],
       getElementById: (id) => (id === "shade" ? shade : null),
     },
-    s: { lv: [12, ...Array(8).fill(0)], energy: Array(9).fill(5), auto: false },
+    s: { lv: [12, ...Array(11).fill(0)], energy: Array(12).fill(5), auto: false },
     war: {
       round,
       drops: [],
