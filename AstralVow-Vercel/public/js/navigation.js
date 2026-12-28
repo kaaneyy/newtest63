@@ -250,9 +250,29 @@ function settings() {
       "</div>" +
       btn("Meet your guide", "welcome()") +
       btn(icon("book-open") + " How to play", "guide()") +
+      (!match && !inWar ? btn("New game", "confirmNewGame()") : "") +
       "<small>Astral Vow • Offline edition • All purchases use earned currency.</small>",
     "settings",
   );
+}
+function confirmNewGame() {
+  if (match || inWar || modal !== "settings") return;
+  panel(
+    "Start a new game?",
+    "<p>This permanently erases your coven, recruits, currency, rankings, tournament and settings on this device. You’ll return to the guide with two starting fighters.</p>" +
+      btn("Keep playing", "gameBack()", true) +
+      btn("Erase save and start over", "startNewGame()"),
+    "new-game",
+  );
+}
+function startNewGame() {
+  if (match || inWar || modal !== "new-game") return;
+  try {
+    localStorage.removeItem("astral-vow-1");
+  } catch {
+    return toast("Could not clear this save. Check browser storage permissions.");
+  }
+  location.reload();
 }
 function submitName() {
   if (match || inWar || modal !== "settings") return;

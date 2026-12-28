@@ -144,33 +144,40 @@ function buy(index, recipient = -1) {
 function buyGift(index, recipient = -1) {
   purchase(index, true, recipient);
 }
+const rivalCrests = ["moon", "flower-2", "sparkles", "crown", "star", "gem", "shield", "flame"];
+s.ratings = [1010, 1170, 940, 1060, 855, 1300, 1450, 965].map((initial, i) => s.ratings?.[i] ?? initial);
+
+function rateMatch(rival, tournament, win) {
+  const delta = tournament ? (win ? 38 : -24) : win ? 25 : -12;
+  s.rating = Math.max(0, s.rating + delta);
+  if (bots[rival]) s.ratings[rival] = Math.max(0, s.ratings[rival] - delta);
+}
+function rankList(rows, label) {
+  return `<section class="rankList"><div class="rankHeading"><span>Place · Coven</span><span>${label}</span></div><ol>${rows
+    .map(
+      ({ name, own, crest, value }, i) =>
+        `<li class="${own ? "rankSelf" : ""}"><b>${i + 1}</b><i>${icon(crest)}</i>
+  <span>${name}${own && s.teamName ? " <em>You</em>" : ""}</span><strong>${value}</strong></li>`,
+    )
+    .join("")}</ol></section>`;
+}
 function ranks() {
-  let list = bots.map((n, j) => [n, [1010, 1170, 940, 1060, 855, 1300, 1450, 965][j]]);
-  list.push([teamName(), s.rating]);
-  list.sort((a, b) => b[1] - a[1]);
+  const rows = bots.map((name, i) => ({ name, crest: rivalCrests[i], value: s.ratings[i] }));
+  rows.push({ name: teamName(), own: true, crest: "wand-sparkles", value: s.rating });
+  rows.sort((a, b) => b.value - a.value);
+  const index = rows.findIndex((row) => row.own);
+  const target = index
+    ? fmt(rows[index - 1].value - s.rating + 1) + " points to pass " + rows[index - 1].name
+    : fmt(s.rating - rows[1].value) + " points ahead of " + rows[1].name;
+  const total = s.wins + s.loss;
   panel(
-    "Arena Rankings",
-    "<p>Bot league · " +
-      s.wins +
-      " wins / " +
-      s.loss +
-      " losses · Win +25 / Loss −12</p><div>" +
-      list
-        .map(
-          ([n, v], j) =>
-            '<div class="row item between ' +
-            (n === teamName() ? "selected" : "") +
-            '"><span>' +
-            (j + 1) +
-            ". &nbsp; " +
-            n +
-            "</span><strong>" +
-            fmt(v) +
-            " " +
-            icon("trophy") +
-            "</strong></div>",
-        )
-        .join("") +
-      "</div>",
+    "Rankings",
+    `<div class="rankBanner"><strong>#${index + 1}</strong><div><b>${fmt(s.rating)} rating</b><small>${target}</small></div>${icon("trophy")}</div>` +
+      rankList(
+        rows.map((row) => ({ ...row, value: fmt(row.value) })),
+        "Rating",
+      ) +
+      `<small>All modes · ${s.wins}W / ${s.loss}L${total ? " · " + Math.round((s.wins / total) * 100) + "% wins" : ""}</small>
+ <small>Quick Duel +25 / −12 · Tournament +38 / −24<br>Rival bots gain what you lose and lose what you gain. League matches award marks and leave ratings unchanged.</small>`,
   );
 }

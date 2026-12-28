@@ -175,41 +175,47 @@ function crownStatus() {
   return losses >= 3 ? "Vault broken" : fmt(war.vault || 0) + " banked · " + losses + "/3 losses";
 }
 
-// Select a complete team from rested recruits. Respect a manual edit after
-// the recommendation by only doing this once when Auto planning starts.
+// Compare the same power shown on the board. Keep current slots on ties.
 function planTrio() {
   const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
-  if (pool.length < 3) return;
-  // Respect both the promised fighter and the teammate chosen to rest.
-  if (s.team.includes(s.promised) && s.team.every((id) => pool.includes(id))) return;
-  let best = -Infinity,
-    choice = s.team;
-  const values = pool.map((id) => stats(id).power);
-  for (let i = 0; i < pool.length - 2; i++)
-    for (let j = i + 1; j < pool.length - 1; j++)
-      for (let k = j + 1; k < pool.length; k++) {
-        const team = [pool[i], pool[j], pool[k]];
-        if (pool.includes(s.promised) && !team.includes(s.promised)) continue;
-        let score =
-          values[i] +
-          values[j] +
-          values[k] +
-          [4, 5].reduce((v, t) => v + 5000 * (traitMultiplier(team, t) - 1), 0);
-        if (team.some(medic)) score += 1300;
-        if (team.some((id) => id === 5 || id === 1 || id === 10)) score += 1050;
-        if (team.some((id) => !frontline(id) && !medic(id))) score += 550;
-        score += sum(
-          [0.3, 0.55, 0.45].map((weight, index) => weight * (traitMultiplier(team, index) - 1) * score),
-        );
-        score += sum(
-          team.map(
-            (id) => (s.team.includes(id) ? 80 : 0) + Math.min(7, s.friends[id].benched || 0) * 12,
-          ),
-        );
-        if (score > best) {
-          best = score;
-          choice = team;
-        }
-      }
-  s.team = choice;
+  const size = Math.min(s.team.length, pool.length);
+  const promise = pool.includes(s.promised);
+  let best,
+    promised,
+    high = -1,
+    reserved = -1;
+  for (const team of lineups(pool, size)) {
+    const score = power(false, team) * 4 + team.filter((id) => s.team.includes(id)).length;
+    if (score > high) {
+      high = score;
+      best = team;
+    }
+    if (promise && team.includes(s.promised) && score > reserved) {
+      reserved = score;
+      promised = team;
+    }
+  }
+  // Preserve the accepted swap when possible, even the choice of who rests.
+  if (promise && s.team.includes(s.promised) && s.team.every((id) => pool.includes(id)))
+    promised = s.team;
+  const chosen = promised || best;
+  const additions = chosen.filter((id) => !s.team.includes(id));
+  s.team = s.team.map((id) => (chosen.includes(id) ? id : (additions.shift() ?? id)));
+  // Leave any unfillable slots for the normal energy recovery prompt.
+  if (
+    promised &&
+    size === s.team.length &&
+    power(false, best) > power() &&
+    power() < power(true) * [0.87, 1, 1.1][s.difficulty]
+  )
+    return best;
+}
+
+function acceptAutoSwap() {
+  if (modal !== "auto-swap" || match || !inLeague || !s.auto) return;
+  delete s.promised;
+  closePanel();
+  autoLineup();
+  delay = 0;
+  render();
 }

@@ -11,6 +11,7 @@ const source = [
   "voices",
   "battle/engine",
   "battle/combat",
+  "battle/board",
   "castle",
   "tournament",
   "league",
@@ -479,4 +480,96 @@ test("a nine-fighter save gains three locked slots without losing progress", () 
   assert.equal(s.friends[8].value, 51);
   assert.equal(s.friends[11].value, 30);
   assert.equal(s.league.marks, 17);
+});
+test("League Auto maximizes shown power and fills every possible slot with rested fighters", () => {
+  const c = fixture(),
+    s = c.player;
+  s.lv.fill(15);
+  s.team = [0, 1, 2];
+  s.lv[0] = 40;
+  s.energy[0] = 0;
+  s.league.rank[4] = 5;
+  const available = s.lv.map((_, i) => i).slice(1);
+  let best = 0;
+  for (const i of available)
+    for (const j of available)
+      for (const k of available) if (i < j && j < k) best = Math.max(best, c.power(false, [i, j, k]));
+  c.planTrio();
+  assert.equal(c.power(), best);
+  assert.ok(!s.team.includes(0));
+  s.energy.fill(0);
+  s.energy[0] = 1;
+  s.energy[3] = 1;
+  c.planTrio();
+  assert.ok(s.team.includes(0) && s.team.includes(3));
+  assert.equal(new Set(s.team).size, 3);
+  assert.equal(s.team.filter((i) => s.energy[i]).length, 2);
+});
+test("Auto offers a choice only when a promised lineup is behind and a stronger option exists", () => {
+  const c = fixture(),
+    s = c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  s.promised = 3;
+  s.team = [3, 1, 2];
+  s.lv[0] = 40;
+  s.lv[3] = 1;
+  s.levels.fill(1);
+  assert.equal(c.planTrio(), undefined);
+  s.levels.fill(40);
+  const proposed = c.planTrio();
+  assert.ok(proposed.includes(0));
+  assert.deepEqual([...s.team], [3, 1, 2]);
+  s.energy[0] = 0;
+  assert.equal(c.planTrio(), undefined);
+  s.energy[0] = 1;
+  vm.runInContext('inLeague=true;s.auto=true;modal="auto-swap";closePanel=()=>{modal=""}', c);
+  c.acceptAutoSwap();
+  assert.equal(s.promised, undefined);
+  assert.deepEqual([...s.team].sort(), [...proposed].sort());
+});
+test("Crown Auto maximizes board power with a fixed captain and paid deployments", () => {
+  const c = fixture(),
+    s = c.player;
+  vm.runInContext(
+    "war={round:1,paid:[0,2],clubs:[{leader:0,tiers:{0:1,1:5,2:5,3:1},board:[0,1],wins:0}]};this.home=me()",
+    c,
+  );
+  s.energy.fill(0);
+  s.energy[3] = 1;
+  const board = c.bestBoard(c.home).list;
+  assert.deepEqual([...board].sort(), [0, 2]);
+  assert.ok(c.clubPower(c.home, board) >= c.clubPower(c.home, [0, 3]));
+});
+test("fight traits omit zero counts while retaining singletons and bonus thresholds", () => {
+  const c = fixture();
+  assert.equal(c.synergyRows([]), "");
+  const html = c.synergyRows([0]);
+  assert.equal((html.match(/<button/g) || []).length, 2);
+  assert.match(html, /Star, 1 deployed, thresholds 2 and 3/);
+  assert.doesNotMatch(html, /0 deployed/);
+});
+test("rated matches move the opposing coven on the local ladder", () => {
+  const c = fixture(),
+    s = c.player;
+  c.rateMatch(0, false, true);
+  assert.equal(s.rating, 1025);
+  assert.equal(s.ratings[0], 985);
+  c.rateMatch(1, true, false);
+  assert.equal(s.rating, 1001);
+  assert.equal(s.ratings[1], 1194);
+  assert.equal(s.ratings[0], 985);
+});
+test("New game requires the confirmation view and clears only Astral Vow", () => {
+  const c = fixture(),
+    events = [];
+  c.localStorage.removeItem = (k) => events.push(k);
+  c.location = { reload: () => events.push("reload") };
+  c.startNewGame();
+  vm.runInContext('modal="new-game";match={}', c);
+  c.startNewGame();
+  assert.deepEqual(events, []);
+  vm.runInContext("match=null", c);
+  c.startNewGame();
+  assert.deepEqual(events, ["astral-vow-1", "reload"]);
 });

@@ -357,7 +357,9 @@
 }
 @media (orientation: portrait) and (max-width: 850px), (max-width: 530px) {
   #live .synergyRail {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 2px;
     left: 3px;
     right: 3px;

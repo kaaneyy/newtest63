@@ -103,6 +103,7 @@ function synergyRows(team, enemy = false) {
     .map((name, i) => {
       const n = traitCount(team, i),
         levels = i === 3 ? [1, 2] : [2, 3];
+      if (!n) return "";
       return `<button class="traitLine trait${i} ${n >= levels[0] ? "enabled" : ""}" onclick="showTrait(${i},${enemy})" aria-label="${name}, ${n} deployed, thresholds ${levels.join(" and ")}">
     <i>${icon(crestIcons[i])}</i><strong>${n}</strong><span><b>${name}</b><small>${levels.map((l) => `<em class="${n >= l ? "met" : ""}">${l}</em>`).join(" <u>›</u> ")}</small></span>
    </button>`;

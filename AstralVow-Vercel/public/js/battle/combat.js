@@ -5,6 +5,7 @@ function start() {
   delay = 0;
   $("game").classList.remove("home");
   checkEnergy();
+  if (inLeague && s.auto) planTrio();
   if (s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();
   s.team.forEach((i) => s.energy[i]--);
@@ -177,7 +178,7 @@ function settleBattle(win, quit) {
   let gems = quit ? 0 : m.war ? (win ? 140 : 10) : m.league ? (win ? 55 : 25) : win ? 100 : 45;
   s.gold += gold;
   s.gems += gems;
-  if (!m.league) s.rating = Math.max(0, s.rating + (m.war ? (win ? 38 : -24) : win ? 25 : -12));
+  if (!m.league) rateMatch(m.war ? bots.indexOf(opponent().name) : s.bot, m.war, win);
   if (win) s.wins++;
   else s.loss++;
   if (!m.war) uiCue(quit ? "leave" : win ? "victory" : "defeat");

@@ -234,3 +234,103 @@
   background: #594670;
   color: white;
 }
+
+/* Arena ratings and tournament standings */
+.rankBanner,
+.rankHeading,
+.rankList li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.rankBanner {
+  padding: 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top left, #74447388, transparent 70%),
+    linear-gradient(110deg, #362451, #16152e);
+  border: 1px solid #f2cc8759;
+}
+.rankBanner strong {
+  font: 32px heavy;
+  color: var(--gold);
+}
+.rankBanner svg {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  color: var(--gold);
+  flex: none;
+}
+.rankBanner small {
+  display: block;
+  margin-top: 4px;
+}
+.rankHeading {
+  justify-content: space-between;
+  font: 11px heavy;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #cbc1e0;
+  padding: 0 10px 7px;
+}
+.rankList ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rankList li {
+  --medal: #bbafd9;
+  min-height: 42px;
+  padding: 5px 10px;
+  border-bottom: 1px solid #d6c5ff17;
+  font-size: 14px;
+  gap: 8px;
+}
+.rankList li:nth-child(1) {
+  --medal: #ffda79;
+}
+.rankList li:nth-child(2) {
+  --medal: #d9eeff;
+}
+.rankList li:nth-child(3) {
+  --medal: #ffaa83;
+}
+.rankList li b,
+.rankList li i {
+  color: var(--medal);
+  text-align: center;
+  width: 16px;
+  flex: none;
+}
+.rankList li i {
+  display: grid;
+  place-items: center;
+  background: #ffffff0d;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+}
+.rankList svg {
+  width: 17px;
+  height: 17px;
+}
+.rankList li span {
+  overflow-wrap: anywhere;
+}
+.rankList li strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.rankList .rankSelf {
+  background: linear-gradient(90deg, #444277, #254354);
+  box-shadow: inset 0 0 0 1px #91edec80;
+  border-radius: 10px;
+  color: #bcffff;
+}
+.rankSelf em {
+  font: 10px heavy;
+  text-transform: uppercase;
+  color: #fff;
+}

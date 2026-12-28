@@ -175,6 +175,15 @@ function recruitCard(c, o) {
 function tournamentMood(c, id) {
   return c === me() && s.friends && s.lv[id] ? mood(id) : { hp: 1, attack: 1 };
 }
+// Enumerate only full lineups, even when a large bench is unlocked.
+function* lineups(pool, size, chosen = [], start = 0) {
+  if (chosen.length === size) {
+    yield chosen;
+    return;
+  }
+  for (let i = start; i <= pool.length - (size - chosen.length); i++)
+    yield* lineups(pool, size, [...chosen, pool[i]], i + 1);
+}
 function bestBoard(c, extra = null, planned = {}) {
   let pool = ids.filter(
       (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
@@ -182,12 +191,22 @@ function bestBoard(c, extra = null, planned = {}) {
     best = -1,
     list = [];
   let cap = Math.min(capacity(c), pool.length);
-  for (let mask = 1; mask < 1 << pool.length; mask++) {
-    let a = pool.filter((i, j) => (mask >> j) & 1);
-    if (a.length !== cap || !a.includes(c.leader)) continue;
+  const tiers = { ...c.tiers, ...planned };
+  if (extra) tiers[extra.id] = merged(c, extra);
+  for (const a of lineups(pool, cap)) {
+    if (!a.includes(c.leader)) continue;
+    if (c === me()) {
+      // Normalize to the existing shop's coin valuation.
+      const score = clubPower(c, a, tiers) / 7;
+      if (score > best) {
+        best = score;
+        list = a;
+      }
+      continue;
+    }
     let score = sum(
       a.map((i) => {
-        let t = extra?.id === i ? merged(c, extra) : planned[i] || c.tiers[i],
+        let t = tiers[i],
           h = heroes[i];
         const spirit = tournamentMood(c, i);
         return (
@@ -337,29 +356,31 @@ function reroll() {
   paintWar();
   uiCue("refresh");
 }
-function unitStats(c, i) {
-  const t = c.tiers[i],
+function unitStats(c, i, board = c.board, tiers = c.tiers) {
+  const t = tiers[i],
     raw = heroes[i],
     spirit = tournamentMood(c, i);
   // Event stats use the fighter's base kit. Only temporary effects carry across.
   let boost =
     (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : [0.87, 1, 1.1][war.difficulty ?? 1]);
-  let hp = Math.round(raw.hp * spirit.hp * boost * traitMultiplier(c.board, 2)),
-    atk = Math.round(raw.atk * spirit.attack * boost * traitMultiplier(c.board, 1));
+  let hp = Math.round(raw.hp * spirit.hp * boost * traitMultiplier(board, 2)),
+    atk = Math.round(raw.atk * spirit.attack * boost * traitMultiplier(board, 1));
   return {
     hp,
     atk,
     tier: t,
-    skill: traitMultiplier(c.board, 0),
+    skill: traitMultiplier(board, 0),
     level: t,
     shield: t >= 3 ? Math.round(hp * 0.13) : 0,
   };
 }
-function clubPower(c) {
+function clubPower(c, board = c.board, tiers = c.tiers) {
+  const ward = traitMultiplier(board, 5),
+    speed = traitMultiplier(board, 4);
   return sum(
-    c.board.map((i) => {
-      let u = unitStats(c, i);
-      return Math.round((u.hp + u.shield + u.atk * 6) * (1 + 0.3 * (u.skill - 1)));
+    board.map((i) => {
+      let u = unitStats(c, i, board, tiers);
+      return Math.round((u.hp * ward + u.shield + u.atk * speed * 6) * (1 + 0.3 * (u.skill - 1)));
     }),
   );
 }
@@ -469,7 +490,15 @@ function league() {
   if (match) match.paused = true;
   panel(
     "Arena War",
-    tableHTML() +
+    rankList(
+      standings().map((c) => ({
+        name: c.name,
+        own: c === me(),
+        crest: c === me() ? "wand-sparkles" : rivalCrests[bots.indexOf(c.name)],
+        value: c.wins + "W · " + c.margin + " pts",
+      })),
+      "Wins · Margin",
+    ) +
       "<small>Seven rounds. Ties use cumulative surviving health percentage, then squad power.</small>" +
       (war.results.length
         ? "<h3>Last round</h3><p>" + war.summary + "</p><p>" + war.results.join("<br>") + "</p>"
@@ -622,8 +651,21 @@ function auto() {
 // A plan is only a preview. Re-evaluate at purchase time after any player intervention.
 let leagueBefore = [];
 function autoLineup() {
+  checkEnergy();
   leagueBefore = s.team.slice();
-  planTrio();
+  const stronger = planTrio();
+  if (stronger) {
+    const name = heroes[s.promised].name;
+    panel(
+      "Auto · Tough matchup",
+      `<p>We’re likely to lose with ${name}’s lineup. We can field a stronger team.</p>
+      <div class="item"><b>${teamChange(s.team, stronger).swaps.join(" · ")}</b><br>
+      <small>Team power ${fmt(power())} → ${fmt(power(false, stronger))}</small></div>` +
+        btn("Keep " + name + "’s lineup", "closePanel()", true) +
+        btn("Use stronger team", "acceptAutoSwap()"),
+      "auto-swap",
+    );
+  }
 }
 
 function teamChange(before, after) {
@@ -815,6 +857,10 @@ function startWar() {
   checkEnergy();
   delay = 0;
   war.ready = false;
+  if (s.auto) {
+    const best = bestBoard(me()).list;
+    if (best.length) me().board = best;
+  }
   if (me().board.some((i) => !canField(i))) {
     s.auto = false;
     save();

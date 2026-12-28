@@ -11,6 +11,10 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 New saves begin with Lyra and Kaia. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, boosted training casts and the free daily summon.
 
+**Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
+
+**Rankings** tracks your coven and eight local rivals. Quick Duels award 25 rating for a win and deduct 12 for a loss. Tournament rounds award 38 or deduct 24. Your opponent receives the opposite change, with a floor of zero. League matches leave ratings unchanged.
+
 Use the top-left back arrow or Escape to retrace menus. Back during combat pauses the match. Leaving tournament planning saves the run.
 
 Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Choose difficulty in **Settings** before entering a match. It locks during planning, combat and an entire tournament, including while the tournament is suspended.
@@ -25,7 +29,9 @@ Trade three marks for a shared rune in League or the store. Permanent levels cos
 
 Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
-After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. You can also defer the request.
+After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
+
+Auto compares full lineups by displayed team power and rechecks energy before combat. League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
 
 ### Training Grounds
 
@@ -49,7 +55,7 @@ The five-point aptitude chart shows ratings out of 100, updated for level, mood,
 
 Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 
-Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its members and bonuses. Gray entries are inactive. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
+Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its members and bonuses. Only traits represented on the team appear. Gray entries need another matching fighter. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
 Each fighter has a race and two traits. Race describes the fighter, and both traits count toward team bonuses. Two or three Gale fighters increase team attack speed by 8% or 14%. Two or three Ward fighters give each teammate an opening shield worth 8% or 14% of her maximum HP. Bonuses cap at three members.
 
