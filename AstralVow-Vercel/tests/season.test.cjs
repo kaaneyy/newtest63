@@ -33,7 +33,8 @@ function fixture(old = false) {
     chime() {},
   });
   vm.runInContext(
-    source + "\nsave=leagueHub=render=profile=toast=market=()=>{};this.player=s;this.units=heroes;",
+    source +
+      "\nthis.showProfile=profile;save=leagueHub=render=profile=toast=market=()=>{};this.player=s;this.units=heroes;",
     c,
   );
   return c;
@@ -735,4 +736,36 @@ test("Summon keeps the reel, crystal costs and daily action without unrelated na
   vm.runInContext("s.lastFreeDay=summonDay()", c);
   c.summon();
   assert.match(c.html, /Free in \d\d:\d\d:\d\d/);
+});
+
+test("castle visits and Coven bios match recorded greetings even when sad or angry", () => {
+  const c = fixture();
+  vm.runInContext(
+    "panel=(title,body)=>this.html=body;playVoice=(id,line)=>this.clip=[id,line];this.journals=journals",
+    c,
+  );
+  for (const { id, name } of c.units) {
+    c.player.lv[id] = 1;
+    const quote = `<p class="voice">“${c.journals[id].hello}”</p>`;
+    const sheet = readFileSync(
+      join(__dirname, "../public/assets/audio/voices", name.toLowerCase(), "README.md"),
+      "utf8",
+    );
+    assert.ok(
+      sheet
+        .split("\n")
+        .find((row) => row.includes("`visit.mp3`"))
+        .includes(c.journals[id].hello),
+    );
+    for (const benched of [0, 4, 7]) {
+      c.player.friends[id].benched = benched;
+      c.visit(id);
+      assert.deepEqual([...c.clip], [id, "visit"]);
+      assert.ok(c.html.includes(quote), name);
+    }
+    c.showProfile(id);
+    assert.ok(c.html.includes(quote), name);
+    c.room(id, "Gift reaction");
+    assert.ok(c.html.includes('class="voice">“Gift reaction”'));
+  }
 });

@@ -4,51 +4,63 @@
   "characters": {
     "aurelia": {
       "name": "Sarah",
-      "voice_id": "EXAVITQu4vr4xnSDxMaL"
+      "voice_id": "EXAVITQu4vr4xnSDxMaL",
+      "direction": "The most subtly affectionate. Let warmth slip through her composure."
     },
     "bruna": {
       "name": "Sorrel",
-      "voice_id": "U8IgIt6wJwcg8P18O4tl"
+      "voice_id": "U8IgIt6wJwcg8P18O4tl",
+      "direction": "Patient, grounded and dry-witted."
     },
     "calla": {
       "name": "Bella",
-      "voice_id": "hpp4J3VqNfWAUOO0d1Us"
+      "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+      "direction": "Bright and practical, with brisk comic timing."
     },
     "kaia": {
       "name": "Lily",
-      "voice_id": "pFZP5JQG7iQjIQuC4Bku"
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "direction": "The most provocative. Make a bold challenge sound like an invitation."
     },
     "lyra": {
       "name": "Alice",
-      "voice_id": "Xb7hH8MSUJpSbSDYk0k2"
+      "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+      "direction": "Soft, precise and quietly amused."
     },
     "mimi": {
       "name": "Jessica",
-      "voice_id": "cgSgspJ2msm6clMCkdW9"
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "direction": "The most openly flirtatious. Tease the listener directly."
     },
     "neris": {
       "name": "Laura",
-      "voice_id": "FGY2WhTYpPnrIDTdsKH5"
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "direction": "Restless and quick, eager to share a secret."
     },
     "rhea": {
       "name": "Jess",
-      "voice_id": "6H1r4Tcvs5iefXXWRtbq"
+      "voice_id": "6H1r4Tcvs5iefXXWRtbq",
+      "direction": "Effortlessly confident, low and laconic."
     },
     "sylvie": {
       "name": "Louise",
-      "voice_id": "eb80Cvby6IBjy5dVXwhu"
+      "voice_id": "eb80Cvby6IBjy5dVXwhu",
+      "direction": "Soft-spoken, gentle and observant."
     },
     "vesper": {
       "name": "Duchess",
-      "voice_id": "kfvIMuzo1IW4QLnsCT92"
+      "voice_id": "kfvIMuzo1IW4QLnsCT92",
+      "direction": "The most seductive. Use a velvety, intimate tone and theatrical pauses."
     },
     "yuki": {
       "name": "Elowen",
-      "voice_id": "3bMMFnv44fDwVPsFtKwZ"
+      "voice_id": "3bMMFnv44fDwVPsFtKwZ",
+      "direction": "The most mischievous. Sound like she is inviting the listener into a prank."
     },
     "zahra": {
       "name": "Matilda",
-      "voice_id": "XrExE9yKIg1WjnnlVkGX"
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "direction": "Effortlessly confident, with dry skepticism and a knowing smile."
     }
   }
 }

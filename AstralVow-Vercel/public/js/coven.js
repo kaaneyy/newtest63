@@ -86,7 +86,7 @@ function profile(i, enemy = -1) {
   );
   const chart = attributes(i, l, own);
   const shortScreen = typeof matchMedia === "function" && matchMedia("(max-height: 710px)").matches;
-  const details = `<details class="fighterDetails"><summary>About ${h.name}</summary><p>${h.bio}</p>${own && heirlooms(i) ? `<p>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</p>` : ""}${profileNotes(i)}</details>`;
+  const details = `<details class="fighterDetails"><summary>About ${h.name}</summary><p class="voice">“${journals[i].hello}”</p><p>${h.bio}</p>${own && heirlooms(i) ? `<p>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</p>` : ""}${profileNotes(i)}</details>`;
   const actions = own
     ? `<div class="fighterActions">${levelButton(i)}${btn("Visit", "visit(" + i + ")")}${btn("Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
     : btn("Formation advice", "duelPlan()");

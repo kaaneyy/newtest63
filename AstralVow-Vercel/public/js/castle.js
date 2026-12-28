@@ -151,10 +151,10 @@ function room(i, msg = "", mode = "", reaction = "") {
   if (giftsMode) {
     body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}${btn("Shop gifts", "shopGifts(" + i + ")", true)}`;
   } else {
-    body +=
-      '<p class="voice">“' + (msg || mood(i).line || j.hello) + "”</p>" + reaction + profileNotes(i);
+    body += `<p class="voice">“${msg || j.hello}”</p>` + reaction + profileNotes(i);
+    const moodLine = mood(i).line;
     body += memoryLink(i);
-    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${attributes(i)}</details>`;
+    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${moodLine ? `<p>Current mood · “${moodLine}”</p>` : ""}${attributes(i)}</details>`;
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
