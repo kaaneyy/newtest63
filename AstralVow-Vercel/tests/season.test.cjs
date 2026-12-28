@@ -128,7 +128,7 @@ test("each fighter has a distinct drill and independent permanent training progr
   const rules = vm.runInContext("drills", c);
   assert.equal(new Set(rules.map((r) => r[0])).size, s.lv.length);
   s.lv.fill(11);
-  s.shards = s.lv.length + 1;
+  s.shards = s.lv.length * 11 + 39;
   for (let id = 0; id < s.lv.length; id++) {
     assert.equal(s.lv[id], 11);
     for (let j = 0; j < 5; j++) {
@@ -142,7 +142,7 @@ test("each fighter has a distinct drill and independent permanent training progr
     assert.equal(s.friends[id].runes, 1);
     c.upgrade(id);
     assert.equal(s.friends[id].runes, 0);
-    assert.equal(s.shards, s.lv.length - id);
+    assert.equal(s.shards, (s.lv.length - id - 1) * 11 + 39);
     assert.equal(s.lv[id], 12);
     assert.equal(s.friends[id].xp, 0);
     assert.equal(c.awardPractice(id), 5);
@@ -624,6 +624,8 @@ test("tournament upgrades respect round pacing and retain each captain after boa
     [1, 2],
   );
   vm.runInContext("war.round=4", c);
+  assert.ok(!c.draftPool(b).includes(2));
+  a.tiers[0] = 2;
   assert.ok(c.draftPool(b).includes(2));
 });
 test("four-card shops favor recruits and progressively reduce higher-level copies", () => {
@@ -947,4 +949,73 @@ test("both sides of tournament and duel get matching war modifiers on top of tra
     const duel = c.duelUnits.find((u) => u.id === unit.id);
     assert.equal(duel.atk, Math.round(c.stats(unit.id, 1, !unit.side).atk * multiplier));
   }
+});
+
+test("every upgrade uses the next level price, with personal runes first and no partial spend", () => {
+  const c = fixture(),
+    s = c.player;
+  for (let target = 2; target <= 40; target++) {
+    s.friends[0].runes = 1;
+    s.shards = target - 2;
+    assert.equal(c.levelCost(0), target);
+    c.upgrade(0);
+    assert.equal(s.lv[0], target - 1);
+    assert.equal(s.friends[0].runes, 1);
+    assert.equal(s.shards, target - 2);
+    s.shards += 2;
+    c.upgrade(0);
+    assert.equal(s.lv[0], target);
+    assert.equal(s.friends[0].runes, 0);
+    assert.equal(s.shards, 1);
+  }
+  s.shards = 100;
+  c.upgrade(0);
+  assert.equal(s.shards, 100);
+  assert.equal(s.lv[0], 40);
+});
+
+test("daily duplicates cover high-level prices without draining either rune balance", () => {
+  const c = fixture(),
+    s = c.player;
+  s.lv[0] = 39;
+  s.friends[0].runes = 4;
+  s.shards = 12;
+  c.summonReward(0, true);
+  assert.equal(s.lv[0], 40);
+  assert.equal(s.friends[0].runes, 4);
+  assert.equal(s.shards, 12);
+});
+
+test("the deployed average caps rivals even after the player benches a strong tournament unit", () => {
+  const c = fixture(),
+    s = c.player;
+  s.rating = 9000;
+  s.lv[0] = 1;
+  s.lv[1] = 2;
+  s.lv[3] = 40;
+  c.syncRivalLevels(false);
+  assert.deepEqual([...s.levels], [2, 2]);
+  vm.runInContext(
+    "war={round:7,difficulty:2,clubs:[{leader:0,board:[0,1],tiers:{0:1,1:5,3:1}},{leader:2,board:[2],tiers:{2:5}}]};this.clubs=war.clubs",
+    c,
+  );
+  const [a, b] = c.clubs;
+  assert.equal(c.unitStats(b, 2).tier, 4);
+  a.board = [0, 3];
+  const enemy = c.makeUnits(a, b).find((u) => u.side);
+  assert.equal(enemy.level, 2);
+  assert.equal(enemy.tier, 2);
+  assert.equal(enemy.shield, 0);
+  assert.equal(b.tiers[2], 5);
+  assert.equal(c.unitStats(a, 1).level, 5);
+});
+
+test("bulk redemption leaves spare marks and rejects stale or invalid requests", () => {
+  const c = fixture(),
+    s = c.player;
+  s.league.marks = 17;
+  assert.match(c.exchangeButton(), /15 marks → 5 runes/);
+  for (const amount of [-1, 0, 1.5, NaN, 6, 5, 5]) c.exchangeRune(amount);
+  assert.equal(s.league.marks, 2);
+  assert.equal(s.shards, 7);
 });

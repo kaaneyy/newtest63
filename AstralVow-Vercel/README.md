@@ -21,13 +21,17 @@ Use the top-left back arrow or Escape to retrace menus. Back during combat pause
 
 Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Choose difficulty in **Settings** before entering a match. It locks during planning, combat and an entire tournament, including while the tournament is suspended.
 
+The bottom menu links to League and the Vault. League shows how many shared runes you can redeem, or placement progress when none are ready. Vault shows unread records. On desktop, tap the chemistry score above the traits on the right to inspect the team.
+
 ### Star League
 
 Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
 
-A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. Reserves do not affect either calculation.
+A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
 
-Trade three marks for a shared rune in League or the store. Permanent levels cost two runes each. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
+Wins earn 3, 4 or 5 marks according to difficulty, plus one extra mark per division above Bronze. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
+
+Trade three marks for a shared rune in League or the store. You can redeem all complete sets of three in one tap. Permanent upgrades cost the destination level in runes, from 2 through 40. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
 Castle rooms and the Coven roster show only permanent recruits. Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
@@ -69,11 +73,15 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 1. An owned fighter gains one level with both runes covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
+Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 1. An owned fighter gains one level with the entire rune cost covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
 
-Crystal draws cost 160 for one or 800 for five. Each duplicate in these draws grants a shared rune. All draws use the same odds of 70% Common (blue), 25% Epic (purple) and 5% Ultra rare (gold), with equal odds inside each rarity. The card under the center marker at the final stop is the reward. The game saves the result before animating the reel, so skipping the spin or reloading cannot change it. Use **Show all** to skip to the five-draw results. All currency is earned in game. The daily reset relies on the device clock and local save.
+Crystal draws cost 160 each, with batches of 1, 5 or 10. Each crystal duplicate grants one shared rune. Base chances are 70% Common, 25% Epic and 5% Ultra rare. After seven consecutive Commons the next draw is 95% Epic and 5% Ultra rare. After 29 draws without an Ultra rare, the next one is guaranteed. Free draws count and batches resolve in order. Counters persist between sessions.
+
+Tap **Wish** to see the exact next-draw probabilities and the last 30 results. Choosing a fighter gives her twice the weight of each other fighter within the same rarity. Switching wishes is free. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
 
 ### Arcane Store and gifts
+
+The **Sets** tab sells First Light once per save. Forge Cache, Siege Reliquary, Starfall, Moonlit Garden and Lantern Row restock at midnight UTC. Each costs 15–20% less than buying its contents individually. Moon Nectar costs 1,200 gold and has a two-purchase daily limit. All currency is earned in game. Daily resets use the device clock and local save.
 
 Shop for energy, shared runes, battle charms, crystals or twelve illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
 
@@ -101,7 +109,7 @@ Tap a skill name in a Coven profile to preview its sound. The soundtrack changes
 
 Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any rested captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one, shops and rerolls draw up to four distinct fighters. Relative weights for a new fighter and for copies of Lv 1, 2, 3 and 4 fighters are 100, 55, 28, 13 and 5. Actual odds depend on the eligible roster. The free carousel keeps its separate selection rules. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
 
-A victory earns 38 rating and banks 800 gold. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
+A victory earns 38 rating and banks 300 gold until the vault breaks. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 
 Tap the stage track for the schedule and results. Select a team name for the lineup and active traits, or select a fighter on the board for details. In a live fight these views pause the action. Standings sit on the left on wider screens and open from the trophy on smaller screens. Last battle opens the previous report at the bottom right during planning.
 

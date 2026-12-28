@@ -372,3 +372,105 @@
     scale: 1;
   }
 }
+
+.boutique .shelfTabs {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+.packShelf {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.setCard {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--setTint) 24%, #151731), #19162d 75%);
+  border-color: color-mix(in srgb, var(--setTint) 60%, transparent);
+  gap: 5px;
+}
+.setCard small {
+  color: #ffe1a4;
+  font: 12px heavy;
+}
+.setArt {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: clamp(80px, min(13vh, 21vw), 114px);
+  overflow: hidden;
+  margin: 0 -10px;
+  background: radial-gradient(ellipse at 50% 68%, var(--setTint) -35%, #131127 74%);
+}
+.setArt::before {
+  content: "";
+  position: absolute;
+  width: 78px;
+  aspect-ratio: 1;
+  border: 1px solid #ffdfa163;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #ffdfba19;
+}
+.setArt .treasure {
+  width: min(38%, 11vh, 86px);
+  transform: rotate(12deg);
+}
+.setArt .treasure:first-child {
+  transform: rotate(-13deg);
+  margin-right: -10%;
+}
+.setArt .treasure:nth-child(2):not(:last-child) {
+  position: relative;
+  z-index: 1;
+  margin-right: -10%;
+  transform: translateY(-3px);
+}
+.setCard .storePrice:disabled {
+  opacity: 0.65;
+}
+@media (max-width: 680px) {
+  .packShelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .boutique .storeTop {
+    gap: 6px;
+  }
+  .boutique .shelfTabs {
+    gap: 2px;
+  }
+  .boutique .shelfTabs button {
+    font-size: 13px;
+  }
+  .boutique .storeTop > span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .setCard small {
+    font-size: 11px;
+  }
+  .packShelf .storePrice {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .boutique .storeTop {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .boutique .shelfTabs {
+    flex-basis: 100%;
+  }
+  .packShelf .storePrice span {
+    padding-left: 4px;
+  }
+}
+@media (min-width: 681px) and (max-height: 760px) {
+  .setCard {
+    padding-bottom: 8px;
+    gap: 4px;
+  }
+  .setCard p {
+    font-size: 13px;
+    margin: 2px 0;
+  }
+  .setCard h3 {
+    font-size: 16px;
+  }
+}

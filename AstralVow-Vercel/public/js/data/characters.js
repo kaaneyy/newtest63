@@ -228,3 +228,9 @@ function traitBenefit(j, n) {
   if (j === 5) return "Start with a shield worth " + traitBonuses[j][Math.min(n, 3) - 2] + "% of max HP";
   return "+" + traitBonuses[j][Math.min(n, 3) - 2] + "% team " + traitStats[j];
 }
+
+// A mixed roster must not round up and then gain a second level from rating.
+function rivalCeiling(team, levels) {
+  const average = sum(team.map((id) => levels[id])) / Math.max(1, team.length);
+  return Math.max(1, Math.floor(average) + 1);
+}

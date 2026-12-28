@@ -621,3 +621,118 @@
     width: 90px;
   }
 }
+
+.summonActions .drawButtons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.drawButtons button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 56px;
+}
+.wishStrip {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  text-align: left;
+  border: 1px solid #b99bef60;
+  background: #110f25;
+  border-radius: 12px;
+  padding: 6px 10px;
+  min-height: 46px;
+  gap: clamp(6px, 2vw, 15px);
+  font: clamp(12px, 3.2vw, 15px) heavy;
+}
+.wishStrip span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wishStrip svg {
+  width: 16px;
+}
+.wishStrip .likeness {
+  width: 28px;
+  border-radius: 50%;
+}
+.wishStrip b:first-of-type {
+  color: #d6a7ff;
+}
+.wishStrip b:last-of-type {
+  color: #ffda84;
+}
+.wishBook {
+  display: grid;
+  gap: 10px;
+}
+.wishBook section > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15%, 1fr));
+  gap: 6px;
+}
+.wishBook section h3 {
+  color: var(--tone);
+  font: 14px heavy;
+  margin-bottom: 6px;
+}
+.wishBook button[aria-pressed] {
+  display: grid;
+  justify-items: center;
+  padding: 6px 2px;
+  font-size: clamp(11px, 3.3vw, 15px);
+  gap: 1px;
+  background: #0b0e218c;
+  border-radius: 10px;
+  border: 1px solid #b7afc243;
+}
+.wishBook .likeness {
+  border-radius: 8px;
+  width: clamp(37px, 10vw, 62px);
+  margin-bottom: 2px;
+}
+.wishBook button[aria-pressed="true"] {
+  border-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 22%, #0b0e21);
+  color: var(--tone);
+  position: relative;
+}
+.wishBook button[aria-pressed="true"]::after {
+  position: absolute;
+  content: "✓";
+  top: 1px;
+  right: 2px;
+  background: var(--tone);
+  color: #130832;
+  border-radius: 50%;
+  width: 16px;
+  line-height: 16px;
+  font: 12px heavy;
+}
+#panel .wishBook p {
+  font-size: 14px;
+  margin: 4px 0;
+}
+.wishBook summary {
+  cursor: pointer;
+  min-height: 40px;
+  line-height: 40px;
+}
+@media (max-width: 365px) {
+  .wishStrip {
+    padding: 5px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .wishStrip .likeness {
+    width: 22px;
+  }
+  .wishBook section > div {
+    gap: 3px;
+  }
+  .summonActions {
+    gap: 7px;
+  }
+  .wishBook button[aria-pressed] small {
+    font-size: 10px;
+  }
+}

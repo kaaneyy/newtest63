@@ -117,18 +117,19 @@ function deploy(i) {
 }
 function levelButton(id, showBalance = true) {
   if (s.lv[id] >= 40) return "<small>Max level</small>";
-  const n = runeCount(id);
-  return n >= levelCost
+  const n = runeCount(id),
+    cost = levelCost(id);
+  return n >= cost
     ? btn(
-        "Level up · " + levelCost + " runes" + (showBalance ? " (" + n + " owned)" : ""),
+        "Lv " + cost + " · " + cost + " runes" + (showBalance ? " (" + n + " owned)" : ""),
         "upgrade(" + id + ")",
         true,
       )
-    : btn("Get runes · " + n + "/" + levelCost, "market()", true);
+    : btn("Get runes · " + n + "/" + cost, "market()", true);
 }
 function upgrade(i) {
   if (modal === "training" && practice?.busy) return;
-  if (match || inWar || !s.lv[i] || s.lv[i] >= 40 || !spendRunes(i, levelCost)) return;
+  if (match || inWar || !s.lv[i] || s.lv[i] >= 40 || !spendRunes(i, levelCost(i))) return;
   advanceLevel(i);
   render();
   if (modal === "training") showPractice();
@@ -150,6 +151,7 @@ function substitute(slot, id) {
     delete s.formation[old];
   }
   s.team[slot] = id;
+  syncRivalLevels();
   if (s.promised === old) delete s.promised;
   return true;
 }

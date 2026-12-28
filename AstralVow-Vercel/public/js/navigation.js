@@ -93,7 +93,7 @@ function guide() {
     <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
-    <p><b>Training</b> · Trade 3 marks for a rune. A level costs 2 runes. Tournament levels start at 1.</p>
+    <p><b>Training</b> · Trade 3 marks for a rune. Each level costs its number in runes. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
     <p><b>Recovery</b> · Energy refills in 5 hours. Visits and battles lift spirits.</p>`,
   );
@@ -108,6 +108,17 @@ function openMap() {
   if (match || inWar) return;
   $("game").classList.add("map");
   go(true);
+}
+function refreshProgressBadges() {
+  const vault = $("vaultBadgeNav"),
+    league = $("leagueBadge");
+  if (!vault || !league || !s.league || typeof vaultUnread !== "function") return;
+  const unread = sum(ids.filter((i) => s.lv[i]).map(vaultUnread));
+  vault.textContent = unread ? unread + " NEW" : "";
+  vault.hidden = !unread;
+  const count = Math.floor(s.league.marks / 3);
+  league.textContent = count ? count + " READY" : !s.league.qualified ? s.league.games + "/3" : "";
+  league.hidden = !league.textContent;
 }
 function landing() {
   refreshLandmarks();
@@ -125,14 +136,19 @@ function landing() {
   $("nav").innerHTML = [
     [showHome ? "Home" : "Town", showHome ? "homePage()" : "openMap()", 0],
     ["Coven", "team()", 2],
-    ["Jobs", "openDaily()", 4],
+    ["League", "leagueHub()", 3, "leagueBadge"],
+    ["Jobs", "openDaily()", 4, "jobsBadge"],
+    ["Vault", "openVault()", 1, "vaultBadgeNav"],
     ["Rankings", "ranks()", 5],
   ]
     .map(
-      ([name, action, art]) =>
-        `<button onclick="${action}"><span class="navArt" style="--at:${(art % 3) * 50}% ${art > 2 ? 100 : 0}%"></span>${name}${art === 4 ? `<span id="jobsBadge" ${jobs ? "" : "hidden"}>${jobs}</span>` : ""}</button>`,
+      ([name, action, art, badge]) =>
+        `<button onclick="${action}"><span class="navArt" style="--at:${(art % 3) * 50}% ${art > 2 ? 100 : 0}%"></span>${name}${badge ? `<span class="navTag" id="${badge}" hidden></span>` : ""}</button>`,
     )
     .join("");
+  $("jobsBadge").textContent = jobs;
+  $("jobsBadge").hidden = !jobs;
+  refreshProgressBadges();
 }
 
 function render() {

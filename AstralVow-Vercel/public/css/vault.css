@@ -1,10 +1,11 @@
 #nav button {
-  width: min(24vw, 240px);
+  width: min(16.66%, 220px);
 }
-#jobsBadge {
+.navTag {
   position: absolute;
   top: 1px;
-  left: 54%;
+  left: 50%;
+  transform: translateX(-50%);
   background: linear-gradient(#ffeaa9, #ffb45c);
   color: #411d1d;
   border: 1px solid #ffedb5;
@@ -245,9 +246,9 @@
     padding: 10px;
     background-position: 74% center;
   }
-  #jobsBadge {
+  .navTag {
     font-size: 9px;
-    left: 48%;
+    padding: 1px 3px;
   }
 }
 @media (max-width: 355px) {
@@ -315,4 +316,41 @@
 }
 .warLinks b {
   color: var(--gold);
+}
+
+#vaultBadgeNav {
+  color: #24153f;
+  background: linear-gradient(#ffdcff, #cdabff);
+  border-color: #f2d7ff;
+}
+#leagueBadge {
+  color: #052e30;
+  background: linear-gradient(#c5ffe7, #54dfcc);
+  border-color: #a8ffe4;
+}
+@media (max-width: 1000px) {
+  #nav .navArt {
+    width: min(10vw, 5vh);
+  }
+  #nav button {
+    font-size: clamp(10px, 2.9vw, 14px);
+    justify-content: flex-end;
+    padding-bottom: 4px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  #nav button {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 0 0;
+    gap: 0;
+    font-size: 11px;
+  }
+  #nav .navArt {
+    width: 24px;
+  }
+  #nav .navTag {
+    font-size: 9px;
+    left: 74%;
+  }
 }

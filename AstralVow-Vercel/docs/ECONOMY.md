@@ -1,0 +1,41 @@
+# Moonveil rewards and progression
+
+The League pays marks for long-term upgrades. Quick Duel gives the most immediate gold and crystals per win. Crown spreads its rewards over seven rounds and a final placement prize. All shop prices use earned gold.
+
+## Match earnings
+
+The table shows Tactical payouts. For a victory, multiply gold and crystals by 0.8 on Relaxed or 1.2 on Expert, rounding each amount to the nearest integer. Defeats pay a fixed amount. A forfeit pays no match rewards or League credit. Ranking and tournament losses still apply.
+
+| Mode | Victory gold | Victory crystals | Defeat gold | Defeat crystals |
+| --- | ---: | ---: | ---: | ---: |
+| Star League | 600 | 40 | 240 | 16 |
+| Quick Duel | 800 | 60 | 280 | 20 |
+| Crown round | 400 | 32 | 120 | 8 |
+
+League victories also give 3, 4 or 5 marks on Relaxed, Tactical or Expert. Add one mark per division above Bronze, using the division at the start of the match. A Tactical Astral win earns 8 marks. League defeats give 2 marks. Trade 3 marks for 1 shared rune. Each promotion gives 2 shared runes and one missing recruit, or 3 extra marks when the roster is full.
+
+## Crown placement
+
+| Place | Tactical gold | Crystals | Shared runes |
+| --- | ---: | ---: | ---: |
+| 1 | 3,200 | 320 | 4 |
+| 2 | 2,200 | 200 | 3 |
+| 3 | 1,500 | 120 | 2 |
+| 4 | 1,000 | 0 | 0 |
+| 5 | 700 | 0 | 0 |
+| 6 | 400 | 0 | 0 |
+| 7 | 200 | 0 | 0 |
+| 8 | 0 | 0 | 0 |
+
+Only placement gold uses the victory multiplier. Each win adds 300 gold to the prize vault. A third loss permanently empties it for that run. The surviving balance is included in the final gold bonus. Previous saves retain already banked gold until payout or a third loss. Draft coins expire after the event.
+
+## Worked examples
+
+- **First promotion.** Three consecutive Tactical wins from Bronze pay 1,800 gold, 120 crystals, 12 marks, 2 promotion runes and a missing fighter. Trading the marks and buying two single runes yields 8 shared runes total.
+- **One energy bar.** Five Tactical League matches starting in Bronze with three wins and two losses, plus all three daily jobs, yield 2,780 gold, 232 crystals, 16 marks and 3 shared runes including the promotion. Trading the marks and buying three single runes gives 11 runes total, with 1 mark and 80 gold left. This assumes at least one missing recruit at promotion.
+- **Tournament sweep.** A Tactical 7–0 run pays 2,800 gold from rounds, 2,100 from the vault and 3,200 for first place. That is 8,100 gold, 544 crystals and 4 runes, down from 31,700 gold and 1,580 crystals with 3 runes. Reusing fighters costs no extra energy within a run.
+- **Later levels.** Each upgrade costs its destination level in runes. Starting at Lv 1, reaching Lv 5 costs 14, Lv 12 costs 77, Lv 20 costs 209 and Lv 40 costs 819. Five Tactical Astral victories give 40 marks and 3,000 gold, enough for 16 shared runes at single-item prices. Training, packs, duplicates and jobs provide additional paths.
+
+A single rune costs 900 gold. The 5- and 15-rune sets reduce the price to 765 and 720 gold per rune. One summon costs 160 crystals or 2,000 gold through the crystal exchange. Moon Nectar costs 1,200 gold and has two purchases per UTC day, preventing an unlimited refill loop across the roster.
+
+Run `node tests/economy.test.cjs` to check payout scaling, promotion timing and Crown settlement. The reward tables live in [league.js](../public/js/league.js), with settlement in [combat.js](../public/js/battle/combat.js) and [tournament.js](../public/js/tournament.js).

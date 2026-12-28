@@ -64,7 +64,7 @@ function leagueHub() {
   panel(
     "Star League",
     `<div class="leagueIntro"> ${divisionTrack()}
- ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${recruit}</div>
+ ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${recruit}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
  <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
  <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
@@ -117,19 +117,41 @@ function setLeagueRivals() {
 }
 // Refresh on deployment as Auto or a manual reserve can change the team average.
 function syncRivalLevels(league = inLeague) {
+  const cap = Math.min(40, rivalCeiling(s.team, s.lv));
   if (league) {
     const { level } = leagueStanding();
-    s.levels = s.enemy.map(() => level);
+    s.levels = s.enemy.map(() => Math.min(level, cap));
   } else {
     const level = teamLevel();
     const offset = Math.max(-1, Math.min(1, Math.trunc((s.rating - 1000) / 250)));
-    s.levels = s.enemy.map((_, j) => Math.max(1, Math.min(40, level + (j === 0 ? offset : 0))));
+    s.levels = s.enemy.map((_, j) => Math.max(1, Math.min(cap, level + (j === 0 ? offset : 0))));
   }
+}
+// A loss pays the same on every difficulty. Changing difficulty cannot increase
+// the return on deliberate losses. Use the difficulty frozen into the match.
+const matchPurses = {
+  league: { win: [600, 40], loss: [240, 16] },
+  duel: { win: [800, 60], loss: [280, 20] },
+  crown: { win: [400, 32], loss: [120, 8] },
+};
+function winReward(base, difficulty) {
+  return Math.round(base * ([0.8, 1, 1.2][difficulty] ?? 1));
+}
+function fightReward(matchInfo, win, quit) {
+  if (quit) return { gold: 0, gems: 0 };
+  const purse = matchPurses[matchInfo.war ? "crown" : matchInfo.league ? "league" : "duel"];
+  const [gold, gems] = win ? purse.win : purse.loss;
+  return win
+    ? { gold: winReward(gold, matchInfo.difficulty), gems: winReward(gems, matchInfo.difficulty) }
+    : { gold, gems };
+}
+function leagueMarks(division, difficulty) {
+  return 3 + difficulty + division;
 }
 function rewardLeague(win, difficulty) {
   const l = s.league;
-  const marks = win ? 3 + difficulty : 2;
   const previous = leagueStanding().index;
+  const marks = win ? leagueMarks(previous, difficulty) : 2;
   l.games++;
   l.wins += Number(win);
   l.marks += marks;
@@ -173,16 +195,22 @@ function openDuel() {
 function tournamentGate() {
   if (!s.league.qualified) return leagueHub();
   if (war) return warHome();
+  const first = crownPrize(0, s.difficulty);
   panel(
     "Crown Tournament",
     `<div class="leagueIntro crownIntro">${icon("trophy")}<small>7 rounds · 8 covens · ${difficultyNames[s.difficulty]}</small>
- <h3>1st prize</h3><p>${fmt(crownPrize(0, s.difficulty))} gold · 600 crystals · 3 runes</p>
- <p>Bank 800 gold per win. Each loss costs 24 rating and cuts your draft budget. Three losses empty the vault.</p></div>
+ <h3>1st prize</h3><p>${fmt(first.gold)} gold · ${first.gems} crystals · ${first.runes} runes</p>
+ <p>Bank ${crownBank} gold per win. Each loss costs 24 rating and cuts your draft budget. Three losses empty the vault.</p></div>
  <small>All fighters start at Lv 1 for this tournament.</small>${btn("Choose captain", "warHome()", true)}`,
   );
 }
+const crownBank = 300;
 function crownPrize(rank, difficulty) {
-  return Math.round([10000, 6500, 4000, 2100, 1200, 600, 300, 0][rank] * [0.75, 1, 1.35][difficulty]);
+  return {
+    gold: winReward([3200, 2200, 1500, 1000, 700, 400, 200, 0][rank], difficulty),
+    gems: [320, 200, 120][rank] ?? 0,
+    runes: [4, 3, 2][rank] ?? 0,
+  };
 }
 function crownStatus() {
   const losses = Object.values(war.history || {}).filter((h) => !h.win).length;

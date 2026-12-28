@@ -210,7 +210,7 @@ function scoutClub(j) {
     club.name,
     chemistrySummary(club.board) +
       `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
- <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${club.tiers[id]}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
+ <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${heroes[id].name}</b><small>${arenaRole(id)}</small><span>Lv ${clubLevel(club, id)}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
       (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
@@ -223,7 +223,14 @@ function positionGuide() {
   );
 }
 function boardRail() {
-  return `<aside class="arenaRail synergyRail" aria-label="Synergies">${synergyRows(planTeam())}</aside>`;
+  const team = planTeam();
+  const { score, attack = 0 } = chemistryBreakdown(team);
+  return `<aside class="arenaRail synergyRail" aria-label="Synergies">
+    <button class="railChem" onclick="openLineup(false)" aria-label="Team chemistry ${score} out of 100. View bonds">
+      <span>Chemistry</span><b>${score}<small> / 100</small></b>
+      <progress max="100" value="${score}"></progress>
+      ${attack ? `<em class="${attack < 0 ? "debuff" : ""}">${attack > 0 ? "+" : ""}${attack}% ATK</em>` : ""}
+    </button>${synergyRows(team)}</aside>`;
 }
 function arenaFrame(m) {
   const stage = m

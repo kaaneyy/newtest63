@@ -177,8 +177,7 @@ function settleBattle(win, quit) {
   ageBonds();
   if (!quit) recordParticipation(party);
   if (!quit) globalThis.recordDaily?.("battle", m);
-  let gold = quit ? 0 : m.war ? (win ? 2300 : 180) : m.league ? (win ? 950 : 450) : win ? 1500 : 600;
-  let gems = quit ? 0 : m.war ? (win ? 140 : 10) : m.league ? (win ? 55 : 25) : win ? 100 : 45;
+  const { gold, gems } = fightReward(m, win, quit);
   s.gold += gold;
   s.gems += gems;
   if (!m.league) rateMatch(m.war ? bots.indexOf(opponent().name) : s.bot, m.war, win);

@@ -54,7 +54,10 @@ let quickReady = false,
   delay = 0,
   war = s.war || null;
 s.pairs ??= {};
-const levelCost = 2;
+// Each permanent level costs its destination level in runes.
+function levelCost(id) {
+  return s.lv[id] + 1;
+}
 const renameCost = 1000;
 function teamName() {
   return s.teamName || "Your Coven";
@@ -124,6 +127,7 @@ function power(r = false, team = r ? s.enemy : s.team) {
   );
 }
 function save() {
+  globalThis.refreshProgressBadges?.();
   $("streak").innerHTML = icon("flame") + s.streak;
   $("streak").title = streakText();
   $("coins").textContent = fmt(s.gold);
@@ -172,15 +176,18 @@ function advanceLevel(id) {
   if (s.lv[id] === 40) s.friends[id].xp = 0;
 }
 function exchangeButton() {
-  return `<button class="btn" onclick="exchangeRune()" ${s.league.marks < 3 ? "disabled" : ""}>3 marks → 1 rune</button>`;
+  const count = Math.floor(s.league.marks / 3);
+  const single = `<button class="btn" onclick="exchangeRune()" ${count < 1 ? "disabled" : ""}>3 marks → 1 rune</button>`;
+  if (count < 2) return single;
+  return `<div class="row">${single}<button class="btn gold" onclick="exchangeRune(${count})">${count * 3} marks → ${count} runes</button></div>`;
 }
-function exchangeRune() {
-  if (match || inWar || s.league.marks < 3) return;
-  s.league.marks -= 3;
-  s.shards++;
+function exchangeRune(count = 1) {
+  if (match || inWar || !Number.isSafeInteger(count) || count < 1 || s.league.marks < count * 3) return;
+  s.league.marks -= count * 3;
+  s.shards += count;
   render();
   if (modal === "league") leagueHub();
   else market();
   chime([620, 830, 1046]);
-  toast("Shared rune acquired");
+  toast(count === 1 ? "Shared rune acquired" : "+" + count + " shared runes");
 }

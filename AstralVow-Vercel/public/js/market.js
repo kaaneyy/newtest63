@@ -1,8 +1,8 @@
 const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
-  ["Moon Nectar", 850, "+1 energy for everyone"],
-  ["Enhancement Rune", 900, "2 runes per level"],
+  ["Moon Nectar", 1200, "+1 energy for everyone · 2 daily"],
+  ["Enhancement Rune", 900, "Level a fighter or train a skill"],
   ["Battle Charm", 1200, "+10% HP and attack next fight"],
   ["160 Crystals", 2000, "1 summon"],
 ];
@@ -59,64 +59,173 @@ function itemArt(id) {
   // The atlas has some optical padding above the lower two rows.
   return `<i aria-hidden="true" class="treasure" style="--item:${((id % 4) * 100) / 3}% ${[0, 31, 63, 96][Math.floor(id / 4)]}%"></i>`;
 }
+// Prices are calculated from the same singles sold in Supplies and Gifts.
+// A stable ID keeps saved stock valid if the shelf order changes.
+const storeSets = [
+  {
+    id: "dawn",
+    name: "First Light",
+    runes: 2,
+    crystals: 160,
+    discount: 20,
+    once: true,
+    tint: "#d69347",
+  },
+  { id: "forge", name: "Forge Cache", runes: 5, discount: 15, tint: "#896ed8" },
+  { id: "siege", name: "Siege Reliquary", runes: 15, discount: 20, tint: "#bd577a" },
+  { id: "starlit", name: "Starfall", crystals: 480, charms: 1, discount: 15, tint: "#6084dc" },
+  { id: "garden", name: "Moonlit Garden", gifts: [0, 1, 6], discount: 15, tint: "#42b493" },
+  { id: "harbor", name: "Lantern Row", gifts: [2, 8, 11], discount: 15, tint: "#47a7ca" },
+];
+function setPrice(pack) {
+  const retail =
+    (pack.runes || 0) * supplies[1][1] +
+    (pack.charms || 0) * supplies[2][1] +
+    ((pack.crystals || 0) / 160) * supplies[3][1] +
+    (pack.gifts || []).reduce((sum, id) => sum + gifts[id][1], 0);
+  return Math.round((retail * (100 - pack.discount)) / 100);
+}
+function storeStock() {
+  const date = summonDay();
+  if (!s.storeStock || s.storeStock.date < date) s.storeStock = { date, nectar: 0, sold: [] };
+  return s.storeStock;
+}
+function refreshStore() {
+  if (modal !== "store") return;
+  const store = $("panel").querySelector(".boutique");
+  if (!store || Number(store.dataset.date) >= summonDay()) return;
+  const top = $("panel").scrollTop;
+  showBoutique(
+    store.dataset.tab === "gifts",
+    Number(store.dataset.recipient),
+    store.dataset.tab === "sets",
+  );
+  $("panel").scrollTop = top;
+}
+function setCard(pack, stock) {
+  const sold = pack.once ? s.firstLight : stock.sold.includes(pack.id);
+  const price = setPrice(pack);
+  const contents = [];
+  const art = [];
+  if (pack.runes) {
+    contents.push(pack.runes + " shared runes");
+    art.push(itemArt(1));
+  }
+  if (pack.crystals) {
+    contents.push(pack.crystals + " crystals");
+    art.push(itemArt(3));
+  }
+  if (pack.charms) {
+    contents.push("1 battle charm");
+    art.push(itemArt(2));
+  }
+  for (const id of pack.gifts || []) {
+    contents.push(gifts[id][0]);
+    art.push(giftArt(id));
+  }
+  if (art.length === 1) art.push(art[0], art[0]);
+  const tag = pack.once ? "Once" : "Daily";
+  return `<article class="ware setCard" style="--setTint:${pack.tint}">
+  <div class="setArt">${art.join("")}</div>
+  <small>${tag} · Save ${pack.discount}%</small>
+  <div><h3>${pack.name}</h3><p>${contents.join(" · ")}</p></div>
+  <button class="storePrice" ${sold || s.gold < price ? "disabled" : ""}
+   aria-label="${sold ? "Purchased" : "Buy"} ${pack.name} for ${price} gold"
+   onclick="buySet('${pack.id}',${stock.date})">
+   ${sold ? icon("check") + " Purchased" : coin + fmt(price) + " <span>Buy</span>"}
+  </button></article>`;
+}
+function buySet(id, date) {
+  if (modal !== "store" || match || inWar) return;
+  const pack = storeSets.find((item) => item.id === id);
+  const stock = storeStock();
+  if (!pack || stock.date !== date || (pack.once ? s.firstLight : stock.sold.includes(id))) return;
+  const cost = setPrice(pack);
+  if (s.gold < cost) return toast("Earn more gold in the arena");
+  const scroll = $("panel").scrollTop;
+  const recipient = Number($("panel").querySelector(".boutique").dataset.recipient);
+  s.gold -= cost;
+  if (pack.once) s.firstLight = true;
+  else stock.sold.push(id);
+  s.shards += pack.runes || 0;
+  s.gems += pack.crystals || 0;
+  s.boost += pack.charms || 0;
+  for (const gift of pack.gifts || []) s.gifts[gift]++;
+  render();
+  showBoutique(false, recipient, true);
+  $("panel").scrollTop = scroll;
+  uiCue("coin", !!pack.gifts);
+  toast(pack.name + " · Items received");
+}
 function market() {
   showBoutique(false);
 }
 function shopGifts(i = -1) {
   showBoutique(true, i);
 }
-function showBoutique(isGift, i = -1) {
+function showBoutique(isGift, i = -1, sets = false) {
+  const stock = storeStock();
+  const tab = sets ? "sets" : isGift ? "gifts" : "supplies";
   const who = i >= 0 ? heroes[i].name : "";
   const needsEnergy = s.energy.some((e) => e < 5);
   const status = [
-    needsEnergy ? "" : "Full energy",
+    stock.nectar >= 2
+      ? "Sold out today"
+      : needsEnergy
+        ? 2 - stock.nectar + " left today"
+        : "Full energy",
     s.shards + " shared",
     s.boost ? s.boost + " ready" : "",
     fmt(s.gems) + " owned",
   ];
   const entries = isGift ? gifts : supplies;
-  const cards = entries
-    .map(([name, cost, info], j) => {
-      const available = s.gold >= cost && (isGift || j !== 0 || needsEnergy);
-      const tag = isGift
-        ? [s.gifts[j] ? s.gifts[j] + " owned" : "", giftNote(i, j).replace(/^ · /, "")]
-            .filter(Boolean)
-            .join(" · ")
-        : status[j];
-      return `<article class="ware">
+  const cards = sets
+    ? storeSets.map((pack) => setCard(pack, stock)).join("")
+    : entries
+        .map(([name, cost, info], j) => {
+          const available = s.gold >= cost && (isGift || j !== 0 || (needsEnergy && stock.nectar < 2));
+          const tag = isGift
+            ? [s.gifts[j] ? s.gifts[j] + " owned" : "", giftNote(i, j).replace(/^ · /, "")]
+                .filter(Boolean)
+                .join(" · ")
+            : status[j];
+          return `<article class="ware">
   <div class="wareArt">${isGift ? giftArt(j) : itemArt(j)}${tag ? `<small>${tag}</small>` : ""}</div>
   <div><h3>${name}</h3><p>${info}</p></div>
   <button class="storePrice" aria-label="Buy ${name} for ${cost} gold" ${available ? "" : "disabled"} onclick="${isGift ? "buyGift(" + j + "," + i + ")" : "buy(" + j + "," + i + ")"}">${coin}${fmt(cost)} <span>Buy</span></button>
  </article>`;
-    })
-    .join("");
+        })
+        .join("");
   const recipient =
     isGift && who
       ? `<div class="recipient">${face(i)}<p><strong>${who}</strong> · “${giftVoices[i][0]}”</p>${btn("Gift bag", "room(" + i + ",0,'give')", true)}</div>`
       : "";
   panel(
     "Arcane Store",
-    `<div class="boutique">
- <div class="storeTop"><div class="shelfTabs"><button aria-pressed="${!isGift}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
+    `<div class="boutique" data-tab="${tab}" data-date="${stock.date}" data-recipient="${i}">
+ <div class="storeTop"><div class="shelfTabs"><button aria-pressed="${tab === "supplies"}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${sets}" onclick="showBoutique(false,${i},true)">Sets</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
- <div class="shelf ${isGift ? "keeps" : "stock"}">${cards}</div>
- ${isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
+ <div class="shelf ${sets ? "packShelf" : isGift ? "keeps" : "stock"}">${cards}</div>
+ ${sets ? "<small>Daily sets restock at midnight UTC.</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
  </div>`,
     "store",
-    () => showBoutique(isGift, i),
+    () => showBoutique(isGift, i, sets),
   );
 }
 function purchase(index, isGift, recipient = -1) {
   const items = isGift ? gifts : supplies,
     item = items[index];
-  if (!item || match || inWar) return;
+  if (!Number.isInteger(index) || !item || match || inWar) return;
   if (s.gold < item[1]) return toast("Earn more gold in the arena");
   if (!isGift && index === 0 && !s.energy.some((e) => e < 5)) return toast("All fighters are rested");
+  if (!isGift && index === 0 && storeStock().nectar >= 2)
+    return toast("Nectar restocks at midnight UTC");
   const scroll = $("panel").scrollTop;
   s.gold -= item[1];
   if (isGift) s.gifts[index]++;
   else if (index === 0) {
+    storeStock().nectar++;
     s.energy = s.energy.map((e) => Math.min(5, e + 1));
     if (s.energy.every((e) => e === 5)) s.refill = 0;
   } else if (index === 1) s.shards++;

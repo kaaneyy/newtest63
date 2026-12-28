@@ -216,8 +216,18 @@ const frontline = (i) => [1, 3, 5, 8, 10].includes(i);
 const medic = (i) => i === 2 || i === 7 || i === 11;
 // Use the same ceiling in every shop, reroll and carousel.
 const roundCaps = [0, 1, 2, 2, 3, 3, 4, 5];
+function clubLevelCap(c) {
+  const player = me();
+  const cap = roundCaps[war.round] ?? 5;
+  if (c === player || !player.board.length) return cap;
+  return Math.min(cap, rivalCeiling(player.board, player.tiers));
+}
+function clubLevel(c, id, tiers = c.tiers) {
+  // Reapply when the player benches a high-tier unit after the opponents draft.
+  return c === me() ? tiers[id] : Math.min(tiers[id], clubLevelCap(c));
+}
 function atRoundCap(c, id) {
-  return (c.tiers[id] || 0) >= roundCaps[war.round];
+  return (c.tiers[id] || 0) >= clubLevelCap(c);
 }
 function draftPool(c) {
   return ids.filter((id) => !atRoundCap(c, id));
@@ -303,7 +313,7 @@ function bestBoard(c, extra = null, planned = {}) {
     }
     let score = sum(
       a.map((i) => {
-        let t = tiers[i],
+        let t = clubLevel(c, i, tiers),
           h = heroes[i];
         const spirit = tournamentMood(c, i);
         return (
@@ -467,7 +477,7 @@ function reroll() {
   uiCue("refresh");
 }
 function unitStats(c, i, board = c.board, tiers = c.tiers) {
-  const t = tiers[i],
+  const t = clubLevel(c, i, tiers),
     raw = heroes[i],
     spirit = tournamentMood(c, i);
   // Event stats use the fighter's base kit. Only temporary effects carry across.
@@ -609,7 +619,7 @@ function league() {
 function rules() {
   panel(
     "Tournament guide",
-    `<p><b>7 rounds</b> · Win +38 rating and bank 800 gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
+    `<p><b>7 rounds</b> · Win +38 rating and bank ${crownBank} gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
  <p><b>Draft</b> · Each duplicate adds one level. Get a free pick after rounds 3 and 6. Auto handles drafts and spells.</p>
  <p><b>Team</b> · First deployment costs 1 energy per fighter. Only your captain casts POW!</p>
  <details class="fighterDetails"><summary>Level caps and upgrades</summary>
@@ -1026,13 +1036,14 @@ function resultOf(a, b, d) {
   war.results.push(w.name + " beat " + l.name);
 }
 function roundOver(win, quit, m, margin, gold, gems) {
+  if (war.complete || war.history?.[war.round]) return;
   let c = me(),
     other = opponent(),
     old = capacity(c);
   war.history ??= {};
   war.history[war.round] = { win, quit, margin };
   const losses = Object.values(war.history).filter((h) => !h.win).length;
-  war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? 800 : 0);
+  war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? crownBank : 0);
   war.results = [];
   war.lastReport = {
     fighters: m.fighters.map(({ id, side, damage, healing, powUsed }) => ({
@@ -1064,9 +1075,10 @@ function roundOver(win, quit, m, margin, gold, gems) {
     const rank = standings().indexOf(c);
     war.finalOrder = standings().map((c) => war.clubs.indexOf(c));
     war.finalRank = rank;
-    war.prize = crownPrize(rank, war.difficulty ?? 1) + war.vault;
-    war.crystals = [600, 350, 200][rank] || 0;
-    war.runes = [3, 2, 1][rank] || 0;
+    const placement = crownPrize(rank, war.difficulty);
+    war.prize = placement.gold + war.vault;
+    war.crystals = placement.gems;
+    war.runes = placement.runes;
     s.gems += war.crystals;
     s.shards += war.runes;
     if (rank === 0) s.crowns = (s.crowns || 0) + 1;
