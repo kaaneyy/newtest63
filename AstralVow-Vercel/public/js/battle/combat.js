@@ -5,7 +5,7 @@ function start() {
   delay = 0;
   $("game").classList.remove("home");
   checkEnergy();
-  if (inLeague && s.auto) planTrio();
+  if (inLeague && s.auto && leaguePlanKey !== leagueRosterKey()) planTrio();
   else syncRivalLevels();
   if (s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();

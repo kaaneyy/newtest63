@@ -33,6 +33,13 @@ s.gifts = gifts.map((_, j) => s.gifts?.[j] || 0);
 s.shards ??= 0;
 // Roster additions append by stable ID so existing saves keep their original progress.
 s.lv = ids.map((i) => s.lv?.[i] ?? 0);
+// Old saves keep the rarity printed on each owned fighter. New starters begin Common.
+s.variants = ids.map((i) =>
+  !s.lv[i] ? null : (s.variants?.[i] ?? (s === initial ? 0 : heroes[i].stars - 3)),
+);
+function variantBonus(i) {
+  return (s.variants[i] || 0) * 5;
+}
 s.energy = ids.map((i) => s.energy?.[i] ?? 5);
 s.friends = ids.map(
   (i) =>
@@ -101,16 +108,21 @@ const bots = [
   "Silverwing",
   "Ember Court",
 ];
-const stats = (i, l = s.lv[i], own = true) => {
+const stats = (i, l = s.lv[i], own = true, league = inLeague) => {
   let h = heroes[i],
+    variant = own && league ? 1 + variantBonus(i) / 100 : 1,
     factor = own ? 1 + 0.03 * heirlooms(i) : 1,
     hp = Math.round(h.hp * (1 + l * 0.065) * factor * (own ? mood(i).hp : 1)),
     atk = Math.round(
-      h.atk * (1 + l * 0.07) * factor * (own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1),
+      h.atk *
+        variant *
+        (1 + l * 0.07) *
+        factor *
+        (own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1),
     );
   return { hp, atk, power: hp * 8 + atk * 53 + l * 40 };
 };
-function power(r = false, team = r ? s.enemy : s.team) {
+function power(r = false, team = r ? s.enemy : s.team, league = inLeague) {
   const hpBonus = traitMultiplier(team, 2) * traitMultiplier(team, 5),
     atkBonus = teamAttack(team) * traitMultiplier(team, 4);
   const skillWeight = 1 + 0.3 * (traitMultiplier(team, 0) - 1);
@@ -118,7 +130,7 @@ function power(r = false, team = r ? s.enemy : s.team) {
     sum(
       team.map((id, j) => {
         const lv = r ? s.levels[j] : s.lv[id];
-        const { hp, atk } = stats(id, lv, !r);
+        const { hp, atk } = stats(id, lv, !r, league);
         return hp * 8 * hpBonus + atk * 53 * atkBonus + lv * 40;
       }),
     ) *

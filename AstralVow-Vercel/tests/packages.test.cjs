@@ -9,6 +9,9 @@ const source = ["data/characters", "market"]
 
 function fixture(saved) {
   const c = vm.createContext({
+    btn() {
+      return "";
+    },
     s: saved
       ? JSON.parse(saved)
       : {

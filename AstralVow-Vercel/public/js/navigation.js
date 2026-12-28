@@ -88,8 +88,8 @@ function townMap() {
 function guide() {
   panel(
     "How to play",
-    `<p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Promotions earn recruits.</p>
-    <p><b>Formation</b> · Drag melee fighters forward and ranged fighters back. Auto handles League formations and tournament drafts.</p>
+    `<p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Recruit fighters through summons or crystal packs.</p>
+    <p><b>Formation</b> · Drag melee fighters forward and ranged fighters back. Auto builds League teams and drafts. It may pick its second choice (${autoErrorRate()}% per decision, 1–5% by win streak).</p>
     <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>

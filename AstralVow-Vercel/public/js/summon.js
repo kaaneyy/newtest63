@@ -4,7 +4,7 @@ const summonTiers = [
   { name: "Epic", rate: 25, color: "#cf92ff" },
   { name: "Ultra rare", rate: 5, color: "#ffcf60" },
 ];
-const tierOf = (id) => summonTiers[heroes[id].stars - 3];
+const tierOf = (id) => summonTiers[s.variants?.[id] ?? 0];
 const summonDay = () => Math.floor(now() / day);
 function dailyReady() {
   return (s.lastFreeDay ?? -1) < summonDay();
@@ -29,39 +29,35 @@ function refreshDaily() {
 setInterval(refreshDaily, 1000);
 const drawSizes = [1, 5, 10];
 const drawPrice = 160;
-const epicLimit = 8,
-  ultraLimit = 30;
+const epicLimit = 40,
+  ultraLimit = 200;
 function summonLedger() {
   return (s.summons ??= { epic: 0, ultra: 0, wish: null, history: [] });
 }
 function summonRates() {
   const { epic, ultra } = summonLedger();
   if (ultra >= ultraLimit - 1) return [0, 0, 100];
-  if (epic >= epicLimit - 1) return [0, 95, 5];
+  // If both would be due on the following card, deliver Epic one card early.
+  if (epic >= epicLimit - 1 || (epic === epicLimit - 2 && ultra === ultraLimit - 2)) return [0, 100, 0];
   return summonTiers.map((t) => t.rate);
 }
-function summonPool(stars) {
-  const pool = ids.filter((id) => heroes[id].stars === stars);
-  const wish = summonLedger().wish;
+function summonPool() {
+  const pool = [...ids],
+    wish = summonLedger().wish;
   if (pool.includes(wish)) pool.push(wish);
   return pool;
 }
-// Keep the full reel and restrict eligible stops on guaranteed draws.
-// A guaranteed Epic+ only upgrades Common stops. Ultra retains its 5% chance.
-function spinStrip() {
+function spinStrip(target = null) {
+  const pool = target === null ? summonPool() : [target];
   const strip = shuffle(
-    summonTiers.flatMap((tier, index) => {
-      const pool = summonPool(index + 3);
-      return Array.from({ length: (tier.rate * 40) / 100 }, () => pick(pool));
-    }),
+    summonTiers.flatMap((t, tier) =>
+      Array.from({ length: (t.rate * 40) / 100 }, () => ({ id: pick(pool), tier })),
+    ),
   );
   const start = 4;
   const rates = summonRates();
-  let slot = Math.floor(Math.random() * strip.length);
-  if (rates[heroes[strip[slot]].stars - 3] === 0) {
-    const stars = rates[1] ? 4 : 5;
-    slot = pick(strip.map((id, i) => i).filter((i) => heroes[strip[i]].stars === stars));
-  }
+  const eligible = strip.map((card, i) => (rates[card.tier] ? i : -1)).filter((i) => i >= 0);
+  const slot = pick(eligible);
   const finish = strip.length + slot + (slot < start ? strip.length : 0);
   const landing = finish + (Math.random() - 0.5) * 0.68;
   const cards = Array.from({ length: finish + 6 }, (_, i) => strip[i % strip.length]);
@@ -70,8 +66,8 @@ function spinStrip() {
 function reelCards(cards) {
   return cards
     .map(
-      (id) =>
-        `<div class="reelCell" data-id="${id}" style="--tone:${tierOf(id).color}"><div>${face(id)}<span><small>${tierOf(id).name}</small><b>${heroes[id].name}</b></span></div></div>`,
+      ({ id, tier }) =>
+        `<div class="reelCell" data-id="${id}" style="--tone:${summonTiers[tier].color}"><div>${face(id)}<span><small>${summonTiers[tier].name}</small><b>${heroes[id].name}</b></span></div></div>`,
     )
     .join("");
 }
@@ -117,7 +113,7 @@ function stopSummon() {
   const scene = $("panel").querySelector(".reelScene");
   if (scene.classList.contains("landed")) return revealFighter();
   const { spin, id, result } = reveal.rewards[reveal.index],
-    t = tierOf(id);
+    t = summonTiers[reveal.rewards[reveal.index].tier];
   const strip = scene.querySelector(".reelStrip");
   strip.style.setProperty("--offset", -spin.landing - 0.5);
   strip.children[Math.round(spin.landing)].classList.add("winner");
@@ -131,43 +127,55 @@ function stopSummon() {
     if (scene.isConnected && modal === "rolling") revealFighter();
   }, 1050);
 }
-function summonReward(id, free) {
+function summonReward(id, free, tier = 0) {
   const level = s.lv[id];
+  const previous = s.variants[id] ?? 0;
+  const upgraded = !!level && tier > previous;
   let result;
   if (!level) {
     unlockFighter(id);
     result = "New fighter · Lv 1";
+  } else if (upgraded) {
+    result = summonTiers[previous].name + " → " + summonTiers[tier].name;
   } else if (free && level < 40) {
-    // The daily gift covers the whole level without draining the player's runes.
-    const a = s.friends[id];
     const cost = levelCost(id);
-    a.runes = (a.runes || 0) + cost;
+    s.friends[id].runes = (s.friends[id].runes || 0) + cost;
     spendRunes(id, cost);
     advanceLevel(id);
-    result = "Level up · Lv " + level + " → " + s.lv[id] + vaultLevelNotice(id);
+    result = "Daily level · Lv " + level + " → " + s.lv[id] + vaultLevelNotice(id);
   } else {
     s.shards++;
-    result = (level >= 40 ? "Max level" : "Duplicate") + " · +1 shared rune";
+    result = "Duplicate · +1 shared rune";
   }
-  return { id, result };
+  s.variants[id] = level ? Math.max(previous, tier) : tier;
+  return { id, tier, result, upgraded, fresh: !level };
 }
-function drawSummons(count, free = false) {
-  if (match || inWar || !drawSizes.includes(count)) return [];
+const packPrices = { 1: 480, 3: 1320, 5: 2000 };
+function drawSummons(count, free = false, target = null) {
+  const pack = target !== null;
+  if (match || inWar || !Number.isInteger(count)) return [];
+  if (
+    pack
+      ? free || !ids.includes(target) || !Object.hasOwn(packPrices, count)
+      : !drawSizes.includes(count)
+  )
+    return [];
   if (free) {
     if (count !== 1 || !dailyReady()) return [];
     s.lastFreeDay = summonDay();
   } else {
-    if (s.gems < drawPrice * count) return [];
-    s.gems -= drawPrice * count;
+    const price = pack ? packPrices[count] : drawPrice * count;
+    if (s.gems < price) return [];
+    s.gems -= price;
   }
   const book = summonLedger();
   const rewards = Array.from({ length: count }, () => {
-    const spin = spinStrip();
-    const id = spin.cards[Math.round(spin.landing)];
-    const reward = summonReward(id, free);
-    book.epic = heroes[id].stars >= 4 ? 0 : book.epic + 1;
-    book.ultra = heroes[id].stars === 5 ? 0 : book.ultra + 1;
-    book.history.unshift({ ...reward, free });
+    const spin = spinStrip(target);
+    const { id, tier } = spin.cards[Math.round(spin.landing)];
+    const reward = summonReward(id, free, tier);
+    book.epic = tier === 1 ? 0 : book.epic + 1;
+    book.ultra = tier === 2 ? 0 : book.ultra + 1;
+    book.history.unshift({ ...reward, free, pack });
     return { ...reward, spin };
   });
   book.history.splice(30);
@@ -183,39 +191,65 @@ function gateDial() {
  <path d="M100 19 148 166 23 75 177 75 52 166Z"/>
  ${[0, 72, 144, 216, 288].map((r) => `<path transform="rotate(${r} 100 100)" d="M100 12 104 19 100 26 96 19Z" fill="currentColor"/>`).join("")}</svg>`;
 }
+function variantRates() {
+  const rates = summonRates();
+  return `<div class="variantRates">${summonTiers.map((t, i) => `<span style="color:${t.color}">${t.name} <b>${rates[i]}%</b></span>`).join("")}</div>`;
+}
+function variantRules() {
+  return `<details><summary>Rates & guarantees</summary>
+  <p>Each card rolls a variant. Base odds are 70% Common, 25% Epic and 5% Ultra Rare. All summons and pack cards share the same counters.</p>
+  <p>Epic within 40 cards. Ultra Rare within 200. Only a matching card resets its counter. If deadlines coincide, Epic arrives one card early.</p>
+  <p>Keep the strongest copy. League ATK rises by 5% for Epic and 10% for Ultra Rare. A higher variant keeps your level. Other duplicates give a rune, or a daily level below Lv 40.</p></details>`;
+}
+function fighterPicker(selected, action) {
+  const pool = summonPool();
+  return `<section style="--tone:#ffda84"><div>${ids
+    .map(
+      (id) => `<button data-wish="${id}" aria-pressed="${id === selected}" onclick="${action}(${id})">
+    ${face(id)}<b>${heroes[id].name}</b><small>${action === "chooseWish" ? +((id === selected ? 200 : 100) / pool.length).toFixed(2) + "%" : s.lv[id] ? tierOf(id).name : "New"}</small>
+    </button>`,
+    )
+    .join("")}</div></section>`;
+}
 function summonDetails() {
   const { history, wish } = summonLedger();
-  const rates = summonRates();
-  const chances = summonTiers
-    .map((tier, index) => {
-      const pool = summonPool(index + 3);
-      const picks = [...new Set(pool)]
-        .map((id) => {
-          const chance = (rates[index] * (id === wish ? 2 : 1)) / pool.length;
-          return `<button data-wish="${id}" aria-pressed="${id === wish}" onclick="chooseWish(${id})">
-        ${face(id)}<b>${heroes[id].name}</b><small>${+chance.toFixed(2)}%</small></button>`;
-        })
-        .join("");
-      return `<section style="--tone:${tier.color}"><h3>${tier.name} · ${rates[index]}%</h3><div>${picks}</div></section>`;
-    })
-    .reverse()
-    .join("");
   panel(
     "Wishing star",
     `<div class="wishBook">
-    <p>Choose one fighter for double weight within her rarity. Tap again to clear. Switching is free.</p>
-    <strong>Next draw chances</strong>
-    ${chances}
-    <details><summary>Rates & guarantees</summary>
-      <p>Base rates · Common 70% · Epic 25% · Ultra rare 5%. Fighters have equal weight unless wished for. Percentages are rounded.</p>
-      <p>After 7 Commons, the next draw is 95% Epic and 5% Ultra rare. After 29 draws without an Ultra rare, the next one is guaranteed. Ultra resets both counts. Free summons count, and batches resolve in order.</p>
-      <p>Crystal duplicates give 1 shared rune. Daily duplicates grant one level or 1 shared rune at Lv 40.</p>
-    </details>
+    <p>Give one fighter double weight on random draws. Tap again to clear. Variant odds stay the same.</p>
+    ${fighterPicker(wish, "chooseWish")}
+    <strong>Next card</strong>${variantRates()}${variantRules()}
     ${btn("History · " + history.length, "summonHistory()")}
-  </div>`,
+    </div>`,
     "wish",
     summonDetails,
   );
+}
+function fighterPacks(id = summonLedger().wish ?? ids.find((i) => !s.lv[i]) ?? 0) {
+  if (!ids.includes(id) || match || inWar) return;
+  panel(
+    "Fighter packs",
+    `<div class="wishBook">
+    <div class="row between"><b>Choose a fighter</b><span>${gem} ${fmt(s.gems)}</span></div>
+    ${fighterPicker(id, "fighterPacks")}
+    <strong>Every card is ${heroes[id].name} · Variant rolls per card</strong>
+    ${variantRates()}
+    <div class="packChoices">${Object.entries(packPrices)
+      .map(
+        ([count, cost]) =>
+          `<button class="btn" ${cost > s.gems ? "disabled" : ""} onclick="pull(${count},false,${id})"><b>Buy ×${count}</b><span>${gem}${fmt(cost)}</span></button>`,
+      )
+      .join("")}</div>
+    <div class="packCounters">${guaranteeText()}</div>${variantRules()}</div>`,
+    "fighterPacks",
+    () => fighterPacks(id),
+  );
+}
+function guaranteeText() {
+  const book = summonLedger(),
+    rates = summonRates();
+  const left = (n) => (n <= 1 ? "next" : "≤ " + n);
+  return `<b>Epic ${left(rates[1] === 100 ? 1 : epicLimit - book.epic)}</b><b>Ultra ${left(ultraLimit - book.ultra)}</b>`;
 }
 function chooseWish(id) {
   if (modal !== "wish" || !ids.includes(id)) return;
@@ -234,37 +268,39 @@ function summonHistory() {
     "Summon history",
     history.length
       ? `<small>Last ${history.length} draws · Newest first</small>
-    <div class="drawList">${history.map(({ id, result, free }) => `<button onclick="profile(${id})" style="--tier:${tierOf(id).color}">${face(id)}<span><small>${free ? "Daily" : "Crystal"}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>`
+    <div class="drawList">${history.map(({ id, result, free, pack, tier = heroes[id].stars - 3 }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${summonTiers[tier].name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>`
       : "<p>No summons recorded yet.</p>",
     "summonHistory",
     summonHistory,
   );
 }
 function summon() {
-  const { epic, ultra, wish } = summonLedger();
-  const epicLeft = Math.min(epicLimit - epic, ultraLimit - ultra);
-  const countdown = (n) => (n === 1 ? "next" : "≤ " + n);
+  const { wish } = summonLedger();
   panel(
     "Star Summon",
     `<div class="summonHall ${s.motion ? "animating" : ""}">
- <section class="reelScene preview">${gateDial()}${reelMarkup([7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2], 5)}</section>
+ <section class="reelScene preview">${gateDial()}${reelMarkup(
+   [7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2].map((id, i) => ({ id, tier: i % 3 })),
+   5,
+ )}</section>
  <div class="summonActions">
  <button class="wishStrip" onclick="summonDetails()" aria-label="Wishing star, draw chances and history">
    <span>${wish === null ? icon("star") + " Wish" : face(wish) + heroes[wish].name}</span>
-   <b>Epic+ ${countdown(epicLeft)}</b><b>Ultra ${countdown(ultraLimit - ultra)}</b>${icon("chevron-right")}
+   ${guaranteeText()}${icon("chevron-right")}
  </button>
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons">${drawSizes.map((n) => `<button aria-label="Summon ${n} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}>Summon ×${n} <span>${gem}${drawPrice * n}</span></button>`).join("")}</div>
+ ${btn("Fighter packs", "fighterPacks()")}
  </div>
  </div>`,
     "summon",
   );
 }
 let reveal = null;
-function pull(count, free = false) {
-  if (modal !== "summon") return;
-  const rewards = drawSummons(count, free);
+function pull(count, free = false, target = null) {
+  if (modal !== (target === null ? "summon" : "fighterPacks")) return;
+  const rewards = drawSummons(count, free, target);
   if (!rewards.length) return toast(free ? "Daily gift already claimed" : "Not enough crystals");
   render();
   reveal = { rewards, free, index: 0 };
@@ -275,7 +311,8 @@ function revealFighter() {
   const { index, rewards, free } = reveal,
     { id, result } = rewards[index],
     h = heroes[id],
-    tier = tierOf(id),
+    tier = summonTiers[rewards[index].tier],
+    stars = rewards[index].tier + 3,
     batch = rewards.length > 1;
   const moving = s.motion && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const glints = Array.from({ length: 24 }, (_, i) => {
@@ -289,12 +326,12 @@ function revealFighter() {
  <div class="summonStage unveiling ${moving ? "casting" : ""}">
  <div class="halo"></div>${gateDial()}
  <div class="ghostPortrait">${face(id)}</div>
- <div class="summonStone">${itemArt(h.stars + 10)}</div>
+ <div class="summonStone">${itemArt(stars + 10)}</div>
  <div class="risingStar">${sprite(id)}</div>
  <div class="stardust">${glints}</div>
  <div class="flashLine"></div>
- <section aria-live="polite" class="summonTitle"><b>${tier.name}</b><h3>${h.name}</h3><p>${raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
- <strong>${result}</strong></section>
+ <section aria-live="polite" class="summonTitle"><b>${rewards[index].fresh ? "NEW · " : rewards[index].upgraded ? "UPGRADE · " : ""}${tier.name}</b><h3>${h.name}</h3><p>${rewards[index].fresh ? vaultLore[id].warTitle : raceTraits(id)}<br>${arenaRole(id)} · ${h.skill}</p>
+ <strong>${result}</strong>${rewards[index].tier && (rewards[index].fresh || rewards[index].upgraded) ? `<small class="variantPower">+${rewards[index].tier * 5}% League ATK</small>` : ""}</section>
  </div>
  <div class="row revealChoices">${batch ? (index === rewards.length - 1 ? btn("Results", "summonSummary()", true) : btn("Show all", "summonSummary()") + btn("Next", "nextReveal()", true)) : btn("View fighter", "profile(" + id + ")") + btn("Done", "summon()", true)}</div>
  </div>`,
@@ -308,10 +345,10 @@ function revealFighter() {
   setTimeout(
     () => {
       if (!stage.isConnected || modal !== "reveal") return;
-      thump(h.stars * 0.21);
-      sample("bloom", 0.64, h.stars === 5 ? 0.84 : 1.14);
-      if (h.stars > 3) sample("glass", 0.46, 1.45);
-      uiCue("reveal", h.stars);
+      thump(stars * 0.21);
+      sample("bloom", 0.64, stars === 5 ? 0.84 : 1.14);
+      if (stars > 3) sample("glass", 0.46, 1.45);
+      uiCue("reveal", stars);
       playVoice(id, "summon");
     },
     moving ? 775 : 0,
@@ -327,7 +364,7 @@ function summonSummary() {
   if (modal !== "reveal" && modal !== "rolling") return;
   panel(
     "Summon results",
-    `<div class="drawList">${reveal.rewards.map(({ id, result }) => `<button onclick="profile(${id})" style="--tier:${tierOf(id).color}">${face(id)}<span><small>${tierOf(id).name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
+    `<div class="drawList">${reveal.rewards.map(({ id, result, tier }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${summonTiers[tier].name}</small><h3>${heroes[id].name}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
     "summary",
   );
 }

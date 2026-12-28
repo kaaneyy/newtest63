@@ -27,7 +27,7 @@ The bottom menu links to League and the Vault. League shows how many shared rune
 
 Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
 
-A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes plus a random unowned fighter or three bonus marks if the roster is full. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
+A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes and three bonus marks. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
 
 Wins earn 3, 4 or 5 marks according to difficulty, plus one extra mark per division above Bronze. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
 
@@ -37,7 +37,7 @@ Castle rooms and the Coven roster show only permanent recruits. Visits and compl
 
 After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
 
-Auto compares all legal lineups, including rested reserves, and rechecks energy before combat. Switching Auto off keeps the formation it chose. During combat, switching controls leaves the fighters in place.
+Auto compares all legal lineups, including rested reserves, and rechecks energy before combat. League scoring includes variant bonuses. When choosing a lineup, tournament purchase or carousel card, Auto can take its second choice. That chance starts at 1% per decision, increases by one percentage point per consecutive win and caps at 5% after four wins. A loss resets it to 1%. Switching Auto off keeps the formation it chose. During combat, switching controls leaves the fighters in place.
 
 **Chemistry** scores a team out of 100. Shared traits earn up to 40 points based on how many fighters share at least one trait with a teammate. Average pair relationships contribute up to 35. Covering frontline, ranged and healing roles earns up to 25, scaled to team size. Solo captains start at 50. Tap a team banner to see the breakdown. Auto scores each legal lineup as `power × (1 + chemistry / 400)`. The weighting guides Auto selection. Historical war bonds also change combat stats for both sides in all modes, including simulated tournament rounds.
 
@@ -73,11 +73,13 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day in **Summon**. A new fighter joins at Lv 1. An owned fighter gains one level with the entire rune cost covered by the gift. At Lv 40 a duplicate grants a shared rune instead.
+Claim one free summon per UTC day. Random crystal draws cost 160 each in batches of 1, 5 or 10. In **Summon → Fighter packs** or **Store → Sets**, choose the fighter on every card for 480 crystals (one), 1,320 (three) or 2,000 (five). Each card rolls its own variant.
 
-Crystal draws cost 160 each, with batches of 1, 5 or 10. Each crystal duplicate grants one shared rune. Base chances are 70% Common, 25% Epic and 5% Ultra rare. After seven consecutive Commons the next draw is 95% Epic and 5% Ultra rare. After 29 draws without an Ultra rare, the next one is guaranteed. Free draws count and batches resolve in order. Counters persist between sessions.
+Every fighter comes in Common, Epic (+5% League attack) and Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants. New starters are Common. Existing saves keep each owned fighter’s former printed rarity.
 
-Tap **Wish** to see the exact next-draw probabilities and the last 30 results. Choosing a fighter gives her twice the weight of each other fighter within the same rarity. Switching wishes is free. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
+Base odds are 70% Common, 25% Epic and 5% Ultra Rare. All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
+
+Tap **Wish** to see the exact next-draw probabilities and the last 30 results. Choosing a fighter gives her twice the weight of each other fighter on random draws without changing variant odds. Switching wishes is free. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
 
 ### Arcane Store and gifts
 
@@ -107,7 +109,7 @@ Tap a skill name in a Coven profile to preview its sound. The soundtrack changes
 
 ### Crown Tournament
 
-Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any rested captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one, shops and rerolls draw up to four distinct fighters. Relative weights for a new fighter and for copies of Lv 1, 2, 3 and 4 fighters are 100, 55, 28, 13 and 5. Actual odds depend on the eligible roster. The free carousel keeps its separate selection rules. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and League promotions permanently unlock fighters.
+Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any rested captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one, shops and rerolls draw up to four distinct fighters. Relative weights for a new fighter and for copies of Lv 1, 2, 3 and 4 fighters are 100, 55, 28, 13 and 5. Actual odds depend on the eligible roster. The free carousel keeps its separate selection rules. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and crystal fighter packs permanently unlock additional fighters.
 
 A victory earns 38 rating and banks 300 gold until the vault breaks. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 

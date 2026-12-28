@@ -206,6 +206,7 @@ function showBoutique(isGift, i = -1, sets = false) {
  <div class="storeTop"><div class="shelfTabs"><button aria-pressed="${tab === "supplies"}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${sets}" onclick="showBoutique(false,${i},true)">Sets</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
+ ${sets ? btn("Fighter packs · Crystals", "fighterPacks()") : ""}
  <div class="shelf ${sets ? "packShelf" : isGift ? "keeps" : "stock"}">${cards}</div>
  ${sets ? "<small>Daily sets restock at midnight UTC.</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
  </div>`,

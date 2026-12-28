@@ -13,16 +13,20 @@ function carouselOffers(c) {
 }
 
 function carouselBest(c, choices) {
+  const ranked = [];
   let selected = 0,
     best = -Infinity;
   choices.forEach((o, i) => {
     if (c === me() && !canField(o.id)) return;
     const { score } = bestBoard(c, o);
+    ranked.push({ i, score });
     if (score > best) {
       best = score;
       selected = i;
     }
   });
+  if (c === me() && s.auto && ranked.length > 1 && autoMistake())
+    return ranked.sort((a, b) => b.score - a.score)[1].i;
   return selected;
 }
 

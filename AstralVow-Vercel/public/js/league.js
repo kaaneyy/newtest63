@@ -57,14 +57,14 @@ function divisionTrack() {
 }
 function leagueHub() {
   const l = s.league;
-  const recruit =
+  const promotion =
     leagueStanding().index < divisions.length - 1
-      ? `<p>${icon("gift")} Next promotion · 2 runes + ${s.lv.includes(0) ? "a new fighter" : "3 bonus marks"}</p>`
+      ? `<p>${icon("gift")} Next promotion · 2 runes + 3 bonus marks</p>`
       : "";
   panel(
     "Star League",
     `<div class="leagueIntro"> ${divisionTrack()}
- ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${recruit}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
+ ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
  <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
  <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
@@ -160,15 +160,8 @@ function rewardLeague(win, difficulty) {
   if (promoted > previous) {
     s.shards += 2;
     details += " · Promoted to " + divisions[promoted] + " · +2 runes";
-    const missing = ids.filter((id) => !s.lv[id]);
-    if (missing.length) {
-      const id = pick(missing);
-      unlockFighter(id);
-      details += " · Recruited " + heroes[id].name;
-    } else {
-      l.marks += 3;
-      details += " · +3 roster bonus";
-    }
+    l.marks += 3;
+    details += " · +3 bonus marks";
   }
   if (!l.qualified && l.games >= 3) {
     l.qualified = true;
@@ -218,33 +211,28 @@ function crownStatus() {
 }
 
 // Evaluate every rested combination, including reserves. Keep slots on ties.
-function planTrio() {
+function planTrio(allowError = s.auto) {
   const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
   const size = Math.min(s.team.length, pool.length);
   const promise = pool.includes(s.promised);
-  let best,
-    promised,
-    high = -1,
-    reserved = -1;
-  for (const team of lineups(pool, size)) {
-    const score =
-      lineupValue(team, power(false, team)) + team.filter((id) => s.team.includes(id)).length / 10000;
-    if (score > high) {
-      high = score;
-      best = team;
-    }
-    if (promise && team.includes(s.promised) && score > reserved) {
-      reserved = score;
-      promised = team;
-    }
-  }
+  const options = Array.from(lineups(pool, size), (team) => ({
+    team,
+    score:
+      lineupValue(team, power(false, team, true)) +
+      team.filter((id) => s.team.includes(id)).length / 10000,
+  })).sort((a, b) => b.score - a.score);
+  const best = options[0].team;
+  const eligible = promise ? options.filter((o) => o.team.includes(s.promised)) : options;
+  let promised = promise ? eligible[0]?.team : null;
   // Preserve the accepted swap when possible, even the choice of who rests.
   if (promise && s.team.includes(s.promised) && s.team.every((id) => pool.includes(id)))
     promised = s.team;
-  const chosen = promised || best;
+  const chosen =
+    promised || (allowError && eligible.length > 1 && autoMistake() ? eligible[1].team : best);
   const additions = chosen.filter((id) => !s.team.includes(id));
   s.team = s.team.map((id) => (chosen.includes(id) ? id : (additions.shift() ?? id)));
   if (inLeague) syncRivalLevels();
+  leaguePlanKey = leagueRosterKey();
   // Leave any unfillable slots for the normal energy recovery prompt.
   if (
     promised &&
@@ -255,11 +243,25 @@ function planTrio() {
     return best;
 }
 
+// Reuse the decision shown during planning unless the legal roster or its strength changes.
+let leaguePlanKey = "";
+function leagueRosterKey() {
+  return JSON.stringify([
+    s.team,
+    s.promised,
+    s.streak,
+    s.energy,
+    s.lv,
+    s.variants,
+    s.league.rank,
+    s.friends.map((_, id) => [mood(id).name, heirlooms(id)]),
+  ]);
+}
 function acceptAutoSwap() {
   if (modal !== "auto-swap" || match || !inLeague || !s.auto) return;
   delete s.promised;
   closePanel();
-  autoLineup();
+  autoLineup(false);
   delay = 0;
   render();
 }

@@ -21,7 +21,7 @@ function team(slot = -1) {
             (j === 0 ? "Captain" : j > 0 ? arenaRole(i) : "") +
             "</span><span>" +
             h.name +
-            "</span><small>" +
+            `</span><small style="color:${tierOf(i).color}">${tierOf(i).name}</small><small>` +
             "Lv " +
             s.lv[i] +
             ' · <span class="energy">' +
@@ -40,7 +40,7 @@ function team(slot = -1) {
   );
 }
 function replace(i) {
-  if (!s.lv[i]) return toast("Summon her or earn a League promotion first");
+  if (!s.lv[i]) return toast("Summon her or open a fighter pack");
   if (!s.energy[i]) return toast("This fighter needs energy");
   if (swap < 0 || swap >= s.team.length) return;
   let j = s.team.indexOf(i);
@@ -93,8 +93,16 @@ function profile(i, enemy = -1) {
     : btn("Formation advice", "duelPlan()");
   panel(
     h.name + " · " + arenaRole(i),
-    fighterHeader(i, l, tierOf(i).name + (own && j === 0 ? " · Captain" : ""), statsLine) +
+    fighterHeader(
+      i,
+      l,
+      (own ? tierOf(i).name : "Rival") + (own && j === 0 ? " · Captain" : ""),
+      statsLine,
+    ) +
       info +
+      (own
+        ? `<small style="color:${tierOf(i).color}">${variantBonus(i) ? "+" + variantBonus(i) + "% ATK · League only" : "Common · Base League ATK"}</small>`
+        : "") +
       skill +
       (shortScreen
         ? `<details class="fighterDetails"><summary>Aptitudes</summary>${chart}</details>`

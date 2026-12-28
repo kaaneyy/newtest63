@@ -12,7 +12,9 @@ function fixture(saved) {
   const c = vm.createContext({
     document: { querySelectorAll: () => [], getElementById: () => ({ querySelector() {} }) },
     setInterval() {},
-    s: saved ? JSON.parse(saved) : { gems: 32000, lv: Array(12).fill(1), shards: 0 },
+    s: saved
+      ? JSON.parse(saved)
+      : { variants: Array(12).fill(0), gems: 100000, lv: Array(12).fill(1), shards: 0 },
     match: null,
     inWar: false,
     day: 86400000,
@@ -38,46 +40,48 @@ function fixture(saved) {
 test("guarantees resolve in order across batches, free draws and reloads", () => {
   let c = fixture();
   c.s.friends = c.s.lv.map(() => ({}));
-  c.drawSummons(5);
-  c.drawSummons(1, true);
+  const pulls = Array.from({ length: 3 }, () => c.drawSummons(10)).flat();
+  pulls.push(...c.drawSummons(5), ...c.drawSummons(1, true));
   c = fixture(c.saved);
-  assert.equal(c.s.summons.epic, 6);
-  const result = c.drawSummons(10);
+  const pack = c.drawSummons(5, false, 11);
+  assert.equal(c.s.gems, 100000 - 35 * 160 - 2000);
+  assert.ok(pack.every((x) => x.id === 11));
+  pulls.push(...pack);
+  for (let i = 0; i < 16; i++) pulls.push(...c.drawSummons(10));
   assert.deepEqual(
-    Array.from(result, (x) => c.units[x.id].stars),
-    [3, 4, 3, 3, 3, 3, 3, 3, 3, 4],
+    pulls.flatMap((x, i) => (x.tier === 1 ? [i + 1] : [])),
+    [40, 80, 120, 160, 199],
   );
-  c.drawSummons(10);
-  const last = c.drawSummons(5);
-  assert.equal(c.units[last[3].id].stars, 5);
+  assert.deepEqual(
+    pulls.flatMap((x, i) => (x.tier === 2 ? [i + 1] : [])),
+    [200],
+  );
   assert.equal(c.s.summons.history.length, 30);
+  assert.equal(c.s.summons.epic, 2);
   assert.equal(c.s.summons.ultra, 1);
-  assert.equal(c.s.summons.epic, 1);
-  assert.equal(c.s.gems, 32000 - 30 * 160);
-  for (const { spin, id } of [...result, ...last])
-    assert.equal(spin.cards[Math.round(spin.landing)], id);
+  for (const { spin, id, tier } of pulls)
+    assert.deepEqual({ ...spin.cards[Math.round(spin.landing)] }, { id, tier });
 });
-
-test("Ultra overrides Epic pity and resets both, switching wish preserves counters", () => {
-  const c = fixture();
-  const book = c.summonLedger();
-  book.epic = 7;
-  assert.deepEqual(Array.from(c.summonRates()), [0, 95, 5]);
+test("only the drawn variant resets its counter, including duplicate pack cards", () => {
+  const c = fixture(),
+    book = c.summonLedger();
+  book.epic = 39;
+  book.ultra = 15;
   c.chooseWish(0);
-  assert.deepEqual(Array.from(c.summonPool(4)), [0, 1, 3, 5, 9, 0]);
-  assert.equal(c.summonPool(3).length, 4);
+  assert.equal(c.summonPool().length, 13);
+  assert.equal(c.summonPool().filter((x) => x === 0).length, 2);
   c.chooseWish(10);
-  assert.equal(book.epic, 7);
-  assert.equal(c.summonPool(4).length, 5);
-  assert.deepEqual(Array.from(c.summonPool(5)), [6, 8, 10, 10]);
-  book.ultra = 29;
-  assert.deepEqual(Array.from(c.summonRates()), [0, 0, 100]);
-  c.drawSummons(1);
-  assert.equal(book.epic + book.ultra, 0);
-  assert.equal(book.wish, 10);
+  assert.deepEqual([...c.summonRates()], [0, 100, 0]);
+  c.s.variants[10] = 2;
+  c.drawSummons(1, false, 10);
+  assert.deepEqual([book.epic, book.ultra], [0, 16]);
+  assert.equal(c.s.variants[10], 2);
+  book.ultra = 199;
+  c.drawSummons(3, false, 10);
+  assert.deepEqual([book.epic, book.ultra], [3, 2]);
   c.chooseWish(10);
   assert.equal(book.wish, null);
-  assert.deepEqual(Array.from(c.summonRates()), [70, 25, 5]);
+  assert.deepEqual([...c.summonRates()], [70, 25, 5]);
 });
 
 test("rejected pulls cannot advance guarantees, spend balances or rewrite history", () => {
@@ -87,6 +91,10 @@ test("rejected pulls cannot advance guarantees, spend balances or rewrite histor
   const before = JSON.stringify(c.s);
   assert.equal(c.drawSummons(10).length, 0);
   assert.equal(c.drawSummons(10, true).length, 0);
+  assert.equal(c.drawSummons(3, false, 1).length, 0);
+  assert.equal(c.drawSummons(1, false, -1).length, 0);
+  assert.equal(c.drawSummons(2, false, 1).length, 0);
+  assert.equal(c.drawSummons(1, true, 1).length, 0);
   c.inWar = true;
   assert.equal(c.drawSummons(1).length, 0);
   assert.equal(JSON.stringify(c.s), before);

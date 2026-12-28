@@ -119,10 +119,11 @@ function showTrait(i, enemy = false, group = "trait") {
   const team = club ? club.board : enemy ? s.enemy : s.team;
   const categories = {
     trait: { label: "Trait", values: (id) => heroes[id].traits },
-    rank: { label: "Rank", values: (id) => [tierOf(id).name] },
+    rank: { label: "Variant", values: (id) => (s.lv[id] ? [tierOf(id).name] : []) },
     race: { label: "Race", values: (id) => [heroes[id].race] },
     role: { label: "Role", values: (id) => [arenaRole(id)] },
   };
+  if (enemy || club) delete categories.rank;
   const { label, values } = categories[group];
   const names = group === "trait" ? synergyNames : [...new Set(ids.flatMap(values))];
   const name = names[i];

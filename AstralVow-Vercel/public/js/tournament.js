@@ -291,7 +291,16 @@ function* lineups(pool, size, chosen = [], start = 0) {
   for (let i = start; i <= pool.length - (size - chosen.length); i++)
     yield* lineups(pool, size, [...chosen, pool[i]], i + 1);
 }
-function bestBoard(c, extra = null, planned = {}) {
+// Draw once per committed Auto choice, never per candidate or UI repaint.
+function autoErrorRate() {
+  return Math.min(5, 1 + Math.max(0, s.streak || 0));
+}
+function autoMistake() {
+  return Math.random() * 100 < autoErrorRate();
+}
+function bestBoard(c, extra = null, planned = {}, autoPick = false) {
+  let runner = null,
+    second = -Infinity;
   let pool = ids.filter(
       (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
     ),
@@ -306,8 +315,13 @@ function bestBoard(c, extra = null, planned = {}) {
       // Normalize to the existing shop's coin valuation.
       const score = lineupValue(a, clubPower(c, a, tiers)) / 7;
       if (score > best) {
+        second = best;
+        runner = list.length ? list : null;
         best = score;
         list = a;
+      } else if (score > second) {
+        second = score;
+        runner = a;
       }
       continue;
     }
@@ -336,6 +350,10 @@ function bestBoard(c, extra = null, planned = {}) {
       list = a;
     }
   }
+  if (autoPick && runner && autoMistake()) {
+    list = runner;
+    best = second;
+  }
   return { score: best, list: list.sort((a, b) => heroes[b].hp - heroes[a].hp) };
 }
 // Evaluate all affordable subsets of the four offers before buying the first card.
@@ -344,6 +362,7 @@ function chooseOffer(c) {
   const mine = c === me(),
     difficulty = mine ? 2 : (war.difficulty ?? 1);
   const base = bestBoard(c);
+  const alternatives = new Map();
   let best = base.score,
     choice = -1;
   for (let mask = 1; mask < 1 << c.shop.length; mask++) {
@@ -369,12 +388,22 @@ function chooseOffer(c) {
     if (!valid || (!difficulty && picks.length > 1)) continue;
     const trial = bestBoard(c, null, extra);
     const score = trial.score - cost * (difficulty === 2 ? 0.7 : 1.5);
+    if (mine && s.auto && score > base.score)
+      alternatives.set(picks[0], Math.max(alternatives.get(picks[0]) ?? -Infinity, score));
     if (score > best) {
       best = score;
       choice = picks[0];
     }
   }
-  if (choice !== -1) return choice;
+  if (choice !== -1) {
+    if (alternatives.size > 1) {
+      const key = JSON.stringify([war.round, c.shop, c.tiers, c.board, c.money, s.energy, s.streak]);
+      if (c.autoOffer?.key === key && alternatives.has(c.autoOffer.choice)) return c.autoOffer.choice;
+      if (autoMistake()) choice = [...alternatives].sort((a, b) => b[1] - a[1])[1][0];
+      c.autoOffer = { key, choice };
+    }
+    return choice;
+  }
   if (
     (difficulty === 2 ||
       (difficulty === 1 && war.round % 2 === 0) ||
@@ -388,7 +417,10 @@ function chooseOffer(c) {
   return -1;
 }
 function fieldBest(c) {
-  const chosen = bestBoard(c).list;
+  const choosing = c === me() && s.auto;
+  const key = choosing && JSON.stringify([war.round, c.tiers, s.energy, war.paid, s.streak]);
+  if (choosing && c.autoField === key && c.autoRoster === c.board.join()) return;
+  const chosen = bestBoard(c, null, {}, choosing).list;
   if (!chosen.length) return;
   // Keep the order of returning fighters so a bench swap only changes its own slot.
   const added = chosen.filter((id) => !c.board.includes(id));
@@ -396,9 +428,14 @@ function fieldBest(c) {
     .map((id) => (chosen.includes(id) ? id : added.shift()))
     .filter((id) => id != null)
     .concat(added);
+  if (choosing) {
+    c.autoField = key;
+    c.autoRoster = c.board.join();
+  }
 }
 function optimize(c) {
   const choice = chooseOffer(c);
+  delete c.autoOffer;
   if (choice >= 0) buyCard(c, choice);
   fieldBest(c);
   if (choice === -2) {
@@ -773,10 +810,10 @@ function auto() {
 }
 // A plan is only a preview. Re-evaluate at purchase time after any player intervention.
 let leagueBefore = [];
-function autoLineup() {
+function autoLineup(allowError = true) {
   checkEnergy();
   leagueBefore = s.team.slice();
-  const stronger = planTrio();
+  const stronger = planTrio(allowError);
   if (stronger) {
     const name = heroes[s.promised].name;
     panel(

@@ -216,7 +216,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
   const c = fixture(),
     s = c.player;
   vm.runInContext(
-    "spinStrip=()=>({cards:[8],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
+    "spinStrip=()=>({cards:[{id:8,tier:0}],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
     c,
   );
   const { gems, shards } = s;
@@ -241,7 +241,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
 test("crystal batches charge once and grant one rune for each duplicate, including repeats", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("spinStrip=()=>({cards:[6],landing:0})", c);
+  vm.runInContext("spinStrip=()=>({cards:[{id:6,tier:0}],landing:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
   assert.equal(s.lv[6], 1);
   assert.equal(s.shards, 6);
@@ -312,7 +312,7 @@ test("old gift inventory is preserved when expanding the catalog", () => {
   assert.deepEqual([...c.inventory], [2, 4, 6, ...Array(9).fill(0)]);
 });
 
-test("two Lv 1 starters, matched rivals and one Lv 1 recruit per promotion", () => {
+test("two Lv 1 starters, matched rivals and no permanent unlock on promotion", () => {
   const c = fixture(),
     s = c.player;
   assert.deepEqual([...s.team], [0, 1]);
@@ -325,9 +325,9 @@ test("two Lv 1 starters, matched rivals and one Lv 1 recruit per promotion", () 
     c.setLeagueRivals();
     const { index, level } = c.leagueStanding();
     assert.equal(index, Math.floor((i + 1) / 3));
-    assert.equal(s.lv.filter(Boolean).length, 2 + index);
+    assert.equal(s.lv.filter(Boolean).length, 2);
     assert.equal(s.enemy.length, s.team.length);
-    assert.equal(s.team.length, index ? 3 : 2);
+    assert.equal(s.team.length, 2);
     assert.ok(s.levels.every((l) => l === level && l >= prev));
     assert.equal(level, 1);
     assert.equal(s.shards, 2 + index * 2);
@@ -383,11 +383,11 @@ test("the reel awards its actual stopping card and shows every rarity", () => {
   s.gems = 100000;
   for (let i = 0; i < 20; i++) {
     const [{ spin, id }] = c.drawSummons(1);
-    assert.equal(id, spin.cards[Math.round(spin.landing)]);
+    assert.equal(id, spin.cards[Math.round(spin.landing)].id);
     assert.ok(Math.abs(spin.landing - Math.round(spin.landing)) <= 0.34);
     const strip = spin.cards.slice(0, 40);
     assert.deepEqual(
-      [3, 4, 5].map((stars) => strip.filter((x) => c.units[x].stars === stars).length),
+      [0, 1, 2].map((tier) => strip.filter((x) => x.tier === tier).length),
       [28, 10, 2],
     );
   }
@@ -1018,4 +1018,69 @@ test("bulk redemption leaves spare marks and rejects stale or invalid requests",
   for (const amount of [-1, 0, 1.5, NaN, 6, 5, 5]) c.exchangeRune(amount);
   assert.equal(s.league.marks, 2);
   assert.equal(s.shards, 7);
+});
+
+test("Calla keeps the highest variant independently of levels and gains attack only in League", () => {
+  const c = fixture(),
+    s = c.player;
+  assert.deepEqual([...s.variants.slice(0, 3)], [0, 0, null]);
+  const old = fixture(true);
+  assert.deepEqual(
+    [...old.player.variants.slice(0, 3)],
+    Array.from(old.units.slice(0, 3), (h) => h.stars - 3),
+  );
+  assert.equal(c.summonReward(11, false, 0).fresh, true);
+  s.lv[11] = 12;
+  s.league.rank[11] = 2;
+  const attack = (own = true, league = true) =>
+    vm.runInContext("stats(11,12," + own + "," + league + ").atk", c);
+  const common = attack(),
+    duel = attack(true, false),
+    enemy = attack(false);
+  assert.equal(c.summonReward(11, false, 1).upgraded, true);
+  const epic = attack();
+  assert.ok(epic > common);
+  c.summonReward(11, false, 0);
+  assert.equal(attack(), epic);
+  c.summonReward(11, true, 2);
+  assert.ok(attack() > epic);
+  assert.equal(attack(true, false), duel);
+  assert.equal(attack(false), enemy);
+  assert.deepEqual([s.variants[11], s.lv[11], s.league.rank[11]], [2, 12, 2]);
+});
+test("Auto scores League variants and picks the runner-up on a single missed decision", () => {
+  const c = fixture(),
+    s = c.player;
+  s.auto = true;
+  s.lv.fill(5);
+  s.variants.fill(0);
+  s.variants[11] = 2;
+  s.energy[4] = 0;
+  s.team = [0, 1, 2];
+  vm.runInContext("inLeague=true;Math.random=()=>0.5", c);
+  const score = (team) => c.lineupValue(team, c.power(false, team, true));
+  const teams = [
+    ...c.lineups(
+      s.lv.map((_, i) => i).filter((i) => s.energy[i]),
+      3,
+    ),
+  ].sort((a, b) => score(b) - score(a));
+  c.planTrio();
+  assert.equal(score(s.team), score(teams[0]));
+  assert.ok(!s.team.includes(4));
+  assert.ok(vm.runInContext("leaguePlanKey===leagueRosterKey()", c));
+  vm.runInContext("Math.random=()=>0.0099", c);
+  c.planTrio();
+  assert.equal(score(s.team), score(teams[1]));
+  c.planTrio(false);
+  assert.equal(score(s.team), score(teams[0]));
+  for (let wins = 0; wins <= 9; wins++) {
+    s.streak = wins;
+    const rate = Math.min(5, 1 + wins);
+    assert.equal(c.autoErrorRate(), rate);
+    vm.runInContext("Math.random=()=>" + rate + "/100", c);
+    assert.equal(c.autoMistake(), false);
+    vm.runInContext("Math.random=()=>" + (rate - 0.01) + "/100", c);
+    assert.equal(c.autoMistake(), true);
+  }
 });
