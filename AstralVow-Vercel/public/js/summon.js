@@ -58,7 +58,7 @@ function summonRates() {
 function spinStrip() {
   const strip = shuffle(
     summonTiers.flatMap((t, tier) =>
-      Array.from({ length: (t.rate * 40) / 100 }, () => ({ id: pick(ids), tier })),
+      Array.from({ length: (t.rate * 40) / 100 }, () => ({ id: pick(summonPools[tier]), tier })),
     ),
   );
   const start = 4;
@@ -134,8 +134,9 @@ function stopSummon() {
     if (scene.isConnected && modal === "rolling") revealFighter();
   }, 1050);
 }
-function summonReward(id, free, tier = 0) {
-  if (!Number.isInteger(tier) || !summonTiers[tier]) throw new RangeError("Invalid draw tier");
+function summonReward(id, free, tier = baseTier(id)) {
+  if (!Number.isInteger(tier) || !summonTiers[tier] || tier < baseTier(id))
+    throw new RangeError("Invalid draw tier");
   const level = s.lv[id];
   const previous = s.variants[id] ?? 0;
   const copies = (s.ultraCopies ??= ids.map((i) => (s.variants[i] === 2 ? 1 : 0)));
@@ -204,7 +205,15 @@ function summonHistory() {
     "Summon history",
     history.length
       ? `<small>Last ${history.length} draws · Newest first</small>
-    <div class="drawList">${history.map(({ id, result, free, pack, awakened, tier = heroes[id].stars - 3 }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${summonTiers[tier].name}</small><h3>${rarityName(id, awakened ? 3 : tier)}</h3></span><strong>${result}</strong></button>`).join("")}</div>`
+    <div class="drawList">${history
+      .map(({ id, result, free, pack, awakened, tier = baseTier(id) }) => {
+        // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
+        const legacy = tier < baseTier(id);
+        const label = legacy ? "Legacy draw" : summonTiers[tier].name;
+        const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${label}</small><h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+      })
+      .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
     "summonHistory",
     summonHistory,
@@ -215,7 +224,7 @@ function summon() {
     "Star Summon",
     `<div class="summonHall ${s.motion ? "animating" : ""}">
  <section class="reelScene preview">${gateDial()}${reelMarkup(
-   [7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2].map((id, i) => ({ id, tier: i % 3 })),
+   [7, 4, 6, 0, 9, 11, 10, 8, 3, 5, 1, 2].map((id) => ({ id, tier: baseTier(id) })),
    5,
  )}</section>
  <div class="summonActions">

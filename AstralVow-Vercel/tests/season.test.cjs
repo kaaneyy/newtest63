@@ -216,7 +216,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
   const c = fixture(),
     s = c.player;
   vm.runInContext(
-    "spinStrip=()=>({cards:[{id:8,tier:0}],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
+    "spinStrip=()=>({cards:[{id:8,tier:2}],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
     c,
   );
   const { gems, shards } = s;
@@ -241,9 +241,9 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
 test("crystal batches charge once and grant one rune for each duplicate, including repeats", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("spinStrip=()=>({cards:[{id:6,tier:0}],landing:0})", c);
+  vm.runInContext("spinStrip=()=>({cards:[{id:2,tier:0}],landing:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
-  assert.equal(s.lv[6], 1);
+  assert.equal(s.lv[2], 1);
   assert.equal(s.shards, 6);
   assert.equal(s.gems, 480);
   assert.equal(c.drawSummons(5).length, 0);
@@ -385,6 +385,7 @@ test("the reel awards its actual stopping card and shows every rarity", () => {
     const [{ spin, id }] = c.drawSummons(1);
     assert.equal(id, spin.cards[Math.round(spin.landing)].id);
     assert.ok(Math.abs(spin.landing - Math.round(spin.landing)) <= 0.34);
+    assert.ok(spin.cards.every((card) => card.tier >= c.units[card.id].stars - 3));
     const strip = spin.cards.slice(0, 40);
     assert.deepEqual(
       [0, 1, 2].map((tier) => strip.filter((x) => x.tier === tier).length),
@@ -1029,7 +1030,7 @@ test("bulk redemption leaves spare marks and rejects stale or invalid requests",
 test("Calla keeps the highest variant independently of levels and gains attack only in League", () => {
   const c = fixture(),
     s = c.player;
-  assert.deepEqual([...s.variants.slice(0, 3)], [0, 0, null]);
+  assert.deepEqual([...s.variants.slice(0, 3)], [1, 1, null]);
   const old = fixture(true);
   assert.deepEqual(
     [...old.player.variants.slice(0, 3)],
@@ -1161,4 +1162,43 @@ test("existing Ultra Rare collections migrate once without losing or double-coun
   assert.equal(load(migrated).ultraCopies[1], 3);
   c.player.summons.history = Array(4).fill(card);
   assert.equal(load(c.player).variants[1], 3);
+  const prior = fixture().player;
+  prior.lv[6] = prior.lv[8] = prior.lv[10] = 12;
+  prior.variants[0] = prior.variants[6] = 0;
+  prior.variants[8] = 1;
+  prior.variants[10] = 3;
+  const restored = load(prior);
+  assert.deepEqual(
+    [0, 6, 8, 10].map((id) => restored.variants[id]),
+    [1, 2, 2, 3],
+  );
+  assert.deepEqual(
+    [6, 8, 10].map((id) => restored.ultraCopies[id]),
+    [1, 1, 5],
+  );
+  assert.equal(restored.lv[8], 12);
+  assert.equal(restored.variants[3], null);
+  assert.equal(load(restored).ultraCopies[8], 1);
+});
+
+test("original rarity floors apply to every reel, with five matching Ultras needed for Deadly", () => {
+  const c = fixture();
+  const pools = vm.runInContext("summonPools", c);
+  assert.deepEqual([...pools[0]], [2, 4, 7, 11]);
+  assert.deepEqual([...pools[1]], [0, 1, 2, 3, 4, 5, 7, 9, 11]);
+  assert.deepEqual(
+    [...pools[2]],
+    Array.from(c.units, (h) => h.id),
+  );
+  assert.deepEqual([...c.summonRates()], [70, 25, 5]);
+  for (const id of [6, 8, 10]) {
+    for (const tier of [0, 1]) assert.throws(() => c.summonReward(id, false, tier), /Invalid draw tier/);
+    assert.equal(c.player.lv[id], 0);
+    for (let n = 1; n <= 5; n++) {
+      const result = c.summonReward(id, false, 2);
+      assert.equal(c.player.ultraCopies[id], n);
+      assert.equal(result.awakened, n === 5);
+      assert.equal(c.player.variants[id], n === 5 ? 3 : 2);
+    }
+  }
 });

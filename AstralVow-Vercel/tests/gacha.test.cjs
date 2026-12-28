@@ -93,7 +93,7 @@ test("rejected pulls cannot advance guarantees, spend balances or rewrite histor
   assert.equal(JSON.stringify(c.s), before);
 });
 
-test("five pack sizes share pricing and roll all fighters despite a saved wish", () => {
+test("all five pack sizes respect base rarities and ignore a saved wish", () => {
   const c = fixture();
   c.s.summons = { epic: 0, ultra: 0, history: [], wish: 11 };
   vm.runInContext("let seed=82; Math.random=()=>((seed=seed*16807%2147483647)/2147483647)", c);
@@ -103,7 +103,7 @@ test("five pack sizes share pricing and roll all fighters despite a saved wish",
     assert.equal(cards.length, n);
     assert.equal(c.s.gems, before - n * 160);
     if (n > 1) assert.ok(new Set(cards.map((x) => x.id)).size > 1);
-    if (n === 50) assert.equal(new Set(cards.map((x) => x.id)).size, c.units.length);
+    assert.ok(cards.every(({ id, tier }) => tier >= c.units[id].stars - 3));
   }
   assert.ok(!("wish" in c.s.summons));
 });

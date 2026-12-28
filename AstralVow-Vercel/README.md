@@ -73,9 +73,15 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each card costs 160 crystals and rolls a random fighter and variant independently. Repeats are possible.
+Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each card costs 160 crystals and rolls a variant, then picks a random eligible fighter. Repeats are possible.
 
-Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants. New starters are Common. Existing saves keep each owned fighter’s former printed rarity.
+Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
+
+| Minimum rarity | Fighters |
+| --- | --- |
+| Common | Sylvie, Yuki, Mimi, Calla |
+| Epic | Lyra, Kaia, Vesper, Aurelia, Neris |
+| Ultra Rare | Zahra, Rhea, Bruna |
 
 The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, including the first copy. Deadly gives +20% League attack over Common and replaces the Ultra Rare bonus. The fifth card still counts as Ultra Rare for guarantee tracking. Check a fighter’s Coven profile for progress. Older saves receive credit for an owned Ultra Rare and extra copies that can be established from recent summon history.
 

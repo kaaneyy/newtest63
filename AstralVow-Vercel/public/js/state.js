@@ -33,10 +33,8 @@ s.gifts = gifts.map((_, j) => s.gifts?.[j] || 0);
 s.shards ??= 0;
 // Roster additions append by stable ID so existing saves keep their original progress.
 s.lv = ids.map((i) => s.lv?.[i] ?? 0);
-// Old saves keep the rarity printed on each owned fighter. New starters begin Common.
-s.variants = ids.map((i) =>
-  !s.lv[i] ? null : (s.variants?.[i] ?? (s === initial ? 0 : heroes[i].stars - 3)),
-);
+// Restore under-tiered recruits without demoting upgraded or awakened fighters.
+s.variants = ids.map((i) => (s.lv[i] ? Math.max(baseTier(i), s.variants?.[i] ?? 0) : null));
 // Pre-Deadly saves have a short draw history. Never count the same receipt again.
 s.ultraCopies = ids.map((i) => {
   if (s.variants[i] === 3) return deadlyCopies;
@@ -101,6 +99,7 @@ function nameTeam(raw) {
 function unlockFighter(id) {
   if (s.lv[id]) return;
   s.lv[id] = 1;
+  s.variants[id] = baseTier(id);
   if (s.team.length < 3 && !s.team.includes(id)) {
     s.team.push(id);
     if (inLeague) setLeagueRivals();

@@ -163,6 +163,9 @@ const heroes = [
   },
 ];
 const ids = heroes.map((h) => h.id);
+const baseTier = (id) => heroes[id].stars - 3;
+// Roll rarity first. Only fighters at or below it can appear on that card.
+const summonPools = [0, 1, 2].map((tier) => ids.filter((id) => baseTier(id) <= tier));
 const traitLabel = (id) => heroes[id].traits.join(" · ");
 const raceTraits = (id) => heroes[id].race + " · " + traitLabel(id);
 const sharesTrait = (a, b) => heroes[a].traits.some((t) => heroes[b].traits.includes(t));
