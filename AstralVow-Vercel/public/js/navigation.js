@@ -190,6 +190,7 @@ function gameBack() {
   homePage();
 }
 function panel(title, body, key = "", reopen = null) {
+  disposeRoom?.();
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
   const id = key || title;
@@ -221,6 +222,7 @@ function panel(title, body, key = "", reopen = null) {
   checkEnergy();
 }
 function closePanel() {
+  disposeRoom?.();
   stopVoice();
   currentView = null;
   pathStack = [];

@@ -135,40 +135,127 @@ function identity(i, short) {
   return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${moodBackground(i)}">
     ${face(i)}<section>${summary}${relationship(i)}
     ${short ? "" : `<small>${spirit.name}${spirit.name === "Steady" ? "" : " · " + spirit.text}</small>`}
+    ${!short && spirit.line ? `<p class="moodNote">“${spirit.line}”</p>` : ""}
     </section></div>`;
 }
 function profileNotes(i) {
-  let j = journals[i];
-  return (
-    '<div class="notes"><span>' +
-    icon("heart") +
-    " Loves</span><b>" +
-    j.likes +
-    "</b><span>" +
-    icon("x") +
-    " Avoids</span><b>" +
-    j.dislikes +
-    "</b><span>" +
-    icon("gift") +
-    " Favorite</span><b>" +
-    (s.friends[i].favoriteKnown ? gifts[friends[i][1]][0] : "Undiscovered") +
-    "</b></div>"
-  );
+  const j = journals[i];
+  const notes = [
+    ["heart", "Loves", j.likes],
+    ["x", "Avoids", j.dislikes],
+    ["gift", "Favorite", s.friends[i].favoriteKnown ? gifts[friends[i][1]][0] : "Undiscovered"],
+  ];
+  return `<div class="notes">${notes
+    .map(
+      ([symbol, label, value]) =>
+        `<span title="${label}"><i role="img" aria-label="${label}">${icon(symbol)}</i>${value}</span>`,
+    )
+    .join("")}</div>`;
+}
+
+// Keep the portrait and the normal room layout until a playable asset is ready.
+let disposeRoom = null;
+function setupRoom(vesper) {
+  const panel = $("panel");
+  const layout = panel.querySelector?.(".roomLayout");
+  if (!layout) return;
+  const about = layout.querySelector("details");
+  let userChoice = false;
+  const fit = () => {
+    if (userChoice || !layout.isConnected) return;
+    layout.classList.remove("compactRoom");
+    about.open = true;
+    if (panel.scrollHeight > panel.clientHeight + 1) layout.classList.add("compactRoom");
+    if (panel.scrollHeight > panel.clientHeight + 1) {
+      about.open = false;
+      if (panel.clientHeight > 620) layout.classList.remove("compactRoom");
+    }
+  };
+  about.querySelector("summary").addEventListener("click", () => {
+    userChoice = true;
+  });
+  window.addEventListener("resize", fit);
+  fit();
+  document.fonts.ready.then(fit);
+  let media, timer;
+  function clearMedia() {
+    clearTimeout(timer);
+    if (!media) return;
+    media.onerror = media.onload = media.onplaying = media.onwaiting = media.onpause = null;
+    media.remove();
+    media.removeAttribute("src");
+    if (media.tagName === "VIDEO") media.load();
+    media = null;
+    delete layout.dataset.media;
+  }
+  disposeRoom = () => {
+    window.removeEventListener("resize", fit);
+    clearMedia();
+    disposeRoom = null;
+  };
+  if (!vesper) return;
+  const base = "assets/characters/vesper/visit";
+  function attempt(video) {
+    const el = document.createElement(video ? "video" : "img");
+    media = el;
+    el.className = "roomMedia";
+    el.hidden = true;
+    el.setAttribute("aria-label", "Vesper");
+    layout.prepend(el);
+    function fail() {
+      if (media !== el) return;
+      clearMedia();
+      fit();
+      if (video) attempt(false);
+    }
+    function ready() {
+      if (media !== el) return;
+      clearTimeout(timer);
+      if (!el.hidden) return;
+      const w = video ? el.videoWidth : el.naturalWidth;
+      const h = video ? el.videoHeight : el.naturalHeight;
+      if (!w || !h) return fail();
+      layout.dataset.media = w > h ? "wide" : "portrait";
+      el.hidden = false;
+      fit();
+    }
+    const watchdog = () => {
+      clearTimeout(timer);
+      timer = setTimeout(fail, 8000);
+    };
+    watchdog();
+    el.onerror = fail;
+    if (video) {
+      el.muted = true;
+      el.loop = true;
+      el.playsInline = true;
+      el.onplaying = ready;
+      el.onwaiting = watchdog;
+      el.onpause = () => {
+        if (!document.hidden) fail();
+      };
+      el.src = base + ".mp4";
+      el.play().catch(fail);
+    } else {
+      el.alt = "Vesper";
+      el.onload = ready;
+      el.src = base + ".gif";
+    }
+  }
+  attempt(true);
 }
 function room(i, msg = "", mode = "", reaction = "") {
   if (!s.lv[i]) return;
-  let a = s.friends[i],
-    j = journals[i],
+  const j = journals[i],
     h = heroes[i];
-  let giftsMode = mode === "give",
-    body = identity(i, giftsMode);
+  const giftsMode = mode === "give";
+  let body = identity(i, giftsMode);
   if (giftsMode) {
     body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}${btn("Shop gifts", "shopGifts(" + i + ")", true)}`;
   } else {
     body += `<p class="voice">“${msg || j.hello}”</p>` + reaction + profileNotes(i);
-    const moodLine = mood(i).line;
     body += memoryLink(i);
-    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${moodLine ? `<p>Current mood · “${moodLine}”</p>` : ""}${attributes(i)}</details>`;
+    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${attributes(i)}</details>`;
     body +=
       '<div class="row">' +
       btn("All rooms", "castle()") +
@@ -177,11 +264,12 @@ function room(i, msg = "", mode = "", reaction = "") {
   }
   panel(
     giftsMode ? "Give a gift" : h.name + " · " + friends[i][0],
-    body,
+    giftsMode ? body : `<div class="roomLayout"><div class="roomInfo">${body}</div></div>`,
     mode === "give" ? "bag" : "room",
     () => room(i, "", mode),
   );
   if (giftsMode) playVoice(i, "gift-hint");
+  else setupRoom(h.name === "Vesper");
 }
 function mood(i) {
   const a = s.friends[i],

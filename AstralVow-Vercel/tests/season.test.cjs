@@ -769,3 +769,18 @@ test("castle visits and Coven bios match recorded greetings even when sad or ang
     assert.ok(c.html.includes('class="voice">“Gift reaction”'));
   }
 });
+
+test("Vesper alone gets room media and the mood note follows the modifier", () => {
+  const c = fixture();
+  vm.runInContext("panel=(title,body)=>this.html=body;setupRoom=useMedia=>this.withMedia=useMedia", c);
+  for (const { id, name } of c.units) {
+    c.player.lv[id] = 1;
+    c.player.friends[id].value = 10;
+    c.room(id);
+    assert.equal(c.withMedia, name === "Vesper");
+    const note = c.html.indexOf(c.mood(id).line);
+    assert.ok(note > c.html.indexOf("Sad · −6% attack") && note < c.html.indexOf('class="voice"'));
+    assert.equal((c.profileNotes(id).match(/role="img"/g) || []).length, 3);
+    assert.doesNotMatch(c.profileNotes(id), />\s*(Loves|Avoids|Favorite)\s*</);
+  }
+});
