@@ -54,6 +54,7 @@ function replace(i) {
 // Shared character header for the Coven, draft and live inspection.
 function fighterHeader(i, level, label, statsLine) {
   return `<div class="fighterHeader" data-fighter="${i}">${face(i)}<div>
+ <div class="warTitle">${vaultLore[i].warTitle}</div>
  <strong>Lv ${level} · ${label}</strong>
  <p>${raceTraits(i)}</p>
  <div class="fighterStats">${statsLine}</div></div></div>`;

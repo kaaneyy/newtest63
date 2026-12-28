@@ -25,15 +25,15 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Zahra came up to our roof with a pot of coffee. My wife quietly got out the spare eyepiece. |
-| `story-1-reply-a.mp3` | The same star again? | Yes. It turned blue at midnight. Zahra spilled coffee all over my calculations. |
-| `story-1-reply-b.mp3` | Do you always work so late? | Only in fog. We take turns sleeping. Zahra has yet to take hers. |
+| `story-1-reply-a.mp3` | The same star again? | Blue, just below the horizon. It’s where I scraped the reef off the siege charts. |
+| `story-1-reply-b.mp3` | Did Zahra notice? | Straightaway. She laid her hand over the bare patch when the admiral came up. Never asked me why. |
 
 ## 2 · A line home
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Vesper wants my chart for her new opera. She’s already stitched half of it onto a skirt. |
-| `story-2-reply-a.mp3` | Which half did she leave out? | The route through the reef. I’d hate to lose a boat to a bad costume change. |
-| `story-2-reply-b.mp3` | What did you tell her? | I offered to paint her a false sky. She asked if I’d lie to a sailor’s daughter. |
+| `story-2-intro.mp3` | Opening | You’re the only one I’d let bring Vesper up here. She’s sewn half my chart into her gown. |
+| `story-2-reply-a.mp3` | What’s missing? | The way through. Pirates buy opera tickets too. I’ve done enough damage to Rhea’s reef with ink. |
+| `story-2-reply-b.mp3` | What if she sings the route? | My wife might find her way home in the fog. I’ve been awake for three nights thinking about that. |
 
 POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `5PrRmIzXqOernG5TPkFt`. Trimmed and time-compressed for the cutscene.

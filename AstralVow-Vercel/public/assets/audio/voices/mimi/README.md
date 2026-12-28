@@ -26,12 +26,12 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Yuki hid my love note in the Pride arch. Now six people want a wedding song. |
 | `story-1-reply-a.mp3` | Which ending will you play? | The one where the princess kisses the baker. Want to help me rehearse? |
-| `story-1-reply-b.mp3` | Did anyone win your heart? | Yuki came close. Then I saw you licking the jam off your thumb. |
+| `story-1-reply-b.mp3` | Did you forgive her? | Eventually. Funny how brave I am about singing other people’s secrets. I nearly fainted when I saw mine in the ice. |
 
 ## 2 · A song for two
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Zahra sent me a very stern letter about my five suns. It scans beautifully. |
-| `story-2-reply-a.mp3` | Sing me a little. | ‘The sun is high, the dunes are dry…’ Oh, her face when I got to ‘thigh.’ |
-| `story-2-reply-b.mp3` | Where’d the tune come from? | A woman humming under the pier. Come with me tonight, sweetheart. I hate going alone. |
+| `story-2-intro.mp3` | Opening | Zahra caught me singing the names again. I knew you’d want to hear it from me. |
+| `story-2-reply-a.mp3` | Whose names? | The ones who died at the gate. One mother came to thank me. Another threw a cup at my head. |
+| `story-2-reply-b.mp3` | What did Zahra say? | That I’d missed a verse. She’d written down the names from the ships. If anybody but you had put us together, I’d never have stayed to hear it. |

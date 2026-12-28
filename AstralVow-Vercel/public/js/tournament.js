@@ -31,13 +31,42 @@ function traitText(list) {
 function pairKey(a, b) {
   return Math.min(a, b) + "-" + Math.max(a, b);
 }
+// A shared war history is permanent. Affinity tracks what happens after recruitment.
+const warTies = vaultLore.map((lore) => [
+  { id: lore.ally, note: lore.allyNote, sign: 1 },
+  ...lore.extraAllies.map((tie) => ({ ...tie, sign: 1 })),
+  { id: lore.rival, note: lore.rivalNote, sign: -1 },
+  ...lore.extraRivals.map((tie) => ({ ...tie, sign: -1 })),
+]);
+function warLink(a, b) {
+  return warTies[a].find((link) => link.id === b)?.sign || 0;
+}
+function teamBonds(team) {
+  const links = [];
+  let balance = 0;
+  for (let i = 1; i < team.length; i++) {
+    for (let j = 0; j < i; j++) {
+      const a = team[j],
+        b = team[i],
+        sign = warLink(a, b);
+      if (!sign) continue;
+      balance += sign;
+      links.push({ a, b, sign });
+    }
+  }
+  const net = Math.max(-2, Math.min(2, balance));
+  return { links, attack: net * 4, chemistry: net * 6 };
+}
+function teamAttack(team) {
+  return traitMultiplier(team, 1) * (1 + teamBonds(team).attack / 100);
+}
 function relation(a, b) {
   if (a === b) return 0;
   let k = pairKey(a, b);
   if (s.pairs?.[k] != null) return s.pairs[k];
   // Their history sets the first encounter. Fights can change it in either direction.
-  if (vaultLore[a].ally === b) return 5;
-  if (vaultLore[a].rival === b) return -5;
+  const link = warLink(a, b);
+  if (link) return 5 * link;
   return sharesTrait(a, b) ? 3 : (a + b) % 3 === 0 ? -4 : (a + b) % 3 === 1 ? -1 : 1;
 }
 // Each active fighter counts once for trait coverage. Scale pair affinity
@@ -64,7 +93,9 @@ function chemistryBreakdown(team) {
   const traits = Math.round((40 * linked.size) / team.length);
   const affinity = Math.round((35 * bonds) / (18 * pairs));
   const coverage = Math.round((25 * roles.size) / Math.min(team.length, 3));
-  return { traits, affinity, coverage, score: traits + affinity + coverage };
+  const bondsAtWar = teamBonds(team);
+  const score = Math.min(100, Math.max(0, traits + affinity + coverage + bondsAtWar.chemistry));
+  return { traits, affinity, coverage, score, ...bondsAtWar };
 }
 function chemistryScore(team) {
   return chemistryBreakdown(team).score;
@@ -73,12 +104,18 @@ function lineupValue(team, power) {
   return power * (1 + chemistryScore(team) / 400);
 }
 function chemistrySummary(team) {
-  const { score, traits, affinity, coverage } = chemistryBreakdown(team);
+  const { score, traits, affinity, coverage, links = [], attack, chemistry } = chemistryBreakdown(team);
+  const signed = (n) => (n > 0 ? "+" + n : n);
+  const effects = links.length
+    ? `<div class="warLinks">
+  ${links.map(({ a, b, sign }) => `<span class="${sign > 0 ? "allied" : "opposed"}">${icon(sign > 0 ? "shield" : "swords")}${heroes[a].name} &amp; ${heroes[b].name} · ${sign > 0 ? "Allies" : "Rivals"}</span>`).join("")}
+  <b>${signed(chemistry)} chemistry · ${signed(attack)}% team ATK</b></div>`
+    : "";
   const detail =
     team.length < 2
       ? "Deploy two fighters to build chemistry"
       : `Shared traits ${traits}/40 · Bonds ${affinity}/35 · Roles ${coverage}/25`;
-  return `<div class="chemSummary"><strong>${icon("users-round")} Chemistry ${score}/100</strong><progress max="100" value="${score}"></progress><small>${detail}</small></div>`;
+  return `<div class="chemSummary"><strong>${icon("users-round")} Chemistry ${score}/100</strong><progress max="100" value="${score}"></progress><small>${detail}</small>${effects}</div>`;
 }
 function changePair(a, b, d) {
   if (a !== b) s.pairs[pairKey(a, b)] = Math.max(-9, Math.min(9, relation(a, b) + d));
@@ -437,7 +474,7 @@ function unitStats(c, i, board = c.board, tiers = c.tiers) {
   let boost =
     (1 + 0.18 * (t - 1)) * (c === me() ? (s.boost ? 1.1 : 1) : rivalScale[war.difficulty ?? 1]);
   let hp = Math.round(raw.hp * spirit.hp * boost * traitMultiplier(board, 2)),
-    atk = Math.round(raw.atk * spirit.attack * boost * traitMultiplier(board, 1));
+    atk = Math.round(raw.atk * spirit.attack * boost * teamAttack(board));
   return {
     hp,
     atk,
@@ -499,7 +536,12 @@ function inspect(i, bot = false) {
             .join("");
   let other = c.board
     .filter((x) => x !== i)
-    .map((x) => heroes[x].name + " · " + moods(i, x))
+    .map(
+      (x) =>
+        heroes[x].name +
+        " · " +
+        (warLink(i, x) === 1 ? "Ally" : warLink(i, x) === -1 ? "Rival" : moods(i, x)),
+    )
     .join(" / ");
   panel(
     h.name + " · " + arenaRole(i),

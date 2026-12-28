@@ -26,12 +26,12 @@ Patient, dry-witted, slow to forgive. Put MP3s in this folder. See the [full fil
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Kaia made me a chisel thin enough to carve my wedding vows on the edge of a step. |
 | `story-1-reply-a.mp3` | Which step? | Seventh. My wife always stops there to check her pockets for her spectacles. |
-| `story-1-reply-b.mp3` | How long were your vows? | Four words. ‘I’ll leave a light.’ Kaia made me practice on a potato first. |
+| `story-1-reply-b.mp3` | What did you carve? | ‘I’ll leave a light.’ Below that, the names of the millers who lost their houses when I brought the wall down. Same chisel. |
 
 ## 2 · A small commission
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Neris asked for a landing perch. I’ve lined it with felt. Twice. |
+| `story-2-intro.mp3` | Opening | Neris wants a landing perch on the tower. I’ve lined it with felt. Twice. |
 | `story-2-reply-a.mp3` | Still too loud? | I can tell you how many letters she’s carrying by the sound her knees make. |
-| `story-2-reply-b.mp3` | What do you need quiet for? | There’s a hollow under the seventh step. On fog nights you can hear a street full of people. |
+| `story-2-reply-b.mp3` | Why give her a perch? | You gave me a place here when half the town wanted me gone. I suppose I can manage six feet of ledge for a bird. |

@@ -25,13 +25,13 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Rhea keeps a seat at every opening. She sends a shell to sit in it. |
-| `story-1-reply-a.mp3` | Is she shy? | She’s a dragon, darling. Last time she applauded, we lost the balcony. |
-| `story-1-reply-b.mp3` | Why a shell? | Hold it close. Hear the crowd? Those are the women who cheered when I laid down my crown. |
+| `story-1-reply-a.mp3` | Why a shell? | Hold it close. Hear that crowd? Those are the women who cheered when I laid down my crown. |
+| `story-1-reply-b.mp3` | What did you give her in return? | An invitation to court. While the admirals waited for her, she slipped my stage right past their ships. |
 
 ## 2 · The last verse
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Lyra caught me stitching her stars into my gown. You’d think I’d stolen the moon. |
-| `story-2-reply-a.mp3` | Did you steal the chart? | I borrowed the sky. She’s very particular about who gets to follow it. |
-| `story-2-reply-b.mp3` | Sing me the ending. | Closer, darling. After the twelfth stroke, I hold my breath. The harbor sings the rest. |
+| `story-2-intro.mp3` | Opening | Lyra caught me stitching her stars into my gown. You’re the only one who could get us to share a dressing room. |
+| `story-2-reply-a.mp3` | Did you steal the chart? | Every stitch. A captain can buy his way through the reef. Why should a fisherwoman have to drown? |
+| `story-2-reply-b.mp3` | Would you sing for me? | Come closer, darling. Neris heard me sing surrender. She’s never asked for an encore. You’re the one person I’d rather hear applaud the truth. |

@@ -26,12 +26,12 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Bruna cut my first stamp. I’d only been Kaia for an hour and there it was, in steel. |
 | `story-1-reply-a.mp3` | How did you pick your name? | Tried a dozen in the forge. Kaia was the one I shouted back when the iron rang. |
-| `story-1-reply-b.mp3` | Did she help with your first blade? | Held the tongs herself. Huge hands, steady as stone. Mine shook for a week. |
+| `story-1-reply-b.mp3` | Do you still use the stamp? | On everything except the seals I forged for Calla. Hard to pass for the crown with my name on the back. |
 
 ## 2 · One more key
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Aurelia ordered a lock for the sea gate. We disagree about how many keys a lock needs. |
-| `story-2-reply-a.mp3` | Did you make one for me? | Can you row in the fog? Rescue crews get first pick. Come on, I’ll teach you. |
-| `story-2-reply-b.mp3` | Why risk her temper? | I once slept on those steps in a wet coat. The practice ring was right there, behind that gate. |
+| `story-2-intro.mp3` | Opening | Aurelia counted the sea gate keys. Guess how many I told her I’d made. |
+| `story-2-reply-a.mp3` | How many did you really make? | Eleven extra. Last one went to a volunteer in a wet coat. I didn’t even ask her name. |
+| `story-2-reply-b.mp3` | Want me there when she finds out? | Of course. You’re the only reason I’ll face her without a blade. Besides, I want to see you try to keep a straight face. |

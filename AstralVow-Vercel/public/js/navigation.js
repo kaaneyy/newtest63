@@ -90,10 +90,11 @@ function guide() {
     "How to play",
     `<p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Promotions earn recruits.</p>
     <p><b>Formation</b> · Drag melee fighters forward and ranged fighters back. Auto handles League formations and tournament drafts.</p>
+    <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
     <p><b>Training</b> · Trade 3 marks for a rune. A level costs 2 runes. Tournament levels start at 1.</p>
-    <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5 and 12.</p>
+    <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
     <p><b>Recovery</b> · Energy refills in 5 hours. Visits and battles lift spirits.</p>`,
   );
 }

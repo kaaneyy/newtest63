@@ -26,12 +26,12 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Vesper gave me a jewel from her crown. I traded it for a sack of shells. |
 | `story-1-reply-a.mp3` | Does she know? | She drove the bargain. Got me a second sack and a ride home. |
-| `story-1-reply-b.mp3` | Can I hear one? | Take the pink one. Her first night as a free woman. You can still hear the cheering. |
+| `story-1-reply-b.mp3` | What’s in the shells? | The voices of the reef. I gave her the one that sings the tide. She could sell us all with that song. |
 
 ## 2 · A map in glass
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
 | `story-2-intro.mp3` | Opening | Calla wants a map of my reef. Last time I gave one away, the coral went to market. |
-| `story-2-reply-a.mp3` | How does she get through? | I swim ahead of her boat. She hates waiting. I hate finding nets. |
-| `story-2-reply-b.mp3` | Show me the shallows. | At low tide. Look for blue light under the water. Keep that part between us. |
+| `story-2-reply-a.mp3` | What if the eggs hatch? | They’ll need the shallows for a year. Her patients can’t wait a year. I know. |
+| `story-2-reply-b.mp3` | Would you trust me with it? | I already have. Turn your wand over. Those little scratches mark the safe passage. You choose who gets through. |

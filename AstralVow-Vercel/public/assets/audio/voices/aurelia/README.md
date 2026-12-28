@@ -24,14 +24,14 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | Neris brings me a note from my wife halfway through every watch. Even in a gale. |
+| `story-1-intro.mp3` | Opening | Neris brings a note from my wife halfway through every watch. Even in a gale. |
 | `story-1-reply-a.mp3` | What’s in tonight’s? | A sketch of two cups and a loaf. She thinks I’ll come home sooner if I’m hungry. |
-| `story-1-reply-b.mp3` | What does Neris get? | The heel of the loaf. And on fog nights, my spare lantern for the flight back. |
+| `story-1-reply-b.mp3` | Why send a courier in a storm? | I’ve ordered her to stop. Then I stand on the wall with a lantern and hope she disobeys me. |
 
 ## 2 · A borrowed shield
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Kaia borrowed my shield to mend the rim. She’s stamped a tiny key on it. The nerve. |
-| `story-2-reply-a.mp3` | What does it mean? | Ask any sailor with a new key to my gate. You’ll find the same little mark on the brass. |
-| `story-2-reply-b.mp3` | Will you polish it off? | No. When that extra bell rings, I find myself running my thumb over it. |
+| `story-2-intro.mp3` | Opening | You’ve put Kaia beside me. She makes keys for a gate I once barred with people still outside. |
+| `story-2-reply-a.mp3` | Can I trust you to guard her? | With my life. You’re the only one I’d take that order from. |
+| `story-2-reply-b.mp3` | Could you have opened it? | The fleet was right behind them. My wife says I saved the city. I sometimes wish she’d let me finish telling her about the knocking. |

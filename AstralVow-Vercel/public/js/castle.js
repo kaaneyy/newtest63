@@ -152,7 +152,7 @@ function relationship(i) {
 function identity(i, short) {
   let j = journals[i],
     h = heroes[i];
-  const summary = short ? `<h3>${h.name}</h3>` : `<h3>${j.role}</h3><p>${j.temper}</p>`;
+  const summary = short ? `<h3>${h.name}</h3>` : `<h3>${vaultLore[i].warTitle}</h3><p>${j.temper}</p>`;
   const spirit = mood(i);
   return `<div class="biocard ${short ? "miniBio" : ""}" data-fighter="${i}" style="--glint:${moodBackground(i)}">
     ${face(i)}<section>${summary}${relationship(i)}
@@ -282,7 +282,7 @@ function room(i, msg = "", mode = "", reaction = "") {
   } else {
     body += `<p class="voice">“${msg || j.hello}”</p>` + reaction + profileNotes(i);
     body += memoryLink(i);
-    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${h.bio}</p>${attributes(i)}</details>`;
+    body += `<details class="fighterDetails"><summary>About ${h.name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${j.role} · ${h.bio}</p>${attributes(i)}</details>`;
     body +=
       '<div class="row roomActions">' +
       btn("All rooms", "castle()") +

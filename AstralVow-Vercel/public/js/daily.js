@@ -1,64 +1,191 @@
-// Shared by every mode. One UTC board, independent of the free summon.
-const dailyJobs = [
+// Each day offers one job from each pool. Stable keys also identify yesterday's saves.
+const dailyPools = [
   {
-    key: "visit",
-    task: "Visit 2 different fighters",
-    goal: 2,
-    icon: "castle",
-    go: "castle()",
     currency: "gold",
     amount: 500,
+    go: "castle()",
+    jobs: [
+      { key: "visit", task: "Visit 2 different fighters", goal: 2, icon: "castle" },
+      {
+        key: "archive",
+        task: "Read records from 2 fighters",
+        goal: 2,
+        icon: "book-open",
+        go: "openVault()",
+      },
+      { key: "witness", task: "Visit {name} and read her record", goal: 2, icon: "messages-square" },
+      { key: "summon", task: "Use the free summon", goal: 1, icon: "sparkles", go: "summon()" },
+    ],
   },
   {
-    key: "practice",
-    task: "Land 3 training casts",
-    goal: 3,
-    icon: "target",
-    go: "training()",
     currency: "gems",
     amount: 30,
+    go: "training()",
+    jobs: [
+      { key: "practice", task: "Land 3 training casts", goal: 3, icon: "target" },
+      { key: "relay", task: "Land a training cast with 2 fighters", goal: 2, icon: "users-round" },
+      { key: "streak", task: "Land 3 training casts in a row", goal: 3, icon: "zap" },
+      { key: "session", task: "Finish a 5-cast training session", goal: 1, icon: "target" },
+    ],
   },
   {
-    key: "battle",
-    task: "Finish 2 matches",
-    goal: 2,
-    icon: "swords",
-    go: "leagueHub()",
     currency: "gems",
     amount: 50,
+    go: "leagueHub()",
+    jobs: [
+      { key: "battle", task: "Finish 2 matches", goal: 2, icon: "swords" },
+      { key: "field", task: "Use a field card and finish the match", goal: 1, icon: "wand-sparkles" },
+      { key: "impact", task: "Deal or heal 120 HP in matches", goal: 120, icon: "heart" },
+      { key: "league", task: "Finish a League match", goal: 1, icon: "trophy" },
+    ],
   },
+];
+
+// The signatory stays fixed even if a new fighter arrives during the day.
+const jobLetters = [
+  [
+    "Master, I omitted a reef from the chart. I trust you to decide who gets the true copy.",
+    "I’ve inked it on your copy alone. My wife says I’ll regret that.",
+  ],
+  [
+    "Master, the guild wants my keys back. I’ll hand them to you. Nobody else.",
+    "You kept the gate open. So I’ll keep making keys.",
+  ],
+  [
+    "I hid the strays from the wardens. You can count them, Master, if you leave the cages outside.",
+    "Twelve beds, thirteen heartbeats. I knew you’d make room.",
+  ],
+  [
+    "You get one encore, Master. The court paid for three. Let them wait.",
+    "Hear that? Even the guards know your verse now.",
+  ],
+  [
+    "Master, I froze the tollbooth again. Help me get the last family across before it thaws?",
+    "Everyone’s across. I left the collector a little ice sculpture. He’ll hate it.",
+  ],
+  [
+    "I gave my word to the gate guard. Then I gave it to you. Tell me which order to break, Master.",
+    "I signed the order myself. You’ve enough enemies.",
+  ],
+  [
+    "Master, the court prefers prophecy. You asked for measurements. I can work with that.",
+    "A second light at sea. I owe you an apology and a better telescope.",
+  ],
+  [
+    "I promised two patrons the same song. You’re the only one I’d sing it for, Master.",
+    "Both patrons applauded. I may have to tell them whose song it is.",
+  ],
+  [
+    "Master, I’ll let your boats through my reef. If they steer for the eggs, I’ll sink them.",
+    "Every egg intact. The passage stays open for you.",
+  ],
+  [
+    "Master, I broke a royal seal. Tell me those names are safer in your hands.",
+    "I burned the envelope. Now we both know who’s missing.",
+  ],
+  [
+    "The council paid for a wall. You asked for stairs. I can hide one inside the other, Master.",
+    "Seven steps. Tell the night crew to tread softly.",
+  ],
+  [
+    "Master, I put a wounded raider ahead of a guard. Will you stand by that choice?",
+    "Both woke up asking for water. I put them in separate wards.",
+  ],
 ];
 
 function jobBoard() {
   const today = summonDay();
-  // Going back across midnight must not reopen a previously paid board.
-  if (!s.jobs || s.jobs.date < today)
-    s.jobs = { date: today, visited: [], practice: 0, battle: 0, claimed: [] };
-  return s.jobs;
+  if (!s.jobs || s.jobs.date < today) {
+    // Offset each pool by the next base-four digit. All 64 boards occur before repeating.
+    const keys = dailyPools.map(
+      (pool, i) => pool.jobs[(today + (i ? Math.floor(today / 4 ** i) : 0)) % 4].key,
+    );
+    s.jobs = {
+      date: today,
+      keys,
+      claimed: [],
+      visited: [],
+      read: [],
+      trained: [],
+      practice: 0,
+      battle: 0,
+      streak: 0,
+      session: 0,
+      field: 0,
+      impact: 0,
+      league: 0,
+    };
+  }
+  const board = s.jobs;
+  // Older boards keep their original three tasks, progress and payments until reset.
+  board.keys ??= ["visit", "practice", "battle"];
+  if (board.author == null) {
+    const recruits = s.lv.flatMap((level, id) => (level ? [id] : []));
+    board.author = recruits[board.date % recruits.length];
+  }
+  return board;
+}
+
+function activeJobs(board) {
+  return dailyPools.map(({ jobs, ...reward }, i) => ({
+    ...reward,
+    ...jobs.find((job) => job.key === board.keys[i]),
+  }));
 }
 
 function jobCount(board, job) {
-  return job.key === "visit" ? board.visited.length : board[job.key];
+  switch (job.key) {
+    case "visit":
+      return board.visited.length;
+    case "archive":
+      return board.read.length;
+    case "witness":
+      return Number(board.visited.includes(board.author)) + Number(board.read.includes(board.author));
+    case "summon":
+      return Number(s.lastFreeDay === board.date);
+    case "relay":
+      return board.trained.length;
+    case "impact":
+      return Math.floor(board.impact);
+    default:
+      return board[job.key];
+  }
 }
 
-// The caller saves this progress together with the action that earned it.
-function recordDaily(key, id) {
+// Gameplay saves the change alongside the event, except for rereading an old record.
+function recordDaily(event, data) {
   const board = jobBoard();
-  const job = dailyJobs.find((entry) => entry.key === key);
-  if (!job || jobCount(board, job) >= job.goal) return;
-  if (key === "visit") {
-    if (!s.lv[id] || board.visited.includes(id)) return;
-    board.visited.push(id);
-  } else board[key]++;
+  const [town, training, battle] = board.keys;
+  if (event === "read" || event === "visit") {
+    if (!s.lv[data] || (town !== "witness" && town !== (event === "read" ? "archive" : "visit"))) return;
+    const list = event === "read" ? board.read : board.visited;
+    if (list.includes(data) || list.length >= 2 || (town === "witness" && data !== board.author)) return;
+    list.push(data);
+    if (event === "read") save();
+  } else if (event === "practice") {
+    if (training === "practice" && data.hit) board.practice = Math.min(3, board.practice + 1);
+    if (training === "relay" && data.hit && !board.trained.includes(data.id) && board.trained.length < 2)
+      board.trained.push(data.id);
+    if (training === "streak" && board.streak < 3) board.streak = data.hit ? board.streak + 1 : 0;
+    if (training === "session" && data.reps === 5) board.session = 1;
+  } else if (event === "battle") {
+    if (battle === "battle") board.battle = Math.min(2, board.battle + 1);
+    if (battle === "league" && data.league) board.league = 1;
+    if (battle === "field" && data.tactics[0].uses) board.field = 1;
+    if (battle === "impact") {
+      const points = data.fighters.reduce((n, f) => (f.side ? n : n + f.damage + f.healing), 0);
+      board.impact = Math.min(120, board.impact + points);
+    }
+  }
   refreshJobs();
 }
 
 function dailyBadge() {
   const board = jobBoard();
-  if (board.claimed.length === dailyJobs.length) return "";
-  const done = dailyJobs.filter((job) => jobCount(board, job) >= job.goal).length;
+  if (board.claimed.length === dailyPools.length) return "";
+  const done = activeJobs(board).filter((job) => jobCount(board, job) >= job.goal).length;
   const ready = done - board.claimed.length;
-  return ready ? ready + " READY" : done + "/" + dailyJobs.length;
+  return ready ? ready + " READY" : done + "/" + dailyPools.length;
 }
 
 function refreshJobs() {
@@ -78,12 +205,12 @@ function refreshJobs() {
 function claimJob(key, date) {
   if (modal !== "jobs" || match || inWar) return;
   const board = jobBoard();
-  const job = dailyJobs.find((entry) => entry.key === key);
+  const job = activeJobs(board).find((entry) => entry.key === key);
   if (date !== board.date) return openDaily();
   if (!job || board.claimed.includes(key) || jobCount(board, job) < job.goal) return;
   board.claimed.push(key);
   s[job.currency] += job.amount;
-  const bonus = board.claimed.length === dailyJobs.length;
+  const bonus = board.claimed.length === dailyPools.length;
   if (bonus) s.shards++;
   save();
   const top = $("panel").scrollTop;
@@ -102,15 +229,20 @@ function jobRow(board, job) {
   const count = jobCount(board, job);
   const paid = board.claimed.includes(job.key);
   const ready = !paid && count >= job.goal;
-  const action = ready ? `claimJob('${job.key}',${board.date})` : job.go;
+  const task = job.task.replace("{name}", heroes[board.author].name);
+  const go =
+    job.key === "witness" && board.visited.includes(board.author)
+      ? `vaultShelf(${board.author})`
+      : job.go;
+  const action = ready ? `claimJob('${job.key}',${board.date})` : go;
   const reward = job.currency === "gold" ? coin : gem;
   const description = job.amount + (job.currency === "gold" ? " gold" : " crystals");
   return `<article class="jobSlip ${paid ? "paid" : ready ? "ready" : ""}">
     <span class="jobStamp">${icon(paid ? "check" : job.icon)}</span>
-    <div><strong>${job.task}</strong>
-    <div class="jobCount"><progress max="${job.goal}" value="${count}" aria-label="${job.task}"></progress>${count}/${job.goal}</div></div>
+    <div><strong>${task}</strong>
+    <div class="jobCount"><progress max="${job.goal}" value="${count}" aria-label="${task}"></progress>${count}/${job.goal}</div></div>
     <button class="btn ${ready ? "gold" : ""}" ${paid ? "disabled" : `onclick="${action}"`}
-      aria-label="${paid ? "Claimed" : ready ? "Claim" : "Go to"} ${job.task} · ${description}">
+      aria-label="${paid ? "Claimed" : ready ? "Claim" : "Go to"} ${task} · ${description}">
       <span>${reward}${job.amount}</span>${paid ? "Claimed" : ready ? "Claim" : "Go →"}</button>
   </article>`;
 }
@@ -119,38 +251,19 @@ function openDaily() {
   if (match || inWar) return;
   const board = jobBoard();
   const count = board.claimed.length;
-  const done = count === dailyJobs.length;
-  const notes = [
-    [
-      0,
-      "My wife saw a blue light in the tide. Ask around while you’re out.",
-      "All those sightings point to Lantern Row. Where’s my chart?",
-    ],
-    [
-      1,
-      "My apprentice thinks a blade is all she needs. Show her a day in the coven.",
-      "She’s asked for a training partner. You got through to her.",
-    ],
-    [
-      0,
-      "I’m charting where the wards glow brightest. Will you make the rounds?",
-      "The light follows you. I checked twice.",
-    ],
-    [
-      1,
-      "Listen for a bell between rounds. The practice blades finally found a use.",
-      "That clear note at the end? My apprentice cast the clapper.",
-    ],
-  ];
-  const [author, intro, closing] = notes[board.date % notes.length];
+  const done = count === dailyPools.length;
+  const author = board.author;
+  const [intro, closing] = jobLetters[author];
   panel(
     "Daily jobs",
     `<section class="jobBoard">
     <div class="jobLetter">${face(author)}<div><strong>${heroes[author].name}</strong><p>“${done ? closing : intro}”</p></div></div>
-    ${dailyJobs.map((job) => jobRow(board, job)).join("")}
+    ${activeJobs(board)
+      .map((job) => jobRow(board, job))
+      .join("")}
     <div class="jobBonus">${itemArt(1)}<div><strong>${done ? "Shared rune earned" : "Claim all for 1 shared rune"}</strong>
       <small>New jobs in <span id="jobsClock" data-date="${board.date}"></span></small></div>
-      <strong>${count}/${dailyJobs.length}</strong>
+      <strong>${count}/${dailyPools.length}</strong>
     </div></section>`,
     "jobs",
     openDaily,

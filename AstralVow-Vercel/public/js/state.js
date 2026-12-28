@@ -109,7 +109,7 @@ const stats = (i, l = s.lv[i], own = true) => {
 };
 function power(r = false, team = r ? s.enemy : s.team) {
   const hpBonus = traitMultiplier(team, 2) * traitMultiplier(team, 5),
-    atkBonus = traitMultiplier(team, 1) * traitMultiplier(team, 4);
+    atkBonus = teamAttack(team) * traitMultiplier(team, 4);
   const skillWeight = 1 + 0.3 * (traitMultiplier(team, 0) - 1);
   return Math.round(
     sum(

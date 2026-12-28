@@ -26,7 +26,7 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | I crossed a desert for proof of a second sun. Lyra found it over breakfast. |
 | `story-1-reply-a.mp3` | Over breakfast? | One coffee cup. Two shadows, three degrees apart. I made her sign the saucer as a witness. |
-| `story-1-reply-b.mp3` | Who gets the credit? | Lyra gets a thank you. My camel saw it first, but she’s dreadful at taking notes. |
+| `story-1-reply-b.mp3` | What did you do with the light? | Focused it into a beacon. You could see the boats for miles. Rhea could see the hunters following them. |
 
 ## 2 · A skeptical letter
 
@@ -34,4 +34,4 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 | --- | --- | --- |
 | `story-2-intro.mp3` | Opening | Mimi’s latest ballad has me chasing five suns and a kiss. I sent her three corrections. |
 | `story-2-reply-a.mp3` | Did she take them? | She sang them. In rhyme. The audience demanded a sixth sun. |
-| `story-2-reply-b.mp3` | What did she get right? | The kiss, if you must know. And the shadow that ran uphill when the tide turned. |
+| `story-2-reply-b.mp3` | Why keep her in the coven? | You asked me to give her a hearing. Half the harbor knows the distress signal by heart now. I’ve withdrawn two corrections. |

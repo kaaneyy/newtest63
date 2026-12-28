@@ -153,7 +153,9 @@ test("1v1 through 5v5 and uneven simulated War squads all resolve by 40s", () =>
 });
 
 test("wins unlock War slots early and every club can catch up by the final", () => {
-  const tournament = readFileSync(join(__dirname, "../public/js/tournament.js"), "utf8");
+  const tournament = ["data/vault", "tournament"]
+    .map((file) => readFileSync(join(__dirname, "../public/js/" + file + ".js"), "utf8"))
+    .join("\n");
   const slots = vm.runInNewContext(
     tournament + "\n;let war; (round,wins)=>{war={round};return capacity({wins})}",
   );
@@ -207,7 +209,9 @@ test("opposed assassins cross even if both targets are in the air", () => {
   assert.ok(duo.fighters.slice(0, 2).every((u) => u.pairedAssassin));
 });
 test("each faction has inactive, pair and trio multipliers", () => {
-  const tournament = readFileSync(join(__dirname, "../public/js/tournament.js"), "utf8");
+  const tournament = ["data/vault", "tournament"]
+    .map((file) => readFileSync(join(__dirname, "../public/js/" + file + ".js"), "utf8"))
+    .join("\n");
   const { traitMultiplier, traitCount } = vm.runInNewContext(
     source + "\n" + tournament + "\n;({traitMultiplier,traitCount})",
   );

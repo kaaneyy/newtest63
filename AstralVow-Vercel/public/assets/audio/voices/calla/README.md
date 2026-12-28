@@ -24,9 +24,9 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-1-intro.mp3` | Opening | Sylvie brought my very first patient back at three this morning. I recognized the whistle. |
-| `story-1-reply-a.mp3` | Who was it? | A gull. Same hook, same foot. She stole my lunch again, too. |
-| `story-1-reply-b.mp3` | Do you whistle back? | Two long notes for ‘coming.’ This morning something under the jetty answered first. |
+| `story-1-intro.mp3` | Opening | Sylvie brought my first patient back at three this morning. Same hook, same foot. |
+| `story-1-reply-a.mp3` | Who was it? | A gull. Stole my lunch again, too. I keep a little tin of sardines for her now. |
+| `story-1-reply-b.mp3` | Where was Sylvie at that hour? | Checking on the wounded she put to sleep. I told the watch it was my doing. I’m already wanted for theft. What’s one more charge? |
 
 ## 2 · Soup at sunrise
 
@@ -34,4 +34,4 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 | --- | --- | --- |
 | `story-2-intro.mp3` | Opening | Rhea won’t give me a reef chart. She’ll swim ahead of my boat for six hours, though. |
 | `story-2-reply-a.mp3` | Do you trust her? | With my life. It’s the seventh hour I worry about. Even dragons need sleep. |
-| `story-2-reply-b.mp3` | Did she stay for breakfast? | Two bowls of broth and a lecture about nets. I let her have the last dumpling anyway. |
+| `story-2-reply-b.mp3` | How did you get her to agree? | I said you’d be waiting for us on the quay. Never seen her move so fast. Please be there tonight. |

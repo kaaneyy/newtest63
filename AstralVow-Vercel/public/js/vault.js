@@ -1,5 +1,6 @@
 // Only permanent levels open the archive. Store read receipts, never a second copy of unlocks.
-const vaultLevels = [1, 5, 12];
+const vaultLevels = [1, 5, 12, 20];
+const volumeNumbers = ["I", "II", "III", "IV"];
 function vaultLevelNotice(i) {
   return vaultLevels.includes(s.lv[i]) ? " · Vault record unlocked" : "";
 }
@@ -24,7 +25,7 @@ function openVault() {
       const unread = vaultUnread(i);
       return `<button class="vaultFolio" onclick="vaultShelf(${i})" style="--ink:${heroes[i].color}">
       ${face(i)}<span><b>${heroes[i].name}</b>
-      <small>${vaultOpenCount(i)} / 3 found</small></span>
+      <small>${vaultOpenCount(i)} / ${vaultLevels.length} found</small></span>
       ${unread ? `<em aria-label="${unread} unread">${unread}</em>` : icon("chevron-right")}
     </button>`;
     })
@@ -33,7 +34,7 @@ function openVault() {
     "Vault",
     `<div class="vaultCover"><small>Moonveil archives · ${records} / ${vaultLevels.length * ids.length}</small>
     <h3>The Thirteenth Bell</h3></div>
-    <p class="vaultLead">On fog nights, count the strokes after midnight. The last one comes from Lantern Row, a street the harbor swallowed.</p>
+    <p class="vaultLead">On fog nights, count the strokes after midnight. The last one comes from drowned Lantern Row. At level 20, break the seals on the Siege of Moonveil.</p>
     <div class="vaultShelves">${shelves}</div>`,
     "vault",
     openVault,
@@ -47,34 +48,32 @@ function vaultShelf(i) {
       const locked = s.lv[i] < vaultLevels[k];
       const label = locked ? "Sealed until Lv " + vaultLevels[k] : entry.title;
       return `<button class="vaultSpine" ${locked ? "disabled" : `onclick="vaultRead(${i},${k})"`}>
-      <span>${["I", "II", "III"][k]}</span><span><small>${entry.kind}</small><b>${label}</b></span>
+      <span>${volumeNumbers[k]}</span><span><small>${entry.kind}</small><b>${label}</b></span>
       ${locked ? icon("lock") : s.friends[i].readVault?.[k] ? icon("chevron-right") : "<em>New</em>"}
     </button>`;
     })
     .join("");
-  const ties = ["ally", "rival"]
-    .map((key) => {
-      const j = lore[key];
+  const ties = warTies[i]
+    .map(({ id: j, note, sign }) => {
       const score = relation(i, j);
-      const current =
-        s.lv[j] && s.pairs?.[pairKey(i, j)] != null
-          ? `<small>Affinity ${score > 0 ? "+" : ""}${score}</small>`
-          : "";
-      return `<section><strong>${icon(key === "ally" ? "shield" : "swords")}${key === "ally" ? "Ally" : "Rival"} · ${heroes[j].name}${current}</strong>
-      <p>${lore[key + "Note"]}</p></section>`;
+      const current = s.lv[j] ? `<small>Affinity ${score > 0 ? "+" : ""}${score}</small>` : "";
+      return `<section class="${sign > 0 ? "allied" : "opposed"}"><strong>${icon(sign > 0 ? "shield" : "swords")}${sign > 0 ? "Ally" : "Rival"} · ${heroes[j].name}${current}</strong>
+      <p>${note}</p></section>`;
     })
     .join("");
   panel(
     "Vault",
-    `<div class="vaultByline">${face(i)}<span>${heroes[i].name} · Lv ${s.lv[i]}<small>${journals[i].role}</small></span></div>
+    `<div class="vaultByline">${face(i)}<span>${heroes[i].name} · Lv ${s.lv[i]}<small>${lore.warTitle}</small></span></div>
+    <blockquote class="warOath">“${lore.oath}”</blockquote>
     <div class="vaultBindings">${records}</div>
-    <div class="vaultTies">${ties}</div>`,
+    <div class="vaultTies"><small>War bonds · Allies grant +4% team ATK, rivals cost 4%. Affinity changes as you fight.</small>${ties}</div>`,
     "vaultShelf",
     () => vaultShelf(i),
   );
 }
 function vaultRead(i, k) {
   if (!s.lv[i] || !Number.isInteger(k) || k < 0 || k >= vaultOpenCount(i)) return;
+  globalThis.recordDaily?.("read", i);
   const entry = vaultLore[i].entries[k];
   const read = (s.friends[i].readVault ??= []);
   if (!read[k]) {
@@ -89,7 +88,7 @@ function vaultRead(i, k) {
     <div class="vaultKind">${entry.kind}</div>
     <h3>${entry.title}</h3>
     <p>${entry.text}</p>
-    <div class="vaultEnd">Moonveil · ${["I", "II", "III"][k]}</div>
+    <div class="vaultEnd">Moonveil · ${volumeNumbers[k]}</div>
     </article>
     ${k + 1 < vaultOpenCount(i) ? btn("Next record " + icon("chevron-right"), `vaultRead(${i},${k + 1})`) : btn("Return to " + heroes[i].name + "’s records", "gameBack()")}`,
     "vaultRead",

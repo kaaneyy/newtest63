@@ -13,7 +13,7 @@ function fixture(saved) {
     s: saved ? JSON.parse(saved) : { lv: [1, 1, 0], gold: 0, gems: 0, shards: 0 },
     day: 86400000,
     now: () => c.date * c.day + 1000,
-    date: 12,
+    date: 0,
     match: null,
     inWar: false,
     modal: "",
@@ -60,7 +60,7 @@ test("claims pay once per job, keep the free draw and give one shared rune acros
   let c = fixture();
   c.openDaily();
   for (const key of ["practice", "battle", "visit"]) {
-    for (let i = 0; i < 5; i++) c.recordDaily(key, i);
+    for (let i = 0; i < 5; i++) c.recordDaily(key, key === "practice" ? { id: 0, hit: true } : i);
     c.claimJob(key, c.date);
     c.claimJob(key, c.date);
     c = fixture(c.saved);
@@ -85,15 +85,82 @@ test("UTC rollover refreshes an open board, rejects old claims and prevents cloc
   const yesterday = c.date++;
   c.refreshJobs();
   assert.equal(c.s.jobs.battle, 0);
-  assert.match(c.html, /data-date="13"/);
-  c.recordDaily("battle");
-  c.recordDaily("battle");
-  c.claimJob("battle", yesterday);
+  assert.match(c.html, /data-date="1"/);
+  c.recordDaily("battle", { tactics: [{ uses: 1 }] });
+  c.claimJob("field", yesterday);
   assert.equal(c.s.gems, 0);
-  c.claimJob("battle", c.date);
+  c.claimJob("field", c.date);
   assert.equal(c.s.gems, 50);
   c.date--;
-  c.claimJob("battle", c.date);
+  c.claimJob("field", c.date);
   assert.equal(c.s.gems, 50);
-  assert.equal(c.s.jobs.date, 13);
+  assert.equal(c.s.jobs.date, 1);
+});
+
+test("legacy boards keep today's original tasks and payouts until reset", () => {
+  const c = fixture();
+  c.date = 3;
+  c.s.jobs = { date: 3, visited: [0, 1], claimed: ["visit"], practice: 2, battle: 1 };
+  c.openDaily();
+  assert.deepEqual([...c.s.jobs.keys], ["visit", "practice", "battle"]);
+  c.claimJob("visit", 3);
+  c.recordDaily("practice", { hit: true, id: 1 });
+  c.recordDaily("battle");
+  c.claimJob("practice", 3);
+  c.claimJob("battle", 3);
+  assert.deepEqual([c.s.gold, c.s.gems, c.s.shards], [0, 80, 1]);
+  c.date++;
+  c.openDaily();
+  assert.equal(c.s.jobs.claimed.length, 0);
+  assert.equal(c.s.jobs.keys[1], "relay");
+});
+
+test("64 distinct boards are all achievable with two starters and no paid draw", () => {
+  const combos = new Set();
+  for (let d = 0; d < 64; d++) {
+    const c = fixture();
+    c.date = d;
+    c.openDaily();
+    const b = c.s.jobs;
+    combos.add(b.keys.join("-"));
+    for (const id of [0, 1]) {
+      c.recordDaily("read", id);
+      c.recordDaily("visit", id);
+      for (let reps = 1; reps <= 5; reps++) c.recordDaily("practice", { id, reps, hit: true });
+      c.recordDaily("battle", {
+        league: true,
+        tactics: [{ uses: 1 }],
+        fighters: [{ side: false, damage: 40, healing: 20 }],
+      });
+    }
+    c.s.lastFreeDay = d;
+    assert.equal(c.dailyBadge(), "3 READY");
+    for (const key of b.keys) c.claimJob(key, d);
+    assert.deepEqual([c.s.gold, c.s.gems, c.s.shards], [500, 80, 1]);
+  }
+  assert.equal(combos.size, 64);
+});
+
+test("wrong witness, rival damage, misses and unassigned jobs never award progress", () => {
+  const c = fixture();
+  c.date = 2;
+  c.openDaily();
+  const b = c.s.jobs;
+  assert.deepEqual([...b.keys], ["witness", "streak", "impact"]);
+  c.recordDaily("read", 1);
+  c.recordDaily("visit", 0);
+  c.recordDaily("battle", { fighters: [{ side: true, damage: 999, healing: 15 }] });
+  assert.equal(b.impact, 0);
+  for (const hit of [true, true, false, true]) c.recordDaily("practice", { hit, id: 1 });
+  assert.equal(b.streak, 1);
+  c.recordDaily("visit", 1);
+  c.claimJob("visit", 2);
+  assert.equal(c.s.gold, 0);
+  assert.equal(c.dailyBadge(), "0/3");
+  c.recordDaily("read", 0);
+  assert.equal(c.dailyBadge(), "1 READY");
+  c.s.lv[2] = 1;
+  assert.equal(c.jobBoard().author, 0);
+  for (const hit of [true, true, false]) c.recordDaily("practice", { hit, id: 0 });
+  assert.equal(c.dailyBadge(), "2 READY");
 });

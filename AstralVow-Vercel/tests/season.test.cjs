@@ -9,6 +9,7 @@ const source = [
   "data/room-media",
   "data/stories",
   "data/vault",
+  "data/truces",
   "vault",
   "state",
   "voices",
@@ -488,7 +489,7 @@ test("a nine-fighter save gains three locked slots without losing progress", () 
   assert.equal(s.friends[11].value, 30);
   assert.equal(s.league.marks, 17);
 });
-test("League Auto maximizes shown power and fills every possible slot with rested fighters", () => {
+test("League Auto maximizes chemistry-adjusted power and fills every possible slot with rested fighters", () => {
   const c = fixture(),
     s = c.player;
   s.lv.fill(15);
@@ -500,9 +501,13 @@ test("League Auto maximizes shown power and fills every possible slot with reste
   let best = 0;
   for (const i of available)
     for (const j of available)
-      for (const k of available) if (i < j && j < k) best = Math.max(best, c.power(false, [i, j, k]));
+      for (const k of available)
+        if (i < j && j < k) {
+          const team = [i, j, k];
+          best = Math.max(best, c.power(false, team) * (1 + c.chemistryScore(team) / 400));
+        }
   c.planTrio();
-  assert.equal(c.power(), best);
+  assert.equal(c.power() * (1 + c.chemistryScore(s.team) / 400), best);
   assert.ok(!s.team.includes(0));
   s.energy.fill(0);
   s.energy[0] = 1;
@@ -662,17 +667,17 @@ test("chemistry is normalized, order independent and tracks teammates' relations
 test("Auto brings a better bonded reserve onto the board even with a closed shop", () => {
   const c = fixture();
   vm.runInContext(
-    "war={round:1,paid:[],clubs:[{leader:0,board:[0,8],tiers:{0:1,8:1,10:1},wins:0,money:0,shop:[]}]};this.club=me()",
+    "war={round:1,paid:[],clubs:[{leader:0,board:[0,10],tiers:{0:1,10:1,5:1},wins:0,money:0,shop:[]}]};this.club=me()",
     c,
   );
   const club = c.club;
-  assert.ok(c.clubPower(club, [0, 8]) > c.clubPower(club, [0, 10]));
-  assert.ok(c.chemistryScore([0, 10]) > c.chemistryScore([0, 8]));
+  assert.ok(c.clubPower(club, [0, 10]) > c.clubPower(club, [0, 5]));
+  assert.ok(c.chemistryScore([0, 5]) > c.chemistryScore([0, 10]));
+  c.optimize(club);
+  assert.deepEqual([...club.board], [0, 5]);
+  c.player.energy[5] = 0;
   c.optimize(club);
   assert.deepEqual([...club.board], [0, 10]);
-  c.player.energy[10] = 0;
-  c.optimize(club);
-  assert.deepEqual([...club.board], [0, 8]);
 });
 test("switching Auto off preserves planning cells and never resets live fighters", () => {
   const c = fixture(),
@@ -813,13 +818,15 @@ test("Vault is gated by permanent levels, including old saves, and only marks op
     [5, 2],
     [11, 2],
     [12, 3],
-    [40, 3],
+    [19, 3],
+    [20, 4],
+    [40, 4],
   ]) {
     c.player.lv[0] = level;
     c.vaultShelf(0);
     assert.equal(c.vaultOpenCount(0), count);
     assert.equal(c.vaultUnread(0), count - 1);
-    assert.equal((c.html.match(/Sealed until/g) || []).length, 3 - count);
+    assert.equal((c.html.match(/Sealed until/g) || []).length, 4 - count);
     assert.equal(c.html.includes(c.lore[0].entries[2].title), level >= 12);
   }
   assert.equal(fixture(true).vaultUnread(0), 3);
@@ -830,7 +837,7 @@ test("allies and rivals are reciprocal, influence first meetings and yield to ea
   const lore = vm.runInContext("vaultLore", c);
   assert.equal(lore.length, c.units.length);
   for (const [i, record] of lore.entries()) {
-    assert.equal(record.entries.length, 3);
+    assert.equal(record.entries.length, 4);
     assert.equal(lore[record.ally].ally, i);
     assert.equal(lore[record.rival].rival, i);
     assert.ok(c.relation(i, record.ally) > 0);
@@ -863,5 +870,81 @@ test("each memory names its Vault connection and its branches match the voice sh
         assert.ok(sheet.includes(row), name + " " + row);
       }
     }
+  }
+});
+
+test("war histories are reciprocal with unique titles and a truce for every rivalry", () => {
+  const c = fixture();
+  const ties = vm.runInContext("warTies", c),
+    lore = vm.runInContext("vaultLore", c);
+  assert.equal(new Set(lore.map((l) => l.warTitle)).size, lore.length);
+  const counts = { 1: 0, "-1": 0 };
+  for (const [i, links] of ties.entries()) {
+    assert.ok(lore[i].oath && lore[i].entries[3].text);
+    assert.equal(new Set(links.map((link) => link.id)).size, links.length);
+    for (const { id, sign, note } of links) {
+      assert.notEqual(id, i);
+      assert.ok(note);
+      assert.equal(c.warLink(id, i), sign);
+      assert.equal(c.relation(i, id), sign * 5);
+      if (id < i) continue;
+      counts[sign]++;
+      if (sign < 0) {
+        const pair = [
+          { id: i, side: false },
+          { id, side: false },
+        ];
+        assert.equal(c.truceLines(pair).length, 2);
+        c.changePair(i, id, 7);
+        assert.equal(c.truceLines(pair), null);
+        c.changePair(i, id, -7);
+      }
+    }
+  }
+  assert.deepEqual(counts, { 1: 13, "-1": 13 });
+});
+
+test("war bonds stack to two, cancel and protect the 0–100 score range", () => {
+  const c = fixture();
+  for (const [team, count] of [
+    [[0], 0],
+    [[1, 5], -1],
+    [[0, 5], 1],
+    [[0, 5, 1], 0],
+    [[5, 1, 7, 3], -2],
+    [[11, 10, 2, 1], 2],
+  ]) {
+    const { attack, chemistry } = c.teamBonds(team);
+    assert.equal(attack, count * 4);
+    assert.equal(chemistry, count * 6);
+    const score = c.chemistryScore(team);
+    assert.ok(score >= 0 && score <= 100);
+    assert.equal(c.chemistryScore([...team].reverse()), score);
+  }
+  assert.match(c.chemistrySummary([5, 1, 7]), /-12 chemistry · -8% team ATK/);
+});
+
+test("both sides of tournament and duel get matching war modifiers on top of traits", () => {
+  const c = fixture();
+  vm.runInContext(
+    `
+   s.team=[0,5];s.enemy=[1,4];s.difficulty=1;s.league.qualified=true;
+   s.lv.fill(1);s.levels=[1,1];
+   war={clubs:[s.team,s.enemy].map(board=>({board,leader:board[0],tiers:{0:1,1:1,4:1,5:1}})),difficulty:1};
+   this.warUnits=makeUnits(...war.clubs);
+   war=null;
+   this.document.getElementById=()=>({classList:{add(){},remove(){}}});
+   closePanel=checkEnergy=syncRivalLevels=()=>{};
+   this.uiCue=()=>{};
+   start();
+   this.duelUnits=match.fighters;this.stats=stats;
+ `,
+    c,
+  );
+  for (const unit of c.warUnits) {
+    const multiplier = unit.side ? 0.96 : 1.04;
+    assert.equal(unit.atk, Math.round(unit.h.atk * multiplier));
+    const duel = c.duelUnits.find((u) => u.id === unit.id);
+    assert.equal(duel.atk, Math.round(c.stats(unit.id, 1, !unit.side).atk * multiplier));
   }
 });

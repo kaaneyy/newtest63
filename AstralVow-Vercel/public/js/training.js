@@ -125,7 +125,7 @@ function castPractice(j) {
   p.earned += gained;
   p.reps++;
   p.hits += Number(hit);
-  if (hit) globalThis.recordDaily?.("practice");
+  globalThis.recordDaily?.("practice", { id: p.id, hit, reps: p.reps });
   const a = s.friends[p.id];
   if (p.reps === 5) a.bestDrill = Math.max(a.bestDrill || 0, p.hits);
   const earnedRune = (a.runes || 0) > before;

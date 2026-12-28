@@ -34,16 +34,16 @@ function launchScene() {
   statusHUD(m);
   cardsHUD();
   drawScene();
-  let ally = m.fighters.find((u) => !u.side),
-    foe = m.fighters.find((u) => u.side);
-  let lines = banter(ally.id, foe.id);
-  m.quotes =
-    Math.random() < 0.48
-      ? [
-          [ally, lines[0]],
-          [foe, lines[1]],
-        ]
-      : null;
+  const ally = m.fighters.find((u) => !u.side && u.captain);
+  const foe = m.fighters.find((u) => u.side && u.captain);
+  m.quotes = Math.random() < 0.6 ? truceLines(m.fighters) : null;
+  if (!m.quotes && Math.random() < 0.48) {
+    const lines = banter(ally.id, foe.id);
+    m.quotes = [
+      [ally, lines[0]],
+      [foe, lines[1]],
+    ];
+  }
   playNotice(
     m,
     icon(m.war ? "trophy" : "swords") +
@@ -117,7 +117,17 @@ function statusHUD(m) {
     m.priority = 0;
   }
   let line = $("commentary");
-  let speaker = m.t < 4.5 ? m.quotes?.[m.t < 2.25 ? 0 : 1] : null;
+  // Combat notices cover the dialogue strip on phones. Count only clear time.
+  let speaker;
+  if (m.quotes && m.t < 12 && m.quotes.every(([u]) => u.hp > 0)) {
+    const dt = m.t - (m.lastQuoteTick ?? 0);
+    m.lastQuoteTick = m.t;
+    if (m.t >= m.noticeUntil) {
+      m.quoteTime = (m.quoteTime || 0) + dt;
+      speaker = m.quotes[Math.floor(m.quoteTime / 2.25)];
+      if (!speaker) m.quotes = null;
+    }
+  }
   let message = speaker
     ? `<b style="color:${speaker[0].side ? "#ffa369" : "#65edff"}">${speaker[0].h.name}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until

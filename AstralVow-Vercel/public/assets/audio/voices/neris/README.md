@@ -26,12 +26,12 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Aurelia lets me leave my mailbag by her fire. Once I fell asleep on it for a whole watch. |
 | `story-1-reply-a.mp3` | Who took your route? | She did. In full armor. My sister still talks about the day the post came clanking. |
-| `story-1-reply-b.mp3` | What woke you? | The bell after midnight. Felt it right through the bag. All the wax seals had gone soft. |
+| `story-1-reply-b.mp3` | Do you ever refuse a letter? | Once. Vesper handed me another white envelope. I remembered the first one. I made her find a different bird. |
 
 ## 2 · A quiet landing
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Bruna says I make too much noise landing on her tower. I’ve started taking off my boots. |
-| `story-2-reply-a.mp3` | Has that helped? | Now she says my feathers whistle. I’d like to see her land in a crosswind. |
-| `story-2-reply-b.mp3` | What’s she listening for? | Something under the stairs. She puts her ear to the stone when the fog rolls in. |
+| `story-2-intro.mp3` | Opening | Bruna wants silence on the tower. If you hadn’t asked me to fly for her, I’d have dropped her mail down the chimney. |
+| `story-2-reply-a.mp3` | What’s she listening for? | Something under the stairs. I landed barefoot last night and heard a boat name come up through the stone. |
+| `story-2-reply-b.mp3` | What’s in her mail? | Sealed. I never peek. Now, if you want to know what she said when she opened it, move over. |

@@ -159,7 +159,7 @@
 .vaultTies strong {
   color: #8ce1da;
 }
-.vaultTies section + section strong {
+.vaultTies .opposed strong {
   color: #ffa596;
 }
 .vaultTies svg {
@@ -276,4 +276,43 @@
   #panel .roomActions .btn svg {
     display: none;
   }
+}
+.warOath {
+  margin: 0;
+  padding: 4px 12px;
+  border-left: 2px solid #d49653;
+  font:
+    italic 17px/1.45 Georgia,
+    serif;
+  color: #ffe7c0;
+}
+.warTitle {
+  font: 16px/1.2 royal;
+  color: #ffe1a1;
+  margin-bottom: 3px;
+}
+.warLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 12px;
+  font-size: 13px;
+}
+.warLinks span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.warLinks svg {
+  width: 14px;
+  height: 14px;
+}
+.warLinks .allied {
+  color: #8ce1da;
+}
+.warLinks .opposed {
+  color: #ffa596;
+}
+.warLinks b {
+  color: var(--gold);
 }

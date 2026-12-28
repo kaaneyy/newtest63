@@ -35,19 +35,29 @@ After three matches on the bench, a fighter may ask to play. Check the home or r
 
 Auto compares all legal lineups, including rested reserves, and rechecks energy before combat. Switching Auto off keeps the formation it chose. During combat, switching controls leaves the fighters in place.
 
-**Chemistry** scores a team out of 100. Shared traits earn up to 40 points based on how many fighters share at least one trait with a teammate. Average pair relationships contribute up to 35. Covering frontline, ranged and healing roles earns up to 25, scaled to team size. Solo captains start at 50. Tap a team banner to see the breakdown. Auto scores each legal lineup as `power × (1 + chemistry / 400)`. The weighting guides selection only and leaves combat stats unchanged.
+**Chemistry** scores a team out of 100. Shared traits earn up to 40 points based on how many fighters share at least one trait with a teammate. Average pair relationships contribute up to 35. Covering frontline, ranged and healing roles earns up to 25, scaled to team size. Solo captains start at 50. Tap a team banner to see the breakdown. Auto scores each legal lineup as `power × (1 + chemistry / 400)`. The weighting guides Auto selection. Historical war bonds also change combat stats for both sides in all modes, including simulated tournament rounds.
+
+Each deployed ally pair adds **6 chemistry and 4% team ATK**. Each rival pair subtracts the same amount. Count each pair once, cancel opposing effects and cap the result at two pairs in either direction. The displayed score stays between 0 and 100. Tap a team banner or open the Coven to see contributing pairs. Changing affinity affects the existing bond score and dialogue while the historical modifier stays tied to each pair’s past.
 
 League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
 
 ### Daily jobs
 
-Open **Jobs** from Home or Town. Progress counts before you open the board. Visit two different recruits for 500 gold, land three correct training casts for 30 crystals and finish two matches for 50 crystals. Wins and losses count. Forfeits do not. Claim each reward once before midnight UTC to earn one additional shared rune with the last claim. The jobs and free summon reset independently using the device clock.
+Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a letter with one objective from each group. The rotation has 64 combinations. Progress counts before opening the board, including rereading a Vault record or using today’s free summon. Existing boards retain their original objectives and claims until the next reset.
+
+| Reward | Possible objectives |
+| --- | --- |
+| 500 gold | Visit two fighters, read records from two fighters, visit the sender and read her record, or use the free summon. |
+| 30 crystals | Land three training casts, land one with two different fighters, land three in a row, or finish a five-cast session. |
+| 50 crystals | Complete two matches, finish a match using a field card, deal or heal 120 HP in completed matches, or finish a League match. |
+
+Wins and losses count. Forfeits do not. Claim all three rewards before midnight UTC for one extra shared rune and the sender’s closing note. The reset uses the device clock.
 
 ### The Thirteenth Bell
 
-Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has three records, unlocked at levels 1, 5 and 12. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
+Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has four records, unlocked at levels 1, 5, 12 and 20. The final record reveals a decision from the Siege of Moonveil behind her war title. Read her oath to learn why she still follows you. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
 
-The first Castle conversation offers a clue about an ally and the second about a rival. The Vault remembers their original history. In the arena, allies begin at +5 affinity and rivals at −5. Saved pair scores take precedence. Fighting together or against each other changes those scores, which feed team chemistry and banter. This leaves room for rivals to become friends.
+The first Castle conversation offers a clue about an ally and the second about a rival. The Vault remembers their original history. In the arena, allies begin at +5 affinity and rivals at −5. Saved pair scores take precedence. Fighting together or against each other changes those scores, which feed team chemistry and banter. Rivals sharing a team can exchange [truce lines](public/js/data/truces.js) during the opening seconds. Once friendly, they stop trading these barbs.
 
 [Vault records](public/js/data/vault.js) and [Castle memories](public/js/data/stories.js) share stable fighter IDs. Update both branches in the relevant recording sheet before recording a revised conversation.
 

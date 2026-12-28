@@ -2,6 +2,14 @@
 const vaultLore = [
   // Lyra
   {
+    warTitle: "Thief of the Heavens",
+    oath: "You keep both versions of my chart. For you alone, I’ll share a watch with Rhea.",
+    extraAllies: [
+      { id: 5, note: "Aurelia defended Lyra’s false charts at the inquiry." },
+    ],
+    extraRivals: [
+      { id: 8, note: "Lyra loathes Rhea for leaving her wife to board a drifting prison ship alone." },
+    ],
     ally: 6,
     rival: 3,
     allyNote: "Zahra checks her bearings from the dunes.",
@@ -22,10 +30,23 @@ const vaultLore = [
         title: "A correction to the score",
         text: "Vesper, forgive me. I thought you were giving treasure hunters a map. My wife hummed your aria at the helm last night. On the thirteenth bell, a blue lantern shone in the tide. Every change of key brought us safely past another rock. Please send the lower part. I’d like to sing with her.",
       },
+      {
+        kind: "Seized star chart",
+        title: "A sky short of three stars",
+        text: "At the Siege of Moonveil I scraped three guiding stars and the reef itself off every chart bound for the enemy fleet. Six warships grounded. So did a boat full of our own deserters. My wife asked why I’d given them the false chart too. I was angry they’d left us. There. Now it’s in the record.",
+      },
     ],
   },
   // Kaia
   {
+    warTitle: "Forger of Crowns",
+    oath: "You signed your own name under mine at the trial. That buys you my sword, even beside Aurelia.",
+    extraAllies: [
+      { id: 11, note: "Calla stitched her palm and kept the royal seal out of the report." },
+    ],
+    extraRivals: [
+      { id: 4, note: "Kaia still wakes to the sound of the smiths beating on Yuki’s ice." },
+    ],
     ally: 10,
     rival: 5,
     allyNote: "Bruna trusted her mark before the guild did.",
@@ -46,10 +67,21 @@ const vaultLore = [
         title: "The thirteenth key",
         text: "My teacher let me melt down the practice blades. We poured a clapper for the old bell under Lantern Row. Each time the fog rolls in, the gate chain pulls it against the bronze. Kaia calls it the only key that opens a door for everyone at once.",
       },
+      {
+        kind: "Trial exhibit",
+        title: "The queen’s crooked smile",
+        text: "Calla needed the royal seal to get medicine out of the siege stores. Give me ten minutes and a gold tooth. I cut the queen’s face into it, down to the crooked smile. The second seal I sold for enough to keep the forge open. Whoever bought it emptied the winter granary.",
+      },
     ],
   },
   // Sylvie
   {
+    warTitle: "Mistress of Sleep",
+    oath: "Only you ask my patients before you ask me. I’ll walk beside Yuki for that.",
+    extraAllies: [
+      { id: 10, note: "Bruna carried every sleeper across the rubble, then went back for the cats." },
+    ],
+    extraRivals: [],
     ally: 11,
     rival: 4,
     allyNote: "Calla shares the night shift with the sanctuary.",
@@ -70,10 +102,24 @@ const vaultLore = [
         title: "The kitten’s rounds",
         text: "The cloud kitten turns up soaked at midnight. Tonight I followed her. At the extra stroke of the bell she ran from the landing to our window, stopping to let a shipwrecked girl catch up. There are six tiny sets of tracks along that route. I thought we’d lost those six.",
       },
+      {
+        kind: "Poppy sachet",
+        title: "The watch that slept",
+        text: "The north wall was coming down and the wounded refused to leave while their sisters were still outside. I let the wind take my poppy dust across the ward. Bruna carried them out by the armful. All seventeen lived. One comes to the sanctuary every spring to ask what gave me the right.",
+      },
     ],
   },
   // Vesper
   {
+    warTitle: "Queen of Broken Truces",
+    oath: "You heard my confession and still offered me a part. For you, darling, I’ll even sing for the captain.",
+    extraAllies: [
+      { id: 7, note: "Mimi was the first to sing with her after the false surrender." },
+    ],
+    extraRivals: [
+      { id: 5, note: "Aurelia shut the gate on women Vesper had bought time to save." },
+      { id: 9, note: "Neris testified that Vesper could see the archers from her balcony." },
+    ],
     ally: 8,
     rival: 0,
     allyNote: "Rhea smuggled her first stage past the royal fleet.",
@@ -94,10 +140,23 @@ const vaultLore = [
         title: "Seat thirteen",
         text: "My old prompter lived on Lantern Row before the sea took it. She marked a rest in the score. Tonight, after twelve strokes, I held it. The harbor sang her cue in bronze. From the fog came a dozen voices singing the way home.",
       },
+      {
+        kind: "White silk banner",
+        title: "An encore in white",
+        text: "I sang our surrender from the palace balcony. The fleet lowered its flags to hear me. Every minute bought another ferry passage out of the harbor. Then our archers loosed. I had seen the bows drawn in the gallery. When the admiral asked for a second verse, I gave her one.",
+      },
     ],
   },
   // Yuki
   {
+    warTitle: "Winter Gaoler",
+    oath: "You let me hold the keys again. Nobody else could get me in a room with those smiths.",
+    extraAllies: [
+      { id: 9, note: "Neris risked her wings to bring hot coals to the frozen forge." },
+    ],
+    extraRivals: [
+      { id: 1, note: "Kaia asked the guild to ban her from every forge in Moonveil." },
+    ],
     ally: 7,
     rival: 2,
     allyNote: "Mimi can turn any of her tricks into a chorus.",
@@ -118,10 +177,25 @@ const vaultLore = [
         title: "The upside-down parade",
         text: "Point a sliver of parade ice at the lighthouse when the thirteenth bell rings. See the blue stripe down there? I cut each prism to send a little light under the fog. A boat can follow that rainbow all the way along drowned Lantern Row.",
       },
+      {
+        kind: "Frozen hinge",
+        title: "A trick with no audience",
+        text: "The invaders needed our smiths to cut the gate chain. I froze the forge doors shut with everyone inside. Clever, yes? Then the chimney iced over. Kaia hammered out a breathing hole. For the rest of the siege I could tell which smith was awake by the rhythm of her fist on the door.",
+      },
     ],
   },
   // Aurelia
   {
+    warTitle: "Mother of the Fallen",
+    oath: "You read every name aloud beside me. At your word alone, I’ll take the field with the women who curse mine.",
+    extraAllies: [
+      { id: 0, note: "Lyra stayed up three nights finding the families of the lost guard." },
+    ],
+    extraRivals: [
+      { id: 3, note: "She calls Vesper’s surrender a stain on every white flag raised since." },
+      { id: 11, note: "She wants Calla tried for what happened on the fever ships." },
+      { id: 7, note: "Mimi made a paying audience of her guard’s grieving families." },
+    ],
     ally: 9,
     rival: 1,
     allyNote: "Neris carries her orders when the harbor roads flood.",
@@ -142,10 +216,21 @@ const vaultLore = [
         title: "Open on thirteen",
         text: "At the sound of the drowned bell, open both leaves of the sea gate. Take each survivor’s name only after they are warm. Strike my name against any losses. The smith may collect her keys at breakfast. My wife has set a third place.",
       },
+      {
+        kind: "Pension roll",
+        title: "Twenty-seven daughters",
+        text: "I closed the sea gate on twenty-seven of my own guard. The fleet was a ship’s length behind them. The treasury denied their families a pension because the bodies lay outside the city. Under the old law a captain’s children qualify anywhere. I adopted them all. Several mothers sent the papers back.",
+      },
     ],
   },
   // Zahra
   {
+    warTitle: "The Third Sun",
+    oath: "You were the only one to ask where the light fell. For you, I’ll stand within reach of Rhea’s claws.",
+    extraAllies: [],
+    extraRivals: [
+      { id: 8, note: "Rhea smashed a lifetime’s work while the fleet was still in range." },
+    ],
     ally: 0,
     rival: 7,
     allyNote: "Lyra takes a second reading of every strange light.",
@@ -166,10 +251,23 @@ const vaultLore = [
         title: "The light at water level",
         text: "The blue star over Lantern Row blinked out when I covered the lighthouse lens. A reflected beam. I had my explanation. Then I developed the plate and saw a second beam pointing out to sea. Someone aboard a lost boat had answered us with a shaving mirror.",
       },
+      {
+        kind: "Cracked solar lens",
+        title: "Four minutes of noon",
+        text: "I joined the light of both suns in one lens and held it until midnight. For four minutes the fog fleet cast shadows long enough for our guns to find it. Every nest on the reef lit up too. Rhea asked whether I’d calculated that risk. I showed her the figure. She broke the lens.",
+      },
     ],
   },
   // Mimi
   {
+    warTitle: "Voice of the Unburied",
+    oath: "You stayed for the last verse, sweetheart. You’re the only one I’d cross that gate for.",
+    extraAllies: [
+      { id: 3, note: "Vesper gave Mimi the royal balcony when the watch barred her from the square." },
+    ],
+    extraRivals: [
+      { id: 5, note: "Aurelia locked the casualty roll away while families waited at the gate." },
+    ],
     ally: 4,
     rival: 6,
     allyNote: "Yuki builds the stages that make her wildest lyrics plausible.",
@@ -190,10 +288,22 @@ const vaultLore = [
         title: "A rest for the missing",
         text: "Leave a beat after twelve. I learned that much from a woman on the last ferry. Her sweetheart had been out in the fog for hours. When the drowned bell filled the gap, she sang the chorus over the rail. Halfway through, someone sang the harmony back.",
       },
+      {
+        kind: "Black-edged song sheet",
+        title: "An extra verse",
+        text: "The captain kept the casualty roll sealed until the siege lifted. I stole it and sang every name in the square so the families could claim their dead. The crowd paid me to sing it twice. In the front row a girl learned she was a widow. I bought my first good lute with that money.",
+      },
     ],
   },
   // Rhea
   {
+    warTitle: "The Anchor Eater",
+    oath: "You kept the hatchlings warm in your cloak. Only you can ask me to guard the woman who lit the reef.",
+    extraAllies: [],
+    extraRivals: [
+      { id: 0, note: "Lyra erased the reef and sent six hulls grinding over Rhea’s home." },
+      { id: 6, note: "Zahra lit the nests for every egg hunter on the coast." },
+    ],
     ally: 3,
     rival: 11,
     allyNote: "Vesper keeps the court distracted while she guards the reef.",
@@ -214,10 +324,24 @@ const vaultLore = [
         title: "The sleeping channel",
         text: "Lay the spirals mouth up. Run a claw along the gaps. That’s the channel Calla and I cleared under the old street. When the bell rings, feel the shells tremble in order. Even in black water, a swimmer can follow the sound to shore.",
       },
+      {
+        kind: "Tooth fragment",
+        title: "A mouthful of iron",
+        text: "I bit through the fleet’s anchor chains while the tide was running out. The ships drifted clear of the nests. One had prisoners chained below deck. I heard them hammering. My sister’s last egg was cracking, and I went home to see it hatch. I keep a piece of that chain around my wrist.",
+      },
     ],
   },
   // Neris
   {
+    warTitle: "The Storm Herald",
+    oath: "You met me on the roof when the whole city wanted my wings. I’ll carry even Vesper’s words if you ask.",
+    extraAllies: [
+      { id: 4, note: "Yuki built ice mirrors so Neris could check her sister’s ferry from the sky." },
+      { id: 11, note: "Neris would fly through fire for Calla, the medic who saved her sister on the ferry." },
+    ],
+    extraRivals: [
+      { id: 3, note: "Vesper let the world believe her courier had invented the surrender." },
+    ],
     ally: 5,
     rival: 10,
     allyNote: "Aurelia trusts her with the night dispatches.",
@@ -238,10 +362,22 @@ const vaultLore = [
         title: "No fixed address",
         text: "One envelope for Lantern Row on every fog watch. Never opened one. Tonight I landed quietly enough to hear Bruna call the boat names from the landing. On the thirteenth stroke she ticked the first one off. I flew out to find the others.",
       },
+      {
+        kind: "Scorched dispatch",
+        title: "The fastest way to lie",
+        text: "Vesper sent me across the lightning with our surrender. Halfway there I saw the archers take their places. I could have circled once to warn the fleet. Instead I beat the thunder to the flagship. My sister’s ferry needed another minute to clear the harbor. I gave her three.",
+      },
     ],
   },
   // Bruna
   {
+    warTitle: "Breaker of the North Wall",
+    oath: "You helped me lay the first new hearth. For you, I’ll share my tower with that thunderbird.",
+    extraAllies: [
+      { id: 2, note: "Sylvie gave up her own bed to the last miller left homeless." },
+      { id: 11, note: "Bruna loves Calla like a sister ever since the medic spent her last bandages on Bruna’s hands." },
+    ],
+    extraRivals: [],
     ally: 1,
     rival: 9,
     allyNote: "Kaia casts the fittings for her tower by hand.",
@@ -262,10 +398,25 @@ const vaultLore = [
         title: "The buried wire",
         text: "Found the old bell wire inside the drowned foundations. Spliced it into the sea gate chain. Now a pull at midnight sends a note along the stones of Lantern Row. The keeper heard it first. She came down seven steps in her stocking feet and kissed me.",
       },
+      {
+        kind: "Mason’s invoice",
+        title: "A road across the millpond",
+        text: "One blow to the keystone brought the north wall down across the millpond. The wounded crossed on dry stone. The wave took the millers’ houses. I’d known it would. There was another angle that would have spared them and cost me the lighthouse where my wife was on duty. I chose hers.",
+      },
     ],
   },
   // Calla
   {
+    warTitle: "Saint of Thieves",
+    oath: "You rowed me out to the prison ships. I’ll serve beside the captain for you, and for nobody else.",
+    extraAllies: [
+      { id: 1, note: "Kaia put her forge and her freedom on the line for Calla’s patients." },
+      { id: 9, note: "Neris still flies medicine to the prison ships without charging a coin." },
+      { id: 10, note: "Bruna built her a landing low enough to load a stretcher alone." },
+    ],
+    extraRivals: [
+      { id: 5, note: "Calla hates Aurelia for every fist she heard pounding on the sealed gate." },
+    ],
     ally: 2,
     rival: 8,
     allyNote: "Sylvie always has a warm bed for the smallest survivors.",
@@ -285,6 +436,11 @@ const vaultLore = [
         kind: "Night ledger",
         title: "All hands accounted for",
         text: "Twelve strokes from the clock. One from Lantern Row. Blue light on the water, both gates wide and a girl in a borrowed coat counting boats beside me. She asked who rang the bell that saved her. I started a list on the back of her chart. I ran out of room.",
+      },
+      {
+        kind: "Dispensary tally",
+        title: "A saint by shore leave",
+        text: "The fever came to both banks at once. I doubled the clinic count and used Kaia’s seal to take the prison ships’ share. My patients painted a halo over my door. When we finally rowed out to the hulks, the prisoners had painted one too. Mine was at the end of a rope.",
       },
     ],
   },

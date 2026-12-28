@@ -25,13 +25,13 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Mimi paid me a whole tart to hide a love note in the Pride arch. Then the sun came out. |
-| `story-1-reply-a.mp3` | Who read it first? | Half the parade. We had six marriage proposals by lunch. Two were for the arch. |
-| `story-1-reply-b.mp3` | Did you save any of it? | One word, frozen in this pin. Tilt it. See? She dots her i’s with little hearts. |
+| `story-1-reply-a.mp3` | Who read it first? | Half the parade. Six proposals by lunch. Two were for the arch. |
+| `story-1-reply-b.mp3` | You knew it would melt. | I thought she’d laugh. She did, eventually. I spent the afternoon freezing over every shop window that reflected her name. |
 
 ## 2 · A fox on the quay
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Sylvie’s banned ice foxes from the garden. Fair. One of them caught a sparrow. |
-| `story-2-reply-a.mp3` | What are you making now? | A fox out of snow. Soft paws. Warm little perch on its head. Don’t tell her yet. |
-| `story-2-reply-b.mp3` | Where’s the old one? | On the quay. I swear I carved its ears flat. They perk up at midnight. |
+| `story-2-intro.mp3` | Opening | Sylvie’s punched another hole in my ice. I’d have walked out of practice if you hadn’t been there. |
+| `story-2-reply-a.mp3` | What did you do? | Carved her a door with a little brass knob. At fox height. She had to get on all fours to try it. |
+| `story-2-reply-b.mp3` | Why does it bother you? | Last time I made a wall without a way out, Kaia had people behind it. I still hear them hammering. |

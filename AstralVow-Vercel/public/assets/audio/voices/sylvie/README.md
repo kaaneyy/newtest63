@@ -26,12 +26,12 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 | --- | --- | --- |
 | `story-1-intro.mp3` | Opening | Calla sent me a kitten in her soup basket. My girlfriend’s been trying to dry her for hours. |
 | `story-1-reply-a.mp3` | Is she all right? | Oh, yes. She’s a cloud kitten. Every time we rub her with the towel, she rains. |
-| `story-1-reply-b.mp3` | Where did Calla find her? | On a roof tile in the harbor. Still warm, Calla said. That’s the part I can’t explain. |
+| `story-1-reply-b.mp3` | Why a soup basket? | No strays allowed on the ferry. I taught Calla to say ‘hot broth’ and look cross. Works every time. |
 
 ## 2 · An open window
 
 | MP3 | Player choice (context only) | Record this line |
 | --- | --- | --- |
-| `story-2-intro.mp3` | Opening | Yuki’s ice foxes are lovely. I spent all morning thawing a sparrow’s feet off one. |
-| `story-2-reply-a.mp3` | Did you tell Yuki? | She brought him a scarf. He weighs less than the tassel. She’s trying. |
-| `story-2-reply-b.mp3` | Will he fly again? | He’s on the sill now. Every night he turns to the sea just before the last bell. |
+| `story-2-intro.mp3` | Opening | I broke Yuki’s ice wall again. The foxes needed a way out. You can tell her I did it. |
+| `story-2-reply-a.mp3` | Was anyone hurt? | The orchard flooded. I spent all morning carrying apples out of a cellar. The owner wouldn’t look at me. |
+| `story-2-reply-b.mp3` | Could you two build a door? | If you stay between us. She’ll listen to you, and I can be very hard to stop once I start pulling at a loose thread. |
