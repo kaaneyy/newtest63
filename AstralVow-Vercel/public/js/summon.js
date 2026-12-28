@@ -1,8 +1,8 @@
 // The free and crystal draws share one rarity table. All rewards settle before the animation.
 const summonTiers = [
-  { name: "Common", rate: 55, color: "#71d9ff" },
-  { name: "Epic", rate: 35, color: "#cf92ff" },
-  { name: "Ultra rare", rate: 10, color: "#ffcf60" },
+  { name: "Common", rate: 70, color: "#71d9ff" },
+  { name: "Epic", rate: 25, color: "#cf92ff" },
+  { name: "Ultra rare", rate: 5, color: "#ffcf60" },
 ];
 const tierOf = (id) => summonTiers[heroes[id].stars - 3];
 const summonDay = () => Math.floor(now() / day);
