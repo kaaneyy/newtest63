@@ -95,7 +95,7 @@ function guide() {
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
     <p><b>Training</b> · Trade 3 marks for a rune. Each level costs its number in runes. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
-    <p><b>Recovery</b> · Energy refills in 5 hours. Visits and battles lift spirits.</p>`,
+    <p><b>Recovery</b> · Each fight uses 1 battle energy and 1 stamina per deployed fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
   );
 }
 
@@ -295,6 +295,7 @@ function startNewGame() {
   } catch {
     return toast("Could not clear this save. Check browser storage permissions.");
   }
+  resettingSave = true;
   location.reload();
 }
 function submitName() {

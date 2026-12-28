@@ -5,12 +5,12 @@ function start() {
   delay = 0;
   $("game").classList.remove("home");
   checkEnergy();
+  if (!s.mainEnergy) return energyHub();
   if (inLeague && s.auto && leaguePlanKey !== leagueRosterKey()) planTrio();
   else syncRivalLevels();
   if (s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();
-  s.team.forEach((i) => s.energy[i]--);
-  s.refill ||= Date.now() + 18000000;
+  if (!payForBattle(s.team)) return;
   let boost = s.boost > 0;
   const count = s.team.length,
     rivals = s.enemy.slice(0, count);

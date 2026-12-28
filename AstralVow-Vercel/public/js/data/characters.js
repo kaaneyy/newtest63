@@ -164,6 +164,17 @@ const heroes = [
 ];
 const ids = heroes.map((h) => h.id);
 const baseTier = (id) => heroes[id].stars - 3;
+const staminaCaps = [20, 10, 5, 3];
+function staminaCap(id) {
+  return staminaCaps[s.variants[id] ?? baseTier(id)];
+}
+function clampStamina(id) {
+  const cap = staminaCap(id);
+  if (s.energy[id] >= cap) {
+    s.energy[id] = cap;
+    s.recovery[id] = 0;
+  }
+}
 // Roll rarity first. Only fighters at or below it can appear on that card.
 const summonPools = [0, 1, 2].map((tier) => ids.filter((id) => baseTier(id) <= tier));
 const traitLabel = (id) => heroes[id].traits.join(" · ");

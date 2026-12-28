@@ -41,6 +41,7 @@ function refreshDaily() {
 setInterval(refreshDaily, 1000);
 const drawSizes = [1, 3, 5, 10, 50];
 const drawPrice = 160;
+const packBonus = (count) => (count === 50 ? 5 : count === 10 ? 1 : 0);
 const epicLimit = 40,
   ultraLimit = 200;
 function summonLedger() {
@@ -87,7 +88,11 @@ function spinSummon() {
   const { cards, start, landing } = prize.spin;
   const batch = rewards.length > 1;
   panel(
-    free ? "Daily gift" : batch ? "Summon " + (index + 1) + " / " + rewards.length : "Star Summon",
+    free
+      ? "Daily gift"
+      : batch
+        ? (rewards[index].bonus ? "Bonus " : "Summon ") + (index + 1) + " / " + rewards.length
+        : "Star Summon",
     `<section class="reelScene">${gateDial()}
  ${reelMarkup(cards, start)}
  <div class="reelResult" role="status"></div>
@@ -164,6 +169,7 @@ function summonReward(id, free, tier = baseTier(id)) {
   }
   if (progress && !awakened) result += " · Deadly " + copies[id] + "/" + deadlyCopies;
   s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
+  if (s.energy) clampStamina(id);
   return { id, tier, result, upgraded, awakened, fresh: !level };
 }
 function drawSummons(count, free = false) {
@@ -177,16 +183,17 @@ function drawSummons(count, free = false) {
     s.gems -= price;
   }
   const book = summonLedger();
-  const rewards = Array.from({ length: count }, () => {
+  const rewards = Array.from({ length: count + packBonus(count) }, (_, index) => {
     const spin = spinStrip();
     const { id, tier } = spin.cards[Math.round(spin.landing)];
     const reward = summonReward(id, free, tier);
+    if (index >= count) reward.bonus = true;
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
     book.history.unshift({ ...reward, free, pack: !free });
     return { ...reward, spin };
   });
-  book.history.splice(Math.max(...drawSizes));
+  book.history.splice(55);
   save();
   return rewards;
 }
@@ -206,12 +213,12 @@ function summonHistory() {
     history.length
       ? `<small>Last ${history.length} draws · Newest first</small>
     <div class="drawList">${history
-      .map(({ id, result, free, pack, awakened, tier = baseTier(id) }) => {
+      .map(({ id, result, free, pack, bonus, awakened, tier = baseTier(id) }) => {
         // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : pack ? "Pack" : "Crystal"} · ${label}</small><h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small><h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -230,7 +237,7 @@ function summon() {
  <div class="summonActions">
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
- <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}>Pack ×${n} <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
+ <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
  </div>`,
@@ -261,7 +268,11 @@ function revealFighter() {
     return `<i style="--x:${Math.sin(angle) * dist}%;--y:${Math.cos(angle) * dist}%;--wait:${(i % 4) * 55}ms"></i>`;
   }).join("");
   panel(
-    free ? "Daily gift" : batch ? "Summon " + (index + 1) + " / " + rewards.length : "Star Summon",
+    free
+      ? "Daily gift"
+      : batch
+        ? (rewards[index].bonus ? "Bonus " : "Summon ") + (index + 1) + " / " + rewards.length
+        : "Star Summon",
     `<div class="revealView" style="--tier:${tier.color}">
  <div class="summonStage unveiling ${awakened ? "nightfall" : ""} ${moving ? "casting" : ""}">
  <div class="halo"></div>${gateDial()}
@@ -304,7 +315,7 @@ function summonSummary() {
   if (modal !== "reveal" && modal !== "rolling") return;
   panel(
     "Summon results",
-    `<div class="drawList">${reveal.rewards.map(({ id, result, tier, awakened }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${summonTiers[tier].name}</small><h3>${rarityName(id, awakened ? 3 : tier)}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
+    `<div class="drawList">${reveal.rewards.map(({ id, result, tier, awakened, bonus }) => `<button onclick="profile(${id})" style="--tier:${summonTiers[tier].color}">${face(id)}<span><small>${bonus ? "Bonus · " : ""}${summonTiers[tier].name}</small><h3>${rarityName(id, awakened ? 3 : tier)}</h3></span><strong>${result}</strong></button>`).join("")}</div>${btn("Done", "summon()", true)}`,
     "summary",
   );
 }

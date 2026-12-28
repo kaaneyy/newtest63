@@ -3,8 +3,6 @@ const initial = {
   gems: 1280,
   team: [0, 1],
   lv: ids.map((i) => (i < 2 ? 1 : 0)),
-  energy: ids.map(() => 5),
-  refill: 0,
   rating: 1000,
   wins: 0,
   loss: 0,
@@ -52,7 +50,25 @@ s.ultraCopies = ids.map((i) => {
 function variantBonus(i) {
   return variantAttack[s.variants[i] ?? 0];
 }
-s.energy = ids.map((i) => s.energy?.[i] ?? 5);
+const mainTick = 10 * 60000,
+  fighterTick = 20 * 60000,
+  awayThreshold = 2 * 3600000;
+const loadedAt = now();
+s.mainEnergy ??= 20;
+s.mainClock ??= loadedAt;
+s.lastActive ??= loadedAt;
+s.nectar ??= 0;
+// Old saves used a shared five-point bar. Carry over spent balances and elapsed time.
+s.energy = ids.map((i) => {
+  const old = s.energy?.[i];
+  return old == null || (!s.recovery && old === 5) ? staminaCap(i) : Math.min(staminaCap(i), old);
+});
+s.recovery = ids.map((i) =>
+  s.energy[i] === staminaCap(i)
+    ? 0
+    : s.recovery?.[i] || (s.refill ? s.refill - 5 * 3600000 : loadedAt) + fighterTick,
+);
+delete s.refill;
 s.friends = ids.map(
   (i) =>
     s.friends?.[i] ?? {
@@ -157,29 +173,82 @@ function save() {
   $("streak").title = streakText();
   $("coins").textContent = fmt(s.gold);
   $("gems").textContent = fmt(s.gems);
+  updateEnergyUI();
   $("audio").innerHTML = icon(s.sound ? "volume-2" : "volume-x");
   try {
     localStorage.setItem("astral-vow-1", JSON.stringify(s));
   } catch {}
 }
-function checkEnergy() {
-  if (s.refill && Date.now() >= s.refill) {
-    s.energy.fill(5);
-    s.refill = 0;
-    save();
-    toast("All sorceresses recharged");
-    if (!match) render();
-    if (modal === "team") team(swap);
-    if (modal === "energy") closePanel();
+// mainClock is the last credited tick. Fighter clocks are the next due tick.
+function recoverEnergy(time) {
+  const before = s.mainEnergy;
+  const cap = time - s.lastActive >= awayThreshold ? 40 : 20;
+  const ticks = Math.max(0, Math.floor((time - s.mainClock) / mainTick));
+  s.mainEnergy = Math.max(before, Math.min(cap, before + ticks));
+  s.mainClock = s.mainEnergy >= cap ? time : s.mainClock + ticks * mainTick;
+  let changed = before !== s.mainEnergy;
+  for (const id of ids) {
+    const due = s.recovery[id];
+    if (!due || time < due) continue;
+    const gained = 1 + Math.floor((time - due) / fighterTick);
+    s.energy[id] += gained;
+    s.recovery[id] += gained * fighterTick;
+    clampStamina(id);
+    changed = true;
   }
-  document
-    .querySelectorAll(".remain")
-    .forEach(
-      (el) =>
-        (el.textContent = s.refill
-          ? new Date(Math.max(0, s.refill - Date.now())).toISOString().slice(11, 19)
-          : "Ready"),
-    );
+  s.lastActive = time;
+  return changed;
+}
+function payForBattle(roster) {
+  if (
+    match ||
+    !roster.length ||
+    new Set(roster).size !== roster.length ||
+    !s.mainEnergy ||
+    roster.some((i) => !s.energy[i])
+  )
+    return false;
+  const time = now();
+  if (s.mainEnergy >= 20) s.mainClock = time;
+  s.mainEnergy--;
+  for (const id of roster) {
+    s.energy[id]--;
+    s.recovery[id] ||= time + fighterTick;
+  }
+  return true;
+}
+function energyCount(id) {
+  return `<span data-stamina="${id}">${s.energy[id]}/${staminaCap(id)}</span>`;
+}
+function updateEnergyUI() {
+  const main = s.mainEnergy + "/" + (s.mainEnergy > 20 ? 40 : 20);
+  document.querySelectorAll("[data-main-energy]").forEach((el) => (el.textContent = main));
+  document.querySelectorAll("[data-stamina]").forEach((el) => {
+    const id = +el.dataset.stamina;
+    el.textContent = s.energy[id] + "/" + staminaCap(id);
+  });
+  document.querySelectorAll("[data-refill]").forEach((el) => {
+    const id = +el.dataset.refill;
+    const due = id < 0 ? (s.mainEnergy < 20 ? s.mainClock + mainTick : 0) : s.recovery[id];
+    el.textContent = due
+      ? "+1 in " +
+        new Date(Math.ceil(Math.max(0, due - now()) / 1000) * 1000).toISOString().slice(14, 19)
+      : "Full";
+  });
+}
+let energySaved = 0,
+  resettingSave = false;
+function checkEnergy(force = false) {
+  if (resettingSave || (document.hidden && !force)) return;
+  const time = now();
+  const changed = recoverEnergy(time);
+  if (changed || force || time - energySaved >= 30000) {
+    energySaved = time;
+    save();
+  } else updateEnergyUI();
+  if (changed && modal === "energy") energySwap();
+  if (changed && modal === "energyHub") energyHub();
+  if (changed && inWar && !match && !war) paintWar();
 }
 setInterval(checkEnergy, 1000);
 

@@ -171,7 +171,7 @@ function warSave() {
 function captain(i) {
   if (war || match) return;
   if (!heroes[i]) return;
-  if (!s.energy[i]) return toast("Out of energy · Moon Nectar in Store");
+  if (!s.energy[i]) return energyHub();
   closePanel();
   s.captains ??= {};
   s.captains[i] = true;
@@ -191,7 +191,6 @@ function captain(i) {
     difficulty: s.difficulty,
     vault: 0,
     round: 1,
-    paid: [],
     results: [],
     coins: 0,
     complete: false,
@@ -209,7 +208,7 @@ function capacity(c) {
   return Math.max(earned, 2 + Math.floor((war.round - 1) / 2));
 }
 function canField(i) {
-  return s.energy[i] > 0 || war.paid.includes(i);
+  return s.energy[i] > 0;
 }
 // Opening hands include a complementary fighter and a trait partner.
 const frontline = (i) => [1, 3, 5, 8, 10].includes(i);
@@ -439,7 +438,7 @@ function chooseOffer(c) {
 }
 function fieldBest(c) {
   const choosing = c === me() && s.auto;
-  const key = choosing && JSON.stringify([war.round, c.tiers, s.energy, war.paid, s.streak]);
+  const key = choosing && JSON.stringify([war.round, c.tiers, s.energy, s.streak]);
   if (choosing && c.autoField === key && c.autoRoster === c.board.join()) return;
   const chosen = bestBoard(c, null, {}, choosing).list;
   if (!chosen.length) return;
@@ -565,7 +564,7 @@ function clubPower(c, board = c.board, tiers = c.tiers) {
 function swapWar(i, j) {
   let a = me().board,
     k = a.indexOf(i);
-  if (!canField(i)) return toast("Out of energy · Moon Nectar in Store");
+  if (!canField(i)) return energyHub();
   if (k >= 0) [a[k], a[j]] = [a[j], a[k]];
   else if (j === a.length) a.push(i);
   else if (a[j] !== me().leader) {
@@ -679,7 +678,7 @@ function rules() {
     "Tournament guide",
     `<p><b>7 rounds</b> · Win +38 rating and bank ${crownBank} gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
  <p><b>Draft</b> · Each duplicate adds one level. Get a free pick after rounds 3 and 6. Auto handles drafts and spells.</p>
- <p><b>Team</b> · First deployment costs 1 energy per fighter. Only your captain casts POW!</p>
+ <p><b>Team</b> · Each round costs 1 energy plus 1 stamina per fighter. Only your captain casts POW!</p>
  <details class="fighterDetails"><summary>Level caps and upgrades</summary>
  <p>Round caps · ${roundCaps.slice(1).join(" → ")}</p>
  <p>Upgrades cost the new level in coins and add 18% of base stats. Higher levels make duplicates rarer.</p>
@@ -711,7 +710,7 @@ function captainGrid() {
       return `<button class="pick" onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
    <span class="war-label">${traitLabel(i)} · ${arenaRole(i)}</span>
-   <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
+   <b>${heroes[i].name}</b><strong>${price} · ${energyCount(i)}</strong></button>`;
     })
     .join("");
   return `<div class="war-roster"><h2>Choose your captain</h2>
@@ -1039,6 +1038,10 @@ function startWar() {
   if (match || !war || war.complete || war.carousel) return;
   checkEnergy();
   delay = 0;
+  if (!s.mainEnergy) {
+    if (s.auto) auto();
+    return energyHub();
+  }
   war.ready = false;
   if (s.auto) fieldBest(me());
   if (me().board.some((i) => !canField(i))) {
@@ -1048,13 +1051,7 @@ function startWar() {
     return energySwap();
   }
   stopVoice();
-  me().board.forEach((i) => {
-    if (!war.paid.includes(i)) {
-      s.energy[i]--;
-      war.paid.push(i);
-      s.refill ||= now() + 18000000;
-    }
-  });
+  if (!payForBattle(me().board)) return;
   let fighters = makeUnits(me(), opponent());
   match = {
     fighters,

@@ -817,3 +817,8 @@ span.rarity3::after {
 .nightfall .summonStone {
   filter: grayscale(1) brightness(0.35) drop-shadow(0 0 20px #ba91ff);
 }
+.bonusCards {
+  color: #ffdf82;
+  font-style: normal;
+  text-shadow: 0 0 6px #e48c37a6;
+}

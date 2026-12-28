@@ -88,19 +88,18 @@ test("invalid purchases, insufficient funds and combat cannot spend gold or rese
   assert.equal(c.s.shards, 0);
   assert.equal(c.s.firstLight, undefined);
 });
-test("Moon Nectar checks energy before charging and respects its two-per-day limit", () => {
+test("Moon Nectar is banked and can be bought before any fighter is tired", () => {
   let c = fixture();
-  c.buy(0);
+  c.s.energy.fill(5);
   c.buy(0);
   c = fixture(c.saved);
   c.buy(0);
-  assert.equal(c.s.gold, 47600);
-  assert.deepEqual(c.s.energy, [4, 5]);
-  c.date++;
   c.buy(0);
+  assert.equal(c.s.nectar, 3);
+  assert.deepEqual(c.s.energy, [5, 5]);
+  assert.equal(c.s.gold, 49100);
+  c.s.gold = 299;
   c.buy(0);
-  assert.equal(c.s.refill, 0);
-  assert.equal(c.s.gold, 46400);
-  assert.equal(c.s.storeStock.nectar, 1);
-  assert.deepEqual([...c.s.energy], [5, 5]);
+  assert.equal(c.s.nectar, 3);
+  assert.equal(c.s.gold, 299);
 });

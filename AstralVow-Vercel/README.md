@@ -25,7 +25,9 @@ The bottom menu links to League and the Vault. League shows how many shared rune
 
 ### Star League
 
-Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. If a fighter runs out of energy, tap a rested reserve to take her spot. Energy refills five hours after the first spend.
+Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. Each fight costs one battle energy and one stamina per deployed fighter, including every Crown round. Battle energy recovers one point every 10 minutes up to 20. After at least two hours away, the entire absence counts toward a cap of 40. Surplus remains until spent.
+
+Each fighter recovers one stamina every 20 minutes on her own clock. Common fighters hold 20, Epic 10, Ultra Rare 5 and Deadly 3. A promotion caps current stamina at the new maximum. Rarity never decreases. Tap the lightning bolt to check timers or use Moon Nectar on a fighter. A rested reserve can replace an exhausted fighter except the Crown captain.
 
 A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes and three bonus marks. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
 
@@ -43,7 +45,7 @@ Auto compares all legal lineups, including rested reserves, and rechecks energy 
 
 Each deployed ally pair adds **6 chemistry and 4% team ATK**. Each rival pair subtracts the same amount. Count each pair once, cancel opposing effects and cap the result at two pairs in either direction. The displayed score stays between 0 and 100. Tap a team banner or open the Coven to see contributing pairs. Changing affinity affects the existing bond score and dialogue while the historical modifier stays tied to each pair’s past.
 
-League uses rested recruits. Tournament Auto keeps your captain and can reuse fighters whose energy cost was already paid for this run. Power is an estimate, and positioning, abilities and tactics can change the result.
+League uses rested recruits. Tournament Auto keeps your captain and checks stamina before every fight. Power is an estimate, and positioning, abilities and tactics can change the result.
 
 ### Daily jobs
 
@@ -73,7 +75,7 @@ Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5
 
 ### Star Summon
 
-Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each card costs 160 crystals and rolls a variant, then picks a random eligible fighter. Repeats are possible.
+Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. Repeats are possible.
 
 Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants for stats. In battle, names show collection rarity and guests use their base rarity. Rival name colors simulate a separate collection for each fight without changing damage. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
 
@@ -87,11 +89,11 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 50 results. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
+Tap **Summon history** to see the last 55 results. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
 
 ### Arcane Store and gifts
 
-The **Sets** tab sells First Light once per save. Forge Cache, Siege Reliquary, Starfall, Moonlit Garden and Lantern Row restock at midnight UTC. Each costs 15–20% less than buying its contents individually. Moon Nectar costs 1,200 gold and has a two-purchase daily limit. All currency is earned in game. Daily resets use the device clock and local save.
+The **Sets** tab sells First Light once per save. Forge Cache, Siege Reliquary, Starfall, Moonlit Garden and Lantern Row restock at midnight UTC. Each costs 15–20% less than buying its contents individually. Moon Nectar costs 300 gold per dose and stays in inventory until used. All currency is earned in game. Daily resets use the device clock and local save.
 
 Shop for energy, shared runes, battle charms, crystals or twelve illustrated gifts. In the castle, choose **Give gift** to hear a hint before browsing. Giving an item consumes one copy. A favorite adds up to 15 bond and lifts the fighter’s spirits. A mismatch leaves bond unchanged. Her profile and gift bag remember your discoveries.
 

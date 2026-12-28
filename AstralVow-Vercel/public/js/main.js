@@ -88,6 +88,7 @@ window.addEventListener("resize", () => {
   }
 });
 document.addEventListener("visibilitychange", () => {
+  checkEnergy(true);
   if (document.hidden) stopVoice();
   if (document.hidden && match && !match.paused) pauseBattle();
 });
@@ -101,6 +102,7 @@ document.addEventListener("keydown", (e) => {
     cast();
   }
 });
+window.addEventListener("pageshow", () => checkEnergy(true));
 townMap();
 ageBonds();
 initFX();

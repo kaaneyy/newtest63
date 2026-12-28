@@ -47,7 +47,6 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
   assert.equal(c.s.gems, 100000 - 40 * 160);
   pulls.push(...pack);
   for (let i = 0; i < 3; i++) pulls.push(...c.drawSummons(50));
-  pulls.push(...c.drawSummons(10));
   assert.deepEqual(
     pulls.flatMap((x, i) => (x.tier === 1 ? [i + 1] : [])),
     [40, 80, 120, 160, 199],
@@ -56,9 +55,9 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
     pulls.flatMap((x, i) => (x.tier === 2 ? [i + 1] : [])),
     [200],
   );
-  assert.equal(c.s.summons.history.length, 50);
-  assert.equal(c.s.summons.epic, 2);
-  assert.equal(c.s.summons.ultra, 1);
+  assert.equal(c.s.summons.history.length, 55);
+  assert.equal(c.s.summons.epic, 10);
+  assert.equal(c.s.summons.ultra, 9);
   for (const { spin, id, tier } of pulls)
     assert.deepEqual({ ...spin.cards[Math.round(spin.landing)] }, { id, tier });
 });
@@ -100,7 +99,8 @@ test("all five pack sizes respect base rarities and ignore a saved wish", () => 
   for (const n of [1, 3, 5, 10, 50]) {
     const before = c.s.gems;
     const cards = c.drawSummons(n);
-    assert.equal(cards.length, n);
+    assert.equal(cards.length, n === 50 ? 55 : n === 10 ? 11 : n);
+    assert.equal(cards.filter((card) => card.bonus).length, cards.length - n);
     assert.equal(c.s.gems, before - n * 160);
     if (n > 1) assert.ok(new Set(cards.map((x) => x.id)).size > 1);
     assert.ok(cards.every(({ id, tier }) => tier >= c.units[id].stars - 3));

@@ -528,7 +528,7 @@ function readRequest() {
     "Lineup request",
     identity(id, true) +
       `<p class="voice">“${requests[id]}”</p>` +
-      (s.energy[id] ? swapOptions : btn("Get energy", "market()")) +
+      (s.energy[id] ? swapOptions : btn("Get stamina", "energyHub()")) +
       btn("Maybe later", "replyRequest(" + id + ",false)"),
   );
   playVoice(id, "request");

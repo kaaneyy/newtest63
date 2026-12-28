@@ -149,7 +149,7 @@ test("each fighter has a distinct drill and independent permanent training progr
     assert.equal(s.friends[id].xp, 5);
     s.friends[id].trained -= 86400000;
     assert.equal(c.awardPractice(id), 20);
-    assert.equal(s.energy[id], 5);
+    assert.equal(s.energy[id], c.staminaCap(id));
   }
   s.lv[0] = 39;
   s.friends[0].xp = 90;
@@ -484,7 +484,7 @@ test("a nine-fighter save gains three locked slots without losing progress", () 
   const s = vm.runInContext(source + "\ns", c);
   assert.deepEqual([...s.team], old.team);
   assert.deepEqual([...s.lv], [...old.lv, 0, 0, 0]);
-  assert.deepEqual([...s.energy], [...old.energy, 5, 5, 5]);
+  assert.deepEqual([...s.energy], [10, 10, 4, 10, 3, 10, 5, 20, 1, 10, 5, 20]);
   assert.deepEqual([...s.league.rank], [...old.league.rank, 0, 0, 0]);
   assert.equal(s.friends[8].value, 51);
   assert.equal(s.friends[11].value, 30);
@@ -542,7 +542,7 @@ test("Auto offers a choice only when a promised lineup is behind and a stronger 
   assert.equal(s.promised, undefined);
   assert.deepEqual([...s.team].sort(), [...proposed].sort());
 });
-test("Crown Auto maximizes board power with a fixed captain and paid deployments", () => {
+test("Crown Auto respects exhaustion even for previously paid deployments", () => {
   const c = fixture(),
     s = c.player;
   vm.runInContext(
@@ -550,10 +550,10 @@ test("Crown Auto maximizes board power with a fixed captain and paid deployments
     c,
   );
   s.energy.fill(0);
-  s.energy[3] = 1;
+  s.energy[0] = s.energy[3] = 1;
   const board = c.bestBoard(c.home).list;
-  assert.deepEqual([...board].sort(), [0, 2]);
-  assert.ok(c.clubPower(c.home, board) >= c.clubPower(c.home, [0, 3]));
+  assert.deepEqual([...board].sort(), [0, 3]);
+  assert.equal(c.canField(2), false);
 });
 test("fight traits omit zero counts while retaining singletons and bonus thresholds", () => {
   const c = fixture();
@@ -1327,4 +1327,67 @@ test("a weak draft choice stays affordable and the preview survives repeated eva
   assert.equal(c.optimize(club), expected);
   assert.equal(club.money, 0);
   assert.ok(club.board.includes(0));
+});
+
+test("energy charges once per fight with parallel, staggered stamina recovery and no partial payments", () => {
+  const c = fixture(),
+    s = c.player;
+  vm.runInContext("this.clock=s.mainClock;Date.now=()=>clock", c);
+  const minute = 60000;
+  const tick = (n) => {
+    c.clock += n * minute;
+    c.recoverEnergy(c.clock);
+  };
+  assert.equal(c.payForBattle([0, 1]), true);
+  assert.deepEqual([s.mainEnergy, s.energy[0], s.energy[1]], [19, 9, 9]);
+  tick(5);
+  assert.equal(c.payForBattle([0, 2]), true);
+  tick(5);
+  assert.deepEqual([s.mainEnergy, s.energy[0], s.energy[1], s.energy[2]], [19, 8, 9, 19]);
+  tick(10);
+  assert.deepEqual([s.mainEnergy, s.energy[0], s.energy[1], s.energy[2]], [20, 9, 10, 19]);
+  tick(5);
+  assert.equal(s.energy[2], 20);
+  s.energy[1] = 0;
+  assert.equal(c.payForBattle([0, 1]), false);
+  assert.deepEqual([s.mainEnergy, s.energy[0]], [20, 9]);
+  s.mainEnergy = 0;
+  assert.equal(c.payForBattle([0]), false);
+  assert.equal(s.energy[0], 9);
+});
+test("main energy banks only during long absences, never double counts or erases overflow", () => {
+  const c = fixture(),
+    s = c.player;
+  const start = s.mainClock;
+  c.recoverEnergy(start + 119 * 60000);
+  assert.equal(s.mainEnergy, 20);
+  c.recoverEnergy(start + 239 * 60000);
+  assert.equal(s.mainEnergy, 32);
+  c.recoverEnergy(start + 239 * 60000);
+  assert.equal(s.mainEnergy, 32);
+  c.recoverEnergy(start + 24 * 3600000);
+  assert.equal(s.mainEnergy, 40);
+  c.payForBattle([1]);
+  c.recoverEnergy(start + 24 * 3600000 + 60000);
+  assert.equal(s.mainEnergy, 39);
+});
+test("stamina follows permanent variant upgrades, and banked Nectar targets just one fighter", () => {
+  const c = fixture(),
+    s = c.player;
+  c.summonReward(2, false, 0);
+  assert.equal(s.energy[2], 20);
+  c.summonReward(2, false, 1);
+  assert.equal(s.energy[2], 10);
+  c.summonReward(2, false, 2);
+  assert.equal(s.energy[2], 5);
+  for (let i = 0; i < 4; i++) c.summonReward(2, false, 2);
+  c.summonReward(2, false, 0);
+  assert.deepEqual([s.energy[2], s.variants[2]], [3, 3]);
+  vm.runInContext('modal="energyHub";energyHub=uiCue=()=>{}', c);
+  s.nectar = 2;
+  c.useNectar(2);
+  assert.equal(s.nectar, 2);
+  c.payForBattle([0, 2]);
+  c.useNectar(2);
+  assert.deepEqual([s.nectar, s.energy[0], s.energy[2], s.recovery[2], s.mainEnergy], [1, 9, 3, 0, 19]);
 });

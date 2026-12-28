@@ -176,7 +176,7 @@ function lineupRows(m, side) {
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
  ${face(u.id)}
- <span><b>${u.captain ? "Captain · " : ""}${m ? battleName(u) : rarityName(u.id)}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${mood(u.id).name}</small>`}</span>
+ <span><b>${u.captain ? "Captain · " : ""}${m ? battleName(u) : rarityName(u.id)}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)} · ${icon("zap")}${energyCount(u.id)}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
     .join("");
@@ -188,6 +188,7 @@ function openLineup(side) {
   panel(
     club ? club.name : side ? bots[s.bot] : teamName(),
     chemistrySummary(club ? club.board : side ? s.enemy : s.team) +
+      (!match && !side ? energyLink() : "") +
       `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
       (match ? btn("Resume", "closePanel()", true) : ""),
   );

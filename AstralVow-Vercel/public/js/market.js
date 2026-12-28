@@ -1,7 +1,7 @@
 const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
-  ["Moon Nectar", 1200, "+1 energy for everyone · 2 daily"],
+  ["Moon Nectar", 300, "+1 stamina · Use on any fighter"],
   ["Enhancement Rune", 900, "Level a fighter or train a skill"],
   ["Battle Charm", 1200, "+10% HP and attack next fight"],
   ["160 Crystals", 2000, "1 summon"],
@@ -87,7 +87,7 @@ function setPrice(pack) {
 }
 function storeStock() {
   const date = summonDay();
-  if (!s.storeStock || s.storeStock.date < date) s.storeStock = { date, nectar: 0, sold: [] };
+  if (!s.storeStock || s.storeStock.date < date) s.storeStock = { date, sold: [] };
   return s.storeStock;
 }
 function refreshStore() {
@@ -167,13 +167,8 @@ function showBoutique(isGift, i = -1, sets = false) {
   const stock = storeStock();
   const tab = sets ? "sets" : isGift ? "gifts" : "supplies";
   const who = i >= 0 ? heroes[i].name : "";
-  const needsEnergy = s.energy.some((e) => e < 5);
   const status = [
-    stock.nectar >= 2
-      ? "Sold out today"
-      : needsEnergy
-        ? 2 - stock.nectar + " left today"
-        : "Full energy",
+    (s.nectar || 0) + " owned",
     s.shards + " shared",
     s.boost ? s.boost + " ready" : "",
     fmt(s.gems) + " owned",
@@ -183,7 +178,7 @@ function showBoutique(isGift, i = -1, sets = false) {
     ? storeSets.map((pack) => setCard(pack, stock)).join("")
     : entries
         .map(([name, cost, info], j) => {
-          const available = s.gold >= cost && (isGift || j !== 0 || (needsEnergy && stock.nectar < 2));
+          const available = s.gold >= cost;
           const tag = isGift
             ? [s.gifts[j] ? s.gifts[j] + " owned" : "", giftNote(i, j).replace(/^ · /, "")]
                 .filter(Boolean)
@@ -206,6 +201,7 @@ function showBoutique(isGift, i = -1, sets = false) {
  <div class="storeTop"><div class="shelfTabs"><button aria-pressed="${tab === "supplies"}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${sets}" onclick="showBoutique(false,${i},true)">Sets</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
+ ${!isGift && !sets && s.nectar ? btn("Use Moon Nectar · " + s.nectar, "energyHub()") : ""}
  ${sets ? btn("Random fighter packs", "summon()") : ""}
  <div class="shelf ${sets ? "packShelf" : isGift ? "keeps" : "stock"}">${cards}</div>
  ${sets ? "<small>Daily sets restock at midnight UTC.</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
@@ -214,24 +210,26 @@ function showBoutique(isGift, i = -1, sets = false) {
     () => showBoutique(isGift, i, sets),
   );
 }
+function stockNectar() {
+  if (match || s.gold < supplies[0][1]) return false;
+  s.gold -= supplies[0][1];
+  s.nectar = (s.nectar || 0) + 1;
+  return true;
+}
 function purchase(index, isGift, recipient = -1) {
   const items = isGift ? gifts : supplies,
     item = items[index];
   if (!Number.isInteger(index) || !item || match || inWar) return;
   if (s.gold < item[1]) return toast("Earn more gold in the arena");
-  if (!isGift && index === 0 && !s.energy.some((e) => e < 5)) return toast("All fighters are rested");
-  if (!isGift && index === 0 && storeStock().nectar >= 2)
-    return toast("Nectar restocks at midnight UTC");
   const scroll = $("panel").scrollTop;
-  s.gold -= item[1];
-  if (isGift) s.gifts[index]++;
-  else if (index === 0) {
-    storeStock().nectar++;
-    s.energy = s.energy.map((e) => Math.min(5, e + 1));
-    if (s.energy.every((e) => e === 5)) s.refill = 0;
-  } else if (index === 1) s.shards++;
-  else if (index === 2) s.boost++;
-  else s.gems += 160;
+  if (!isGift && index === 0) stockNectar();
+  else {
+    s.gold -= item[1];
+    if (isGift) s.gifts[index]++;
+    else if (index === 1) s.shards++;
+    else if (index === 2) s.boost++;
+    else s.gems += 160;
+  }
   render();
   showBoutique(isGift, recipient);
   $("panel").scrollTop = scroll;
@@ -243,7 +241,7 @@ function purchase(index, isGift, recipient = -1) {
   toast(
     isGift
       ? item[0] + " · " + s.gifts[index] + " in bag"
-      : ["Energy restored", "Shared rune acquired", "Charm equipped", "+160 crystals"][index],
+      : ["Moon Nectar added", "Shared rune acquired", "Charm equipped", "+160 crystals"][index],
   );
 }
 function buy(index, recipient = -1) {
