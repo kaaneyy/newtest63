@@ -61,3 +61,5 @@ Gift hint recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation 
 Captain selected recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `ZohfmEZ4Ft33CSpTELAk`. Trimmed with short fades and level matching.
 
 Level up recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `wsBdkQCYdwR3DwvfAzZh`. Trimmed with short fades and level matching.
+
+Request recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `DaDSsOWbozBnlugD1vhV`. Trimmed with short fades and level matching.
