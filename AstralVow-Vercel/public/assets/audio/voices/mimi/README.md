@@ -43,3 +43,7 @@ Enemy POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generati
 Captain win recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `xhKzLHUyPPFD4ODpeaEc`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `sl88dh996lPLCgj9P4gp`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `5YZwOjN27io26PGIsjDI`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `xmnAUrLXZlBaxp8RE29y`. Trimmed with short fades and level matching.
