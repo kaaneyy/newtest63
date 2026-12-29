@@ -65,3 +65,5 @@ Level up recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation 
 Request recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `GTNn1rxdx0FTkz04JQlY`. Trimmed with short fades and level matching.
 
 Story 1 intro recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `GMDctnmby4voF1wzPAIS`. Trimmed with short fades and level matching.
+
+Story 1 reply a recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `eZODm1xwGYAB2a9HliBU`. Trimmed with short fades and level matching.
