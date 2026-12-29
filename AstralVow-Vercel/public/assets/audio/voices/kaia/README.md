@@ -43,3 +43,7 @@ Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation 
 Captain win recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `zmZ4WWchLmTnfkFe03C5`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `TPSSciaDa2r7JKcs00zR`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `8SaRiKK8zdraqvc7vrbS`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `gKIu65G2kOzgBlfAFR0w`. Trimmed with short fades and level matching.
