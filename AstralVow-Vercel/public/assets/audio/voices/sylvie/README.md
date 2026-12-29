@@ -35,3 +35,5 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 | `story-2-intro.mp3` | Opening | I broke Yuki’s ice wall again. The foxes needed a way out. You can tell her I did it. |
 | `story-2-reply-a.mp3` | Was anyone hurt? | The orchard flooded. I spent all morning carrying apples out of a cellar. The owner wouldn’t look at me. |
 | `story-2-reply-b.mp3` | Could you two build a door? | If you stay between us. She’ll listen to you, and I can be very hard to stop once I start pulling at a loose thread. |
+
+POW! recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `SaPcitGYNaHY5uMS0iZk`. Trimmed with short fades and level matching.

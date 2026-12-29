@@ -35,3 +35,5 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | `story-2-intro.mp3` | Opening | Zahra caught me singing the names again. I knew you’d want to hear it from me. |
 | `story-2-reply-a.mp3` | Whose names? | The ones who died at the gate. One mother came to thank me. Another threw a cup at my head. |
 | `story-2-reply-b.mp3` | What did Zahra say? | That I’d missed a verse. She’d written down the names from the ships. If anybody but you had put us together, I’d never have stayed to hear it. |
+
+POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `DcCmmtqDRRoF5vnCOj6Y`. Trimmed with short fades and level matching. Time-compressed for the cast window.

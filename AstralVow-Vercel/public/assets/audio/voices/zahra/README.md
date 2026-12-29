@@ -35,3 +35,5 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 | `story-2-intro.mp3` | Opening | Mimi’s latest ballad has me chasing five suns and a kiss. I sent her three corrections. |
 | `story-2-reply-a.mp3` | Did she take them? | She sang them. In rhyme. The audience demanded a sixth sun. |
 | `story-2-reply-b.mp3` | Why keep her in the coven? | You asked me to give her a hearing. Half the harbor knows the distress signal by heart now. I’ve withdrawn two corrections. |
+
+POW! recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `FYm0slwzbKC5jHJY1RvY`. Trimmed with short fades and level matching.

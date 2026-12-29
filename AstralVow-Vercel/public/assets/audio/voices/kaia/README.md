@@ -35,3 +35,5 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | `story-2-intro.mp3` | Opening | Aurelia counted the sea gate keys. Guess how many I told her I’d made. |
 | `story-2-reply-a.mp3` | How many did you really make? | Eleven extra. Last one went to a volunteer in a wet coat. I didn’t even ask her name. |
 | `story-2-reply-b.mp3` | Want me there when she finds out? | Of course. You’re the only reason I’ll face her without a blade. Besides, I want to see you try to keep a straight face. |
+
+POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc0yuiqivWYfxDFsd`. Trimmed with short fades and level matching. Time-compressed for the cast window.

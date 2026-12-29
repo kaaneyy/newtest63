@@ -35,3 +35,5 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 | `story-2-intro.mp3` | Opening | Lyra caught me stitching her stars into my gown. You’re the only one who could get us to share a dressing room. |
 | `story-2-reply-a.mp3` | Did you steal the chart? | Every stitch. A captain can buy his way through the reef. Why should a fisherwoman have to drown? |
 | `story-2-reply-b.mp3` | Would you sing for me? | Come closer, darling. Neris heard me sing surrender. She’s never asked for an encore. You’re the one person I’d rather hear applaud the truth. |
+
+POW! recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `K2c8tJDLwuXPnemAJGKF`. Trimmed with short fades and level matching. Time-compressed for the cast window.

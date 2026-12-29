@@ -35,3 +35,5 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | `story-2-intro.mp3` | Opening | Sylvie’s punched another hole in my ice. I’d have walked out of practice if you hadn’t been there. |
 | `story-2-reply-a.mp3` | What did you do? | Carved her a door with a little brass knob. At fox height. She had to get on all fours to try it. |
 | `story-2-reply-b.mp3` | Why does it bother you? | Last time I made a wall without a way out, Kaia had people behind it. I still hear them hammering. |
+
+POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `SkevKF59oISYQ4rrHmFW`. Trimmed with short fades and level matching. Time-compressed for the cast window.

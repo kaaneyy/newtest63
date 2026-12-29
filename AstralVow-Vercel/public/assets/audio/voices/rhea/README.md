@@ -35,3 +35,5 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 | `story-2-intro.mp3` | Opening | Calla wants a map of my reef. Last time I gave one away, the coral went to market. |
 | `story-2-reply-a.mp3` | What if the eggs hatch? | They’ll need the shallows for a year. Her patients can’t wait a year. I know. |
 | `story-2-reply-b.mp3` | Would you trust me with it? | I already have. Turn your wand over. Those little scratches mark the safe passage. You choose who gets through. |
+
+POW! recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `pJSir4Gw1aXPNH47y24e`. Trimmed with short fades and level matching.

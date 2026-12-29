@@ -3,7 +3,7 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**16 of 252 playable** · 201 missing · 35 empty · 0 broken
+**24 of 252 playable** · 193 missing · 35 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
@@ -11,21 +11,21 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 | --- | --- | --- | ---: | --- |
 | [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit | 20 | — |
 | [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit | 20 | — |
-| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit | 20 | — |
+| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, pow | 19 | — |
 | [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, pow | 19 | — |
-| [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit | 20 | — |
-| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit | 20 | — |
-| [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit | 20 | — |
-| [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit | 20 | — |
-| [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit | 20 | — |
-| [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit | 20 | — |
-| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit | 20 | — |
+| [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit, pow | 19 | — |
+| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, pow | 19 | — |
+| [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit, pow | 19 | — |
+| [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, pow | 19 | — |
+| [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, pow | 19 | — |
+| [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, pow | 19 | — |
+| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, pow | 19 | — |
 | [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, pow, captain-win | 17 | — |
 <!-- end inventory -->
 
 ## Where to resume
 
-At commit `4ac9eff`, Lyra’s allied POW! was delivered and verified. The free queue declined Kaia’s “Burn brighter!” before generation started. No take or charge is pending from that attempt. No enemy POW! has been recorded yet. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+Allied POW! is playable for ten fighters. Kaia, Sylvie, Vesper, Yuki, Zahra, Mimi, Rhea and Neris were added from ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Their recording sheets identify the selected takes. Bruna’s request hit the free plan’s per-minute limit before generation started. No job or charge is pending for her. Resume with **Bruna**, then **Calla**, then the twelve enemy POW! calls. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 
