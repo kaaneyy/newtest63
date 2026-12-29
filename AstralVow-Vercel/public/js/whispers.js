@@ -28,7 +28,8 @@ function parseWhispers(source) {
       return;
     }
     const key = pairKey(...pair);
-    if (!scripts.has(key)) scripts.set(key, { key, main, pair, scenes });
+    if (scripts.has(key)) scripts.get(key).scenes.push(...scenes);
+    else scripts.set(key, { key, main, pair, scenes });
   }
   const lines = source
     .replace(/<!--[\s\S]*?-->/g, (match) => match.replace(/[^\n]/g, ""))
@@ -49,8 +50,7 @@ function parseWhispers(source) {
     }
     const { scenes, cast } = block;
     if (header) {
-      if (+header[1] !== scenes.length + 1 || scenes.length === 5)
-        block.error = "Expected scenes 1 through 5 in order";
+      if (+header[1] !== scenes.length + 1) block.error = "Expected consecutive scenes starting at 1";
       scenes.push({ title: header[2] || "Scene " + header[1], lines: [] });
     } else if (metadata) {
       block[role] = lookup(speech[2]);
@@ -71,20 +71,21 @@ function whisperMarkup(text) {
     .replaceAll(">", "&gt;")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>");
 }
-let whisperBook;
+let whisperBook,
+  whisperRequest = 0;
 async function openWhispers() {
-  if (!whisperBook) {
-    panel("Whispers", "<small>Loading…</small>", "whispers", openWhispers);
-    try {
-      const response = await fetch("whispers.md", { cache: "no-cache" });
-      if (!response.ok) throw Error();
-      whisperBook = parseWhispers(await response.text());
-    } catch {
-      if (modal === "whispers")
-        panel("Whispers", btn("Try again", "openWhispers()"), "whispers", openWhispers);
-      return;
-    }
-    if (modal !== "whispers") return;
+  const request = ++whisperRequest;
+  panel("Whispers", "<small>Loading…</small>", "whispers", openWhispers);
+  try {
+    const response = await fetch("whispers.md", { cache: "no-store" });
+    if (!response.ok) throw Error();
+    const source = await response.text();
+    if (request !== whisperRequest || modal !== "whispers") return;
+    whisperBook = parseWhispers(source);
+  } catch {
+    if (request !== whisperRequest || modal !== "whispers") return;
+    if (!whisperBook)
+      return panel("Whispers", btn("Try again", "openWhispers()"), "whispers", openWhispers);
   }
   const choices = ids.map((id) => {
     const count = whisperPartners(id).filter((other) => whisperBook.has(pairKey(id, other))).length;
@@ -137,6 +138,41 @@ function whisperParts(text) {
   const speech = cue ? text.slice(cue[0].length) : text;
   return { cue, speech };
 }
+const whisperFaces = [";)", ":)", "<3", ";<3"];
+// Keep scene history consistent without saving the script itself.
+function whisperReply(item, marks, random = Math.random) {
+  const { cue, speech } = whisperParts(item.text);
+  let index = 0;
+  const decorated = speech.replace(/(?:[.!?…]+["'”’)*]*|[^\s.!?…])(?=\s|$)/gu, (ending, at) => {
+    if (at + ending.length !== speech.length && !/^[.!?…]/.test(ending)) return ending;
+    const slot = index++;
+    if (marks[slot] === undefined) marks[slot] = random() < 0.05 ? Math.floor(random() * 4) : -1;
+    return marks[slot] < 0 ? ending : ending + " " + whisperFaces[marks[slot]];
+  });
+  return { id: item.id, text: (cue?.[0] ?? "") + decorated };
+}
+const whisperLetters =
+  typeof Intl.Segmenter === "function"
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null;
+function* whisperKeys(speech, random = Math.random) {
+  const plain = speech.replace(/\*([^*]+)\*/g, "$1");
+  for (const token of plain.match(
+    /[\p{L}\p{M}\p{N}]+(?:['’\-][\p{L}\p{M}\p{N}]+)*|[^\p{L}\p{M}\p{N}]+/gu,
+  ) || []) {
+    const letters = whisperLetters
+      ? Array.from(whisperLetters.segment(token), (part) => part.segment)
+      : Array.from(token);
+    if (/^\p{L}/u.test(token) && random() < 0.05) {
+      const wrong = letters.slice();
+      const last = wrong.length - 1;
+      wrong[last] = wrong[last].toLowerCase() === "e" ? "r" : "e";
+      yield* wrong;
+      for (let i = 0; i < wrong.length; i++) yield null;
+    }
+    yield* letters;
+  }
+}
 function whisperBubble({ id, text }, as) {
   const { cue, speech } = whisperParts(text);
   return `<article class="whisperLine ${id === as ? "outgoing" : ""}" style="--ink:${heroes[id].color}">${face(id)}<div><b>${heroes[id].name}${id === as ? " · You" : ""}</b>${cue ? `<em class="whisperCue">${whisperMarkup(cue[1])}</em>` : ""}${speech ? `<p>${whisperMarkup(speech)}</p>` : ""}</div></article>`;
@@ -152,10 +188,21 @@ function startWhisper(as, partner, restart = false) {
   const offset = whisperOffset(story, as);
   let scene = restart || offset >= scenes.length ? 0 : offset,
     line = 0;
+  s.whispers ??= {};
+  const record = (s.whispers[key] ??= {});
+  record.faces ??= {};
+  if (!scene) record.faces[as] = {};
+  const faces = (record.faces[as] ??= {});
+  function message(n, i) {
+    const item = scenes[n].lines[i];
+    if (item.id !== as) return item;
+    const slot = n + "-" + i;
+    if (n < scene && !faces[slot]) return item;
+    return whisperReply(item, (faces[slot] ??= []));
+  }
   const history = scenes
     .slice(0, scene)
-    .flatMap((section) => section.lines)
-    .map((item) => whisperBubble(item, as))
+    .flatMap((section, n) => section.lines.map((_, i) => whisperBubble(message(n, i), as)))
     .join("");
   panel(
     "Whispers",
@@ -171,15 +218,14 @@ function startWhisper(as, partner, restart = false) {
     pause = $("whisperPause");
   log.scrollTop = log.scrollHeight;
   const remember = () => {
-    s.whispers ??= {};
-    const record = (s.whispers[key] ??= {});
     record.positions ??= {};
     record.positions[as] = scene;
     save();
   };
   remember();
-  let words = [],
-    written = 0,
+  let keys,
+    current,
+    buffer = [],
     resting = false;
   let paused = false,
     remaining = 0,
@@ -208,28 +254,31 @@ function startWhisper(as, partner, restart = false) {
   function deliver() {
     if (!log.isConnected || paused) return;
     if (document.hidden) return schedule(500);
-    const item = scenes[scene].lines[line];
+    const item = (current ??= message(scene, line));
     if (resting) {
       resting = false;
       typing();
     }
     if (item.id === as && s.motion) {
-      if (!written)
-        words =
-          whisperParts(item.text)
-            .speech.replace(/\*([^*]+)\*/g, "$1")
-            .match(/\S+\s*/g) || [];
-      if (written < words.length) {
-        const word = words[written++];
+      keys ??= whisperKeys(whisperParts(item.text).speech);
+      const step = keys.next();
+      if (!step.done) {
+        if (step.value === null) buffer.pop();
+        else buffer.push(step.value);
         draft.hidden = false;
-        draft.append(word);
+        draft.textContent = buffer.join("");
         draft.scrollTop = draft.scrollHeight;
-        return schedule(written === words.length ? 350 : Math.min(220, 85 + word.length * 10));
+        return schedule(step.value === null ? 35 : 35 + Math.random() * 38);
+      }
+      if (buffer.length) {
+        buffer = [];
+        return schedule(260);
       }
     }
     draft.hidden = true;
     draft.replaceChildren();
-    written = 0;
+    current = keys = null;
+    buffer = [];
     line++;
     // A muted send tick and a slightly higher incoming notification.
     if (item.id === as) tone(480, 0.11, "sine", 0.023, 650);

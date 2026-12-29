@@ -1479,3 +1479,36 @@ test("Whispers reads consecutive pairs with pasted line breaks and a combined he
   assert.equal(book.get("0-1").scenes[0].lines[1].text, "xxx");
   assert.equal(book.get("2-3").scenes[0].lines[1].id, 2);
 });
+test("Whispers types graphemes and erases the entire misspelled word before correcting", () => {
+  const c = fixture();
+  assert.deepEqual(
+    [...c.whisperKeys("xxx", () => 0.049)],
+    ["x", "x", "e", null, null, null, "x", "x", "x"],
+  );
+  assert.deepEqual([...c.whisperKeys("xxx 👋🏽", () => 0.05)], ["x", "x", "x", " ", "👋🏽"]);
+});
+test("Whispers gives each sentence a separate 5% roll and four equal outcomes", () => {
+  const c = fixture();
+  const item = { id: 0, text: "*xxx* xxx. xxx!" };
+  [";)", ":)", "<3", ";<3"].forEach((face, i) => {
+    const rolls = [0.05, 0.049, i / 4],
+      marks = [];
+    const reply = c.whisperReply(item, marks, () => rolls.shift());
+    assert.equal(reply.text, item.text + " " + face);
+    assert.equal(c.whisperReply(item, marks, () => 1).text, reply.text);
+    assert.equal(rolls.length, 0);
+  });
+});
+test("Whispers refreshes appended pairs and additional scripts on reopen", async () => {
+  const c = fixture();
+  const raw = "Main: Lyra Partner: Kaia\nScene 1 — xxxx\nLyra: xxx\nKaia: xxx";
+  let input = raw;
+  c.fetch = async () => ({ ok: true, text: async () => input });
+  vm.runInContext("panel=(title,html,key)=>{modal=key}", c);
+  await c.openWhispers();
+  assert.equal(vm.runInContext("whisperBook.size", c), 1);
+  input += "\n" + raw.replaceAll("Kaia", "Sylvie") + "\n" + raw;
+  await c.openWhispers();
+  assert.equal(vm.runInContext("whisperBook.size", c), 2);
+  assert.equal(vm.runInContext("whisperBook.get('0-1').scenes.length", c), 2);
+});
