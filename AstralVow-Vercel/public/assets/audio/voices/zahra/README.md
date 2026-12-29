@@ -57,3 +57,5 @@ Gift liked recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generati
 Gift disliked recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `vuLl1QEmT7Ko54kG79JY`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `7Z6HFI9usW8z80gNGRRR`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `i5TcFWBoTZKwPqvSe2fs`. Trimmed with short fades and level matching.
