@@ -59,3 +59,5 @@ Gift disliked recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generati
 Gift hint recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `woAeWC0taQ6qAvQal3KY`. Trimmed with short fades and level matching.
 
 Captain selected recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `W96FQEOX7aWLY62ALizY`. Trimmed with short fades and level matching.
+
+Level up recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `SY0w3nU6CiswrNRsFxsh`. Trimmed with short fades and level matching.
