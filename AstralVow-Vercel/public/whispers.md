@@ -292,7 +292,8 @@ Mimi: *setting the sheet down, standing, coming around the table* Do what. Sing.
 
 Zahra: *not moving, watching her come* I'm not going to be a ballad.
 
-Mimi: *stopping in front of her, close, hands on the back of the chair* No. You're going to be the arithmetic I check with my mouth. *bending, low* Sit still. I've been wanting to count something with my teeth since the ice.
+Mimi: *stopping in front of her, close, hands on the back of the chair* No. You're going to be the arithmetic I check with my mouth.
+Mimi: *bending, low* Sit still. I've been wanting to count something with my teeth since the ice.
 
 Zahra: *breath held, throat moving* I'm five stars. I'll outlast you.
 
@@ -305,7 +306,8 @@ Mimi: *in her ear, low, unhurried* Wide for me. Yes. Like that. You're all heat 
 
 Zahra: *head back, hands gripping the chair arms, hips already lifting* Keep singing. Don't stop to check the arithmetic.
 
-Mimi: *fingers working her, steady, mean* I don't check, darling, I observe. And I observe — *slow, deliberate* — that you're trembling.
+Mimi: *fingers working her, steady, mean* I don't check, darling, I observe. And I observe — 
+Mimi: *slow, deliberate* — that you're trembling.
 
 Zahra: *through her teeth, wrecked* That's the light. The candle.
 
@@ -324,17 +326,21 @@ Zahra: *turning her, pressing her back against the desk, one knee between her le
 
 Mimi: *breathless, grinning up at her* I did say that. I'd like to see the correction.
 
-Zahra: *leaning down, mouth at her ear, cold and precise* Then listen carefully. *hand sliding down, slow, exacting* You wrote that I have lovely eyes. I've checked the plate. I have lovely eyes in precisely one light. The candle. Not the noon. Not the second sun. The candle.
+Zahra: *leaning down, mouth at her ear, cold and precise* Then listen carefully.
+Zahra: *hand sliding down, slow, exacting* You wrote that I have lovely eyes. I've checked the plate. I have lovely eyes in precisely one light. The candle. Not the noon. Not the second sun. The candle.
 
-Mimi: *hips lifting, gripping the desk edge, laughing, unsteady* That's — that's not a compliment, that's a — *sharp gasp* — that's a footnote —
+Mimi: *hips lifting, gripping the desk edge, laughing, unsteady* That's — that's not a compliment, that's a —
+Mimi: *sharp gasp* — that's a footnote —
 
 Zahra: *not slowing, teeth at her throat* It's a correction. You can rhyme it later.
 
-Mimi: *voice cracking, hands reaching up into her hair* Oh, you — you absolute — *moaning, arching* — keep going, keep going, count it again —
+Mimi: *voice cracking, hands reaching up into her hair* Oh, you — you absolute —
+Mimi: *moaning, arching* — keep going, keep going, count it again —
 
 Zahra: *flat, wrecked, and not flat at all* Two suns. One candle. Say it.
 
-Mimi: *ragged, gasping, delighted* Two suns. One candle. *breathless laugh* Five, if Yuki's feeling generous —
+Mimi: *ragged, gasping, delighted* Two suns. One candle.
+Mimi: *breathless laugh* Five, if Yuki's feeling generous —
 
 Zahra: *cutting her off with her mouth* Don't.
 
