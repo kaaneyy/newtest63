@@ -63,3 +63,5 @@ Captain selected recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, gen
 Level up recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `KzEdlRmCkdKkp8DsftZA`. Trimmed with short fades and level matching.
 
 Request recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `fC9YfUtP2ptUSvLFCv8M`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `DV2GT0Yncy7Rgjfh6N0L`. Trimmed with short fades and level matching.
