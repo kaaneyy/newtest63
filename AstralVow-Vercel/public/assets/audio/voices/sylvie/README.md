@@ -55,3 +55,5 @@ Gift received recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, genera
 Gift liked recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `vLL1H5S1Hr9JXayyDruV`. Trimmed with short fades and level matching.
 
 Gift disliked recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `sCQPsfJq4okqyQUN6eoD`. Trimmed with short fades and level matching.
+
+Gift hint recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `C3oxYBLh1QyiVEISWrLd`. Trimmed with short fades and level matching.
