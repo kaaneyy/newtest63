@@ -141,6 +141,7 @@ function banter(a, b) {
 }
 function warHome() {
   if (!s.league.qualified) return leagueHub();
+  if (!war && !crownRemaining()) return tournamentGate();
   inLeague = false;
   if (match) return;
   closePanel();
@@ -171,7 +172,8 @@ function warSave() {
 function captain(i) {
   if (war || match) return;
   if (!heroes[i]) return;
-  if (!s.energy[i]) return energyHub();
+  if (!s.league.qualified || !crownRemaining()) return;
+  s.crownEntries = { date: summonDay(), used: crownLimit - crownRemaining() + 1 };
   closePanel();
   s.captains ??= {};
   s.captains[i] = true;
@@ -206,9 +208,6 @@ function capacity(c) {
   // Wins unlock slots early. Round floors keep a losing opener recoverable.
   const earned = c.wins >= 4 ? 5 : c.wins >= 2 ? 4 : c.wins >= 1 ? 3 : 2;
   return Math.max(earned, 2 + Math.floor((war.round - 1) / 2));
-}
-function canField(i) {
-  return s.energy[i] > 0;
 }
 // Opening hands include a complementary fighter and a trait partner.
 const frontline = (i) => [1, 3, 5, 8, 10].includes(i);
@@ -251,7 +250,7 @@ function offers(c) {
   let pool = draftPool(c);
   if (war.round === 1) {
     pool = shuffle(pool);
-    const allies = pool.filter((i) => i !== c.leader && (c !== me() || canField(i)));
+    const allies = pool.filter((i) => i !== c.leader);
     const partner = allies.find((i) => frontline(i) !== frontline(c.leader));
     const pair = allies.find((i) => sharesTrait(i, c.leader));
     pool = [...new Set([partner, pair, ...allies, ...pool].filter((i) => i !== undefined))];
@@ -274,8 +273,7 @@ function buyCard(c, j) {
 function recruitCard(c, o) {
   if (atRoundCap(c, o.id)) return false;
   c.tiers[o.id] = merged(c, o);
-  if (c.board.length < capacity(c) && !c.board.includes(o.id) && (c !== me() || canField(o.id)))
-    c.board.push(o.id);
+  if (c.board.length < capacity(c) && !c.board.includes(o.id)) c.board.push(o.id);
   return true;
 }
 function tournamentMood(c, id) {
@@ -322,9 +320,7 @@ function autoRank(count, random = Math.random) {
 }
 function bestBoard(c, extra = null, planned = {}, autoPick = false) {
   const ranked = autoPick && c === me() ? [] : null;
-  let pool = ids.filter(
-      (i) => (planned[i] || c.tiers[i] || extra?.id === i) && (c !== me() || canField(i)),
-    ),
+  let pool = ids.filter((i) => planned[i] || c.tiers[i] || extra?.id === i),
     best = -1,
     list = [];
   let cap = Math.min(capacity(c), pool.length);
@@ -392,7 +388,7 @@ function chooseOffer(c) {
     for (let j = 0; j < c.shop.length; j++) {
       if (!(mask & (1 << j))) continue;
       const o = c.shop[j];
-      if (!o || atRoundCap(c, o.id) || (mine && !canField(o.id))) {
+      if (!o || atRoundCap(c, o.id)) {
         valid = false;
         break;
       }
@@ -416,7 +412,7 @@ function chooseOffer(c) {
   }
   if (choice !== -1) {
     if (alternatives.size > 1) {
-      const key = JSON.stringify([war.round, c.shop, c.tiers, c.board, c.money, s.energy, s.streak]);
+      const key = JSON.stringify([war.round, c.shop, c.tiers, c.board, c.money, s.streak]);
       if (c.autoOffer?.key === key && alternatives.has(c.autoOffer.choice)) return c.autoOffer.choice;
       const rank = autoRank(alternatives.size);
       if (rank) choice = [...alternatives].sort((a, b) => b[1] - a[1])[rank][0];
@@ -438,7 +434,7 @@ function chooseOffer(c) {
 }
 function fieldBest(c) {
   const choosing = c === me() && s.auto;
-  const key = choosing && JSON.stringify([war.round, c.tiers, s.energy, s.streak]);
+  const key = choosing && JSON.stringify([war.round, c.tiers, s.streak]);
   if (choosing && c.autoField === key && c.autoRoster === c.board.join()) return;
   const chosen = bestBoard(c, null, {}, choosing).list;
   if (!chosen.length) return;
@@ -564,7 +560,6 @@ function clubPower(c, board = c.board, tiers = c.tiers) {
 function swapWar(i, j) {
   let a = me().board,
     k = a.indexOf(i);
-  if (!canField(i)) return energyHub();
   if (k >= 0) [a[k], a[j]] = [a[j], a[k]];
   else if (j === a.length) a.push(i);
   else if (a[j] !== me().leader) {
@@ -678,7 +673,7 @@ function rules() {
     "Tournament guide",
     `<p><b>7 rounds</b> · Win +38 rating and bank ${crownBank} gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
  <p><b>Draft</b> · Each duplicate adds one level. Get a free pick after rounds 3 and 6. Auto handles drafts and spells.</p>
- <p><b>Team</b> · Each round costs 1 energy plus 1 stamina per fighter. Only your captain casts POW!</p>
+ <p><b>Team</b> · Each round costs 1 battle energy · No stamina. Only your captain casts POW!</p>
  <details class="fighterDetails"><summary>Level caps and upgrades</summary>
  <p>Round caps · ${roundCaps.slice(1).join(" → ")}</p>
  <p>Upgrades cost the new level in coins and add 18% of base stats. Higher levels make duplicates rarer.</p>
@@ -706,15 +701,15 @@ function lastWarReport() {
 function captainGrid() {
   const picks = ids
     .map((i) => {
-      const price = !s.energy[i] ? "Resting" : s.lv[i] ? "Select" : "Guest";
+      const price = s.lv[i] ? "Select" : "Guest";
       return `<button class="pick" onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
    <span class="war-label">${traitLabel(i)} · ${arenaRole(i)}</span>
-   <b>${heroes[i].name}</b><strong>${price} · ${energyCount(i)}</strong></button>`;
+   <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
     })
     .join("");
   return `<div class="war-roster"><h2>Choose your captain</h2>
- <p>${difficultyNames[s.difficulty]} · Guests join for this tournament only</p>
+ <p>${difficultyNames[s.difficulty]} · Pick a captain to spend 1 entry · ${crownRemaining()}/2 left today</p>
  <div class="war-grid">${picks}</div></div>`;
 }
 function paintWar() {
@@ -737,7 +732,7 @@ function paintWar() {
    <p>${me().wins} wins · +${fmt(war.prize)} gold bonus</p>
    <small>${war.summary}</small><strong class="vaultSummary">${crownStatus()} · +${war.crystals || 0} crystals · +${war.runes || 0} runes</strong>
    <div class="war-table">${tableHTML()}</div>
-   <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn("New tournament", "newWar()", true)}</div></div>`;
+   <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn(crownRemaining() ? "Enter again · " + crownRemaining() + " left" : "Daily limit reached", "newWar()", true)}</div></div>`;
     return;
   }
   if (war.carousel) return paintCarousel();
@@ -793,6 +788,8 @@ function scoutWar() {
   );
 }
 function newWar() {
+  if (!war?.complete || match) return;
+  if (!crownRemaining()) return panel("Crown Tournament", crownTickets(), "crownLimit");
   war = null;
   warSave();
   leaveWar();
@@ -1044,14 +1041,8 @@ function startWar() {
   }
   war.ready = false;
   if (s.auto) fieldBest(me());
-  if (me().board.some((i) => !canField(i))) {
-    s.auto = false;
-    save();
-    paintWar();
-    return energySwap();
-  }
   stopVoice();
-  if (!payForBattle(me().board)) return;
+  if (!payForBattle(me().board, false)) return;
   let fighters = makeUnits(me(), opponent());
   match = {
     fighters,

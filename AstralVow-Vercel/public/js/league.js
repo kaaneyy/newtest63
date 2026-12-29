@@ -65,7 +65,7 @@ function leagueHub() {
     "Star League",
     `<div class="leagueIntro"> ${divisionTrack()}
  ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
- ${energyLink()}
+ <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
  <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
  <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
@@ -186,16 +186,31 @@ function openDuel() {
   scout();
   go(false);
 }
+const crownLimit = 2;
+function crownRemaining() {
+  return s.crownEntries?.date === summonDay()
+    ? Math.max(0, crownLimit - s.crownEntries.used)
+    : crownLimit;
+}
+function crownTickets() {
+  const left = crownRemaining();
+  return `<div class="crownTickets"><div>${[0, 1].map((i) => '<span class="' + (i < left ? "available" : "spent") + '">' + icon("crown") + "</span>").join("")}</div>
+  <b>${left ? left + " of 2 entries left today" : "Both entries used today"}</b>
+  <small>Two entries daily · Resets at midnight UTC</small></div>`;
+}
 function tournamentGate() {
   if (!s.league.qualified) return leagueHub();
   if (war) return warHome();
   const first = crownPrize(0, s.difficulty);
   panel(
     "Crown Tournament",
-    `<div class="leagueIntro crownIntro">${icon("trophy")}<small>7 rounds · 8 covens · ${difficultyNames[s.difficulty]}</small>
- <h3>1st prize</h3><p>${fmt(first.gold)} gold · ${first.gems} crystals · ${first.runes} runes</p>
+    `<div class="leagueIntro crownIntro"><div class="crownBanner">${icon("trophy")}
+ <small>GRAND EVENT · ${difficultyNames[s.difficulty]}</small><h3>Eight covens. One crown.</h3></div>
+ <b>Champion’s prize</b><p>${fmt(first.gold)} gold · ${first.gems} crystals · ${first.runes} runes</p>
  <p>Bank ${crownBank} gold per win. Each loss costs 24 rating and cuts your draft budget. Three losses empty the vault.</p></div>
- <small>All fighters start at Lv 1 for this tournament.</small>${btn("Choose captain", "warHome()", true)}`,
+ <small>7 rounds · All fighters start at Lv 1 · 1 battle energy per round · No stamina</small>
+ ${crownTickets()}${crownRemaining() ? btn("Choose captain · 1 entry", "warHome()", true) : btn("Return", "gameBack()")}`,
+    "crownGate",
   );
 }
 const crownBank = 300;

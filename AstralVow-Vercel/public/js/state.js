@@ -199,18 +199,19 @@ function recoverEnergy(time) {
   s.lastActive = time;
   return changed;
 }
-function payForBattle(roster) {
+function payForBattle(roster, spendStamina = inLeague) {
   if (
     match ||
     !roster.length ||
     new Set(roster).size !== roster.length ||
     !s.mainEnergy ||
-    roster.some((i) => !s.energy[i])
+    (spendStamina && roster.some((i) => !s.energy[i]))
   )
     return false;
   const time = now();
   if (s.mainEnergy >= 20) s.mainClock = time;
   s.mainEnergy--;
+  if (!spendStamina) return true;
   for (const id of roster) {
     s.energy[id]--;
     s.recovery[id] ||= time + fighterTick;

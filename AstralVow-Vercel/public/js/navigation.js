@@ -37,7 +37,7 @@ function refreshLandmarks() {
         ? "RESULTS"
         : !s.league.qualified
           ? s.league.games + "/3 MATCHES"
-          : "",
+          : "CROWN · " + crownRemaining() + "/2",
     owned.some((i) => !s.energy[i]) ? "NECTAR" : s.league.marks >= 3 ? "TRADE MARKS" : "",
     bonus ? bonus + (bonus === 1 ? " BOOST" : " BOOSTS") : "",
   ];
@@ -56,6 +56,7 @@ function townMap() {
     ["Store", "store", "market()", 81, 51, 81, 49, "#268785"],
     ["Training", "target", "training()", 25, 84, 25, 82, "#347676"],
     ["Summon", "sparkles", "summon()", 76, 84, 79, 81, "#8046be"],
+    ["Whispers", "messages-square", "openWhispers()", 50, 62, 50, 61, "#4576ae"],
   ];
   $("town").innerHTML = places
     .map(
@@ -95,7 +96,8 @@ function guide() {
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
     <p><b>Training</b> · Trade 3 marks for a rune. Each level costs its number in runes. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
-    <p><b>Recovery</b> · Each fight uses 1 battle energy and 1 stamina per deployed fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
+    <p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
+    <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
   );
 }
 
@@ -129,7 +131,7 @@ function landing() {
  <h1>${active ? "Crown Cup" : "Star League"}</h1>
  <div class="lead">${active ? "Round " + war.round + "/7 · " + crownStatus() : l.qualified ? divisions[leagueStanding().index] + " · " + fmt(l.marks) + " marks" : l.games + "/3 matches to unlock all modes"}</div>
  <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
- <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : "Tournament"}</button>
+ <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : l.qualified ? "Crown · " + crownRemaining() + "/2" : "Tournament"}</button>
  <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
   const jobs = dailyBadge();

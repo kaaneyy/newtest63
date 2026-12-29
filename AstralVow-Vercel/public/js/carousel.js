@@ -5,9 +5,7 @@ function isCarouselRound(round) {
 // Every club gets a separate draw with one free recruit or one level.
 function carouselOffers(c) {
   const pool = shuffle(draftPool(c));
-  // Prefer usable fighters, but a resting recruit can still join the reserve.
-  if (c === me()) pool.sort((a, b) => Number(canField(b)) - Number(canField(a)));
-  const first = pool.find((id) => c.board.includes(id) && (c !== me() || canField(id)));
+  const first = pool.find((id) => c.board.includes(id));
   if (first !== undefined) pool.unshift(...pool.splice(pool.indexOf(first), 1));
   return pool.slice(0, 5).map((id) => ({ id, tier: merged(c, { id }) }));
 }
@@ -17,7 +15,6 @@ function carouselBest(c, choices) {
   let selected = 0,
     best = -Infinity;
   choices.forEach((o, i) => {
-    if (c === me() && !canField(o.id)) return;
     const { score } = bestBoard(c, o);
     ranked.push({ i, score });
     if (score > best) {
@@ -108,15 +105,13 @@ function showCarouselChoice() {
     tier = merged(me(), o);
   const old = me().tiers[id];
   const action = old ? "Upgrade" : "Recruit";
-  const note = !canField(id)
-    ? "Resting · Reserve only"
-    : old
-      ? "Lv " + old + " → " + tier
-      : !s.lv[id]
-        ? "Tournament only"
-        : me().board.length < capacity(me())
-          ? "Joins lineup"
-          : "Joins reserve";
+  const note = old
+    ? "Lv " + old + " → " + tier
+    : !s.lv[id]
+      ? "Tournament only"
+      : me().board.length < capacity(me())
+        ? "Joins lineup"
+        : "Joins reserve";
   $("orbit-info").innerHTML = `<b>${h.name} <span>${traitLabel(id)} · ${arenaRole(id)}</span></b>
     <p><strong>${h.skill}</strong> · ${h.desc}</p>
     <small>${note} · ${tierNames[tier]} · ${passives[tier]}</small>`;

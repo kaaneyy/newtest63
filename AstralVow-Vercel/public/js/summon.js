@@ -26,7 +26,15 @@ function dailyText() {
     ? icon("gift") + " Free summon"
     : "Free in " + new Date(day - (now() % day)).toISOString().slice(11, 19);
 }
+let lastCalendarDay = summonDay();
 function refreshDaily() {
+  if (lastCalendarDay !== summonDay()) {
+    lastCalendarDay = summonDay();
+    if (modal === "crownLimit") closePanel();
+    if (modal === "crownGate") tournamentGate();
+    if (inWar && !match && (!war || war.complete)) paintWar();
+    if (!inWar && !match && $("game").classList.contains("home")) landing();
+  }
   globalThis.refreshJobs?.();
   globalThis.refreshStore?.();
   if ($("game").classList.contains("map")) refreshLandmarks();

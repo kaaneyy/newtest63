@@ -40,7 +40,7 @@ function team(slot = -1) {
 }
 function replace(i) {
   if (!s.lv[i]) return toast("Summon her or open a fighter pack");
-  if (!s.energy[i]) return energyHub();
+  if (inLeague && !s.energy[i]) return energyHub();
   if (swap < 0 || swap >= s.team.length) return;
   let j = s.team.indexOf(i);
   if (j < 0) substitute(swap, i);
@@ -156,7 +156,7 @@ function upgrade(i) {
 // Preserve the outgoing fighter's exact cell when a rested reserve joins.
 function substitute(slot, id) {
   const old = s.team[slot];
-  if (old == null || !s.lv[id] || !s.energy[id] || s.team.includes(id)) return false;
+  if (old == null || !s.lv[id] || (inLeague && !s.energy[id]) || s.team.includes(id)) return false;
   if (s.formation?.[old] != null) {
     s.formation[id] = s.formation[old];
     delete s.formation[old];
@@ -167,57 +167,37 @@ function substitute(slot, id) {
   return true;
 }
 function energySwap() {
-  const club = inWar ? me() : null,
-    roster = club ? club.board : s.team;
-  const rested = (id) => (club ? canField(id) : s.energy[id] > 0);
+  if (!inLeague) return;
+  const roster = s.team;
+  const rested = (id) => s.energy[id] > 0;
   const slot = roster.findIndex((id) => !rested(id));
   if (slot < 0) {
     closePanel();
     return;
   }
   const old = roster[slot];
-  const reserves = ids.filter(
-    (id) => (club ? club.tiers[id] : s.lv[id]) && !roster.includes(id) && rested(id),
-  );
-  const canSwap = old !== club?.leader && reserves.length > 0;
+  const reserves = ids.filter((id) => s.lv[id] && !roster.includes(id) && rested(id));
+  const canSwap = reserves.length > 0;
   panel(
     heroes[old].name + " needs rest",
     `<small>${energyCount(old)} stamina · <span data-refill="${old}"></span></small>
  ${
    canSwap
-     ? `<h3>Choose a reserve</h3><div class="restedGrid">${reserves.map((i) => `<button onclick="chooseReserve(${slot},${i})">${face(i)}<span><b>${heroes[i].name}</b><small>${arenaRole(i)} · Lv ${club ? club.tiers[i] : s.lv[i]}</small></span><strong>${icon("zap")}${energyCount(i)}</strong></button>`).join("")}</div>`
-     : "<p>" +
-       (old === club?.leader
-         ? "Captains can’t be swapped."
-         : club
-           ? "No rested reserves. Draft a fighter."
-           : "No rested reserves.") +
-       "</p>"
+     ? `<h3>Choose a reserve</h3><div class="restedGrid">${reserves.map((i) => `<button onclick="chooseReserve(${slot},${i})">${face(i)}<span><b>${heroes[i].name}</b><small>${arenaRole(i)} · Lv ${s.lv[i]}</small></span><strong>${icon("zap")}${energyCount(i)}</strong></button>`).join("")}</div>`
+     : "<p>No rested reserves.</p>"
  }
- <div class="row">${!club && !canSwap ? btn("Summon", "summon()") : ""}${btn("Moon Nectar · " + s.nectar, "energyHub()", !canSwap)}</div>`,
+ <div class="row">${!canSwap ? btn("Summon", "summon()") : ""}${btn("Moon Nectar · " + s.nectar, "energyHub()", !canSwap)}</div>`,
     "energy",
   );
 }
 function chooseReserve(slot, id) {
   if (match || modal !== "energy") return;
-  if (inWar) {
-    if (
-      !me().tiers[id] ||
-      !canField(id) ||
-      me().board.includes(id) ||
-      canField(me().board[slot]) ||
-      me().board[slot] === me().leader
-    )
-      return;
-    swapWar(id, slot);
-    if (me().board.some((i) => !canField(i))) energySwap();
-  } else {
-    if (s.energy[s.team[slot]] || !substitute(slot, id)) return;
-    closePanel();
-    render();
-    chime([440, 660, 880]);
-    if (s.team.some((i) => !s.energy[i])) return energySwap();
-  }
+  if (!inLeague) return;
+  if (s.energy[s.team[slot]] || !substitute(slot, id)) return;
+  closePanel();
+  render();
+  chime([440, 660, 880]);
+  if (s.team.some((i) => !s.energy[i])) return energySwap();
   toast(heroes[id].name + " deployed");
 }
 // Ratings project existing level, mastery, keepsake and mood effects onto five axes.
@@ -274,7 +254,11 @@ function scout() {
 function advice(afterFight = false) {
   let low = s.team.slice().sort((a, b) => s.lv[a] - s.lv[b])[0],
     bench = ids.find(
-      (i) => s.lv[i] && !s.team.includes(i) && stats(i).power > stats(low).power && s.energy[i],
+      (i) =>
+        s.lv[i] &&
+        !s.team.includes(i) &&
+        stats(i).power > stats(low).power &&
+        (!inLeague || s.energy[i]),
     );
   return (
     (!s.team.some(frontline)
@@ -347,7 +331,9 @@ function compare() {
       fmt(power(true)) +
       "</strong></div><p>" +
       advice(true) +
-      "</p><small>1 energy + 1 stamina per fighter · " +
+      "</p><small>1 battle energy" +
+      (inLeague ? " + 1 stamina per fighter" : "") +
+      " · " +
       streakText() +
       '</small><div class="row">' +
       btn("Edit team", "team()") +
@@ -358,11 +344,11 @@ function compare() {
 }
 
 function energyLink() {
-  return `<button class="energyLink" onclick="energyHub()">${icon("zap")} <span data-main-energy></span> energy <small>Moon Nectar · ${s.nectar}</small>${icon("chevron-right")}</button>`;
+  return `<button class="energyLink" onclick="energyHub()">${icon("zap")} <span data-main-energy></span> energy ${inLeague ? "<small>Moon Nectar · " + s.nectar + "</small>" : ""}${icon("chevron-right")}</button>`;
 }
 function energyHub() {
   if (match) return;
-  const fighters = ids.filter((i) => s.lv[i] || inWar).sort((a, b) => s.energy[a] - s.energy[b]);
+  const fighters = ids.filter((i) => s.lv[i]).sort((a, b) => s.energy[a] - s.energy[b]);
   const previous = modal === "energyHub" ? $("panel").scrollTop : 0;
   panel(
     "Energy",
@@ -371,7 +357,7 @@ function energyHub() {
     <progress max="${s.mainEnergy > 20 ? 40 : 20}" value="${s.mainEnergy}"></progress>
     <small>${s.mainEnergy ? "1 per fight" : "Out of battle energy"} · +1 every 10 min · Bank up to 40 after 2 hours away</small>
   </section>
-  <div class="row between"><b>Moon Nectar ×${s.nectar}</b><button class="btn" onclick="buyNectar()" ${s.gold < supplies[0][1] ? "disabled" : ""}>Buy 1 · ${coin} ${supplies[0][1]}</button></div>
+  <h3>League stamina</h3><div class="row between"><b>Moon Nectar ×${s.nectar}</b><button class="btn" onclick="buyNectar()" ${s.gold < supplies[0][1] ? "disabled" : ""}>Buy 1 · ${coin} ${supplies[0][1]}</button></div>
   <small>${coin} ${fmt(s.gold)} · Fighters regain 1 stamina every 20 min. Nectar restores 1 stamina.</small>
   <div class="staminaList">${fighters.map((i) => `<div>${face(i)}<span><b>${rarityName(i)}</b><small data-refill="${i}"></small></span><strong>${energyCount(i)}</strong><button class="btn" onclick="useNectar(${i})" ${!s.nectar || s.energy[i] >= staminaCap(i) ? "disabled" : ""}>Use 1</button></div>`).join("")}</div>`,
     "energyHub",
@@ -386,7 +372,7 @@ function buyNectar() {
   uiCue("coin");
 }
 function useNectar(id) {
-  if (match || modal !== "energyHub" || !ids.includes(id) || (!s.lv[id] && !inWar)) return;
+  if (match || modal !== "energyHub" || !ids.includes(id) || !s.lv[id]) return;
   checkEnergy();
   if (!s.nectar || s.energy[id] >= staminaCap(id)) return;
   s.nectar--;

@@ -25,9 +25,9 @@ The bottom menu links to League and the Vault. League shows how many shared rune
 
 ### Star League
 
-Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. Each fight costs one battle energy and one stamina per deployed fighter, including every Crown round. Battle energy recovers one point every 10 minutes up to 20. After at least two hours away, the entire absence counts toward a cap of 40. Surplus remains until spent.
+Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. Each fight costs one battle energy. Only League matches also spend one stamina per deployed fighter. Battle energy recovers one point every 10 minutes up to 20. After at least two hours away, the entire absence counts toward a cap of 40. Surplus remains until spent.
 
-Each fighter recovers one stamina every 20 minutes on her own clock. Common fighters hold 20, Epic 10, Ultra Rare 5 and Deadly 3. A promotion caps current stamina at the new maximum. Rarity never decreases. Tap the lightning bolt to check timers or use Moon Nectar on a fighter. A rested reserve can replace an exhausted fighter except the Crown captain.
+Each fighter recovers one stamina every 20 minutes on her own clock. Common fighters hold 20, Epic 10, Ultra Rare 5 and Deadly 3. A promotion caps current stamina at the new maximum. Rarity never decreases. Tap the lightning bolt to check timers or use Moon Nectar on a fighter. A rested reserve can replace an exhausted fighter in League.
 
 A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes and three bonus marks. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
 
@@ -45,7 +45,7 @@ Auto compares all legal lineups, including rested reserves, and rechecks energy 
 
 Each deployed ally pair adds **6 chemistry and 4% team ATK**. Each rival pair subtracts the same amount. Count each pair once, cancel opposing effects and cap the result at two pairs in either direction. The displayed score stays between 0 and 100. Tap a team banner or open the Coven to see contributing pairs. Changing affinity affects the existing bond score and dialogue while the historical modifier stays tied to each pair’s past.
 
-League uses rested recruits. Tournament Auto keeps your captain and checks stamina before every fight. Power is an estimate, and positioning, abilities and tactics can change the result.
+League uses rested recruits. Tournament Auto keeps your captain and ignores stamina. Power is an estimate, and positioning, abilities and tactics can change the result.
 
 ### Daily jobs
 
@@ -117,9 +117,17 @@ Each fighter has a race and two traits. Race describes the fighter, and both tra
 
 Tap a skill name in a Coven profile to preview its sound. The soundtrack changes between Town, tournament drafts and battle. Music, Effects and Voices have independent sliders in Settings. Game audio mutes all three. Add optional MP3s using the [voice pack guide and per-fighter scripts](public/assets/audio/voices/). Playback starts after the first interaction and the mix is saved locally.
 
+### Whispers
+
+Open **Town → Whispers** at the fountain. Choose any fighter with a new story. Her partner is drawn randomly from unused scripts. Resume an unfinished story from the picker. Finishing scene five closes that pair in both directions for this save.
+
+Paste scripts into [public/whispers.md](public/whispers.md). Start each pair with `**Scene 1 — xxxx**` and continue through scene 5. Use one line per speaker turn, such as `**Lyra:** *pxxx* xxx`. Text between single asterisks appears in italics. Blank lines are optional. Each script needs exactly two roster names and five nonempty scenes in sequence. The first valid script for each pair wins. Append the next pair starting at Scene 1. No code changes or manifest are needed.
+
 ### Crown Tournament
 
-Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any rested captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one, shops and rerolls draw up to four distinct fighters. Relative weights for a new fighter and for copies of Lv 1, 2, 3 and 4 fighters are 100, 55, 28, 13 and 5. Actual odds depend on the eligible roster. The free carousel keeps its separate selection rules. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and crystal fighter packs permanently unlock additional fighters.
+Each save gets **two entries per day** at midnight UTC. Selecting a captain spends one entry. Resuming an existing run is free, even after midnight. Each round costs one battle energy and no fighter stamina.
+
+Draft a captain and challenge seven rival covens. Everyone starts at **Lv 1** in each new tournament. Every duplicate adds one level up to **Lv 5**. Each level adds 18% of base HP and attack. Lv 3 adds an opening barrier, Lv 4 increases critical chance and Lv 5 adds life drain. Temporary mood and battle charm effects still apply. Choose any captain, including a guest from outside your roster. Shared level ceilings are 1, 2, 2, 3, 3, 4 and 5 across seven rounds, including free picks. After round one, shops and rerolls draw up to four distinct fighters. Relative weights for a new fighter and for copies of Lv 1, 2, 3 and 4 fighters are 100, 55, 28, 13 and 5. Actual odds depend on the eligible roster. The free carousel keeps its separate selection rules. Duplicates cost the resulting level in coins for every team. Tournament drafts and carousel picks last for that run. Only summons and crystal fighter packs permanently unlock additional fighters.
 
 A victory earns 38 rating and banks 300 gold until the vault breaks. A loss costs 24 rating and two fewer coins than a win in the next draft. Three losses break the vault. Placement prizes still pay out, and the top three earn extra crystals and runes. Auto checks affordable card combinations and can reroll once per round. A gold highlight previews the next purchase. Follow the portrait and countdown to see the cost, stat gain, new trait or lineup change. Auto summarizes the final formation before battle. Tap **Auto log** during preparation to review each purchase, upgrade and reroll for the round. Once the formation is ready, a three-second countdown begins.
 

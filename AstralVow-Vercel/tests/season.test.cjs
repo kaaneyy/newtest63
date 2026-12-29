@@ -18,6 +18,7 @@ const source = [
   "battle/board",
   "castle",
   "tournament",
+  "whispers",
   "league",
   "training",
   "navigation",
@@ -368,6 +369,7 @@ test("replacement keeps the cell and rejects duplicate, locked and exhausted fig
     s = c.player;
   c.unlockFighter(2);
   c.unlockFighter(3);
+  vm.runInContext("inLeague=true", c);
   s.energy[1] = s.energy[3] = 0;
   s.formation = { 0: 2, 1: 4, 2: 7 };
   for (const i of [0, 3, 4]) assert.equal(c.substitute(1, i), false);
@@ -542,18 +544,18 @@ test("Auto offers a choice only when a promised lineup is behind and a stronger 
   assert.equal(s.promised, undefined);
   assert.deepEqual([...s.team].sort(), [...proposed].sort());
 });
-test("Crown Auto respects exhaustion even for previously paid deployments", () => {
+test("Crown Auto ignores League exhaustion", () => {
   const c = fixture(),
     s = c.player;
   vm.runInContext(
     "war={round:1,paid:[0,2],clubs:[{leader:0,tiers:{0:1,1:5,2:5,3:1},board:[0,1],wins:0}]};this.home=me()",
     c,
   );
+  const expected = c.bestBoard(c.home).list;
   s.energy.fill(0);
-  s.energy[0] = s.energy[3] = 1;
   const board = c.bestBoard(c.home).list;
-  assert.deepEqual([...board].sort(), [0, 3]);
-  assert.equal(c.canField(2), false);
+  assert.deepEqual(board, expected);
+  assert.equal(board.length, 2);
 });
 test("fight traits omit zero counts while retaining singletons and bonus thresholds", () => {
   const c = fixture();
@@ -680,7 +682,7 @@ test("Auto brings a better bonded reserve onto the board even with a closed shop
   assert.deepEqual([...club.board], [0, 5]);
   c.player.energy[5] = 0;
   c.optimize(club);
-  assert.deepEqual([...club.board], [0, 10]);
+  assert.deepEqual([...club.board], [0, 5]);
 });
 test("switching Auto off preserves planning cells and never resets live fighters", () => {
   const c = fixture(),
@@ -1318,7 +1320,7 @@ test("a weak draft choice stays affordable and the preview survives repeated eva
   const club = c.club;
   club.shop = [1, 2, 3, 4].map((id) => ({ id, tier: 1, cost: id === 4 ? 2 : 1 }));
   c.player.energy[3] = 0;
-  const expected = [0, 1].sort(
+  const expected = [0, 1, 2].sort(
     (a, b) => c.bestBoard(club, club.shop[a]).score - c.bestBoard(club, club.shop[b]).score,
   )[0];
   assert.equal(c.chooseOffer(club), expected);
@@ -1332,7 +1334,7 @@ test("a weak draft choice stays affordable and the preview survives repeated eva
 test("energy charges once per fight with parallel, staggered stamina recovery and no partial payments", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("this.clock=s.mainClock;Date.now=()=>clock", c);
+  vm.runInContext("inLeague=true;this.clock=s.mainClock;Date.now=()=>clock", c);
   const minute = 60000;
   const tick = (n) => {
     c.clock += n * minute;
@@ -1383,11 +1385,57 @@ test("stamina follows permanent variant upgrades, and banked Nectar targets just
   for (let i = 0; i < 4; i++) c.summonReward(2, false, 2);
   c.summonReward(2, false, 0);
   assert.deepEqual([s.energy[2], s.variants[2]], [3, 3]);
-  vm.runInContext('modal="energyHub";energyHub=uiCue=()=>{}', c);
+  vm.runInContext('inLeague=true;modal="energyHub";energyHub=uiCue=()=>{}', c);
   s.nectar = 2;
   c.useNectar(2);
   assert.equal(s.nectar, 2);
   c.payForBattle([0, 2]);
   c.useNectar(2);
   assert.deepEqual([s.nectar, s.energy[0], s.energy[2], s.recovery[2], s.mainEnergy], [1, 9, 3, 0, 19]);
+});
+
+test("Crown charges two captain picks per UTC day and ignores fighter stamina like Quick Duel", () => {
+  const c = fixture(),
+    s = c.player;
+  s.league.qualified = true;
+  s.energy.fill(0);
+  vm.runInContext(
+    "this.clock=day-1;Date.now=()=>clock;closePanel=newRound=paintWar=playVoice=()=>{}",
+    c,
+  );
+  assert.equal(c.payForBattle([0, 1]), true);
+  assert.equal(c.crownRemaining(), 2);
+  c.captain(1);
+  c.captain(0);
+  assert.equal(c.crownRemaining(), 1);
+  vm.runInContext("war=null", c);
+  c.captain(0);
+  assert.equal(c.crownRemaining(), 0);
+  vm.runInContext("war=null", c);
+  c.captain(1);
+  assert.equal(vm.runInContext("war", c), null);
+  c.clock++;
+  assert.equal(c.crownRemaining(), 2);
+  c.captain(1);
+  assert.equal(c.crownRemaining(), 1);
+  assert.equal(s.mainEnergy, 19);
+  assert.equal(s.energy[0], 0);
+});
+test("Whispers validates five scenes and shares progress across both perspectives", async () => {
+  const c = fixture();
+  const fixtureText = Array.from(
+    { length: 5 },
+    (_, i) => "**Scene " + (i + 1) + " — xxxx**\n\n**Lyra:** *pxxx* xxx\n\n**Kaia:** *xxx* xxxx.",
+  ).join("\n\n");
+  assert.equal(c.parseWhispers(fixtureText.split("**Scene 5")[0]).size, 0);
+  assert.equal(c.whisperMarkup("*xxx* <xxx>"), "<em>xxx</em> &lt;xxx&gt;");
+  c.input = fixtureText + "\n" + fixtureText.replaceAll("Kaia", "Sylvie") + "\n" + fixtureText;
+  vm.runInContext("whisperBook=parseWhispers(input);panel=(title,html,key)=>{modal=key}", c);
+  await c.openWhispers();
+  assert.equal(c.whisperChoices(0).length, 2);
+  c.startWhisper(1);
+  for (let i = 0; i < 5; i++) c.advanceWhisper("0-1", i);
+  assert.equal(c.player.whispers["0-1"].scene, 5);
+  assert.equal(c.whisperChoices(1).length, 0);
+  assert.equal(c.whisperChoices(0).length, 1);
 });

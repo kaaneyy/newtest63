@@ -528,7 +528,7 @@ function readRequest() {
     "Lineup request",
     identity(id, true) +
       `<p class="voice">“${requests[id]}”</p>` +
-      (s.energy[id] ? swapOptions : btn("Get stamina", "energyHub()")) +
+      (!inLeague || s.energy[id] ? swapOptions : btn("Get stamina", "energyHub()")) +
       btn("Maybe later", "replyRequest(" + id + ",false)"),
   );
   playVoice(id, "request");
@@ -536,7 +536,7 @@ function readRequest() {
 function replyRequest(id, accept, slot) {
   if (id !== s.request || match || inWar) return;
   if (accept) {
-    if (!s.energy[id] || !s.lv[id]) return;
+    if ((inLeague && !s.energy[id]) || !s.lv[id]) return;
     if (!s.team.includes(id)) {
       if (!Number.isInteger(slot) || slot < 0 || slot >= s.team.length) return;
       if (!substitute(slot, id)) return;

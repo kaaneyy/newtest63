@@ -8,7 +8,7 @@ function start() {
   if (!s.mainEnergy) return energyHub();
   if (inLeague && s.auto && leaguePlanKey !== leagueRosterKey()) planTrio();
   else syncRivalLevels();
-  if (s.team.some((i) => !s.energy[i])) return energySwap();
+  if (inLeague && s.team.some((i) => !s.energy[i])) return energySwap();
   closePanel();
   if (!payForBattle(s.team)) return;
   let boost = s.boost > 0;
