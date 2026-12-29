@@ -103,13 +103,14 @@ function whisperPartners(as) {
 function whisperCard(id, action, label) {
   return `<button onclick="${action}">${face(id)}<b>${heroes[id].name}</b><small>${label}</small></button>`;
 }
-function whisperPicker(title, choices, key, open) {
+function whisperPicker(title, choices, key, open, color) {
   panel(
     "Whispers",
     `<div class="whisperHead">${icon("messages-square")}<h3>${title}</h3></div><div class="whisperCast">${choices.join("")}</div>`,
     key,
     open,
   );
+  globalThis.whisperFire?.(color);
 }
 function chooseWhisperPartner(as) {
   const choices = whisperPartners(as).map((id) => {
@@ -124,8 +125,12 @@ function chooseWhisperPartner(as) {
           : "Chat";
     return whisperCard(id, `startWhisper(${as},${id})`, label);
   });
-  whisperPicker(`Who will ${heroes[as].name} talk to?`, choices, "whisperPartners", () =>
-    chooseWhisperPartner(as),
+  whisperPicker(
+    `Who will ${heroes[as].name} talk to?`,
+    choices,
+    "whisperPartners",
+    () => chooseWhisperPartner(as),
+    heroes[as].color,
   );
 }
 // Keep the two perspectives independent and read existing single-perspective saves.
@@ -212,6 +217,7 @@ function startWhisper(as, partner, restart = false) {
  <div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
     "whisperScene",
   );
+  globalThis.whisperFire?.(heroes[partner].color, heroes[as].color);
   const log = $("whisperLog"),
     draft = $("whisperDraft"),
     status = $("whisperStatus"),
