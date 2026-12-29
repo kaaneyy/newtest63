@@ -63,3 +63,5 @@ Captain selected recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, ge
 Level up recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `9Gu2E2KzceFUSpDoKWSd`. Trimmed with short fades and level matching.
 
 Request recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `h2GbV1M1BlIbwA1niU94`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `xfHlbRY0mcZ3A9ZVYegg`. Trimmed with short fades and level matching.
