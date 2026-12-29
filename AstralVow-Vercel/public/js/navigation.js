@@ -213,6 +213,7 @@ function gameBack() {
 }
 function panel(title, body, key = "", reopen = null) {
   globalThis.stopWhisper?.();
+  globalThis.stopTraining?.();
   disposeRoom?.();
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
@@ -246,6 +247,7 @@ function panel(title, body, key = "", reopen = null) {
 }
 function closePanel() {
   globalThis.stopWhisper?.();
+  globalThis.stopTraining?.();
   disposeRoom?.();
   stopVoice();
   currentView = null;

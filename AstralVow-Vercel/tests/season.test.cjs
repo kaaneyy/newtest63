@@ -35,6 +35,7 @@ function fixture(old = false) {
       getItem: () => (old ? JSON.stringify({ wins: 5, lv: [12, 14, 11], friends: [] }) : null),
     },
     setInterval() {},
+    clearTimeout() {},
     chime() {},
   });
   vm.runInContext(

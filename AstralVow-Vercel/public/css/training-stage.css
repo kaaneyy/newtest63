@@ -1,0 +1,103 @@
+.dojoStage {
+  position: relative;
+  height: var(--dojo-height, clamp(155px, 23dvh, 206px));
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px #ffe4a238;
+  pointer-events: none;
+}
+.dojoView {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#0e102750, transparent 30%, #1d163333 68%, #121125c0),
+    url("../assets/scenes/stage.webp") center 51% / cover;
+}
+.dojoView > * { position: absolute; }
+.dojoActor {
+  height: 90%;
+  aspect-ratio: 1;
+  bottom: 10%;
+  left: 24%;
+  translate: -50% 0;
+  filter: drop-shadow(0 5px 3px #150627a6) drop-shadow(0 0 4px var(--spell));
+}
+.dojoActor > span { position:absolute; inset:0; }
+.dojoMotion .dojoActor .sprite { animation: idle 3s ease-in-out infinite; transform-origin: bottom; }
+.dojoWind,.dojoStrike {
+  opacity:0;
+  background: url("../assets/characters/windup.webp") var(--cell) / 301% 301% no-repeat;
+}
+.dojoStrike { background-image:url("../assets/characters/strike.webp"); }
+.dojoCoast .dojoWind,.dojoCoast .dojoStrike {
+  background-image:url("../assets/characters/coast.webp");
+  background-position:var(--cell);
+}
+.dojoCoast .dojoWind { background-position-y:50%; }
+.dojoFoot {
+  left:24%; top:86%;
+  width:min(38%,174px);
+  height:14%;
+  translate:-50% -50%;
+  color:var(--spell);
+  background:radial-gradient(closest-side,#11092ae8,transparent),currentColor;
+  border-radius:50%;
+  border:1px solid #ffffffe6;
+  box-shadow:0 0 12px currentColor, inset 0 0 6px #fff;
+}
+.dojoFoot::before {
+  content:""; position:absolute; inset:12% 7%;
+  border:1px solid currentColor; border-radius:inherit;
+}
+.dojoFoot.dojoAnchor { left:76%; width:min(25%,106px); height:9%; color:var(--crystal); }
+.dojoTarget,.dojoBlast {
+  height:61%; aspect-ratio:1;
+  left:76%; top:47%;
+  translate:-50% -50%;
+  color:var(--crystal);
+}
+.dojoTarget {
+  background:radial-gradient(closest-side,#150d38 15%,#0b102aa6 69%,transparent);
+}
+.dojoTarget svg {
+  position:absolute;
+  inset:0;
+  width:100%; height:100%;
+  filter:drop-shadow(0 0 5px currentColor);
+}
+.dojoSigil {color:#ffeca0;}
+.dojoMotion .dojoGem {animation:dojoFloat 2.2s ease-in-out infinite alternate;}
+.dojoMotion .dojoSigil {animation:dojoOrbit 30s linear infinite;}
+@keyframes dojoFloat { from{transform:translateY(-4%)} to{transform:translateY(4%)} }
+@keyframes dojoOrbit {to{transform:rotate(360deg)}}
+.dojoCast,.dojoBlast {
+  opacity:0;
+  color:var(--spell);
+  filter:drop-shadow(0 0 6px currentColor);
+}
+.dojoCast {
+  left:24%; top:47%; translate:-84% -50%;
+  width:25%;height:7%;
+  border-radius:100%;
+  background:linear-gradient(90deg, transparent,currentColor 70%,#fff);
+}
+.dojoCast::before {
+  content:"";position:absolute;right:0;top:50%;translate:50% -50%;
+  height:160%;aspect-ratio:1;background:white;border-radius:50%;
+  box-shadow:0 0 6px #fff,0 0 16px currentColor;
+}
+.dojo-rush .dojoCast {height:3%;}
+.dojo-rush .dojoCast::before {height:72px;aspect-ratio:0.08;rotate:32deg;}
+.dojoBlast {
+  border-radius:50%;
+  border:3px solid #fff9e3;
+  background:radial-gradient(closest-side,#fff 10%,transparent 75%,currentColor);
+  box-shadow:0 0 12px currentColor;
+}
+.dojo-ward .dojoBlast {border-radius:30%;rotate:45deg;}
+.dojo-mend .dojoBlast {background:radial-gradient(closest-side,#fff 5%,transparent 85%);}
+.dojoBlast span {
+  position:absolute;left:50%;top:50%;translate:-50% -50%;
+  color:#fff; font:20px/1 sans-serif;
+}

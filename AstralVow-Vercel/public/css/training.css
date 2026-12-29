@@ -1,0 +1,61 @@
+#panel:has(#trainingRoom){
+  width:min(710px,100%);padding:clamp(10px,1.7vh,16px);
+  background:radial-gradient(ellipse at top left,#293454,#141930 60%,#101427);
+}
+#panel:has(#trainingRoom)>.stack {gap:8px}
+#trainingRoom{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px;
+  --light:color-mix(in srgb,var(--hue) 50%,white);
+  color:#f6f5ff;font:14px body;
+}
+.trainingRoster{position:relative;display:flex;overflow-x:auto;gap:6px;scrollbar-width:thin;padding:2px}
+.trainingRoster button{
+  border:1px solid #c1caff24;border-radius:14px;background:#0b112881;
+  flex:1 0 66px;gap:4px;padding:5px;flex-direction:column;font:12px heavy;
+}
+.trainingRoster button[aria-pressed=true]{
+  border-color:var(--light);background:color-mix(in srgb,var(--hue) 24%,#131a31);
+}
+.trainingRoster .likeness{width:clamp(30px,5vh,46px);aspect-ratio:1;border-radius:10px}
+.trIdentity,.trProgress,.trWallet,.trMastery,.trUpgrade,.trModes,.trReport>div{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.trIdentity strong{font:clamp(19px,4vw,24px) royal}
+.trIdentity b{color:var(--light);text-align:right;font:14px heavy}
+.trIdentity small,.trReport small,.trWallet{font:12px body;color:#c4cee8}
+.trProgress{font:12px heavy;color:var(--light);padding:2px 4px}
+.trProgress>div{flex:1;height:7px;border-radius:10px;background:#070d21;overflow:hidden}
+.trProgress i,.trMastery i{display:block;height:100%;background:linear-gradient(90deg,var(--hue),var(--light));border-radius:8px}
+.trModes{background:#090f25aa;border-radius:14px;padding:3px}
+.trModes button{flex:1;border:none;border-radius:11px;padding:8px;background:none;color:#acb9da;font:14px heavy;gap:6px}
+.trModes svg{width:16px;height:16px}
+.trModes [aria-pressed=true]{background:#364364;color:white;box-shadow:inset 0 1px #ffffff23}
+.trMastery{overflow:hidden;position:relative;padding:9px 12px 11px;border-radius:10px;background:#ffffff09;font-size:12px}
+.trMastery b{color:#ffdc96;font:14px heavy}
+.trMastery i{position:absolute;bottom:0;left:0;height:3px}
+.trWallet{padding:0 4px}
+.trUpgrade>*,.trReport .btn{flex:1;text-align:center}
+#trainingRoom .btn{font:14px heavy;padding:10px 4px}
+.trReport{border:1px solid #ffd58755;background:linear-gradient(145deg,#30253f,#111a35);padding:14px;text-align:center;border-radius:18px;display:grid;gap:6px}
+.trReport strong{font:22px royal;color:#ffe3a5}
+#trainingRoom .trReport p{font:16px body;color:white;margin:4px}
+.trReport b{color:#97ffdd}
+@media(max-width:410px){
+ .trWallet{font-size:11px}.trIdentity small{display:block}
+ .trIdentity b{max-width:50%}
+}
+@media(max-height:750px){
+ #trainingRoom{gap:5px;--dojo-height:128px}
+ .trainingRoster button{flex-direction:row;flex-basis:auto;padding:4px 8px}
+}
+@media(orientation:landscape) and (max-height:510px) and (min-width:660px){
+ #trainingRoom{grid-template-columns:42% minmax(0,1fr);column-gap:10px}
+ .trainingRoster,.trWallet,.trUpgrade,.trainingChart,.trPath{grid-column:1/-1}
+ .trModes{grid-area:2/2}
+ #trGame{grid-area:3/2/5/3}
+ .trIdentity small{display:block}
+}
+.trPath summary{cursor:pointer;list-style:none}
+.trMastery span{margin-left:auto;text-align:right}
+.trPath>div{display:flex;justify-content:space-between;padding:4px 12px;color:#ffdf9d}
+#trainingRoom .trPath p{margin:8px 12px;font-size:14px}
