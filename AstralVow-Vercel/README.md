@@ -119,11 +119,11 @@ Tap a skill name in a Coven profile to preview its sound. The soundtrack changes
 
 ### Whispers
 
-Open **Town → Whispers** at the fountain. Choose a character and one of her eleven partners. A single script works from either perspective. Pairs without scripts show **Soon**. Each side remembers its own progress. Replay restarts the conversation any time.
+Open **Town → Whispers** at the fountain. Choose a character and a conversation partner. A single script works from either perspective. Only characters and partners with scripts appear. Each side remembers its own progress. Replay restarts the conversation any time.
 
 Paste scripts below the comment in [public/whispers.md](public/whispers.md). Use `Main: Lyra` and `Partner: Kaia` on one line or separate lines to identify the pair, or omit both and let the reader identify the two speakers. Start each pair with `Scene 1 — xxxx`. Use one turn per line, such as `Lyra: *pxxx* xxx`. A leading phrase in asterisks appears as a separate delivery cue. Italics within speech stay inline. Plain and bold labels both work.
 
-Number scenes consecutively from 1. Additional scripts for the same pair continue the chat in file order. Reopen Whispers to load newly deployed scripts. Scene headings stay hidden. Messages appear individually in a continuous scroll with five seconds between scenes. Both speakers’ replies appear character by character when motion is enabled. Each word has a 5% chance of a typo followed by a full-word correction. Each sentence has a 15% chance of one of four equally likely emoticons and an independent 5% chance to repeat the final letter of one word twice. Whispers replaces em dashes in displayed messages with commas, periods or spaces. Message tones follow the sound setting. Pause preserves the remaining delay.
+Number scenes consecutively from 1. Additional scripts for the same pair continue the chat in file order. Reopen Whispers to load newly deployed scripts. Scene headings stay hidden. Messages appear individually in a continuous scroll with five seconds between scenes. Only your draft appears character by character when motion is enabled. Your partner’s typing indicator stays visible until her complete message arrives. Each word has a 5% chance of a typo followed by a full-word correction. Each sentence has a 15% chance of one of four equally likely emoticons and an independent 5% chance to repeat the final letter of one word twice. Whispers replaces em dashes in displayed messages with commas, periods or spaces. Message tones follow the sound setting. Pause preserves the remaining delay.
 
 ### Crown Tournament
 

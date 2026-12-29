@@ -1421,7 +1421,7 @@ test("Crown charges two captain picks per UTC day and ignores fighter stamina li
   assert.equal(s.mainEnergy, 19);
   assert.equal(s.energy[0], 0);
 });
-test("Whispers offers all 132 perspectives and remembers each side independently", async () => {
+test("Whispers shows only available speakers and partners and remembers each side independently", async () => {
   const c = fixture();
   const raw = "Main: Lyra\nPartner: Kaia\nScene 1 — xxxx\nLyra: *pxxx* xxx\nKaia: *xxx* xxxx.";
   c.input = raw + "\n" + raw.replaceAll("Kaia", "Sylvie");
@@ -1430,11 +1430,10 @@ test("Whispers offers all 132 perspectives and remembers each side independently
     c,
   );
   await c.openWhispers();
-  for (let i = 0; i < 12; i++) {
-    const partners = c.whisperPartners(i);
-    assert.equal(new Set(partners).size, 11);
-    assert.ok(!partners.includes(i));
-  }
+  assert.equal(c.html.match(/chooseWhisperPartner/g).length, 3);
+  assert.deepEqual([...c.whisperPartners(0)], [1, 2]);
+  assert.deepEqual([...c.whisperPartners(1)], [0]);
+  assert.deepEqual([...c.whisperPartners(3)], []);
   c.chooseWhisperPartner(1);
   assert.match(c.html, /startWhisper\(1,0\)/);
   const book = c.parseWhispers(c.input);

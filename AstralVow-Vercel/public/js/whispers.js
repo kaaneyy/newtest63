@@ -87,26 +87,21 @@ async function openWhispers() {
     if (!whisperBook)
       return panel("Whispers", btn("Try again", "openWhispers()"), "whispers", openWhispers);
   }
-  const choices = ids.map((id) => {
-    const count = whisperPartners(id).filter((other) => whisperBook.has(pairKey(id, other))).length;
-    return whisperCard(
-      id,
-      `chooseWhisperPartner(${id})`,
-      count ? count + (count === 1 ? " chat" : " chats") : "",
+  const choices = ids
+    .filter((id) => whisperPartners(id).length)
+    .map(
+      (id) =>
+        `<button onclick="chooseWhisperPartner(${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b></button>`,
     );
-  });
-  whisperPicker("Who will you play as?", choices, "whispers", openWhispers);
+  whisperPicker(choices.length ? "Play as" : "No conversations yet", choices, "whispers", openWhispers);
 }
 function whisperPartners(as) {
-  return ids.filter((id) => id !== as);
-}
-function whisperCard(id, action, label) {
-  return `<button onclick="${action}">${face(id)}<b>${heroes[id].name}</b><small>${label}</small></button>`;
+  return ids.filter((id) => id !== as && whisperBook.has(pairKey(as, id)));
 }
 function whisperPicker(title, choices, key, open, color) {
   panel(
     "Whispers",
-    `<div class="whisperHead">${icon("messages-square")}<h3>${title}</h3></div><div class="whisperCast">${choices.join("")}</div>`,
+    `<h3 class="whisperPrompt">${title}</h3><div class="whisperCast ${color ? "partners" : "portraits"}">${choices.join("")}</div>`,
     key,
     open,
   );
@@ -115,18 +110,12 @@ function whisperPicker(title, choices, key, open, color) {
 function chooseWhisperPartner(as) {
   const choices = whisperPartners(as).map((id) => {
     const story = whisperBook.get(pairKey(as, id));
-    const offset = story && whisperOffset(story, as);
-    const label = !story
-      ? "Soon"
-      : offset === story.scenes.length
-        ? "Replay"
-        : offset
-          ? "Resume"
-          : "Chat";
-    return whisperCard(id, `startWhisper(${as},${id})`, label);
+    const offset = whisperOffset(story, as);
+    const label = offset >= story.scenes.length ? "Replay" : offset ? "Resume" : "Chat";
+    return `<button onclick="startWhisper(${as},${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b><span>${label} ${icon("chevron-right")}</span></button>`;
   });
   whisperPicker(
-    `Who will ${heroes[as].name} talk to?`,
+    `Chat as ${heroes[as].name}`,
     choices,
     "whisperPartners",
     () => chooseWhisperPartner(as),
@@ -292,13 +281,12 @@ function startWhisper(as, partner, restart = false) {
       resting = false;
       typing();
     }
-    if (s.motion) {
+    if (item.id === as && s.motion) {
       keys ??= whisperKeys(whisperParts(item.text).speech);
       const step = keys.next();
       if (!step.done) {
         if (step.value === null) buffer.pop();
         else buffer.push(step.value);
-        draft.classList.toggle("incoming", item.id !== as);
         draft.hidden = false;
         draft.textContent = buffer.join("");
         draft.scrollTop = draft.scrollHeight;

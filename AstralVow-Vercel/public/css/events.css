@@ -4,8 +4,7 @@
   background: linear-gradient(165deg, #45264a, #171429 75%);
   gap: 10px;
 }
-.crownBanner,
-.whisperHead {
+.crownBanner {
   display: grid;
   justify-items: center;
   text-align: center;
@@ -19,20 +18,17 @@
   margin: -16px -16px 4px;
   border-bottom: 1px solid #ffd5846b;
 }
-.crownBanner svg,
-.whisperHead svg {
+.crownBanner svg {
   filter: drop-shadow(0 0 12px #ffbd42);
   color: #ffe090;
 }
-.crownBanner h3,
-.whisperHead h3 {
+.crownBanner h3 {
   margin: 0;
   font: clamp(18px, 4.7vw, 28px) royal;
   color: #ffe5b9;
   text-shadow: 0 2px 6px #120a25;
 }
-.crownBanner small,
-.whisperHead small {
+.crownBanner small {
   color: #ffedcf;
   letter-spacing: 0.06em;
 }
@@ -60,37 +56,85 @@
 .crownTickets .available {
   box-shadow: inset 0 0 15px #ffb23e38;
 }
-.whisperHead {
-  border-radius: 14px;
-  background:
-    linear-gradient(#14173763, #0f102fe8),
-    url(../assets/scenes/town-landscape.webp) center 53%/185% auto;
+.whisperPrompt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 16px royal;
+  color: #ffe6b3;
+  margin: 4px 0;
+}
+.whisperPrompt::before,
+.whisperPrompt::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ebbe7980);
+}
+.whisperPrompt::after {
+  transform: scaleX(-1);
 }
 .whisperCast {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
+  padding: 2px 3px 10px;
+}
+.whisperCast.portraits {
+  grid-template-columns: repeat(auto-fit, minmax(min(42%, 135px), 1fr));
+  width: 100%;
 }
 .whisperCast button {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 4px;
-  padding: 6px 2px;
-  border: 1px solid #b19ce550;
+  background: #171528ee;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  padding: 0;
+  color: #fff5e3;
+  font: clamp(16px, 4vw, 20px) royal;
+}
+.whisperCast button:is(:hover, :focus-visible) {
+  border-color: #ffe4ad;
+}
+.whisperCast button:active {
+  transform: scale(0.98);
+}
+.whisperCast .likeness {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+}
+.whisperCast.portraits b {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 27% 0 7%;
+  background: linear-gradient(transparent, #100e21f5 90%);
+  text-shadow: 0 1px 5px #0b0620;
+}
+.whisperCast.partners button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px 10px 10px;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 19%, #140f26), #161428 68%);
+}
+.whisperCast.partners .likeness {
+  width: 58px;
   border-radius: 12px;
-  background: #373359;
-  font-size: clamp(12px, 3vw, 16px);
 }
-.whisperCast button:disabled {
-  opacity: 0.62;
-  filter: saturate(0.55);
-  cursor: default;
+.whisperCast.partners button > span:last-child {
+  margin-left: auto;
+  font: 14px heavy;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffdb93;
 }
-.whisperCast small {
-  color: #ffe0a3;
+.whisperCast.partners svg {
+  width: 17px;
 }
-.whisperCast .likeness,
 .whisperLine .likeness {
   display: block;
   width: min(90%, 80px);
@@ -136,15 +180,6 @@
 .whisperLine em {
   color: #cec1ea;
   font-style: italic;
-}
-@media (max-width: 360px) {
-  .whisperCast {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.whisperCast small {
-  font-size: 0.88em;
-  min-height: 1.2em;
 }
 .whisperThread {
   display: grid;
@@ -275,19 +310,8 @@
     repeat 0 0 / 150px 150px;
   mix-blend-mode: overlay;
 }
-.whisperCast button {
-  background: #211c39c9;
-}
 .whisperTools {
   background: #100d24dc;
   padding: 7px 9px;
   border-radius: 14px;
-}
-
-#whisperDraft.incoming {
-  background: #202a42;
-  border-color: #90d5ff66;
-}
-#whisperDraft.incoming::after {
-  background: #abe4ff;
 }
