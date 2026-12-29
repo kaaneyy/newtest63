@@ -61,3 +61,5 @@ Gift hint recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation 
 Captain selected recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `NxtpDbkpj1VyWc4Ryvjb`. Trimmed with short fades and level matching.
 
 Level up recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `rVPUwpBZpOH07qmaeodB`. Trimmed with short fades and level matching.
+
+Request recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `HHAmr3UEv6UiLpP5OH6F`. Trimmed with short fades and level matching.
