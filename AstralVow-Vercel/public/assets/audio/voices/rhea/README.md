@@ -63,3 +63,5 @@ Captain selected recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, gener
 Level up recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `SY0w3nU6CiswrNRsFxsh`. Trimmed with short fades and level matching.
 
 Request recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `gCOhRGVyAYNXvfkC0q9H`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `ClRtruPJSuKTa8gAsEiK`. Trimmed with short fades and level matching.
