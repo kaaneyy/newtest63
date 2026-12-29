@@ -67,3 +67,5 @@ Request recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `2
 Story 1 intro recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `kij4KZuotpDf4VSNU36Y`. Removed a repeated opening after the last sentence. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `49xpXzTM8HuMn0CxK4sB`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `OoIUH888C4U1TRYW0C7D`. Trimmed with short fades and level matching.
