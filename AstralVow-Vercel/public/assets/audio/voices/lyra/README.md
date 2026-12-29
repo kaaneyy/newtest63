@@ -57,3 +57,5 @@ Gift liked recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation
 Gift disliked recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `IOWgJO6iaIQxrqPeUuZR`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `ZFc7ZlOq2Pd6PY9T9OKg`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `NxtpDbkpj1VyWc4Ryvjb`. Trimmed with short fades and level matching.
