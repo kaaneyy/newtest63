@@ -47,3 +47,5 @@ Captain loss recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generat
 Visit sad recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `vnNCyKdE7Kb9TIxx2TFR`. Trimmed with short fades and level matching.
 
 Visit happy recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `IqaLQfJz0sbpX6Hwa36A`. Trimmed with short fades and level matching.
+
+Summon recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `5sVBZ92iGAg1WXENjZM0`. Trimmed with short fades and level matching.

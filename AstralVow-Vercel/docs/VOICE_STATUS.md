@@ -3,7 +3,7 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**86 of 252 playable** · 164 missing · 2 empty · 0 broken
+**89 of 252 playable** · 161 missing · 2 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
@@ -14,9 +14,9 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 | [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
 | [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
 | [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
-| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
-| [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
-| [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
+| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
+| [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
+| [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss, summon | 13 | — |
 | [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
 | [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
 | [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
@@ -25,7 +25,7 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 
 ## Where to resume
 
-All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. All visits except Aurelia’s happy visit are playable. Resume summon lines with Neris, Rhea and Sylvie. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. All visits except Aurelia’s happy visit are playable. Resume summon lines with Vesper, Yuki and Zahra. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 
