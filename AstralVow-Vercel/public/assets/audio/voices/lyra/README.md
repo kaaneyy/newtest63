@@ -65,3 +65,5 @@ Level up recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `
 Request recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `HHAmr3UEv6UiLpP5OH6F`. Trimmed with short fades and level matching.
 
 Story 1 intro recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `led5zWe264Kp7J5M0HFs`. Trimmed with short fades and level matching.
+
+Story 1 reply a recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `dBMjsHHutw4WFx1biiUg`. Trimmed with short fades and level matching.
