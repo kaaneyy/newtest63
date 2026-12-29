@@ -59,3 +59,5 @@ Gift disliked recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, gener
 Gift hint recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `EOwYFCjNmZ28e0i9RHIG`. Trimmed with short fades and level matching.
 
 Captain selected recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `a80vGJKxKdNbtvrMBjJA`. Trimmed with short fades and level matching.
+
+Level up recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `lsYp8ORFZMU0sP5IN2k8`. Trimmed with short fades and level matching.
