@@ -57,3 +57,5 @@ Gift liked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation 
 Gift disliked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `jsjj5LnblrzsuRWjcPtJ`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `tZ8hweGZdqG6nLKzwwv0`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `tCzJ0Tk7Z9jCh9KoAMD2`. Trimmed with short fades and level matching.
