@@ -94,3 +94,75 @@ Lyra: *straddling her, hand around her cock, stroking rough* And you're still ha
 Kaia: *hands on her hips, laughing low* Do your worst.
 
 Lyra: *sinking down onto her, hard and fast* Lie there and take it. You're mine until I say otherwise.
+
+
+Main: Vesper
+Partner: Slyvie
+
+Scene 1 — The field hospital, after the false surrender
+
+Vesper: *leaning in the tent flap, blood on her gloves* You kept the wounded alive. I'm told I should thank you.
+
+Sylvie: *not looking up from the bandage* You're told a lot of things. Say it or get out.
+
+Vesper: *crossing the floor, slow* Thank you. There. Does that buy me a bed, healer?
+
+Sylvie: *finally meeting her eyes* It buys you a chair. The beds are for people who didn't shoot at the ferries.
+
+Vesper: *sitting, spreading her knees* Mm. You've got a mouth on you. I like a woman who hates me properly.
+
+Sylvie: *tightening the knot on the last bandage* Don't mistake disgust for interest.
+
+Vesper: *head tilted, voice dropping* Then why are your hands shaking, darling?
+
+Scene 2 — Late, the ward empty
+
+Vesper: *catching her wrist as she passes, thumb over the pulse* Still racing. You can't stand that I'm near you.
+
+Sylvie: *pulling her hand back — and not stepping away* I can't stand that I don't hate it enough.
+
+Vesper: *standing, crowding her against the shelf* Then stop pretending. Open your mouth.
+
+Sylvie: *sharp, chin up* Make me.
+
+Vesper: *hand at her throat, not squeezing — holding* Gladly. You talk like a saint and you're already wet, aren't you. I can smell it on you, healer.
+
+Sylvie: *breath hitching* Fuck you.
+
+Vesper: *against her jaw, teeth grazing* Later. First you're going to let me put my fingers in you and you're going to be quiet because the wounded are sleeping. One sound and I stop.
+
+Sylvie: *grabbing her belt to steady herself, whisper* Then don't stop.
+
+Scene 3 — The sanctuary cot, midnight
+
+Vesper: *pushing her down onto the cot, yanking the green tunic up to her ribs* Look at you. Sanctuary linen and everything. I'm going to ruin it.
+
+Sylvie: *arching up into her hands* You're all talk. The opera queen who buys time instead of taking —
+
+Vesper: *hand between her thighs, hard and immediate* Say that again. Say it while you're dripping on my hand.
+
+Sylvie: *hips jerking, voice breaking* Cruel — you're so cruel —
+
+Vesper: *mouth at her ear, low and filthy* Cruel is watching you try to hold back. Let go. Come on my hand, healer. I want to feel it.
+
+Sylvie: *gripping the cot edge, muffled cry* Vesper —
+
+Vesper: *not letting up, mean* That's it. And what did you say to me an hour ago? "Disgust"? Say it now. Say what I am.
+
+Sylvie: *wrecked, panting* Anything — you're anything — don't you dare stop —
+
+Scene 4 — Before dawn, her turn
+
+Sylvie: *rolling her onto her back, pinning her wrists* My ward. My rules. You took care of me; now lie there and take it.
+
+Vesper: *laughing low, already wanting* Oh, there she is. The saint with the filthy mouth.
+
+Sylvie: *dragging her tongue down her stomach, unhurried, cruel in her own way* Quiet. I said take it. You'll come when I decide you've earned it.
+
+Vesper: *hips shifting, reaching for her* Healer — fuck — don't tease me, I'll —
+
+Sylvie: *pulling back, sharp* You'll what? Beg? Good. Do it.
+
+Vesper: *ragged, half-laughing* Please. Please, Sylvie —
+
+Sylvie: *bending back down, voice muffled and mean* That's what I thought. Greedy queen. Hold still.
