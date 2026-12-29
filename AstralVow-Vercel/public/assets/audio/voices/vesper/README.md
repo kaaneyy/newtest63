@@ -39,3 +39,5 @@ Theatrical, wry, fiercely independent. Put MP3s in this folder. See the [full fi
 POW! recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `K2c8tJDLwuXPnemAJGKF`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `tfaEya41lKyLLM0mcXEV`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `P1O2KtETZ3zH1wEzHxml`. Trimmed with short fades and level matching.
