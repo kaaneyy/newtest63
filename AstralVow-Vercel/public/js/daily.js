@@ -22,10 +22,10 @@ const dailyPools = [
     amount: 30,
     go: "training()",
     jobs: [
-      { key: "practice", task: "Land 3 casts or fly for 18s", goal: 3, icon: "target" },
-      { key: "relay", task: "Hit or fly 6s with 2 fighters", goal: 2, icon: "users-round" },
-      { key: "streak", task: "Land 3 casts in a row or fly 18s", goal: 3, icon: "zap" },
-      { key: "session", task: "Finish 5 casts or fly 30s", goal: 1, icon: "target" },
+      { key: "practice", task: "Land 3 casts or run for 18s", goal: 3, icon: "target" },
+      { key: "relay", task: "Hit or run 6s with 2 fighters", goal: 2, icon: "users-round" },
+      { key: "streak", task: "Land 3 casts in a row or run 18s", goal: 3, icon: "zap" },
+      { key: "session", task: "Finish 5 casts or run 30s", goal: 1, icon: "target" },
     ],
   },
   {

@@ -1580,13 +1580,13 @@ test("Tournament Auto rotates the captain once and can bench her when recovering
   assert.equal(score(c.club.board), Math.max(...[...c.lineups([0,1,2,3],2)].map(score)));
 });
 
-test("flight time earns proportional XP and keeps overflow after a personal rune", () => {
+test("runner time earns proportional XP and keeps overflow after a personal rune", () => {
   const c = fixture();
-  assert.deepEqual([0,2.4,15,29.99,30,60].map(c.flightXP), [0,8,50,99,100,100]);
+  assert.deepEqual([0,2.4,15,29.99,30,60].map(c.runnerXP), [0,8,50,99,100,100]);
   const a = c.player.friends[1];
   a.xp = 83;
   a.runes = 0;
-  assert.equal(c.bankPracticeXP(1,c.flightXP(15)),50);
+  assert.equal(c.bankPracticeXP(1,c.runnerXP(15)),50);
   assert.deepEqual([a.xp,a.runes],[33,1]);
   c.player.lv[1] = 40;
   assert.equal(c.bankPracticeXP(1,100),0);
@@ -1601,4 +1601,25 @@ test("League scouting projects the same lineup the rival will deploy, without ad
   assert.deepEqual(s.enemy,preview);
   const slots = c.arenaFormation(preview);
   assert.equal(new Set(Object.values(slots)).size,preview.length);
+});
+
+test("runner waves keep a route open, switch lanes and get faster with stronger foes", () => {
+  const c = fixture();
+  vm.runInContext(readFileSync(join(__dirname, "../public/js/training-game.js"), "utf8"), c);
+  let previous = 1, travel = Infinity;
+  for (let t = 0; t < 30; t++) {
+    const wave = c.runnerWave(t, previous, () => t % 2 ? .8 : .2);
+    const lanes = wave.enemies.map(e => e.lane);
+    assert.ok([0,1,2].includes(wave.open));
+    assert.notEqual(wave.open, previous);
+    assert.ok(!lanes.includes(wave.open) && lanes.includes(previous));
+    assert.equal(new Set(lanes).size, lanes.length);
+    assert.ok(wave.travel < travel);
+    if (t >= 20) {
+      assert.equal(lanes.length,2);
+      assert.equal(wave.enemies[0].hp,3);
+    }
+    travel = wave.travel;
+    previous = wave.open;
+  }
 });

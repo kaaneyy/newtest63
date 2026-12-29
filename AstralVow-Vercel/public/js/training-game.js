@@ -1,4 +1,4 @@
-// Each five-cast game owns its input and animation until the room changes.
+// Each training game owns its input and animation until the room changes.
 function trainingGame(root, id, mode, onCast, resume = {}) {
   if (mode === "duel") return trainingDuel(root, id, onCast, resume);
   const sync = mode === "sync";
@@ -157,130 +157,225 @@ function trainingGame(root, id, mode, onCast, resume = {}) {
   return cleanup;
 }
 
-// Distances use fractions of the playfield so a phone and a desktop
-// have the same time to react. A gate's safe opening is fixed at spawn.
-function flightGate(t, previous, random = Math.random) {
-  const difficulty = Math.min(1,t/30);
-  const gap = .62 - .25*difficulty;
-  const side = previous >= .5 ? -1 : 1;
-  const center = Math.max(gap/2+.02, Math.min(1-gap/2-.02,
-    previous + side*(.12+random()*(.15+.12*difficulty))));
-  return {x:1.06,center,gap,passed:false,star:true};
+// Each wave leaves a clear route. The safe lane changes every wave.
+function runnerWave(seconds, previous, random = Math.random) {
+  const open = (previous + 1 + Math.floor(random()*2)) % 3;
+  const lanes = [previous, 3-previous-open];
+  if (seconds < 6 || (seconds < 15 && random() < .4)) lanes.pop();
+  return {
+    open,
+    travel: 2.35 - seconds*.036,
+    enemies: lanes.map((lane,index)=>({
+      lane,
+      hp: seconds < 6 ? 1 : seconds >= 20 && !index ? 3 : 2,
+      move: random()<.5 ? "jump" : "slide"
+    }))
+  };
 }
-function trainingDuel(root,id,onCast,run) {
+function trainingDuel(root, id, onCast) {
   const stage = root.closest("#trainingRoom").querySelector(".dojoStage");
-  stage.classList.add("skyRun");
-  stage.innerHTML = `<div class="skyClouds"></div><div class="skyPilot">${sprite(id)}</div>
-    <div class="skyClock"><b>0.0 / 30s</b><span>✦ 0/3</span></div><div class="skyTime"></div>`;
-  root.innerHTML = `<button class="skyLift" aria-keyshortcuts="Space">${icon("sparkles")} Hold to fly</button>
-    <div class="skyHelp">3 stars block one hit · Survive for 30s</div>`;
-  const pilot = stage.querySelector(".skyPilot"), clock = stage.querySelector("b"),
-    stars = stage.querySelector(".skyClock span"), button = root.querySelector("button");
   const controller = new AbortController();
   const listen = (el,type,fn)=>el.addEventListener(type,fn,{signal:controller.signal});
-  const gates = [];
-  let time = 0, last, frame, y = .5, speed = 0, center = .5, spawn = .25;
-  let held = false, running = false, done = false, paused = false, shield = false, count = 0;
-  function press(active) {
-    if (done) return;
-    held = active;
-    pilot.classList.toggle("lifting",active);
-    if (active && (!running || paused)) {
-      running = true;
-      paused = false;
-      button.textContent = "Hold to rise · Release to dive";
-      last = performance.now();
-      frame = requestAnimationFrame(tick);
+  const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  stage.classList.add("runStage");
+  stage.innerHTML = `<div class="runRoad"><i></i></div><div class="runWarning"></div>
+    <div class="runRunner">${sprite(id)}</div>
+    <div class="runHUD"><strong>0.0 / 30s</strong><b>0 KOs</b><span>✦ 0/3</span></div>
+    <div class="runTime"></div>`;
+  root.innerHTML = `<div class="runKeys">
+    <button data-act="left" aria-label="Move left">←</button>
+    <button data-act="jump">↑ Jump</button>
+    <button data-act="attack">Start</button>
+    <button data-act="slide">↓ Slide</button>
+    <button data-act="right" aria-label="Move right">→</button>
+    </div><div class="runTip" role="status">Swipe to dodge · Tap to attack your lane</div>`;
+  const runner = stage.querySelector(".runRunner"), clock = stage.querySelector("strong"),
+    stars = stage.querySelector(".runHUD span"), kills = stage.querySelector(".runHUD b"),
+    attack = root.querySelector('[data-act="attack"]'), tip = root.querySelector(".runTip");
+  let lane=1, safe=1, time=0, next=0, last, frame, pointer, ready=0, move="", until=0;
+  let count=0, shield=false, knocked=0, dodges=0, running=false, paused=false, done=false;
+  const warning=stage.querySelector(".runWarning");
+  const waves=[];
+  function addWave() {
+    const wave=runnerWave(time,safe);
+    safe=wave.open;
+    wave.arrival=time+wave.travel;
+    const pool=ids.filter(i=>i!==id);
+    for(const foe of wave.enemies) {
+      const who=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      const el=foe.el=document.createElement("div");
+      el.className="runFoe "+foe.move;
+      el.innerHTML=`${sprite(who)}<strong>${foe.move==="jump"?"↑ JUMP":"↓ SLIDE"}</strong><b>${"◆".repeat(foe.hp)}</b>`;
+      stage.append(el);
+    }
+    wave.star=document.createElement("div");
+    wave.star.className="runStar";
+    wave.star.textContent="✦";
+    stage.append(wave.star);
+    waves.push(wave);
+    next=time+1.98-time*.034;
+  }
+  function effect(el,frames,ms) {
+    if(motion) el.animate(frames,{duration:ms,easing:"ease-out"});
+  }
+  function strike() {
+    if(time<ready) return;
+    const foe=waves.flatMap(w=>w.enemies).find(f=>f.lane===lane && f.hp);
+    if(!foe) {tip.textContent="Lane clear · Collect 3 stars for a shield";return}
+    ready=time+.26;
+    sample(dojoSpells[id][1],.32,1.2,0,0,.35);
+    const beam=document.createElement("i");
+    beam.className="runBeam";
+    const x=20+30*lane, dx=parseFloat(foe.el.style.left)-x, dy=81-parseFloat(foe.el.style.top);
+    beam.style.left=x+"%";
+    beam.style.height=Math.hypot(dx*stage.clientWidth/100,dy*stage.clientHeight/100)+"px";
+    beam.style.rotate=Math.atan2(dx*stage.clientWidth,dy*stage.clientHeight)+"rad";
+    stage.append(beam);
+    beam.animate([{opacity:1},{opacity:0}],180).onfinish=()=>beam.remove();
+    effect(runner,[{transform:"translateY(-12%)"},{transform:"none"}],200);
+    foe.hp--;
+    foe.el.querySelector("b").textContent="◆".repeat(foe.hp);
+    if(!foe.hp) {
+      kills.textContent=++knocked+" KOs";
+      tip.textContent="Knockout · Lane clear!";
+      foe.el.classList.add("defeated");
+      chime([523,784]);
+    } else {
+      effect(foe.el,[{filter:"brightness(3)",transform:"translateY(-10%)"},{filter:"brightness(1)",transform:"none"}],220);
+      tip.textContent=foe.hp+" more hit"+(foe.hp===1?"":"s")+" or "+foe.move;
+    }
+  }
+  function act(action) {
+    if(done) return;
+    if(!running || paused) {
+      running=true;
+      if (motion) stage.classList.add("sprinting");
+      paused=false;
+      last=performance.now();
+      attack.textContent="Attack";
+      tip.textContent="Match the arrow at impact or attack until clear";
+      frame=requestAnimationFrame(tick);
+      return;
+    }
+    if(action==="attack") return strike();
+    if(action==="left" || action==="right") {
+      lane=Math.max(0,Math.min(2,lane+(action==="left"?-1:1)));
+      runner.style.left=(20+30*lane)+"%";
+      tone(350+lane*70,.07,"sine",.04,600);
+    } else {
+      move=action;
+      until=time+.68;
+      runner.classList.toggle("jumping",action==="jump");
+      runner.classList.toggle("sliding",action==="slide");
+      tone(action==="jump"?380:680,.14,"sine",.04,action==="jump"?760:220);
     }
   }
   function finish(clear) {
-    done = true;
-    pilot.classList.remove("lifting");
-    pilot.classList.add(clear ? "skyWon" : "skyLost");
-    button.textContent = clear ? "Flight complete!" : "Crystal impact";
-    onCast({seconds:clear ? 30 : time, clear});
+    done=true;
+    stage.classList.remove("sprinting");
+    attack.textContent=clear?"Clear!":"Hit!";
+    stage.classList.add(clear?"runWin":"runLoss");
+    onCast({seconds:clear?30:time,knocked,dodges});
   }
-  function advance(dt) {
-    time = Math.min(30,time+dt);
-    speed = Math.max(-.94,Math.min(.94,speed+(held?-3.7:3.2)*dt));
-    y += speed*dt;
-    if (y<.09 || y>.91) speed=0;
-    y = Math.max(.09,Math.min(.91,y));
-    if (time >= spawn) {
-      const g = flightGate(time,center);
-      center = g.center;
-      g.el = document.createElement("div");
-      g.el.className = "skyGate";
-      g.el.style.setProperty("--center",g.center*100+"%");
-      g.el.style.setProperty("--gap",g.gap*100+"%");
-      g.el.innerHTML = "<i></i><b>✦</b><i></i>";
-      stage.append(g.el);
-      gates.push(g);
-      spawn = time+1.93-.87*time/30;
-    }
-    for (const g of gates) {
-      g.x -= dt*(.35+.33*time/30);
-      const dx = Math.abs(g.x-.2), dy = Math.abs(y-g.center);
-      if (dx<.065 && !g.passed && dy+.05>g.gap/2) {
-        if (!shield) return finish(false);
-        shield = false;
-        g.passed = true;
-        g.el.classList.add("shattered");
-        pilot.classList.remove("shielded");
-        tone(330,.19,"triangle",.08,90);
-      }
-      if (dx<.07 && dy<.10 && g.star && !shield && !g.passed) {
-        g.star = false;
-        g.el.querySelector("b").hidden = true;
-        tone(690+count*130,.14,"sine",.05,1020);
-        if (++count === 3) {
-          count = 0;
-          shield = true;
-          pilot.classList.add("shielded");
-          chime([690,890,1120]);
-        }
+  function pass(wave) {
+    const foe=wave.enemies.find(f=>f.lane===lane && f.hp);
+    if(foe && move!==foe.move) {
+      if(!shield) return finish(false);
+      shield=false;
+      runner.classList.remove("protected");
+      tip.textContent="Shield broken!";
+      tone(420,.2,"triangle",.08,95);
+    } else if(foe) {
+      dodges++;
+      tip.textContent=move==="jump"?"Vaulted over!":"Slid under!";
+      tone(460,.13,"sine",.07,1030);
+    } else if(lane===wave.open && !shield) {
+      tone(720+count*95,.12,"sine",.05,1020);
+      if(++count===3) {
+        count=0;
+        shield=true;
+        runner.classList.add("protected");
+        tip.textContent="Shield ready · Blocks one hit";
       }
     }
-    if (gates[0]?.x < -.1) gates.shift().el.remove();
-    if (time>=30) finish(true);
+    stars.textContent=shield?"◇ Shield":"✦ "+count+"/3";
+    wave.star.remove();
+    wave.enemies.forEach(f=>f.el.remove());
+    waves.shift();
+  }
+  function place(el,l,p) {
+    el.style.left=(50+(l-1)*(14+p*16))+"%";
+    el.style.top=(26+p*55)+"%";
+    el.style.scale=.62+p*.38;
+    el.style.zIndex=1+Math.floor(p*8);
+  }
+  function paint() {
+    for(const w of waves) {
+      const p=Math.max(0,1-(w.arrival-time)/w.travel);
+      place(w.star,w.open,p);
+      for(const f of w.enemies) {
+        place(f.el,f.lane,p);
+        f.el.classList.toggle("incoming",p>.65 && f.lane===lane);
+      }
+    }
+    const nextWave=waves[0];
+    const incoming=nextWave?.enemies.find(f=>f.hp && f.lane===lane);
+    const urgent=incoming && nextWave.arrival-time<=.65;
+    const hint=urgent ? (move===incoming.move && until>=nextWave.arrival ? "✓ Safe" :
+      incoming.move==="jump" ? "↑ Jump now" : "↓ Slide now") : "";
+    if(warning.textContent!==hint) warning.textContent=hint;
+    clock.textContent=(Math.floor(time*10)/10).toFixed(1)+" / 30s";
+    stage.style.setProperty("--progress",time/30);
+    attack.disabled=time<ready && !paused;
   }
   function tick(now) {
-    if (done || paused) return;
-    let dt = Math.max(0,(now-last)/1000);
+    if(paused || done) return;
+    time=Math.min(30,time+Math.max(0,now-last)/1000);
     last=now;
-    while (dt>0 && !done) {
-      const step = Math.min(dt,1/120);
-      advance(step);
-      dt -= step;
+    if(time>=until && move) {
+      move="";
+      runner.classList.remove("jumping","sliding");
     }
-    pilot.style.top = y*100+"%";
-    pilot.style.rotate = speed*13+"deg";
-    for (const g of gates) g.el.style.left = g.x*100+"%";
-    clock.textContent = (Math.floor(time*10)/10).toFixed(1)+" / 30s";
-    stars.textContent = shield ? "◇ Shield" : "✦ "+count+"/3";
-    stage.style.setProperty("--elapsed",time/30);
-    if (!done) frame = requestAnimationFrame(tick);
+    if(time>=next && time+2.35-time*.036<30) addWave();
+    while(waves.length && time>=waves[0].arrival && !done) pass(waves[0]);
+    paint();
+    if(done) return;
+    if(time>=30) return finish(true);
+    frame=requestAnimationFrame(tick);
   }
-  for (const el of [button,stage]) {
-    listen(el,"pointerdown",e=>{if(e.isPrimary){el.setPointerCapture(e.pointerId);press(true)}});
-    for (const event of ["pointerup","pointercancel","lostpointercapture"])
-      listen(el,event,e=>{if(e.isPrimary)press(false)});
-    listen(el,"contextmenu",e=>e.preventDefault());
-  }
-  listen(document,"keydown",e=>{
-    if(e.code!=="Space" || e.target.closest("button,summary") && e.target!==button) return;
-    e.preventDefault();
-    if (!e.repeat) press(true);
-  });
-  listen(document,"keyup",e=>{if(e.code==="Space")press(false)});
   function pause() {
-    if (!running || paused || done) return;
-    press(false);
+    pointer=null;
+    if(!running || paused || done) return;
+    stage.classList.remove("sprinting");
     paused=true;
     cancelAnimationFrame(frame);
-    button.textContent="Hold to resume";
+    attack.disabled=false;
+    attack.textContent="Resume";
   }
+  for(const b of root.querySelectorAll("[data-act]")) listen(b,"click",()=>act(b.dataset.act));
+  listen(stage,"pointerdown",e=>{
+    if(!e.isPrimary) return;
+    stage.setPointerCapture(e.pointerId);
+    pointer=[e.clientX,e.clientY];
+  });
+  listen(stage,"pointerup",e=>{
+    if(!pointer || !e.isPrimary) return;
+    const dx=e.clientX-pointer[0],dy=e.clientY-pointer[1];
+    pointer=null;
+    act(Math.max(Math.abs(dx),Math.abs(dy))<18?"attack":Math.abs(dx)>Math.abs(dy)?
+      (dx>0?"right":"left"):(dy<0?"jump":"slide"));
+  });
+  listen(stage,"pointercancel",()=>pointer=null);
+  listen(document,"keydown",e=>{
+    const action={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"jump",ArrowDown:"slide",Space:"attack"}[e.code];
+    if(!action || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input,textarea,select,summary")) return;
+    if(e.code==="Space" && e.target.closest("button") && !root.contains(e.target)) return;
+    e.preventDefault();
+    if(!e.repeat) act(action);
+  });
   listen(document,"visibilitychange",()=>{if(document.hidden)pause()});
   listen(window,"blur",pause);
+  addWave();
+  paint();
   return ()=>{done=true;controller.abort();cancelAnimationFrame(frame)};
 }

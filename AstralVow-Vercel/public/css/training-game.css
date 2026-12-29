@@ -154,22 +154,52 @@
 }
 .sgCards .correct {border-color:var(--win); box-shadow:inset 0 0 14px #5affba77; color:var(--win)}
 .sgCards .wrong {border-color:#ff849a;background:#602039}
-.dojoStage.skyRun{height:clamp(215px,36dvh,365px);pointer-events:auto;touch-action:none;user-select:none;background:#161b44 url("../assets/scenes/stage.webp") center 25% / cover;--elapsed:0}
-.skyClouds{position:absolute;inset:0;background:linear-gradient(#070d28aa,transparent 46%,#16123299),radial-gradient(#fff8 1px,transparent 1.6px) 0 0/59px 47px; background-position:0 0,calc(-1450px * var(--elapsed)) 0}
-.skyPilot{position:absolute;left:20%;top:50%;translate:-50% -50%;height:24%;aspect-ratio:1;z-index:2;filter:drop-shadow(0 0 4px var(--spell))}
-.skyPilot:before{content:"";position:absolute;right:55%;top:52%;width:100%;height:9%;background:linear-gradient(90deg,transparent,var(--spell),white);border-radius:90%;transform-origin:right}
-.skyPilot.lifting:before{transform:rotate(-25deg) scale(1.4,2)}
-.skyPilot.shielded{border-radius:100%;box-shadow:0 0 10px cyan,inset 0 0 10px #7cffff;border:2px solid white}
-.skyPilot.skyLost{filter:drop-shadow(0 0 14px red);opacity:.55}
-.skyPilot.skyWon{filter:drop-shadow(0 0 14px gold)}
-.skyGate{position:absolute;inset-block:0;width:7%;translate:-50% 0;filter:drop-shadow(0 0 6px #ff4065)}
-.skyGate i{position:absolute;width:100%;background:linear-gradient(90deg,#a4135c,#ff6495 35%,#fff3dd 47%,#ff3462 65%,#890f39);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);height:calc(var(--center) - var(--gap)/2)}
-.skyGate i:last-child{bottom:0;rotate:180deg;height:calc(100% - var(--center) - var(--gap)/2)}
-.skyGate b{position:absolute;top:var(--center);left:50%;translate:-50% -50%;font-size:29px;color:#fff8b8;text-shadow:0 0 9px gold}
-.skyGate.shattered{opacity:.12}
-.skyClock{position:absolute;inset:8px 10px auto;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
-.skyClock>*{background:#110f29c9;padding:4px 9px;border-radius:10px;color:#ffeba6}
-.skyTime{position:absolute;bottom:0;left:0;width:calc(100% * var(--elapsed));height:5px;background:#77ffdf}
-#trGame .skyLift{border-radius:15px;gap:8px;width:100%;min-height:58px;background:linear-gradient(#fff3ca,#ffc06e);font:18px heavy;color:#251828;touch-action:none;user-select:none;box-shadow:0 3px #9a5727}
-.skyLift:active{filter:brightness(1.15)}
-.skyHelp{text-align:center;font:13px body;margin:9px 0 2px}
+.dojoStage.runStage {
+  height:clamp(240px,39dvh,420px);pointer-events:auto;touch-action:none;user-select:none;
+  background:linear-gradient(#09061b8c,transparent 32%,#09051bad),url("../assets/scenes/stage.webp") center/cover;
+}
+.runRoad {
+  position:absolute;inset:14% -5% 0;
+  clip-path:polygon(31% 0,69% 0,100% 100%,0 100%);
+  background:linear-gradient(#d99feb55,#332059b0 22%,#121331e0 90%),linear-gradient(90deg,#9ddaff,#726999 20% 80%,#9ddaff);
+}
+.runRoad:before,.runRoad:after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#a0eaff,#d5b7ff,#a0eaff);
+  clip-path:polygon(43% 0,43.4% 0,33.9% 100%,33% 100%);
+  opacity:.8;
+}
+.runRoad:after{transform:scaleX(-1)}
+.runRoad i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#b9d4ff4a 0 2px,transparent 2px 58px);background-position:0 calc(var(--progress)*3000px)}
+@keyframes runnerStep{to{translate:0 -5%;rotate:2deg}}
+.sprinting .runRunner:not(.jumping):not(.sliding) .sprite{animation:runnerStep .16s ease-in-out infinite alternate}
+.runWarning:not(:empty){position:absolute;z-index:13;bottom:1%;left:50%;translate:-50% 0;background:#1c1231f5;color:#ffe99d;padding:4px 14px;border:1px solid #ffd776;border-radius:20px;font:15px heavy;white-space:nowrap}
+.runRunner,.runFoe,.runStar{position:absolute;translate:-50% -50%;height:24%;aspect-ratio:1}
+.runRunner{left:50%;top:81%;z-index:10;transition:left .105s ease-out;filter:drop-shadow(0 0 6px var(--spell))}
+.runRunner:before,.runFoe:before{content:"";position:absolute;inset:85% 8% 0;border-radius:50%;background:#120f29;box-shadow:0 0 8px currentColor;border:2px solid currentColor}
+.runRunner:before{color:var(--spell)}
+.runRunner .sprite{transition:transform .12s ease-out}
+.runRunner.jumping .sprite{transform:translateY(-90%) rotate(-14deg)}
+.runRunner.sliding .sprite{transform:translateY(25%) scaleY(.5) rotate(22deg)}
+.runRunner.protected{box-shadow:inset 0 0 15px cyan,0 0 8px #9fffff;border-radius:50%}
+.runFoe{color:#ff5177;transition:opacity .2s}
+.runFoe .sprite{transform:scaleX(-1);filter:drop-shadow(0 0 4px #fc265c)}
+.runFoe strong,.runFoe b{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;border-radius:7px;padding:2px 6px;background:#27091dee;color:white;font:13px heavy}
+.runFoe strong{bottom:96%;background:#a12249}
+.runFoe.slide strong{background:#4934a5}
+.runFoe b{top:91%;color:#ff9fac;font-size:11px}
+.runFoe.incoming strong{box-shadow:0 0 0 2px white}
+.runFoe.defeated{opacity:0;transform:translateY(-20px);transition:opacity .18s,transform .2s}
+.runStar{display:grid;place-items:center;color:#fff5b6;font-size:42px;text-shadow:0 0 8px gold,0 0 16px orange}
+.runBeam{position:absolute;bottom:19%;width:5px;background:white;box-shadow:0 0 11px 5px var(--spell);transform-origin:bottom;z-index:11;border-radius:8px}
+.runHUD{position:absolute;inset:6px 7px auto;display:flex;justify-content:space-between;z-index:12;pointer-events:none}
+.runHUD>*{background:#110f29e6;padding:4px 9px;border-radius:10px;color:#ffeba6}
+.runTime{position:absolute;bottom:0;width:calc(100% * var(--progress));height:5px;background:#77ffdf}
+.runLoss{box-shadow:inset 0 0 45px crimson}.runWin{box-shadow:inset 0 0 40px gold}
+.runKeys{display:grid;grid-template-columns:1fr 1.55fr 2fr 1.55fr 1fr;gap:4px}
+.runKeys button{min-height:52px;background:#263354;color:white;font:14px heavy;border:1px solid #586488;border-radius:12px;padding:2px}
+.runKeys button:first-child,.runKeys button:last-child{font-size:22px}
+.runKeys button[data-act=attack]{background:linear-gradient(#fff4c9,#ffc06e);color:#251828;font-size:16px}
+.runKeys button:active{filter:brightness(1.45)}
+.runTip{text-align:center;margin:8px 0 2px;font:13px body}
+@media(max-height:740px){.dojoStage.runStage{height:32dvh}}

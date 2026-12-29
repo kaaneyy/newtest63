@@ -87,15 +87,17 @@ function practiceProgress(id) {
     <span>${max ? "Mastery only" : practice?.mode === "duel" ? "30s = 100 XP" : left ? left + " × 20 XP" : "5 XP / hit"}</span></div>`;
 }
 
-function flightXP(seconds) {
+function runnerXP(seconds) {
   return Math.floor(Math.min(30,Math.max(0,seconds))*100/30);
 }
-function finishFlight(p, seconds) {
+function finishRun(p, {seconds,knocked,dodges}) {
   if (p.result || p !== practice || modal !== "training") return;
   const a = s.friends[p.id], before = a.runes || 0;
+  p.knocked = knocked;
+  p.dodges = dodges;
   p.seconds = Math.floor(seconds*10)/10;
-  a.bestFlight = Math.max(a.bestFlight || 0,p.seconds);
-  p.earned = bankPracticeXP(p.id,flightXP(seconds));
+  a.bestRun = Math.max(a.bestRun || 0,p.seconds);
+  p.earned = bankPracticeXP(p.id,runnerXP(seconds));
   p.runeEarned = (a.runes || 0) > before;
   p.hits = Math.floor(seconds/6);
   p.result = finishTraining(p.id,{hits:p.hits,combo:p.hits,perfect:seconds===30?5:0,mode:"duel"});
@@ -107,7 +109,7 @@ function finishFlight(p, seconds) {
   trainingDelay = setTimeout(()=>{if (practice===p && modal==="training") showPractice()},550);
 }
 function practiceCast(p, result) {
-  if (p.mode === "duel") return finishFlight(p,result.seconds);
+  if (p.mode === "duel") return finishRun(p,result);
   if (practice !== p || modal !== "training" || p.reps >= 5) return "";
   const { id } = p, a = s.friends[id], {hit, perfect, combo} = result;
   const before = a.runes || 0, gained = hit ? awardPractice(id) : 0;
@@ -157,10 +159,10 @@ function showPractice() {
   <div class="trIdentity"><div><strong>${rarityName(id)}</strong> <small>Lv ${level} · ${tierOf(id).name}</small></div><b>${hero.skill}</b></div>
   ${trainingStage(id)}
   <div id="trXp">${practiceProgress(id)}</div>
-  <div class="trModes">${[["duel","Duel"],["sync","Timing"],["focus","Tactics"]].map(([key,title])=>
+  <div class="trModes">${[["duel","Runner"],["sync","Timing"],["focus","Tactics"]].map(([key,title])=>
     `<button aria-pressed="${mode===key}" onclick="if(practice.mode!=='${key}') training(${id},'${key}')">${icon(key==="duel"?"sword":key==="sync"?"zap":"target")} ${title}</button>`).join("")}</div>
   <div id="trGame">${result ? `<div class="trReport" role="status">
-    ${mode==="duel" ? `<strong>${p.seconds===30?"Perfect flight":p.seconds.toFixed(1)+"s survived"}</strong><small>Best flight · ${a.bestFlight.toFixed(1)}s</small>` : `<strong>${p.perfect===5?"Flawless":p.hits+" / 5 hits"} · ${p.perfect} perfect</strong>
+    ${mode==="duel" ? `<strong>${p.seconds===30?"Course cleared":p.seconds.toFixed(1)+"s survived"}</strong><small>${p.knocked} KOs · ${p.dodges} dodges · Best run ${a.bestRun.toFixed(1)}s</small>` : `<strong>${p.perfect===5?"Flawless":p.hits+" / 5 hits"} · ${p.perfect} perfect</strong>
     <small>Best combo ×${p.best} · Personal best ${a.bestDrill}/5</small>`}
     <p>“${result.quote}”</p>
     <b>${[p.earned?"+"+p.earned+" XP":"",p.runeEarned?"+1 rune":"",result.reward].filter(Boolean).join(" · ")}</b>
