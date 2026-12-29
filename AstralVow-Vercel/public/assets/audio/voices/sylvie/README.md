@@ -43,3 +43,7 @@ Enemy POW! recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generatio
 Captain win recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `udfrZUygc7gpugBpSdzq`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `xSjmyTB5OWQXSCvRYmxj`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `vnNCyKdE7Kb9TIxx2TFR`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `IqaLQfJz0sbpX6Hwa36A`. Trimmed with short fades and level matching.
