@@ -55,3 +55,5 @@ Gift received recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generat
 Gift liked recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `thGOC2YBUUv4AidWNK5S`. Trimmed with short fades and level matching.
 
 Gift disliked recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `vkIpljIYumJOWodQrraE`. Trimmed with short fades and level matching.
+
+Gift hint recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `dJWUVDu8BVnpW5YT88E9`. Trimmed with short fades and level matching.
