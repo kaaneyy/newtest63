@@ -49,3 +49,5 @@ Visit sad recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `
 Visit happy recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `gKIu65G2kOzgBlfAFR0w`. Trimmed with short fades and level matching.
 
 Summon recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `D3bM4hZ20NGK4DK63uZo`. Trimmed with short fades and level matching.
+
+Gift received recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `HEgcv3IkKrZiO1jfp2xq`. Trimmed with short fades and level matching.

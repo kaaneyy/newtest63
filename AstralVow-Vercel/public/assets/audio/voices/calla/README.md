@@ -49,3 +49,5 @@ Visit sad recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation 
 Visit happy recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `10vfewud9xuyIQWDDdUb`. Trimmed with short fades and level matching.
 
 Summon recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `V8Fu5Um9AedOZW9RmjP2`. Trimmed with short fades and level matching.
+
+Gift received recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `Qx3CDFsfMNlpqKVimLDX`. Trimmed with short fades and level matching.
