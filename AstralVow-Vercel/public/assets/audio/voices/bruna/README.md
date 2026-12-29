@@ -61,3 +61,5 @@ Gift hint recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation
 Captain selected recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `g6qPSuLwBJS0eqifGi6x`. Trimmed with short fades and level matching.
 
 Level up recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `ee3omtINucVizl8xVWug`. Trimmed with short fades and level matching.
+
+Request recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `GEWwifnJ2H5hwfBcra1M`. Trimmed with short fades and level matching.
