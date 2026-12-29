@@ -39,3 +39,7 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `SkevKF59oISYQ4rrHmFW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `68ID2ZT57txv6jFOke1n`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `k6b8MCLCAsHLd8LUrCCs`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `PSCj7jggPSjHZlnxFOit`. Trimmed with short fades and level matching.
