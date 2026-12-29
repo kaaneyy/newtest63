@@ -3,13 +3,13 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**123 of 252 playable** · 127 missing · 2 empty · 0 broken
+**126 of 252 playable** · 124 missing · 2 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
 | Fighter | Voice | Playable events | Remaining | Broken events |
 | --- | --- | --- | ---: | --- |
-| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
+| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 9 | — |
 | [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
 | [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
 | [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
@@ -18,14 +18,14 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 | [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
 | [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
 | [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
-| [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, visit-sad, visit-happy, gift-received, gift-liked, enemy-pow, pow, captain-win, captain-loss, summon | 11 | — |
-| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, visit-sad, visit-happy, gift-received, gift-liked, enemy-pow, pow, captain-win, captain-loss, summon | 11 | — |
+| [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
+| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, visit-sad, visit-happy, gift-received, gift-liked, gift-disliked, enemy-pow, pow, captain-win, captain-loss, summon | 10 | — |
 | [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, pow, captain-win | 17 | — |
 <!-- end inventory -->
 
 ## Where to resume
 
-All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. All visits except Aurelia’s happy visit are playable. All summon lines except Aurelia’s are playable. Continue with gift-disliked for Yuki and Zahra, then gift-hint starting with Bruna. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. All visits except Aurelia’s happy visit are playable. All summon lines except Aurelia’s are playable. Continue with gift-hint starting with Calla. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 

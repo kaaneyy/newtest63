@@ -53,3 +53,5 @@ Summon recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `
 Gift received recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `0tAi60eRPf8OQ5yYGHkl`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `GOYjbnnZUEWqmXzipydn`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `vuLl1QEmT7Ko54kG79JY`. Trimmed with short fades and level matching.

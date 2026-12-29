@@ -53,3 +53,5 @@ Summon recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `O
 Gift received recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `eaRFlbkLMIlmBIdKAsFK`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `MVRqsYhtKKlRj9C5nCQs`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `y2GpK2nxemKoZ5LfyOZD`. Trimmed with short fades and level matching.
