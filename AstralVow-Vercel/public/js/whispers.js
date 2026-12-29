@@ -58,7 +58,7 @@ function parseWhispers(source) {
       const id = lookup(speech[1]);
       if (id < 0) block.error = "Unknown speaker on line " + (index + 1);
       cast.add(id);
-      scenes.at(-1).lines.push({ id, text: speech[2] });
+      scenes.at(-1).lines.push({ id, text: whisperPunctuation(speech[2]) });
     } else block.error = "Check line " + (index + 1);
   });
   register();
@@ -143,16 +143,42 @@ function whisperParts(text) {
   const speech = cue ? text.slice(cue[0].length) : text;
   return { cue, speech };
 }
+// Normalize only the displayed dialogue, after parsing scene headings.
+function whisperPunctuation(text) {
+  return text
+    .replace(/\s*—+\s*/gu, (dash, at) => {
+      const before = text[at - 1],
+        after = text[at + dash.length];
+      if (!before || !after || /[.!?,:;…*]/u.test(before) || /[.!?,:;…*]/u.test(after)) return " ";
+      return /\p{Lu}/u.test(after) ? ". " : ", ";
+    })
+    .trim();
+}
 const whisperFaces = [";)", ":)", "<3", ";<3"];
 // Keep scene history consistent without saving the script itself.
 function whisperReply(item, marks, random = Math.random) {
   const { cue, speech } = whisperParts(item.text);
   let index = 0;
-  const decorated = speech.replace(/(?:[.!?…]+["'”’)*]*|[^\s.!?…])(?=\s|$)/gu, (ending, at) => {
-    if (at + ending.length !== speech.length && !/^[.!?…]/.test(ending)) return ending;
+  const decorated = speech.replace(/.+?(?:[.!?…]+["'”’)*]*(?=\s|$)|$)/gu, (sentence) => {
     const slot = index++;
-    if (marks[slot] === undefined) marks[slot] = random() < 0.05 ? Math.floor(random() * 4) : -1;
-    return marks[slot] < 0 ? ending : ending + " " + whisperFaces[marks[slot]];
+    const candidates = [...sentence.matchAll(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)].filter((word) =>
+      /[aeiou]$/i.test(word[0]),
+    );
+    if (marks[slot] === undefined) {
+      const face = random() < 0.15 ? Math.floor(random() * whisperFaces.length) : -1;
+      const stretch =
+        candidates.length && random() < 0.05 ? Math.floor(random() * candidates.length) : -1;
+      marks[slot] = { face, stretch };
+    }
+    // Older saves stored just the emoticon index.
+    const mark = marks[slot];
+    const face = typeof mark === "number" ? mark : mark.face;
+    const word = candidates[mark.stretch];
+    if (word) {
+      const end = word.index + word[0].length;
+      sentence = sentence.slice(0, end) + sentence[end - 1].repeat(2) + sentence.slice(end);
+    }
+    return face < 0 ? sentence : sentence + " " + whisperFaces[face];
   });
   return { id: item.id, text: (cue?.[0] ?? "") + decorated };
 }

@@ -1487,11 +1487,11 @@ test("Whispers types graphemes and erases the entire misspelled word before corr
   );
   assert.deepEqual([...c.whisperKeys("xxx 👋🏽", () => 0.05)], ["x", "x", "x", " ", "👋🏽"]);
 });
-test("Whispers gives each sentence a separate 5% roll and four equal outcomes", () => {
+test("Whispers gives each sentence a separate 15% roll and four equal outcomes", () => {
   const c = fixture();
   const item = { id: 0, text: "*xxx* xxx. xxx!" };
   [";)", ":)", "<3", ";<3"].forEach((face, i) => {
-    const rolls = [0.05, 0.049, i / 4],
+    const rolls = [0.15, 0.149, i / 4],
       marks = [];
     const reply = c.whisperReply(item, marks, () => rolls.shift());
     assert.equal(reply.text, item.text + " " + face);
@@ -1511,4 +1511,20 @@ test("Whispers refreshes appended pairs and additional scripts on reopen", async
   await c.openWhispers();
   assert.equal(vm.runInContext("whisperBook.size", c), 2);
   assert.equal(vm.runInContext("whisperBook.get('0-1').scenes.length", c), 2);
+});
+test("Whispers stretches at most one vowel per sentence and preserves saved choices", () => {
+  const c = fixture(),
+    marks = [],
+    rolls = [0.15, 0.049, 0.75, 0.15, 0.05, 0.01, 0, 0.01, 0];
+  const item = { id: 0, text: "*aaa* xa xe! xi xo? xu." };
+  const result = c.whisperReply(item, marks, () => rolls.shift());
+  assert.equal(result.text, "*aaa* xa xeee! xi xo? xuuu. ;)");
+  assert.equal(c.whisperReply(item, JSON.parse(JSON.stringify(marks)), () => 1).text, result.text);
+  assert.equal(c.whisperReply(item, [-1, 0, -1]).text, "*aaa* xa xe! xi xo? ;) xu.");
+});
+test("Whispers normalizes dashes for both speakers after parsing the heading", () => {
+  const c = fixture();
+  const story = c.parseWhispers("Scene 1 — xxxx\nLyra: *xxx—xxx* xxx — Xxx\nKaia: xxx!—xxx").get("0-1");
+  assert.equal(story.scenes[0].lines[0].text, "*xxx, xxx* xxx. Xxx");
+  assert.equal(story.scenes[0].lines[1].text, "xxx! xxx");
 });
