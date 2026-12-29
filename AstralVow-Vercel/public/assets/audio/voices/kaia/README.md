@@ -41,3 +41,5 @@ POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc
 Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `Vdivamz7Fon0xxqHJBWW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Captain win recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `zmZ4WWchLmTnfkFe03C5`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `TPSSciaDa2r7JKcs00zR`. Trimmed with short fades and level matching.

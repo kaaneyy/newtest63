@@ -39,3 +39,7 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `5PrRmIzXqOernG5TPkFt`. Trimmed and time-compressed for the cutscene.
 
 Enemy POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `FkszJACujzJtXqbhfmlt`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `ui9V8SPoayuQ757yANf1`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `dN31mB7b2OiTFTn4G00a`. Trimmed with short fades and level matching.
