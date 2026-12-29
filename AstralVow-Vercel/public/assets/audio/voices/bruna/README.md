@@ -57,3 +57,5 @@ Gift liked recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generatio
 Gift disliked recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `7NYrUodJeHjWCVPyKrLT`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `RNgMrFBAC69FtXJxdoI3`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `g6qPSuLwBJS0eqifGi6x`. Trimmed with short fades and level matching.
