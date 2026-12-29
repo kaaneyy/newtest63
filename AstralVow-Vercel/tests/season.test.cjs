@@ -1427,7 +1427,7 @@ test("Whispers validates five scenes and shares progress across both perspective
     { length: 5 },
     (_, i) => "**Scene " + (i + 1) + " — xxxx**\n\n**Lyra:** *pxxx* xxx\n\n**Kaia:** *xxx* xxxx.",
   ).join("\n\n");
-  assert.equal(c.parseWhispers(fixtureText.split("**Scene 5")[0]).size, 0);
+  assert.equal(c.parseWhispers(fixtureText.split("**Scene 5")[0]).size, 1);
   assert.equal(c.whisperMarkup("*xxx* <xxx>"), "<em>xxx</em> &lt;xxx&gt;");
   c.input = fixtureText + "\n" + fixtureText.replaceAll("Kaia", "Sylvie") + "\n" + fixtureText;
   vm.runInContext("whisperBook=parseWhispers(input);panel=(title,html,key)=>{modal=key}", c);
@@ -1438,4 +1438,25 @@ test("Whispers validates five scenes and shares progress across both perspective
   assert.equal(c.player.whispers["0-1"].scene, 5);
   assert.equal(c.whisperChoices(1).length, 0);
   assert.equal(c.whisperChoices(0).length, 1);
+});
+test("Whispers recognizes a fixed lead, plain speaker lines and newly appended scenes", async () => {
+  const c = fixture();
+  c.input = "Main: Lyra\nPartner: Kaia\nScene 1 — xxxx\n\nKaia: *xxx* xxxx.\n\nLyra: *pxxx* xxx";
+  vm.runInContext(
+    "whisperBook=parseWhispers(input);panel=(title,html,key)=>{modal=key;this.html=html}",
+    c,
+  );
+  await c.openWhispers();
+  assert.equal(c.whisperChoices(1).length, 0);
+  assert.equal(c.whisperChoices(0).length, 1);
+  c.startWhisper(0);
+  assert.match(c.html, /Lyra · You/);
+  assert.match(c.html, /Kaia/);
+  c.advanceWhisper("0-1", 0);
+  assert.equal(c.whisperChoices(0).length, 0);
+  c.input += "\nScene 2 — xxxx\nLyra: *xxx* xxx\nKaia: xxxx.";
+  vm.runInContext("whisperBook=parseWhispers(input)", c);
+  await c.openWhispers();
+  assert.match(c.html, /Resume as Lyra with Kaia · 2\/5/);
+  assert.equal(c.parseWhispers(c.input.replace("Partner: Kaia", "Partner: Mimi")).size, 0);
 });
