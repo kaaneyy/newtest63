@@ -47,3 +47,5 @@ Captain loss recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, genera
 Visit sad recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `SNdUnrNDYIS7nT4tiybb`. Trimmed with short fades and level matching.
 
 Visit happy recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `sozagP1uBkxr7TzlUqnS`. Trimmed with short fades and level matching.
+
+Summon recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `xGcJ3eB37CAeJkABVLRs`. Trimmed with short fades and level matching.
