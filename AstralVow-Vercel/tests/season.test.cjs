@@ -1491,7 +1491,7 @@ test("Whispers gives each sentence a separate 15% roll and four equal outcomes",
   const c = fixture();
   const item = { id: 0, text: "*xxx* xxx. xxx!" };
   [";)", ":)", "<3", ";<3"].forEach((face, i) => {
-    const rolls = [0.15, 0.149, i / 4],
+    const rolls = [0.15, 0.05, 0.149, i / 4, 0.05],
       marks = [];
     const reply = c.whisperReply(item, marks, () => rolls.shift());
     assert.equal(reply.text, item.text + " " + face);
@@ -1527,4 +1527,16 @@ test("Whispers normalizes dashes for both speakers after parsing the heading", (
   const story = c.parseWhispers("Scene 1 — xxxx\nLyra: *xxx—xxx* xxx — Xxx\nKaia: xxx!—xxx").get("0-1");
   assert.equal(story.scenes[0].lines[0].text, "*xxx, xxx* xxx. Xxx");
   assert.equal(story.scenes[0].lines[1].text, "xxx! xxx");
+});
+
+test("Whispers stretches consonants and vowels in either speaker's messages", () => {
+  const c = fixture();
+  for (const id of [0, 1]) {
+    const item = { id, text: "*xxx* xx xa. xa xx!" };
+    const rolls = [0.15, 0.049, 0, 0.149, 0, 0.049, 0];
+    const result = c.whisperReply(item, [], () => rolls.shift());
+    assert.equal(result.text, "*xxx* xxxx xa. xaaa xx! ;)");
+    assert.equal(result.id, id);
+    assert.equal(c.whisperReply(item, [{ face: -1, stretch: 0 }, -1]).text, "*xxx* xx xaaa. xa xx!");
+  }
 });

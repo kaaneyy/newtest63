@@ -161,19 +161,21 @@ function whisperReply(item, marks, random = Math.random) {
   let index = 0;
   const decorated = speech.replace(/.+?(?:[.!?…]+["'”’)*]*(?=\s|$)|$)/gu, (sentence) => {
     const slot = index++;
-    const candidates = [...sentence.matchAll(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)].filter((word) =>
-      /[aeiou]$/i.test(word[0]),
-    );
+    const candidates = [...sentence.matchAll(/[\p{L}\p{M}]+(?:['’\-][\p{L}\p{M}]+)*/gu)];
     if (marks[slot] === undefined) {
       const face = random() < 0.15 ? Math.floor(random() * whisperFaces.length) : -1;
       const stretch =
         candidates.length && random() < 0.05 ? Math.floor(random() * candidates.length) : -1;
-      marks[slot] = { face, stretch };
+      marks[slot] = { face, wordIndex: stretch };
     }
     // Older saves stored just the emoticon index.
     const mark = marks[slot];
     const face = typeof mark === "number" ? mark : mark.face;
-    const word = candidates[mark.stretch];
+    // Previous saves indexed only words ending in vowels.
+    const word =
+      mark.stretch >= 0
+        ? candidates.filter((candidate) => /[aeiou]$/i.test(candidate[0]))[mark.stretch]
+        : candidates[mark.wordIndex];
     if (word) {
       const end = word.index + word[0].length;
       sentence = sentence.slice(0, end) + sentence[end - 1].repeat(2) + sentence.slice(end);
@@ -226,7 +228,6 @@ function startWhisper(as, partner, restart = false) {
   const faces = (record.faces[as] ??= {});
   function message(n, i) {
     const item = scenes[n].lines[i];
-    if (item.id !== as) return item;
     const slot = n + "-" + i;
     if (n < scene && !faces[slot]) return item;
     return whisperReply(item, (faces[slot] ??= []));
@@ -291,12 +292,13 @@ function startWhisper(as, partner, restart = false) {
       resting = false;
       typing();
     }
-    if (item.id === as && s.motion) {
+    if (s.motion) {
       keys ??= whisperKeys(whisperParts(item.text).speech);
       const step = keys.next();
       if (!step.done) {
         if (step.value === null) buffer.pop();
         else buffer.push(step.value);
+        draft.classList.toggle("incoming", item.id !== as);
         draft.hidden = false;
         draft.textContent = buffer.join("");
         draft.scrollTop = draft.scrollHeight;

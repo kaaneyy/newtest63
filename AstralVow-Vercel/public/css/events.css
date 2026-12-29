@@ -283,3 +283,11 @@
   padding: 7px 9px;
   border-radius: 14px;
 }
+
+#whisperDraft.incoming {
+  background: #202a42;
+  border-color: #90d5ff66;
+}
+#whisperDraft.incoming::after {
+  background: #abe4ff;
+}
