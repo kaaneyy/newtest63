@@ -39,3 +39,7 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `DcCmmtqDRRoF5vnCOj6Y`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `zf076DdRWEVLC5CwC4Vz`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `xhKzLHUyPPFD4ODpeaEc`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `sl88dh996lPLCgj9P4gp`. Trimmed with short fades and level matching.

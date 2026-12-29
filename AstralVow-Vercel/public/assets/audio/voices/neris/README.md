@@ -39,3 +39,7 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IPXmsD4KDMyMSffAaPZZ`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IhbN5z30mKv229tQQLbV`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `u3KphahEBU4AVVvfLBlJ`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `PhKzLitAKBt22sHDpi4A`. Trimmed with short fades and level matching.
