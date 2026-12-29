@@ -53,3 +53,5 @@ Summon recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `uYB
 Gift received recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `F7OZEFfUYiS0VuOvdFPT`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `y2MLi6AErAG3yKEjsuQT`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `nCSq1ueB0chQq36rw6hR`. Trimmed with short fades and level matching.
