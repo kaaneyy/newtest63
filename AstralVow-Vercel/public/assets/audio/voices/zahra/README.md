@@ -59,3 +59,5 @@ Gift disliked recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, gener
 Gift hint recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `7Z6HFI9usW8z80gNGRRR`. Trimmed with short fades and level matching.
 
 Captain selected recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `i5TcFWBoTZKwPqvSe2fs`. Trimmed with short fades and level matching.
+
+Level up recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `8Cb18nJFzFlREZmVog2R`. Trimmed with short fades and level matching.
