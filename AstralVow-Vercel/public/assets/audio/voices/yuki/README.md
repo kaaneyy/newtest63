@@ -37,3 +37,5 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | `story-2-reply-b.mp3` | Why does it bother you? | Last time I made a wall without a way out, Kaia had people behind it. I still hear them hammering. |
 
 POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `SkevKF59oISYQ4rrHmFW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Enemy POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `68ID2ZT57txv6jFOke1n`. Trimmed with short fades and level matching. Time-compressed for the cast window.
