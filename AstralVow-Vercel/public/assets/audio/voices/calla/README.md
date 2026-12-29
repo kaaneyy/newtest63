@@ -61,3 +61,5 @@ Gift hint recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation 
 Captain selected recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BhWOBagL34JqrHVoHmzq`. Trimmed with short fades and level matching.
 
 Level up recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `NQm8Xy6aTQm7JwNRRm0G`. Trimmed with short fades and level matching.
+
+Request recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `2AtOTbLP7DcmqmauKLGB`. Trimmed with short fades and level matching.
