@@ -63,3 +63,5 @@ Captain selected recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, ge
 Level up recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `8Cb18nJFzFlREZmVog2R`. Trimmed with short fades and level matching.
 
 Request recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `cSOfp34MGzkSnHcLTi8x`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `KNERcRUcezbJPSz8asv9`. Trimmed with short fades and level matching.
