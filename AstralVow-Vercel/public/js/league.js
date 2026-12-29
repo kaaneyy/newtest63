@@ -241,9 +241,13 @@ function planTrio(allowError = s.auto) {
   const eligible = promise ? options.filter((o) => o.team.includes(s.promised)) : options;
   // Preserve the accepted swap when possible, even the choice of who rests.
   const fixed = promise && s.team.includes(s.promised) && s.team.every((id) => pool.includes(id));
-  const chosen = fixed ? s.team : eligible[allowError ? autoRank(eligible.length) : 0].team;
+  const chosen = fixed ? s.team : eligible[rotationIndex(eligible, s.rotation, allowError)].team;
   const additions = chosen.filter((id) => !s.team.includes(id));
   s.team = s.team.map((id) => (chosen.includes(id) ? id : (additions.shift() ?? id)));
+  if (s.auto && s.rotation && size === s.team.length && size > 1) {
+    const next = nextCaptain(s.team, s.rotation);
+    s.team = [next, ...s.team.filter(id => id !== next)];
+  }
   if (inLeague) syncRivalLevels();
   leaguePlanKey = leagueRosterKey();
   // Leave any unfillable slots for the normal energy recovery prompt.
@@ -262,6 +266,7 @@ function leagueRosterKey() {
   return JSON.stringify([
     s.team,
     s.promised,
+    s.rotation,
     s.streak,
     s.energy,
     s.lv,

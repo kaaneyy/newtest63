@@ -102,7 +102,6 @@ function profile(i, enemy = -1) {
       (own
         ? `<small style="color:${tierOf(i).color}">${variantBonus(i) ? "+" + variantBonus(i) + "% ATK · League only" : "Common · Base League ATK"}</small>`
         : "") +
-      (own ? deadlyHint(i) : "") +
       (own && s.energy[i] < staminaCap(i)
         ? btn("Restore stamina · " + s.nectar + " Nectar", "energyHub()")
         : "") +

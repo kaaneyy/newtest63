@@ -63,7 +63,7 @@ function stopTraining() {
   if (practice) practice.busy = false;
 }
 
-function training(id = s.team[0], mode = practice?.mode || (s.motion ? "sync" : "focus")) {
+function training(id = s.team[0], mode = practice?.mode || (s.motion ? "duel" : "focus")) {
   if (match || inWar || !s.lv[id]) return;
   stopTraining();
   practice = { id, mode, hits: 0, reps: 0, earned: 0, perfect: 0, combo: 0, best: 0 };
@@ -133,8 +133,8 @@ function showPractice() {
   <div class="trIdentity"><div><strong>${rarityName(id)}</strong> <small>Lv ${level} · ${tierOf(id).name}</small></div><b>${hero.skill}</b></div>
   ${trainingStage(id)}
   <div id="trXp">${practiceProgress(id)}</div>
-  <div class="trModes">${[["sync","Timing"],["focus","Tactics"]].map(([key,title])=>
-    `<button aria-pressed="${mode===key}" onclick="if(practice.mode!=='${key}') training(${id},'${key}')">${icon(key==="sync"?"zap":"target")} ${title}</button>`).join("")}</div>
+  <div class="trModes">${[["duel","Duel"],["sync","Timing"],["focus","Tactics"]].map(([key,title])=>
+    `<button aria-pressed="${mode===key}" onclick="if(practice.mode!=='${key}') training(${id},'${key}')">${icon(key==="duel"?"sword":key==="sync"?"zap":"target")} ${title}</button>`).join("")}</div>
   <div id="trGame">${result ? `<div class="trReport" role="status">
     <strong>${p.perfect===5?"Flawless":p.hits+" / 5 hits"} · ${p.perfect} perfect</strong>
     <small>Best combo ×${p.best} · Personal best ${a.bestDrill}/5</small>

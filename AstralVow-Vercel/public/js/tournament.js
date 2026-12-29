@@ -318,6 +318,23 @@ function autoRank(count, random = Math.random) {
   }
   return 1;
 }
+// Choose once per round from the strongest different rosters. A loss
+// restores the top score, including reserves, without a mistake roll.
+function rotationIndex(options, previous, allowError) {
+  if (!allowError || previous?.win === false) return 0;
+  const error = autoRank(options.length);
+  if (error || !previous || options.length < 2) return error;
+  const alternatives = [];
+  for (let i = 0; i < options.length && alternatives.length < 3; i++) {
+    const roster = options[i].list || options[i].team;
+    if (roster.some(id => !previous.party.includes(id))) alternatives.push(i);
+  }
+  return alternatives[(previous.turn - 1) % alternatives.length] ?? 0;
+}
+function nextCaptain(roster, previous) {
+  const ordered = roster.slice().sort((a,b) => a-b);
+  return ordered.find(id => id > previous.captain) ?? ordered[0];
+}
 function bestBoard(c, extra = null, planned = {}, autoPick = false) {
   const ranked = autoPick && c === me() ? [] : null;
   let pool = ids.filter((i) => planned[i] || c.tiers[i] || extra?.id === i),
@@ -327,7 +344,7 @@ function bestBoard(c, extra = null, planned = {}, autoPick = false) {
   const tiers = { ...c.tiers, ...planned };
   if (extra) tiers[extra.id] = merged(c, extra);
   for (const a of lineups(pool, cap)) {
-    if (!a.includes(c.leader)) continue;
+    if (!(ranked && war.rotation) && !a.includes(c.leader)) continue;
     if (c === me()) {
       // Normalize to the existing shop's coin valuation.
       const score = lineupValue(a, clubPower(c, a, tiers)) / 7;
@@ -363,9 +380,9 @@ function bestBoard(c, extra = null, planned = {}, autoPick = false) {
       list = a;
     }
   }
-  const rank = ranked && autoRank(ranked.length);
+  const rank = ranked && rotationIndex(ranked.sort((a,b) => b.score-a.score), war.rotation, true);
   if (rank) {
-    const picked = ranked.sort((a, b) => b.score - a.score)[rank];
+    const picked = ranked[rank];
     list = picked.list;
     best = picked.score;
   }
@@ -414,7 +431,7 @@ function chooseOffer(c) {
     if (alternatives.size > 1) {
       const key = JSON.stringify([war.round, c.shop, c.tiers, c.board, c.money, s.streak]);
       if (c.autoOffer?.key === key && alternatives.has(c.autoOffer.choice)) return c.autoOffer.choice;
-      const rank = autoRank(alternatives.size);
+      const rank = war.rotation?.win === false ? 0 : autoRank(alternatives.size);
       if (rank) choice = [...alternatives].sort((a, b) => b[1] - a[1])[rank][0];
       c.autoOffer = { key, choice };
     }
@@ -445,6 +462,7 @@ function fieldBest(c) {
     .filter((id) => id != null)
     .concat(added);
   if (choosing) {
+    if (war.rotation) c.leader = nextCaptain(c.board, war.rotation);
     c.autoField = key;
     c.autoRoster = c.board.join();
   }
@@ -473,6 +491,7 @@ function newRound() {
     if (c !== me()) while (optimize(c) !== -1) {}
     else war.hand = c.shop.slice();
   }
+  if (s.auto && war.rotation) fieldBest(me());
   prepareCarousel();
   warSave();
 }

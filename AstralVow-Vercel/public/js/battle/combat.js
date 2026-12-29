@@ -173,6 +173,12 @@ function settleBattle(win, quit) {
       party,
       m.fighters.filter((f) => f.side).map((f) => f.id),
     );
+  if (m.league || m.war) {
+    const owner = m.war ? war : s;
+    const captain = m.fighters.find(f => !f.side && f.captain)?.id ?? party[0];
+    owner.rotation = { captain, party, win, turn: (owner.rotation?.turn || 0) + 1 };
+    delete owner.autoPlacement;
+  }
   s.streak = win ? s.streak + 1 : 0;
   ageBonds();
   if (!quit) recordParticipation(party);

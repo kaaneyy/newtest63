@@ -273,6 +273,7 @@ function planTeam() {
 // draft previews, formation advice, toggling Auto off, and the opening frame.
 function autoFormation(roster) {
   const owner = inWar ? war : s;
+  if (owner.rotation?.win === false) return arenaFormation(roster, null);
   const round = inWar ? war.round : s.league.games;
   if (owner.autoPlacement?.round !== round) owner.autoPlacement = { round, ranks: {} };
   const ranks = owner.autoPlacement.ranks;

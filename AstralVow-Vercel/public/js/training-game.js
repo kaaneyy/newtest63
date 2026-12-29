@@ -1,5 +1,6 @@
 // Each five-cast game owns its input and animation until the room changes.
 function trainingGame(root, id, mode, onCast, resume = {}) {
+  if (mode === "duel") return trainingDuel(root, id, onCast, resume);
   const sync = mode === "sync";
   const [cue, unit, symbol] = drills[id];
   const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -154,4 +155,126 @@ function trainingGame(root, id, mode, onCast, resume = {}) {
   });
   next();
   return cleanup;
+}
+
+// Slide between lanes, evade the red shot and strike the moving crystal.
+// The clock starts on first movement, so reading the controls is safe.
+function trainingDuel(root, id, onCast, run) {
+  const stage = root.closest("#trainingRoom").querySelector(".dojoStage");
+  stage.classList.add("dueling");
+  const controller = new AbortController();
+  const listen = (el, event, fn) => el.addEventListener(event, fn, {signal:controller.signal});
+  const [style,,glyph] = dojoSpells[id];
+  const verb = {rush:"Dash",bolt:"Fire",ward:"Shield",mend:"Heal"}[style];
+  const lanes = ["High","Mid","Low"];
+  stage.insertAdjacentHTML("beforeend", '<div class="duelGuide"></div><div class="duelThreat"><i>!</i></div>');
+  const threat = stage.querySelector(".duelThreat");
+  root.innerHTML = `<div class="duelPad">
+    <div class="duelScore"><b></b><span></span><b></b></div>
+    <div class="duelKeys">${lanes.map((l,i)=>`<button aria-keyshortcuts="${i+1}">${l}</button>`).join("")}
+    <button class="duelFire" aria-keyshortcuts="Space">${glyph} ${verb}</button></div>
+    <div role="status"></div></div>`;
+  const buttons = [...root.querySelectorAll("button")], label = root.querySelector('[role="status"]');
+  const score = root.querySelector(".duelScore");
+  let lane = run.lane ?? 1, goal, danger, chain = run.combo, elapsed = 0, last, frame, cooldown;
+  let live = false, locked = false, dodged = false, shifted = false;
+  const y = i => (i+.5)*100/3+"%";
+  function paint() {
+    stage.style.setProperty("--playerY", y(lane));
+    stage.style.setProperty("--goalY", y(goal));
+    buttons.slice(0,3).forEach((b,i)=>b.setAttribute("aria-pressed",i===lane));
+    score.firstElementChild.textContent = run.hits + "/5 hits";
+    score.lastElementChild.textContent = "×" + chain;
+    score.children[1].textContent = "◆".repeat(run.reps)+"◇".repeat(5-run.reps);
+  }
+  function ready() {
+    locked = dodged = shifted = false;
+    elapsed = 0;
+    goal = (lane + 1 + Math.floor(Math.random()*2))%3;
+    danger = lane;
+    threat.style.top = y(danger);
+    threat.style.setProperty("--shot","100%");
+    threat.hidden = !live;
+    label.textContent = live ? "Dodge red. Strike in the crystal’s lane." : "Move to the crystal’s lane, then tap "+verb+".";
+    paint();
+    if (live) startClock();
+  }
+  function startClock() {
+    live = true;
+    threat.hidden = false;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+  function resolve(hit, blocked = false) {
+    locked = true;
+    cancelAnimationFrame(frame);
+    threat.hidden = true;
+    chain = hit ? chain + 1 : 0;
+    const perfect = hit && dodged;
+    const reward = onCast({hit, perfect, combo:chain});
+    paint();
+    label.textContent = [(blocked ? "Struck! Move out of red." : perfect ? "Perfect dodge & cast!" : hit ? "Direct hit!" : "Miss! Match the crystal."),reward].filter(Boolean).join(" · ");
+    if (!hit) tone(160,.2,"triangle",.07,52);
+    else if (perfect) chime([660,880]);
+    if (run.reps < 5) cooldown = setTimeout(ready,650);
+  }
+  function tick(now) {
+    if (!document.hidden) elapsed += Math.min(60, now-last);
+    last = now;
+    const travel = 1550 - run.reps*145;
+    const progress = (elapsed-550)/travel;
+    threat.style.setProperty("--shot", (94-70*Math.max(0,progress))+"%");
+    if (progress >= 1 && !dodged) {
+      if (lane === danger) return resolve(false,true);
+      dodged = true;
+      threat.hidden = true;
+      label.textContent = "Dodged! Cast now for a perfect hit.";
+      tone(560,.08,"sine",.04,820);
+    }
+    if (dodged && elapsed > travel+1480) {
+      danger = lane;
+      goal = (goal+1+Math.floor(Math.random()*2))%3;
+      threat.style.top = y(danger);
+      threat.hidden = false;
+      elapsed = 0;
+      shifted = dodged = false;
+      paint();
+      label.textContent = "Dodge the next shot!";
+    } else if (!shifted && run.reps >= 2 && progress > .27) {
+      shifted = true;
+      goal = goal === danger ? (danger+1)%3 : 3-danger-goal;
+      paint();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function move(i) {
+    if (locked) return;
+    if (!live) startClock();
+    if (lane !== i) tone(290+i*90,.08,"sine",.04,520);
+    run.lane = lane = i;
+    paint();
+  }
+  function fire() {
+    if (locked) return;
+    if (!live) startClock();
+    resolve(lane === goal);
+  }
+  buttons.forEach((button,i)=>listen(button,"click",i===3?fire:()=>move(i)));
+  function slide(e) {
+    const rect = stage.getBoundingClientRect();
+    move(Math.max(0, Math.min(2, Math.floor(3*(e.clientY-rect.top)/rect.height))));
+  }
+  listen(stage,"pointerdown",e=>{stage.setPointerCapture(e.pointerId); slide(e)});
+  listen(stage,"pointermove",e=>{if(stage.hasPointerCapture(e.pointerId)) slide(e)});
+  listen(document,"keydown",e=>{
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || !root.isConnected) return;
+    if (e.code==="Space" && (!e.target.closest("button,summary") || root.contains(e.target))) fire();
+    else if (/^[123]$/.test(e.key)) move(+e.key-1);
+    else if (e.key==="ArrowUp") move(Math.max(0,lane-1));
+    else if (e.key==="ArrowDown") move(Math.min(2,lane+1));
+    else return;
+    e.preventDefault();
+  });
+  ready();
+  return ()=>{controller.abort();cancelAnimationFrame(frame);clearTimeout(cooldown)};
 }

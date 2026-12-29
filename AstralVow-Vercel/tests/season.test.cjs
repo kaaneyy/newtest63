@@ -1540,3 +1540,40 @@ test("Whispers stretches consonants and vowels in either speaker's messages", ()
     assert.equal(c.whisperReply(item, [{ face: -1, stretch: 0 }, -1]).text, "*xxx* xx xaaa. xa xx!");
   }
 });
+
+test("Auto rotates a rested League team and restores the strongest roster on defeat", () => {
+  const c = fixture(), s = c.player;
+  vm.runInContext("inLeague=true;s.auto=true;Math.random=()=>.5", c);
+  s.lv.fill(1);
+  s.energy.fill(1);
+  s.energy[2] = 0;
+  s.team = [0,1,3];
+  c.planTrio(false);
+  const best = [...s.team].sort();
+  s.rotation = { captain:s.team[0], party:[...s.team], win:true, turn:1 };
+  c.planTrio();
+  assert.notEqual(s.team[0],s.rotation.captain);
+  assert.ok(!s.team.includes(2));
+  assert.notDeepEqual([...s.team].sort(),best);
+  s.rotation = { captain:s.team[0], party:[...s.team], win:false, turn:2 };
+  vm.runInContext("Math.random=()=>0", c);
+  c.planTrio();
+  assert.notEqual(s.team[0],s.rotation.captain);
+  assert.deepEqual([...s.team].sort(),best);
+});
+
+test("Tournament Auto rotates the captain once and can bench her when recovering", () => {
+  const c = fixture();
+  vm.runInContext(`s.auto=true;inWar=true;Math.random=()=>0;
+    war={round:2,rotation:{captain:0,party:[0,1],win:false,turn:1},
+      clubs:[{leader:0,board:[0,1],tiers:{0:1,1:2,2:2,3:2},wins:0}]};
+    this.club=me()`, c);
+  c.fieldBest(c.club);
+  assert.notEqual(c.club.leader,0);
+  assert.ok(c.club.board.includes(c.club.leader));
+  const plan = JSON.stringify(c.club.board);
+  c.fieldBest(c.club);
+  assert.equal(JSON.stringify(c.club.board),plan);
+  const score = team => c.lineupValue(team,c.clubPower(c.club,team,c.club.tiers));
+  assert.equal(score(c.club.board), Math.max(...[...c.lineups([0,1,2,3],2)].map(score)));
+});

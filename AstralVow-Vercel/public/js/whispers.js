@@ -199,6 +199,38 @@ function whisperBubble({ id, text }, as) {
   const { cue, speech } = whisperParts(text);
   return `<article class="whisperLine ${id === as ? "outgoing" : ""}" style="--ink:${heroes[id].color}">${face(id)}<div><b>${heroes[id].name}${id === as ? " · You" : ""}</b>${cue ? `<em class="whisperCue">${whisperMarkup(cue[1])}</em>` : ""}${speech ? `<p>${whisperMarkup(speech)}</p>` : ""}</div></article>`;
 }
+// The original script is the continuing route from either perspective.
+function quietExit(as, partner, scene) {
+  const cast = [heroes[as].name, heroes[partner].name];
+  const roads = {
+    Lyra: [
+      ["Save it for patrol. I’ll take first watch.", "By the time the watch changes, the fire is ash."],
+      ["Let’s put out the fire and get some sleep.", "They return to their own tents."],
+      ["I’d rather have the tent to myself.", "One bedroll goes back to the barracks."],
+      ["Breakfast with the company?", "The breakfast bell rings. Neither brings it up again."],
+    ],
+    Vesper: [
+      ["We should finish the rounds first.", "The next shift arrives before they can talk again."],
+      ["Leave a note for the night nurse.", "The empty ward falls silent."],
+      ["I’ll find another cot.", "The curtain closes between them."],
+      ["Let’s leave it here. Dawn’s close.", "At first light they leave by different doors."],
+    ],
+    Aurelia: [
+      ["I’ll check the other gate.", "They spend the watch on opposite walls."],
+      ["We should get the roster signed.", "The clerk takes the roster and both return to duty."],
+      ["I need some air. Take the watch for me.", "The rain lets up before either speaks again."],
+      ["Let the next watch take over.", "They hand in their keys and go home alone."],
+    ],
+    Zahra: [
+      ["Let’s call for the bill.", "The waiter clears the table and the candle goes out."],
+      ["Send me the corrections tomorrow.", "The folded pages go into a satchel."],
+      ["We can rehearse with the troupe.", "By morning the whole chorus knows the tune."],
+      ["Leave the ballad on the desk.", "The last verse stays unwritten."],
+    ],
+  };
+  const route = Object.keys(roads).find(name => cast.includes(name));
+  return roads[route]?.[scene] || ["Let’s pick this up another day.", "They go their separate ways."];
+}
 let whisperTimer;
 function stopWhisper() {
   clearTimeout(whisperTimer);
@@ -230,7 +262,7 @@ function startWhisper(as, partner, restart = false) {
     `<div class="whisperThread">
  <div class="whisperPair">${face(partner)} <b>${heroes[partner].name}</b><small>You · ${heroes[as].name}</small>${face(as)}</div>
  <div id="whisperLog" role="log" aria-live="polite">${history}</div>
- <div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
+ <div><div id="whisperOptions" hidden></div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
     "whisperScene",
   );
   globalThis.whisperFire?.(heroes[partner].color, heroes[as].color);
@@ -273,9 +305,60 @@ function startWhisper(as, partner, restart = false) {
     const id = scenes[scene].lines[line].id;
     status.textContent = resting ? "" : id === as ? "You’re typing…" : heroes[id].name + " is typing…";
   }
+  const options = $("whisperOptions");
+  let answered = -1;
+  function offerReply() {
+    const [answer, ending] = quietExit(as, partner, scene);
+    const original = whisperParts(scenes[scene].lines[line].text).speech;
+    pause.hidden = true;
+    options.hidden = false;
+    status.textContent = "Your reply";
+    for (const correct of shuffle([true, false])) {
+      const button = document.createElement("button");
+      button.innerHTML = whisperMarkup(correct ? original : answer);
+      button.onclick = () => {
+        if (!button.isConnected) return;
+        options.replaceChildren();
+        options.hidden = true;
+        if (correct) {
+          answered = scene;
+          pause.hidden = false;
+          typing();
+          schedule(150);
+          return;
+        }
+        tone(480, .11, "sine", .023, 650);
+        log.insertAdjacentHTML("beforeend", whisperBubble({id:as,text:answer},as));
+        const note = document.createElement("p");
+        note.className = "whisperEnding";
+        note.textContent = ending;
+        log.append(note);
+        log.scrollTop = log.scrollHeight;
+        status.textContent = "Conversation ended";
+        const retry = document.createElement("button");
+        retry.textContent = "Try another reply";
+        retry.onclick = () => {
+          note.previousElementSibling.remove();
+          note.remove();
+          options.replaceChildren();
+          offerReply();
+        };
+        options.append(retry);
+        options.hidden = false;
+      };
+      options.append(button);
+    }
+  }
   function deliver() {
     if (!log.isConnected || paused) return;
     if (document.hidden) return schedule(500);
+    const lines = scenes[scene].lines;
+    if (scene !== answered && lines[line].id === as &&
+        (line > 0 || !lines.slice(1).some(m => m.id === as)) &&
+        whisperParts(lines[line].text).speech.trim()) {
+      resting = false;
+      return offerReply();
+    }
     const item = (current ??= message(scene, line));
     if (resting) {
       resting = false;
