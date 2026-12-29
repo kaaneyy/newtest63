@@ -43,3 +43,7 @@ Enemy POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation
 Captain win recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `ui9V8SPoayuQ757yANf1`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `dN31mB7b2OiTFTn4G00a`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `f7dH8Mnd2Ut9BzXI57r6`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `qz1D3Bfii3OscVqNB8cT`. Trimmed with short fades and level matching.
