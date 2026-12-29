@@ -67,3 +67,5 @@ Request recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `
 Story 1 intro recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `E5V7ktYXA3xzBQKSWsrJ`. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `1XXS5esUbfLn1w9ipDFh`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `DqPQBozWiHvyz0geCjQD`. Trimmed with short fades and level matching.
