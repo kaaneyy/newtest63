@@ -61,3 +61,5 @@ Gift hint recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `
 Captain selected recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `W96FQEOX7aWLY62ALizY`. Trimmed with short fades and level matching.
 
 Level up recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `SY0w3nU6CiswrNRsFxsh`. Trimmed with short fades and level matching.
+
+Request recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `gCOhRGVyAYNXvfkC0q9H`. Trimmed with short fades and level matching.
