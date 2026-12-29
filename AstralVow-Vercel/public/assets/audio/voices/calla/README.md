@@ -39,3 +39,5 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `PCcLNsdlNjPks6BsMRMy`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `9p4KRkLaD0I8e91X6ivM`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BGhAdhykM7s9ocDk6dUt`. Trimmed with short fades and level matching.
