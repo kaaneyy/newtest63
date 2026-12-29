@@ -43,3 +43,5 @@ Enemy POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generatio
 Captain win recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `k6b8MCLCAsHLd8LUrCCs`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `PSCj7jggPSjHZlnxFOit`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `pmeYB1x21PkcSApSPrlr`. Trimmed with short fades and level matching.

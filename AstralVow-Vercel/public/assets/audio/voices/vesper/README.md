@@ -43,3 +43,7 @@ Enemy POW! recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generati
 Captain win recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `P1O2KtETZ3zH1wEzHxml`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `fPZO3OvWIuxuRiIZJkq1`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `SNdUnrNDYIS7nT4tiybb`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `sozagP1uBkxr7TzlUqnS`. Trimmed with short fades and level matching.
