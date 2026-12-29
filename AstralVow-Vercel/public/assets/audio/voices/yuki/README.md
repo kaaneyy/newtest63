@@ -59,3 +59,5 @@ Gift disliked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, genera
 Gift hint recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `1vk9uryw3mJ9llnmiwWS`. Trimmed with short fades and level matching.
 
 Captain selected recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `h9x41Ng1YtMEB6rBzkg3`. Trimmed with short fades and level matching.
+
+Level up recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `KzEdlRmCkdKkp8DsftZA`. Trimmed with short fades and level matching.
