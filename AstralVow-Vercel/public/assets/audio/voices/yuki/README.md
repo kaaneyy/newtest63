@@ -51,3 +51,5 @@ Visit happy recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generati
 Summon recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `OietextjLKpb2vQWHjIm`. Trimmed with short fades and level matching.
 
 Gift received recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `eaRFlbkLMIlmBIdKAsFK`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `MVRqsYhtKKlRj9C5nCQs`. Trimmed with short fades and level matching.
