@@ -61,3 +61,5 @@ Gift hint recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation
 Captain selected recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `h9x41Ng1YtMEB6rBzkg3`. Trimmed with short fades and level matching.
 
 Level up recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `KzEdlRmCkdKkp8DsftZA`. Trimmed with short fades and level matching.
+
+Request recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `fC9YfUtP2ptUSvLFCv8M`. Trimmed with short fades and level matching.
