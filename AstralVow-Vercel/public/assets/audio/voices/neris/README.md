@@ -43,3 +43,5 @@ Enemy POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation
 Captain win recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `u3KphahEBU4AVVvfLBlJ`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `PhKzLitAKBt22sHDpi4A`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `xW12D05nouF5v7hu2OJv`. Trimmed with short fades and level matching.
