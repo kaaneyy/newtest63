@@ -43,3 +43,7 @@ Enemy POW! recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation 
 Captain loss recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `oF2UmvlJ5s8pQtGKcQXj`. Trimmed with short fades and level matching.
 
 Captain win recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `wLyrOXJjztq4s21MYP6w`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `DjuRcBsS3r3zIkTUn1na`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `OtX0QnFAlsviV3jCvQnl`. Trimmed with short fades and level matching.
