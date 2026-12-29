@@ -115,3 +115,30 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.relicChoice[data-blocked=true]{filter:grayscale(1);opacity:.65}
+.arenaStash{display:flex;flex:none;align-items:center;justify-content:center;gap:4px;padding:3px;background:linear-gradient(90deg,#081728,#132439,#081728);border-block:1px solid #ffe3ad42;z-index:4;pointer-events:auto}
+.arenaStash strong{color:#ffe6aa;font:13px heavy;margin-right:5px}
+.arenaStash button{position:relative;width:clamp(36px,10vw,46px);height:39px;padding:0;touch-action:none;user-select:none;background:#080d20;border:1px solid #d9b77780;border-radius:8px;overflow:visible}
+.arenaStash button:disabled{opacity:.39;filter:grayscale(.7)}
+.arenaStash button:enabled{cursor:grab}
+.arenaStash button b{position:absolute;bottom:-1px;right:0;background:#060b20ef;border-radius:4px;font:12px heavy;color:white;padding-inline:3px}
+.arenaStash .relicJewel{width:76%;height:76%;pointer-events:none}
+.stash-side{display:none}
+.newGem{box-shadow:0 0 16px gold}
+.pieceTag .relicTag{position:absolute;bottom:100%;right:0;background:#0e1229ed;padding:1px 3px;border-radius:6px;gap:2px;font-size:10px}
+.pieceTag .relicJewel{width:17px;height:17px}
+.gemDrag,.relicAim,.relicHint{position:fixed;pointer-events:none;z-index:3000;translate:-50% -50%}
+.gemDrag .relicJewel{width:48px;height:48px;filter:drop-shadow(0 0 6px black)}
+.prizeGem{left:50%;top:43%}
+.relicAim{border:2px solid #6affa8;color:#83ffbe;border-radius:100%;aspect-ratio:1;box-shadow:inset 0 0 10px #66ff9999;text-shadow:0 1px 4px black;font:24px heavy}
+.relicAim.denied{color:#ff8787;background:#100c1c99;border-color:#ff6868;box-shadow:none}
+.relicAim.aimed{background:#66ff9944;outline:3px solid white}
+.relicAim.denied.aimed{background:#ff454599}
+.relicHint{top:11%;left:50%;padding:8px 14px;background:#0b1029ee;border:1px solid #ffe4af80;border-radius:10px;white-space:nowrap;color:#ffe4af;font:14px heavy}
+@media(min-width:1131px) and (min-height:680px){
+ .stash-bottom{display:none}
+ .stash-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:10px}
+ .stash-side strong{grid-column:1/-1;text-align:center}
+ .stash-side button{width:100%;height:36px}
+}
+@media(max-height:500px){.arenaStash button{height:28px}.arenaStash{padding:1px}}

@@ -90,3 +90,19 @@ test("tournament recruits can equip and return their stacks after the tournament
   assert.equal(c.equipRelic(2, 0), false);
   assert.equal(c.relicOwned(0), 1);
 });
+
+test("relic restrictions reject incompatible fighters and refund old saves", () => {
+  const c=fixture(JSON.stringify({lv:[1,1],relics:{bag:[0,1,1,0,0,0],equipped:{0:{item:1,count:2}}}}));
+  assert.equal(c.relicOwned(1),3);
+  assert.equal(c.equipRelic(0,1),false);
+  assert.equal(c.equipRelic(1,2),false);
+  assert.equal(c.equipRelic(1,1),true);
+  assert.equal(c.equipRelic(0,2),true);
+  assert.equal(c.relicOwned(1),2);
+});
+test("the drop shown on the board is paid exactly once", () => {
+  const c=fixture(), m={league:true,relicRoll:0};
+  assert.equal(c.relicDrop(m,true,false),0);
+  assert.equal(c.relicDrop(m,true,false),null);
+  assert.equal(c.relicOwned(0),1);
+});

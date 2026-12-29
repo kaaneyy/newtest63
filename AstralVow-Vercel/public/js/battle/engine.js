@@ -409,6 +409,7 @@ function arenaDamage(m, from, to, value, a, crit = false) {
   if (to.gear?.rescue && damage && to.hp && to.hp < to.max * 0.3) {
     arenaHeal(m, to, to, to.max * to.gear.rescue, relics[4]);
     to.gear.rescue = 0;
+    to.rescueSpent = true;
     relicNotice(m, to, 4);
   }
   if (!to.hp) {

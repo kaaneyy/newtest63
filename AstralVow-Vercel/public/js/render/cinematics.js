@@ -295,6 +295,7 @@ function arenaPlate(c, m, d) {
     } else c.fillText("☾", center + space * 0.47, -6 + Math.sin(phase * 2 * Math.PI));
   }
   c.restore();
+  if (!u.side && u.gear) drawRelicTag(c,u.id,width);
   // White trailing damage segment gives even a short hit a readable duration.
   const life = (width - 4) * clamp(u.hp / u.max);
   const elapsed = Math.max(0, m.visualTime - (d.lastLifeTime ?? m.visualTime));

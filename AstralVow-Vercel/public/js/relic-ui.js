@@ -52,9 +52,10 @@ function openRelics(i = s.team[0], selected) {
     const gear = wornRelic(k);
     return `<option value="${k}" ${i === k ? "selected" : ""}>${heroes[k].name} · ${gear < 0 ? "Empty" : relics[gear].name + " Lv " + relicLevel(k, gear)}</option>`;
   }).join("");
-  const choices = relics.map((r, k) => `<button class="relicChoice" aria-pressed="${id === k}" style="--gem:${r.color}" onclick="openRelics(${i},${k})">
+  const choices = relics.map((r, k) => `<button class="relicChoice" data-blocked="${!!relicRestriction(i,k)}" aria-pressed="${id === k}" style="--gem:${r.color}" onclick="openRelics(${i},${k})">
     ${relicJewel(k)}<span>${r.name}</span><small>${worn === k ? "Lv " + relicLevel(i, k) + " · " : ""}${relicOwned(k)} in bag</small></button>`).join("");
-  const action = worn >= 0 && (worn !== id || !relicUnlocked(i))
+  const blocked = relicRestriction(i,id);
+  const action = blocked ? `<small>${blocked}</small>` : worn >= 0 && (worn !== id || !relicUnlocked(i))
     ? `<button class="btn" onclick="changeRelic(${i},${worn},true,${id})">Remove ${relics[worn].name} ×${relicCount(i, worn)}</button>`
     : `${count ? `<button class="btn" onclick="changeRelic(${i},${id},true)">Remove ×${count}</button>` : ""}
        ${level < 3 ? `<button class="btn gold" onclick="changeRelic(${i},${id})" ${relicOwned(id) ? "" : "disabled"}>${count ? "Add copy" : "Equip"}</button>` : ""}`;
@@ -79,4 +80,171 @@ function changeRelic(i, id, remove = false, selected = id) {
   else render();
   openRelics(i, selected);
   chime(remove ? [660, 440] : [440, 660, 990]);
+}
+
+function arenaStash(layout) {
+  return `<div class="arenaStash stash-${layout}" aria-label="Relic stash">
+    <strong>Stash</strong>${relics.map((r,k)=>{
+      const count=relicOwned(k);
+      return `<button data-gem="${k}" title="${r.name} · ${r.description}" aria-label="${r.name}, ${count} in stash" ${count?"":"disabled"}>
+        ${relicJewel(k)}<b>${count||""}</b></button>`;
+    }).join("")}</div>`;
+}
+function dropReason(id,item) {
+  if(!relicUnlocked(id)) return "Unavailable";
+  const worn=wornRelic(id);
+  if(worn>=0 && worn!==item) return "Already equipped";
+  if(relicCount(id,item)>=6) return "Max level";
+  return relicRestriction(id,item);
+}
+function applyArenaRelic(id,item) {
+  if ((!inWar && !inLeague) || dropReason(id,item)) return false;
+  const m=match;
+  if(!m) {
+    if(!planTeam().includes(id) && !(inWar && me().tiers[id])) return false;
+    if(!equipRelic(id,item)) return false;
+    delay=0;
+    redrawPlan();
+  } else {
+    if(!(m.league || m.war) || m.result || m.paused || m.powScene) return false;
+    const u=m.fighters.find(f=>!f.side && f.id===id && f.hp>0);
+    if(!u || !stackRelic(id,item)) return false;
+    const prior=u.gear, gear=arenaRelics(m,u);
+    // Never refresh absorbed shields, echo counters or a spent rescue.
+    u.shield+=Math.round(u.max*gear.barrier)-Math.round(u.max*prior.barrier);
+    gear.hits=prior.hits;
+    if(u.rescueSpent) gear.rescue=0;
+    u.gear=gear;
+    relicNotice(m,u,item);
+    const frame=$("live").querySelector(".arenaFrame");
+    frame.querySelectorAll(".arenaStash").forEach(tray=>{
+      tray.outerHTML=arenaStash(tray.classList[1].slice(6));
+    });
+    bindArenaStash(frame);
+  }
+  chime([466,698,932]);
+  toast(heroes[id].name+" · "+relics[item].name+" Lv "+relicLevel(id,item));
+  return true;
+}
+function bindArenaStash(frame) {
+  if(!frame) return;
+  for(const tray of frame.querySelectorAll(".arenaStash")) {
+    let drag=null;
+    function move(e) {
+      if(!drag || drag.pointer!==e.pointerId) return;
+      const {ghost,targets,item}=drag;
+      ghost.style.left=e.clientX+"px";
+      ghost.style.top=e.clientY+"px";
+      let closest=null, distance=Infinity;
+      for(const t of targets) {
+        const d=Math.hypot(e.clientX-t.x,e.clientY-t.y);
+        if(d<t.radius && d<distance) { closest=t;distance=d; }
+      }
+      for(const t of targets) t.marker.classList.toggle("aimed",t===closest);
+      drag.target=closest;
+      drag.hint.textContent=closest ?
+        heroes[closest.id].name+" · "+(closest.reason||relics[item].name) :
+        relics[item].name+" · Drag to a lit fighter";
+    }
+    function release(e) {
+      if(!drag || e.pointerId!=null && e.pointerId!==drag.pointer) return;
+      const {target,targets,ghost,hint,item,m,startX,startY}=drag;
+      drag=null;
+      window.removeEventListener("blur",release);
+      if(m) m.draggingRelic=false;
+      else draggingFormation=false;
+      ghost.remove();
+      hint.remove();
+      for(const t of targets) t.marker.remove();
+      if(e.type!=="pointerup" || m!==match || !tray.isConnected) return;
+      if(!target) {
+        if(Math.hypot(e.clientX-startX,e.clientY-startY)>8) toast("Drop onto an allied fighter");
+        else if(!m) openRelics(planTeam()[0],item);
+        else toast(relics[item].name+" · "+relics[item].description);
+      } else if(target.reason) toast(target.reason);
+      else applyArenaRelic(target.id,item);
+    }
+    tray.oncontextmenu=e=>e.preventDefault();
+    tray.onpointerdown=e=>{
+      const b=e.target.closest("[data-gem]");
+      if(!b || b.disabled || e.button!==0 || !e.isPrimary || drag || match?.result || match?.paused || match?.powScene) return;
+      e.preventDefault();
+      tray.setPointerCapture(e.pointerId);
+      const item=+b.dataset.gem, targets=[], m=match;
+      function target(id,x,y,radius) {
+        const marker=document.createElement("div"), reason=dropReason(id,item);
+        marker.className="relicAim"+(reason?" denied":"");
+        marker.style.cssText=`left:${x}px;top:${y}px;width:${radius*1.7}px`;
+        marker.textContent=reason?"×":"+";
+        document.body.append(marker);
+        targets.push({id,x,y,radius,reason,marker});
+      }
+      if(m) {
+        m.draggingRelic=true;
+        const box=m.ctx.canvas.getBoundingClientRect();
+        for(const d of m.actors.values()) if(!d.u.side && d.u.hp>0)
+          target(d.u.id,box.left+d.px,box.top+d.py-.43*d.z,Math.max(32,d.z*.57));
+      } else {
+        draggingFormation=true;
+        for(const piece of frame.querySelectorAll(".pieceSlot,[data-reserve]")) {
+          const rect=(piece.querySelector(".miniature")||piece).getBoundingClientRect();
+          target(+(piece.dataset.id??piece.dataset.reserve),rect.left+rect.width/2,rect.top+rect.height/2,Math.max(24,rect.width*.61));
+        }
+      }
+      const ghost=document.createElement("div"),hint=document.createElement("div");
+      ghost.className="gemDrag";
+      ghost.innerHTML=relicJewel(item);
+      hint.className="relicHint";
+      document.body.append(ghost,hint);
+      drag={pointer:e.pointerId,startX:e.clientX,startY:e.clientY,item,ghost,hint,targets,m};
+      window.addEventListener("blur",release);
+      move(e);
+    };
+    tray.onpointermove=move;
+    tray.onpointerup=e=>{move(e);release(e)};
+    tray.onpointercancel=tray.onlostpointercapture=release;
+    tray.onclick=e=>{
+      const b=e.target.closest("[data-gem]");
+      if(!e.detail && b && !match) openRelics(planTeam()[0],+b.dataset.gem);
+    };
+  }
+}
+function showArenaDrop(item) {
+  const tray=Array.from($("live").querySelectorAll(".arenaStash")).find(el=>el.offsetWidth);
+  if(!tray) return;
+  const slot=tray.querySelector('[data-gem="'+item+'"]'),box=slot.getBoundingClientRect();
+  const gem=document.createElement("div");
+  gem.className="gemDrag prizeGem";
+  gem.innerHTML=relicJewel(item);
+  tray.closest(".arenaFrame").append(gem);
+  const x=box.left+box.width/2-innerWidth/2,y=box.top+box.height/2-innerHeight*.43;
+  if(s.motion) gem.animate([
+    {transform:"translateY(-100px) scale(.3)",opacity:0},
+    {transform:"translateY(0) scale(1.5)",opacity:1,offset:.32},
+    {transform:"scale(1.2)",offset:.55},
+    {transform:`translate(${x}px,${y}px) scale(.5)`}
+  ],{duration:950,fill:"forwards"}).onfinish=()=>gem.remove();
+  else gem.remove();
+  slot.disabled=false;
+  slot.querySelector("b").textContent=relicOwned(item)+1;
+  slot.classList.add("newGem");
+  chime([660,880,1320]);
+}
+const tagGems=[];
+function drawRelicTag(c,id,width) {
+  const slot=s.relics?.equipped[id];
+  if(!slot) return;
+  const k=slot.item;
+  const paths=tagGems[k]??=relicCuts[k].map(d=>new Path2D(d));
+  c.save();
+  c.translate(width-2,-14);
+  c.fillStyle="#0b1029";
+  c.beginPath();c.roundRect(0,0,19,26,4);c.fill();
+  c.save();c.translate(1,0);c.scale(.26,.26);
+  c.fillStyle=relics[k].color;c.fill(paths[0]);
+  c.fillStyle="#12053288";c.fill(paths[1]);
+  c.fillStyle="#fff";c.fill(paths[2]);c.restore();
+  c.font="10px heavy";c.fillStyle="#fff2b8";
+  c.fillText("L"+relicLevel(id,k),9,24);
+  c.restore();
 }

@@ -61,8 +61,31 @@ function relicLevel(fighterId, itemId) {
 function relicUnlocked(id) {
   return Number.isInteger(id) && !!(s.lv[id] || (typeof inWar !== "undefined" && inWar && war && me().tiers[id]));
 }
+// A blank reason means the fighter can use this item.
+function relicRestriction(id, item) {
+  const melee = [1,3,5,8,10].includes(id);
+  if (item === 1 && !melee) return "Melee fighters only";
+  if (item === 2 && melee) return "Ranged fighters only";
+  if (item === 3 && [2,7,11].includes(id)) return "Healers cannot use Dusk Fang";
+  if (item === 5 && [5,10].includes(id)) return "Guardians cannot use Echo Bell";
+  return "";
+}
+function restoreIncompatibleRelics() {
+  if (!s.relics) return;
+  const {bag,equipped}=s.relics;
+  for (const [id,slot] of Object.entries(equipped)) {
+    if (!relicRestriction(+id,slot.item)) continue;
+    bag[slot.item]+=slot.count;
+    delete equipped[id];
+  }
+}
+restoreIncompatibleRelics();
 function equipRelic(fighterId, itemId) {
-  if ((typeof match !== "undefined" && match) || !relicUnlocked(fighterId)) return false;
+  if (typeof match !== "undefined" && match) return false;
+  return stackRelic(fighterId,itemId);
+}
+function stackRelic(fighterId,itemId) {
+  if (!relicUnlocked(fighterId) || relicRestriction(fighterId,itemId)) return false;
   if (!Number.isInteger(itemId) || !relics[itemId] || !relicOwned(itemId)) return false;
   const { bag, equipped } = relicInventory();
   const slot = (equipped[fighterId] ??= { item: itemId, count: 0 });
@@ -81,9 +104,15 @@ function unequipRelic(fighterId, itemId) {
   return true;
 }
 // The battle settlement saves all rewards together. Wins and losses have equal odds.
-function relicDrop(m, win, quit) {
+function rollArenaRelic(m, quit) {
   if (quit || m.sim || !(m.league || m.war) || Math.random() >= 0.35) return null;
-  const itemId = Math.floor(Math.random() * relics.length);
+  return Math.floor(Math.random() * relics.length);
+}
+function relicDrop(m, win, quit) {
+  if (quit || m.sim || !(m.league || m.war) || m.relicPaid) return null;
+  m.relicPaid = true;
+  const itemId = "relicRoll" in m ? m.relicRoll : rollArenaRelic(m, quit);
+  if (itemId == null) return null;
   const bag = relicInventory().bag;
   bag[itemId] = (bag[itemId] ?? 0) + 1;
   return itemId;

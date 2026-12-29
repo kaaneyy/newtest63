@@ -58,7 +58,7 @@ function start() {
 
 function fight(dt) {
   const m = match;
-  if (!m || m.paused) return;
+  if (!m || m.paused || m.draggingRelic) return;
   if (m.powScene) return advanceCaptainScene(m, dt);
   if (m.endDelay !== undefined) {
     m.endDelay -= dt;
@@ -82,6 +82,10 @@ function fight(dt) {
   if (m.result) {
     m.prompt = 0;
     m.endDelay = 1.15;
+    if (m.league || m.war) {
+      m.relicRoll = rollArenaRelic(m,false);
+      if (m.relicRoll != null) showArenaDrop(m.relicRoll);
+    }
     $("spell").hidden = $("caption").hidden = true;
     const end = $("finalCall");
     end.textContent = m.result === "win" ? "Victory" : "Defeat";

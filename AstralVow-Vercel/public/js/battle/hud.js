@@ -44,6 +44,7 @@ function launchScene() {
   });
   $("live").innerHTML =
     arenaFrame(m) + combatDeck() + '<div id="caption" class="actionRibbon" role="status"></div>';
+  bindArenaStash($("live").querySelector(".arenaFrame"));
   m.pins = m.fighters.map((u) => $("fighterPin" + u.k));
   fields.forEach((field, index) => {
     $("card" + index).querySelector("small").innerHTML = `<span>${field.area}</span>${field.text}`;

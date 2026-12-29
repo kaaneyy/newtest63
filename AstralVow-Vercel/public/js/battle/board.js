@@ -194,7 +194,7 @@ function openLineup(side) {
   );
 }
 function leaderboard() {
-  return `<aside class="arenaRail ladder"><button class="railTitle" onclick="league()">Standings ${icon("chevron-right")}</button>
+  return `<aside class="arenaRail ladder">${arenaStash("side")}<button class="railTitle" onclick="league()">Standings ${icon("chevron-right")}</button>
  <div class="clanList">${standings()
    .map(
      (
@@ -251,7 +251,7 @@ function arenaFrame(m) {
     : planningField();
   return `<div class="arenaFrame">${arenaHeader(m)}<div class="boardBody">${inWar ? leaderboard() : ""}${stage}${boardRail()}
   ${inWar && !m ? `<button class="vaultBadge" onclick="rules()">${icon("trophy")}${crownStatus()}</button>` : ""}
-  ${inWar && war.lastReport && !m ? `<button class="lastRound" onclick="lastWarReport()" title="${war.note}">${icon("chart-no-axes-column")} Last battle</button>` : ""}</div></div>`;
+  ${inWar && war.lastReport && !m ? `<button class="lastRound" onclick="lastWarReport()" title="${war.note}">${icon("chart-no-axes-column")} Last battle</button>` : ""}</div>${inWar||inLeague?arenaStash(inWar?"bottom":"league"):""}</div>`;
 }
 function inspectBoardAt(e) {
   if (!match || match.paused || e.target.closest("button")) return;
@@ -302,7 +302,7 @@ function planningField() {
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
-   <span class="pieceTag"><span><b>${rarityName(id)}</b><em>${grade}</em></span><small>${formationLabel(id)}</small></span></button>`;
+   <span class="pieceTag"><span><b>${rarityName(id)}</b><em>${grade}</em>${inWar||inLeague?relicBadge(id):""}</span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
   return `<div class="planningField ${inWar || inLeague ? "coachSpace" : ""} ${s.motion ? "moving" : ""}"><canvas id="gardenArt"></canvas><canvas id="draftArt"></canvas>
  <div class="formationGrid">${["Back", "Middle", "Front"].map((label, col) => `<div class="laneTitle" style="--col:${col}">${label}${col === 2 ? icon("chevron-right") : ""}</div>`).join("")}
@@ -368,6 +368,7 @@ function bindFormation() {
   draggingFormation = false;
   const grid = document.querySelector(".formationGrid");
   if (!grid) return;
+  bindArenaStash(grid.closest(".arenaFrame"));
   let drag,
     ignoreClick = false;
   const cells = Array.from(grid.querySelectorAll("[data-slot]"));
