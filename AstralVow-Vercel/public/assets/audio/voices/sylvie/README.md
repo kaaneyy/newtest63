@@ -57,3 +57,5 @@ Gift liked recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generatio
 Gift disliked recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `sCQPsfJq4okqyQUN6eoD`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `C3oxYBLh1QyiVEISWrLd`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `h5emXoS2s3Y9inoLn38b`. Trimmed with short fades and level matching.
