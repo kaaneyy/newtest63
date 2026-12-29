@@ -49,3 +49,5 @@ Visit sad recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generatio
 Visit happy recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `xmnAUrLXZlBaxp8RE29y`. Trimmed with short fades and level matching.
 
 Summon recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `gl3oTa5KywpqSuslJAUI`. Trimmed with short fades and level matching.
+
+Gift received recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `6gI8CTcwkiiXRzw03ujK`. Trimmed with short fades and level matching.

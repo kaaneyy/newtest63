@@ -49,3 +49,5 @@ Visit sad recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation 
 Visit happy recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `OQwsdR7g9CUe8mK3Yc7J`. Trimmed with short fades and level matching.
 
 Summon recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `9xLR9OR7RFK3AEZZ3W4M`. Trimmed with short fades and level matching.
+
+Gift received recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `zXWsJ1pm1BaxTEgmOjX3`. Trimmed with short fades and level matching.
