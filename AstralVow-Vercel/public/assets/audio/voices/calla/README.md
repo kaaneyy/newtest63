@@ -57,3 +57,5 @@ Gift liked recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation
 Gift disliked recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `UZDuOovH4ooCELB8uKFI`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `yBP9mejj7LtBu80ReOwz`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BhWOBagL34JqrHVoHmzq`. Trimmed with short fades and level matching.
