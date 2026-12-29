@@ -97,7 +97,7 @@ Lyra: *sinking down onto her, hard and fast* Lie there and take it. You're mine 
 
 
 Main: Vesper
-Partner: Slyvie
+Partner: Sylvie
 
 Scene 1 — The field hospital, after the false surrender
 

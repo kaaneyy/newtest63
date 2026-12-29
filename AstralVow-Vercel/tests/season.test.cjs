@@ -1459,3 +1459,23 @@ test("Whispers separates cues from speech and keeps headings out of messages", (
   assert.match(c.whisperBubble(line, 1), /class="whisperCue">pxxx<\/em><p>xxx<\/p>/);
   assert.equal(c.whisperMarkup("*xxx* <xxx>"), "<em>xxx</em> &lt;xxx&gt;");
 });
+test("Whispers reads consecutive pairs with pasted line breaks and a combined header", () => {
+  const c = fixture();
+  const script = [
+    "Main: Lyra",
+    "Partner: Kaia",
+    "Scene 1 — xxxx",
+    "Lyra: xxx",
+    "Kaia: xxx",
+    "",
+    "Main: Vesper Partner: Slyvie",
+    "",
+    "Scene 1 — xxxx",
+    "Vesper: *xxx* xxx",
+    "Sylvie: xxx",
+  ].join("\\\r\n");
+  const book = c.parseWhispers(script);
+  assert.equal(book.size, 2);
+  assert.equal(book.get("0-1").scenes[0].lines[1].text, "xxx");
+  assert.equal(book.get("2-3").scenes[0].lines[1].id, 2);
+});

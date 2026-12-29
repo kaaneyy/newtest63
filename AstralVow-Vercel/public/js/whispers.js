@@ -1,7 +1,13 @@
 // Main and Partner identify the cast. The player chooses the perspective.
 function parseWhispers(source) {
   const scripts = new Map();
-  const lookup = (name) => heroes.findIndex((h) => h.name.toLowerCase() === name.trim().toLowerCase());
+  const lookup = (name) => {
+    const key = name
+      .trim()
+      .toLowerCase()
+      .replace(/^slyvie$/, "sylvie");
+    return heroes.findIndex((h) => h.name.toLowerCase() === key);
+  };
   let block;
   function register() {
     if (!block) return;
@@ -26,6 +32,8 @@ function parseWhispers(source) {
   }
   const lines = source
     .replace(/<!--[\s\S]*?-->/g, (match) => match.replace(/[^\n]/g, ""))
+    .replace(/\\+[ \t]*$/gm, "")
+    .replace(/^([ \t]*Main:[ \t]*\w+)[ \t]+(Partner:)/gim, "$1\n$2")
     .split(/\r?\n/);
   lines.forEach((raw, index) => {
     const line = raw.trim();
@@ -124,9 +132,13 @@ function whisperOffset(story, as) {
   const old = s.whispers?.[story.key];
   return old?.positions?.[as] ?? (old?.as === as ? old.scene : 0);
 }
-function whisperBubble({ id, text }, as) {
+function whisperParts(text) {
   const cue = text.match(/^\*([^*]+)\*\s*/);
   const speech = cue ? text.slice(cue[0].length) : text;
+  return { cue, speech };
+}
+function whisperBubble({ id, text }, as) {
+  const { cue, speech } = whisperParts(text);
   return `<article class="whisperLine ${id === as ? "outgoing" : ""}" style="--ink:${heroes[id].color}">${face(id)}<div><b>${heroes[id].name}${id === as ? " · You" : ""}</b>${cue ? `<em class="whisperCue">${whisperMarkup(cue[1])}</em>` : ""}${speech ? `<p>${whisperMarkup(speech)}</p>` : ""}</div></article>`;
 }
 let whisperTimer;
@@ -150,10 +162,11 @@ function startWhisper(as, partner, restart = false) {
     `<div class="whisperThread">
  <div class="whisperPair">${face(partner)} <b>${heroes[partner].name}</b><small>You · ${heroes[as].name}</small>${face(as)}</div>
  <div id="whisperLog" role="log" aria-live="polite">${history}</div>
- <div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div>`,
+ <div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
     "whisperScene",
   );
   const log = $("whisperLog"),
+    draft = $("whisperDraft"),
     status = $("whisperStatus"),
     pause = $("whisperPause");
   log.scrollTop = log.scrollHeight;
@@ -165,6 +178,9 @@ function startWhisper(as, partner, restart = false) {
     save();
   };
   remember();
+  let words = [],
+    written = 0,
+    resting = false;
   let paused = false,
     remaining = 0,
     due = 0;
@@ -186,12 +202,41 @@ function startWhisper(as, partner, restart = false) {
     }
   };
   function typing() {
-    status.textContent = heroes[scenes[scene].lines[line].id].name + " is typing…";
+    const id = scenes[scene].lines[line].id;
+    status.textContent = resting ? "" : id === as ? "You’re typing…" : heroes[id].name + " is typing…";
   }
   function deliver() {
     if (!log.isConnected || paused) return;
     if (document.hidden) return schedule(500);
-    const item = scenes[scene].lines[line++];
+    const item = scenes[scene].lines[line];
+    if (resting) {
+      resting = false;
+      typing();
+    }
+    if (item.id === as && s.motion) {
+      if (!written)
+        words =
+          whisperParts(item.text)
+            .speech.replace(/\*([^*]+)\*/g, "$1")
+            .match(/\S+\s*/g) || [];
+      if (written < words.length) {
+        const word = words[written++];
+        draft.hidden = false;
+        draft.append(word);
+        draft.scrollTop = draft.scrollHeight;
+        return schedule(written === words.length ? 350 : Math.min(220, 85 + word.length * 10));
+      }
+    }
+    draft.hidden = true;
+    draft.replaceChildren();
+    written = 0;
+    line++;
+    // A muted send tick and a slightly higher incoming notification.
+    if (item.id === as) tone(480, 0.11, "sine", 0.023, 650);
+    else {
+      tone(710, 0.14, "sine", 0.032, 760);
+      tone(940, 0.18, "sine", 0.021, 975, 0.055);
+    }
     const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 52;
     log.insertAdjacentHTML("beforeend", whisperBubble(item, as));
     const bubble = log.lastElementChild;
@@ -214,7 +259,8 @@ function startWhisper(as, partner, restart = false) {
         status.textContent = "Caught up";
         return;
       }
-      schedule(10000);
+      resting = true;
+      schedule(5000);
     } else {
       typing();
       schedule(Math.min(5400, 1400 + item.text.length * 35));

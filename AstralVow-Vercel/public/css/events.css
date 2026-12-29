@@ -213,3 +213,29 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
 }
+#whisperDraft {
+  max-height: min(14dvh, 6em);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 10px 14px;
+  margin-bottom: 7px;
+  background: #251d41;
+  border: 1px solid #be9dff66;
+  border-radius: 14px;
+  line-height: 1.4;
+  color: #f7edff;
+}
+#whisperDraft::after {
+  content: "";
+  display: inline-block;
+  vertical-align: text-bottom;
+  width: 2px;
+  height: 1.15em;
+  background: #debaff;
+  animation: whisperCaret 0.8s steps(2) infinite;
+}
+@keyframes whisperCaret {
+  50% {
+    opacity: 0.2;
+  }
+}
