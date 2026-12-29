@@ -49,3 +49,5 @@ Visit sad recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `
 Visit happy recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `OtX0QnFAlsviV3jCvQnl`. Trimmed with short fades and level matching.
 
 Summon recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `uYBIUhWmdasYqWGf5HSr`. Trimmed with short fades and level matching.
+
+Gift received recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `F7OZEFfUYiS0VuOvdFPT`. Trimmed with short fades and level matching.

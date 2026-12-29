@@ -49,3 +49,5 @@ Visit sad recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generatio
 Visit happy recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `sozagP1uBkxr7TzlUqnS`. Trimmed with short fades and level matching.
 
 Summon recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `xGcJ3eB37CAeJkABVLRs`. Trimmed with short fades and level matching.
+
+Gift received recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `x3TjbINLo2w2m3w12XM7`. Trimmed with short fades and level matching.
