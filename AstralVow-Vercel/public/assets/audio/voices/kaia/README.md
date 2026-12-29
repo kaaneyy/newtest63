@@ -53,3 +53,5 @@ Summon recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `D3b
 Gift received recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `HEgcv3IkKrZiO1jfp2xq`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `oEfvHegWvDqgzWj6MnbS`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `jsjj5LnblrzsuRWjcPtJ`. Trimmed with short fades and level matching.

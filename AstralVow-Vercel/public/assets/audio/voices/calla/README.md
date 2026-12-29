@@ -53,3 +53,5 @@ Summon recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `V8
 Gift received recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `Qx3CDFsfMNlpqKVimLDX`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `fIio6UW1fiQAt9DyWnz8`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `UZDuOovH4ooCELB8uKFI`. Trimmed with short fades and level matching.
