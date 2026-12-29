@@ -47,3 +47,5 @@ Captain loss recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generatio
 Visit sad recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `8SaRiKK8zdraqvc7vrbS`. Trimmed with short fades and level matching.
 
 Visit happy recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `gKIu65G2kOzgBlfAFR0w`. Trimmed with short fades and level matching.
+
+Summon recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `D3bM4hZ20NGK4DK63uZo`. Trimmed with short fades and level matching.
