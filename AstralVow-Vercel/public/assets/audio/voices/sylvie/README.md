@@ -51,3 +51,5 @@ Visit happy recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generati
 Summon recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `5sVBZ92iGAg1WXENjZM0`. Trimmed with short fades and level matching.
 
 Gift received recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `s2SyjC0S6vuCW04zqzEk`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `vLL1H5S1Hr9JXayyDruV`. Trimmed with short fades and level matching.
