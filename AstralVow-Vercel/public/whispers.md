@@ -250,3 +250,92 @@ Yuki: *bending back down, soft and cruel at once* That's it. There she is. Griev
 Aurelia: *ragged, gasping, hands gripping the cot* Mine. Say it again.
 
 Yuki: *muffled, mean, and then not mean at all* Mine. And don't you dare freeze this.
+
+
+Main: Zahra
+Partner: Mimi
+
+Scene 1 — The table by the window, after the show, one candle
+
+Zahra: *sliding the sheet across the table, one finger on it* Five suns, Mimi. You wrote five suns into a sky that holds two.
+
+Mimi: *chin in her hand, delighted, not looking at the sheet* I wrote three into the ice. Yuki carved them. The counting's yours, darling.
+
+Zahra: *flat* The counting is astronomy. The singing is yours. Two disciplines. Stay in yours.
+
+Mimi: *leaning in, candle between them* And yet here you are, after the show, at my table, with my postcard in your hand. You found it in the ice, didn't you. Under the third sun.
+
+Zahra: *a pause she doesn't intend* It was frozen into a wall.
+
+Mimi: *soft, triumphant* Then you read it.
+
+Zahra: *setting it down, too carefully* You wrote me a chorus about my eyes and a correction about my suns in the same breath. Which one did you mean?
+
+Mimi: *reaching across, thumb on the back of Zahra's hand* Both, sweetheart. That's the whole trouble with me. I've never once meant only one thing.
+
+Zahra: *not pulling away* Then we have a problem.
+
+Mimi: *smiling* We have a table. Order something.
+
+
+Scene 2 — The same table, the candle burned low, the correction in her hands
+
+Mimi: *turning the sheet over slowly* You brought me a rhyme for "binary."
+
+Zahra: *arms folded* It's a perfectly serviceable rhyme.
+
+Mimi: *reading it aloud, half under her breath, then looking up* It's dead, Zahra. It's a rhyme that's been to the academy and back and never once been to bed.
+
+Zahra: *jaw tight* I don't do this.
+
+Mimi: *setting the sheet down, standing, coming around the table* Do what. Sing. I know. That's why I brought my own verse.
+
+Zahra: *not moving, watching her come* I'm not going to be a ballad.
+
+Mimi: *stopping in front of her, close, hands on the back of the chair* No. You're going to be the arithmetic I check with my mouth. *bending, low* Sit still. I've been wanting to count something with my teeth since the ice.
+
+Zahra: *breath held, throat moving* I'm five stars. I'll outlast you.
+
+Mimi: *laughing, kissing her jaw, dragging her mouth down* Then I'll sing it twice. You said the crowd paid for that.
+
+
+Scene 3 — The chair against the table, her hands in Zahra's hair
+
+Mimi: *in her ear, low, unhurried* Wide for me. Yes. Like that. You're all heat and no patience, isn't that right. A whole desert and you couldn't wait one more noon.
+
+Zahra: *head back, hands gripping the chair arms, hips already lifting* Keep singing. Don't stop to check the arithmetic.
+
+Mimi: *fingers working her, steady, mean* I don't check, darling, I observe. And I observe — *slow, deliberate* — that you're trembling.
+
+Zahra: *through her teeth, wrecked* That's the light. The candle.
+
+Mimi: *laughing against her neck, pressing a hand flat to her stomach to hold her still* It's not the candle. Say my name.
+
+Zahra: *sharp, breaking* Mimi —
+
+Mimi: *not letting up, voice sweet and filthy at once* Again. Louder. The whole square heard me sing your suns. Let them hear this.
+
+Zahra: *back arching, one hand flying to her shoulder, the last of her composure gone* Mimi — fuck — don't stop, don't you dare —
+
+
+Scene 4 — Her turn. The desk. The ballad pinned under her hand.
+
+Zahra: *turning her, pressing her back against the desk, one knee between her legs* My turn. You said you'd be corrected.
+
+Mimi: *breathless, grinning up at her* I did say that. I'd like to see the correction.
+
+Zahra: *leaning down, mouth at her ear, cold and precise* Then listen carefully. *hand sliding down, slow, exacting* You wrote that I have lovely eyes. I've checked the plate. I have lovely eyes in precisely one light. The candle. Not the noon. Not the second sun. The candle.
+
+Mimi: *hips lifting, gripping the desk edge, laughing, unsteady* That's — that's not a compliment, that's a — *sharp gasp* — that's a footnote —
+
+Zahra: *not slowing, teeth at her throat* It's a correction. You can rhyme it later.
+
+Mimi: *voice cracking, hands reaching up into her hair* Oh, you — you absolute — *moaning, arching* — keep going, keep going, count it again —
+
+Zahra: *flat, wrecked, and not flat at all* Two suns. One candle. Say it.
+
+Mimi: *ragged, gasping, delighted* Two suns. One candle. *breathless laugh* Five, if Yuki's feeling generous —
+
+Zahra: *cutting her off with her mouth* Don't.
+
+Mimi: *muffled, pulling her in* Then don't stop.
