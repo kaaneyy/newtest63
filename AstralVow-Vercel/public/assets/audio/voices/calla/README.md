@@ -63,3 +63,5 @@ Captain selected recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, gene
 Level up recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `NQm8Xy6aTQm7JwNRRm0G`. Trimmed with short fades and level matching.
 
 Request recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `2AtOTbLP7DcmqmauKLGB`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `kij4KZuotpDf4VSNU36Y`. Removed a repeated opening after the last sentence. Trimmed with short fades and level matching.
