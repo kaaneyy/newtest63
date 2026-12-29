@@ -65,3 +65,5 @@ Level up recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation
 Request recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `4uAOs5Q3Tvx1PmFeCIq9`. Trimmed with short fades and level matching.
 
 Story 1 intro recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `dX419P8j47P6oURjYeWm`. Trimmed with short fades and level matching.
+
+Story 1 reply a recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `C67OVU2E3FKJ9WCUVvBL`. Trimmed with short fades and level matching.
