@@ -39,3 +39,5 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc0yuiqivWYfxDFsd`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `Vdivamz7Fon0xxqHJBWW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain win recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `zmZ4WWchLmTnfkFe03C5`. Trimmed with short fades and level matching.

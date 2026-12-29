@@ -3,15 +3,15 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**39 of 252 playable** · 189 missing · 24 empty · 0 broken
+**42 of 252 playable** · 186 missing · 24 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
 | Fighter | Voice | Playable events | Remaining | Broken events |
 | --- | --- | --- | ---: | --- |
-| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit, enemy-pow, pow, captain-win | 17 | — |
-| [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit, enemy-pow, pow, captain-win | 17 | — |
-| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, enemy-pow, pow | 18 | — |
+| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit, enemy-pow, pow, captain-win, captain-loss | 16 | — |
+| [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit, enemy-pow, pow, captain-win, captain-loss | 16 | — |
+| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, enemy-pow, pow, captain-win | 17 | — |
 | [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, enemy-pow, pow | 18 | — |
 | [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit, enemy-pow, pow | 18 | — |
 | [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, enemy-pow, pow | 18 | — |
@@ -25,7 +25,7 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 
 ## Where to resume
 
-All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. Bruna and Calla have victory lines. Check Kaia’s victory node `E9RBziLWfefgBdIBqn4i` before continuing captain wins and losses. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. Bruna and Calla have both match results. Continue with Kaia’s loss, then Lyra and the remaining captain wins and losses. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 

@@ -41,3 +41,5 @@ POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `PCcL
 Enemy POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `9p4KRkLaD0I8e91X6ivM`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Captain win recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BGhAdhykM7s9ocDk6dUt`. Trimmed with short fades and level matching.
+
+Captain loss recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `lVXYC9hDzmqOLEJB6CGz`. Trimmed with short fades and level matching.
