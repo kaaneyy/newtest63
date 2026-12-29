@@ -43,3 +43,5 @@ Enemy POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation
 Captain win recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BGhAdhykM7s9ocDk6dUt`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `lVXYC9hDzmqOLEJB6CGz`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `yKYoCHkt5SL3Vy3f4oGa`. Trimmed with short fades and level matching.

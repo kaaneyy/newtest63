@@ -43,3 +43,7 @@ Enemy POW! recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generatio
 Captain win recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `J7ucye3hG2NW4Nkpp8E2`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `XoGhaX6PX8X3UgvxFUBA`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `vXkGrcsSyyH3Npg1XSYX`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `0uqmLvak3fxLVkiFgHDR`. Trimmed with short fades and level matching.
