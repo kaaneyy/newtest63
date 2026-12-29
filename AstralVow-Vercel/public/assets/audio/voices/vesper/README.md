@@ -57,3 +57,5 @@ Gift liked recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generati
 Gift disliked recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `IxbTpgx4OedcfuAvVdt3`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `o666T8ZL63oYrtRvjWpW`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `GVxBCQrGrjX0qrexpueU`. Trimmed with short fades and level matching.
