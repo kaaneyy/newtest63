@@ -57,3 +57,5 @@ Gift liked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generatio
 Gift disliked recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `y2GpK2nxemKoZ5LfyOZD`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `1vk9uryw3mJ9llnmiwWS`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `h9x41Ng1YtMEB6rBzkg3`. Trimmed with short fades and level matching.
