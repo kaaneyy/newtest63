@@ -57,3 +57,5 @@ Gift liked recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation 
 Gift disliked recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `nCSq1ueB0chQq36rw6hR`. Trimmed with short fades and level matching.
 
 Gift hint recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `woAeWC0taQ6qAvQal3KY`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `W96FQEOX7aWLY62ALizY`. Trimmed with short fades and level matching.
