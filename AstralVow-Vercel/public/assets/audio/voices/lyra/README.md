@@ -55,3 +55,5 @@ Gift received recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generat
 Gift liked recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `KVgWCP3jWd5CduRf5s4F`. Trimmed with short fades and level matching.
 
 Gift disliked recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `IOWgJO6iaIQxrqPeUuZR`. Trimmed with short fades and level matching.
+
+Gift hint recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `ZFc7ZlOq2Pd6PY9T9OKg`. Trimmed with short fades and level matching.

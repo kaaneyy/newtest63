@@ -55,3 +55,5 @@ Gift received recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generati
 Gift liked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `oEfvHegWvDqgzWj6MnbS`. Trimmed with short fades and level matching.
 
 Gift disliked recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `jsjj5LnblrzsuRWjcPtJ`. Trimmed with short fades and level matching.
+
+Gift hint recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `tZ8hweGZdqG6nLKzwwv0`. Trimmed with short fades and level matching.
