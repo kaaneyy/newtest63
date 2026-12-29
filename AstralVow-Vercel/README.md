@@ -119,11 +119,11 @@ Tap a skill name in a Coven profile to preview its sound. The soundtrack changes
 
 ### Whispers
 
-Open **Town → Whispers** at the fountain. Choose any fighter with a new story. Her partner is drawn randomly from unused scripts. Resume an unfinished story from the picker. Finishing scene five closes that pair in both directions for this save.
+Open **Town → Whispers** at the fountain. Choose a character and one of her eleven partners. A single script works from either perspective. Pairs without scripts show **Soon**. Each side remembers its own progress. Replay restarts the conversation any time.
 
-Paste each script below the comment in [public/whispers.md](public/whispers.md). Set `Main: Lyra` and `Partner: Kaia` before the first scene to play as Lyra, even if Kaia speaks first. Omit both lines to let the player choose either side. The reader recognizes both plain and bold labels.
+Paste scripts below the comment in [public/whispers.md](public/whispers.md). Use `Main: Lyra` and `Partner: Kaia` to identify the pair, or omit both and let the reader identify the two speakers. Start each pair with `Scene 1 — xxxx`. Use one turn per line, such as `Lyra: *pxxx* xxx`. A leading phrase in asterisks appears as a separate delivery cue. Italics within speech stay inline. Plain and bold labels both work.
 
-Start with `Scene 1 — xxxx`. Put each turn on its own line, such as `Lyra: *pxxx* xxx`. Single asterisks mark italics. Use two roster names per conversation. Publish one to five scenes in order. When you append scenes, readers can resume at the first unread one. Start the next pair with its own Main and Partner lines or a fresh Scene 1. The first valid script per pair wins.
+Publish one to five scenes per pair in order. Scene headings stay hidden. Messages appear individually in a continuous scroll with ten seconds between scenes. Pause preserves the remaining delay. The first valid script for each pair wins.
 
 ### Crown Tournament
 

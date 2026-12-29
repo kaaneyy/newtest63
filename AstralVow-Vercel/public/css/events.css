@@ -104,7 +104,7 @@
   gap: 8px;
   margin-right: 7%;
 }
-.whisperLine.mine {
+.whisperLine.outgoing {
   flex-direction: row-reverse;
   margin: 0 0 0 7%;
 }
@@ -120,9 +120,9 @@
   background: #262940;
   overflow-wrap: anywhere;
 }
-.whisperLine.mine div {
+.whisperLine.outgoing div {
   border-radius: 16px 2px 16px 16px;
-  background: #392953;
+  background: linear-gradient(115deg, #443063, #38264e);
 }
 .whisperLine b {
   font-size: 0.85em;
@@ -140,5 +140,76 @@
 @media (max-width: 360px) {
   .whisperCast {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.whisperCast small {
+  font-size: 0.88em;
+  min-height: 1.2em;
+}
+.whisperThread {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(68dvh, 640px);
+  gap: 10px;
+}
+.whisperPair,
+.whisperTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.whisperPair small {
+  margin-left: auto;
+  color: #e9d7ff;
+}
+.whisperPair .likeness {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: block;
+}
+#whisperLog {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 6px 2px;
+}
+#whisperLog .whisperLine {
+  margin-bottom: 14px;
+}
+.whisperLine .whisperCue {
+  display: block;
+  font:
+    italic 0.94em/1.4 Georgia,
+    serif;
+  color: #dbc1ff;
+  margin: 5px 0;
+  border-left: 2px solid #ce9fff70;
+  padding-left: 8px;
+}
+.whisperTools {
+  border-top: 1px solid #ffffff21;
+  padding-top: 8px;
+}
+.whisperTools small {
+  margin-right: auto;
+  color: #dacbf8;
+}
+.whisperTools button {
+  color: #fff1d0;
+  border-radius: 12px;
+  padding: 10px;
+  background: #ffffff10;
+  border: 1px solid #ffe8be40;
+}
+@media (max-height: 520px) {
+  .whisperThread {
+    height: calc(90dvh - 95px);
+  }
+  .whisperPair {
+    display: none;
+  }
+  .whisperThread {
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 }

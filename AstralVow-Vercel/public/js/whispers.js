@@ -1,4 +1,4 @@
-// Main and Partner are optional. Without a fixed lead, the picker decides the perspective.
+// Main and Partner identify the cast. The player chooses the perspective.
 function parseWhispers(source) {
   const scripts = new Map();
   const lookup = (name) => heroes.findIndex((h) => h.name.toLowerCase() === name.trim().toLowerCase());
@@ -78,93 +78,148 @@ async function openWhispers() {
     }
     if (modal !== "whispers") return;
   }
-  s.whispers ??= {};
-  const stories = [...whisperBook.values()];
-  const pending = stories.filter((story) => s.whispers[story.key]?.scene < story.scenes.length);
-  const waiting = stories.some(
-    (story) => s.whispers[story.key]?.scene === story.scenes.length && story.scenes.length < 5,
-  );
-  const choices = ids
-    .map((id) => {
-      const available = whisperChoices(id);
-      const count = available.length;
-      const partners = available.map((story) => heroes[story.pair.find((i) => i !== id)].name);
-      const label = count === 1 ? "with " + partners[0] : count + " new";
-      return `<button ${count ? "" : "disabled"} onclick="startWhisper(${id})">${face(id)}<b>${heroes[id].name}</b>${count ? `<small>${label}</small>` : ""}</button>`;
-    })
-    .join("");
-  const resume = pending
-    .map(({ key, pair }) => {
-      const { as, scene } = s.whispers[key];
-      return btn(
-        `Resume as ${heroes[as].name} with ${heroes[pair.find((i) => i !== as)].name} · ${scene + 1}/5`,
-        `readWhisper('${key}')`,
-        true,
-      );
-    })
-    .join("");
-  const note = !stories.length
-    ? "No conversations yet"
-    : ids.some((i) => whisperChoices(i).length)
-      ? "Multiple partners? One is chosen at random."
-      : pending.length
-        ? "Finish your conversations below."
-        : waiting
-          ? "More scenes coming soon."
-          : "You’ve heard every conversation.";
+  const choices = ids.map((id) => {
+    const count = whisperPartners(id).filter((other) => whisperBook.has(pairKey(id, other))).length;
+    return whisperCard(
+      id,
+      `chooseWhisperPartner(${id})`,
+      count ? count + (count === 1 ? " chat" : " chats") : "",
+    );
+  });
+  whisperPicker("Who will you play as?", choices, "whispers", openWhispers);
+}
+function whisperPartners(as) {
+  return ids.filter((id) => id !== as);
+}
+function whisperCard(id, action, label) {
+  return `<button onclick="${action}">${face(id)}<b>${heroes[id].name}</b><small>${label}</small></button>`;
+}
+function whisperPicker(title, choices, key, open) {
   panel(
     "Whispers",
-    `<div class="whisperHead">${icon("messages-square")}<h3>Who will you play as?</h3><small>${note}</small></div>${resume}<div class="whisperCast">${choices}</div>`,
-    "whispers",
-    openWhispers,
+    `<div class="whisperHead">${icon("messages-square")}<h3>${title}</h3></div><div class="whisperCast">${choices.join("")}</div>`,
+    key,
+    open,
   );
 }
-function whisperChoices(id) {
-  return [...whisperBook.values()].filter(
-    (story) =>
-      (story.main == null ? story.pair.includes(id) : story.main === id) && !s.whispers[story.key],
+function chooseWhisperPartner(as) {
+  const choices = whisperPartners(as).map((id) => {
+    const story = whisperBook.get(pairKey(as, id));
+    const offset = story && whisperOffset(story, as);
+    const label = !story
+      ? "Soon"
+      : offset === story.scenes.length
+        ? "Replay"
+        : offset
+          ? "Resume"
+          : "Chat";
+    return whisperCard(id, `startWhisper(${as},${id})`, label);
+  });
+  whisperPicker(`Who will ${heroes[as].name} talk to?`, choices, "whisperPartners", () =>
+    chooseWhisperPartner(as),
   );
 }
-function startWhisper(as) {
-  if (modal !== "whispers") return;
-  const story = pick(whisperChoices(as));
-  if (!story) return;
-  s.whispers[story.key] = { as, scene: 0 };
-  save();
-  readWhisper(story.key);
+// Keep the two perspectives independent and read existing single-perspective saves.
+function whisperOffset(story, as) {
+  const old = s.whispers?.[story.key];
+  return old?.positions?.[as] ?? (old?.as === as ? old.scene : 0);
 }
-function readWhisper(key) {
-  const progress = s.whispers[key],
-    story = whisperBook.get(key);
-  if (!story || !progress || progress.scene >= story.scenes.length) return;
-  const { scene, as } = progress;
-  const partner = story.pair.find((id) => id !== as);
-  const { title, lines } = story.scenes[scene];
-  const chat = lines
-    .map(
-      ({ id, text }) =>
-        `<article class="whisperLine ${id === as ? "mine" : ""}" style="--ink:${heroes[id].color}">${face(id)}<div><b>${heroes[id].name}${id === as ? " · You" : ""}</b><p>${whisperMarkup(text)}</p></div></article>`,
-    )
+function whisperBubble({ id, text }, as) {
+  const cue = text.match(/^\*([^*]+)\*\s*/);
+  const speech = cue ? text.slice(cue[0].length) : text;
+  return `<article class="whisperLine ${id === as ? "outgoing" : ""}" style="--ink:${heroes[id].color}">${face(id)}<div><b>${heroes[id].name}${id === as ? " · You" : ""}</b>${cue ? `<em class="whisperCue">${whisperMarkup(cue[1])}</em>` : ""}${speech ? `<p>${whisperMarkup(speech)}</p>` : ""}</div></article>`;
+}
+let whisperTimer;
+function stopWhisper() {
+  clearTimeout(whisperTimer);
+}
+function startWhisper(as, partner, restart = false) {
+  const story = whisperBook.get(pairKey(as, partner));
+  if (!story) return toast("No conversation yet for this pair");
+  const { key, scenes } = story;
+  const offset = whisperOffset(story, as);
+  let scene = restart || offset >= scenes.length ? 0 : offset,
+    line = 0;
+  const history = scenes
+    .slice(0, scene)
+    .flatMap((section) => section.lines)
+    .map((item) => whisperBubble(item, as))
     .join("");
   panel(
     "Whispers",
-    `<div class="whisperHead"><small>SCENE ${scene + 1} / 5</small><b>${heroes[as].name} · You &amp; ${heroes[partner].name}</b><h3>${whisperMarkup(title)}</h3></div>${chat}` +
-      btn(
-        scene === 4
-          ? "Finish"
-          : scene + 1 === story.scenes.length
-            ? "Caught up · Return"
-            : "Next scene →",
-        `advanceWhisper('${key}',${scene})`,
-        true,
-      ),
+    `<div class="whisperThread">
+ <div class="whisperPair">${face(partner)} <b>${heroes[partner].name}</b><small>You · ${heroes[as].name}</small>${face(as)}</div>
+ <div id="whisperLog" role="log" aria-live="polite">${history}</div>
+ <div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div>`,
     "whisperScene",
   );
-}
-function advanceWhisper(key, scene) {
-  if (modal !== "whisperScene" || s.whispers[key]?.scene !== scene) return;
-  s.whispers[key].scene++;
-  save();
-  if (scene + 1 >= whisperBook.get(key).scenes.length) openWhispers();
-  else readWhisper(key);
+  const log = $("whisperLog"),
+    status = $("whisperStatus"),
+    pause = $("whisperPause");
+  log.scrollTop = log.scrollHeight;
+  const remember = () => {
+    s.whispers ??= {};
+    const record = (s.whispers[key] ??= {});
+    record.positions ??= {};
+    record.positions[as] = scene;
+    save();
+  };
+  remember();
+  let paused = false,
+    remaining = 0,
+    due = 0;
+  function schedule(delay) {
+    remaining = delay;
+    due = performance.now() + delay;
+    whisperTimer = setTimeout(deliver, delay);
+  }
+  pause.onclick = () => {
+    paused = !paused;
+    pause.textContent = paused ? "Resume" : "Pause";
+    if (paused) {
+      stopWhisper();
+      remaining = Math.max(0, due - performance.now());
+      status.textContent = "Paused";
+    } else {
+      typing();
+      schedule(remaining);
+    }
+  };
+  function typing() {
+    status.textContent = heroes[scenes[scene].lines[line].id].name + " is typing…";
+  }
+  function deliver() {
+    if (!log.isConnected || paused) return;
+    if (document.hidden) return schedule(500);
+    const item = scenes[scene].lines[line++];
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 52;
+    log.insertAdjacentHTML("beforeend", whisperBubble(item, as));
+    const bubble = log.lastElementChild;
+    if (s.motion)
+      bubble.animate(
+        [
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 230, easing: "ease-out" },
+      );
+    if (follow) log.scrollTop = log.scrollHeight;
+    if (line === scenes[scene].lines.length) {
+      scene++;
+      line = 0;
+      remember();
+      status.textContent = "";
+      if (scene === scenes.length) {
+        pause.hidden = true;
+        status.textContent = "Caught up";
+        return;
+      }
+      schedule(10000);
+    } else {
+      typing();
+      schedule(Math.min(5400, 1400 + item.text.length * 35));
+    }
+  }
+  typing();
+  schedule(550);
 }
