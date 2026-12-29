@@ -51,3 +51,5 @@ Visit happy recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generati
 Summon recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `8LWk0Z9vJ63DTyaOdps3`. Trimmed with short fades and level matching.
 
 Gift received recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `XagDplgqVMl1khCoC93L`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `5G3hGMlHXE14FC2cilWl`. Trimmed with short fades and level matching.

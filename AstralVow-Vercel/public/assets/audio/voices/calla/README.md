@@ -51,3 +51,5 @@ Visit happy recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generatio
 Summon recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `V8Fu5Um9AedOZW9RmjP2`. Trimmed with short fades and level matching.
 
 Gift received recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `Qx3CDFsfMNlpqKVimLDX`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `fIio6UW1fiQAt9DyWnz8`. Trimmed with short fades and level matching.
