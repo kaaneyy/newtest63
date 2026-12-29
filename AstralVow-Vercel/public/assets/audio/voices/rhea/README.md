@@ -39,3 +39,7 @@ Laconic, loyal, fiercely private. Put MP3s in this folder. See the [full file gu
 POW! recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `pJSir4Gw1aXPNH47y24e`. Trimmed with short fades and level matching.
 
 Enemy POW! recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `fzPTU4p1crN9WlGLCWyl`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Captain loss recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `oF2UmvlJ5s8pQtGKcQXj`. Trimmed with short fades and level matching.
+
+Captain win recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `wLyrOXJjztq4s21MYP6w`. Trimmed with short fades and level matching.
