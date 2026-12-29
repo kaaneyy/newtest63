@@ -3,7 +3,7 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**79 of 252 playable** · 169 missing · 4 empty · 0 broken
+**80 of 252 playable** · 169 missing · 3 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
@@ -19,13 +19,13 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 | [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
 | [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
 | [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, visit-sad, visit-happy, enemy-pow, pow, captain-win, captain-loss | 14 | — |
-| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, enemy-pow, pow, captain-win, captain-loss | 16 | — |
+| [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, visit-sad, enemy-pow, pow, captain-win, captain-loss | 15 | — |
 | [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, pow, captain-win | 17 | — |
 <!-- end inventory -->
 
 ## Where to resume
 
-All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. Resume Zahra’s sad visit at existing node `7nOP9KoEJCsn3jHVDLf3` after checking its status. The free queue was busy and the take did not start. Continue with Zahra’s happy visit, then summon lines. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All twelve allied POW! calls are playable. All enemy POW! calls except Aurelia’s are playable. All captain wins and losses except Aurelia’s loss are playable. Resume Zahra’s happy visit at existing node `NBe76yMnorILVGtEBVG7` after checking its status. The free queue was busy and the take did not start. Continue with summon lines starting with Bruna. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 

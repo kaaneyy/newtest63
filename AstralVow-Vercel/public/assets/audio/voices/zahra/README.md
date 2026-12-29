@@ -43,3 +43,5 @@ Enemy POW! recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generati
 Captain win recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `5ObyiWpUzhAXaktd67xq`. Trimmed with short fades and level matching.
 
 Captain loss recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `eA98FQSELqX6TWKpaEX5`. Trimmed with short fades and level matching.
+
+Visit sad recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `0VVgQEAJHMC18laT4I81`. Trimmed with short fades and level matching.
