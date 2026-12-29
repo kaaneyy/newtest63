@@ -37,3 +37,5 @@ Soft-spoken, observant, stubborn. Put MP3s in this folder. See the [full file gu
 | `story-2-reply-b.mp3` | Could you two build a door? | If you stay between us. She’ll listen to you, and I can be very hard to stop once I start pulling at a loose thread. |
 
 POW! recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `SaPcitGYNaHY5uMS0iZk`. Trimmed with short fades and level matching.
+
+Enemy POW! recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `39Sby3U3a8gfHrLAISuh`. Trimmed with short fades and level matching. Time-compressed for the cast window.
