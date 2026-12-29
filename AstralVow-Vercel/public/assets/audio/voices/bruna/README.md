@@ -35,3 +35,7 @@ Patient, dry-witted, slow to forgive. Put MP3s in this folder. See the [full fil
 | `story-2-intro.mp3` | Opening | Neris wants a landing perch on the tower. I’ve lined it with felt. Twice. |
 | `story-2-reply-a.mp3` | Still too loud? | I can tell you how many letters she’s carrying by the sound her knees make. |
 | `story-2-reply-b.mp3` | Why give her a perch? | You gave me a place here when half the town wanted me gone. I suppose I can manage six feet of ledge for a bird. |
+
+POW! recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `g7lBByxE63Zf2WR5mnAU`. Trimmed with short fades and level matching.
+
+Enemy POW! recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `rv2dBfwq2ZRnkEXC7R5F`. Trimmed with short fades and level matching. Time-compressed for the cast window.

@@ -3,18 +3,18 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**24 of 252 playable** · 193 missing · 35 empty · 0 broken
+**32 of 252 playable** · 191 missing · 29 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
 | Fighter | Voice | Playable events | Remaining | Broken events |
 | --- | --- | --- | ---: | --- |
-| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit | 20 | — |
-| [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit | 20 | — |
-| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, pow | 19 | — |
-| [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, pow | 19 | — |
-| [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit, pow | 19 | — |
-| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, pow | 19 | — |
+| [Bruna](../public/assets/audio/voices/bruna/README.md) | Sorrel | visit, enemy-pow, pow | 18 | — |
+| [Calla](../public/assets/audio/voices/calla/README.md) | Bella | visit, enemy-pow, pow | 18 | — |
+| [Kaia](../public/assets/audio/voices/kaia/README.md) | Lily | visit, enemy-pow, pow | 18 | — |
+| [Lyra](../public/assets/audio/voices/lyra/README.md) | Alice | visit, enemy-pow, pow | 18 | — |
+| [Mimi](../public/assets/audio/voices/mimi/README.md) | Jessica | visit, enemy-pow, pow | 18 | — |
+| [Neris](../public/assets/audio/voices/neris/README.md) | Laura | visit, enemy-pow, pow | 18 | — |
 | [Rhea](../public/assets/audio/voices/rhea/README.md) | Jess | visit, pow | 19 | — |
 | [Sylvie](../public/assets/audio/voices/sylvie/README.md) | Louise | visit, pow | 19 | — |
 | [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, pow | 19 | — |
@@ -25,7 +25,7 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 
 ## Where to resume
 
-Allied POW! is playable for ten fighters. Kaia, Sylvie, Vesper, Yuki, Zahra, Mimi, Rhea and Neris were added from ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Their recording sheets identify the selected takes. Bruna’s request hit the free plan’s per-minute limit before generation started. No job or charge is pending for her. Resume with **Bruna**, then **Calla**, then the twelve enemy POW! calls. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All twelve allied POW! calls are playable. Bruna, Calla, Kaia, Lyra, Mimi and Neris have enemy POW! calls. Continue with Rhea, Sylvie, Vesper, Yuki and Zahra. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
 
 For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
 

@@ -37,3 +37,5 @@ Flirtatious, spontaneous, tender-hearted. Put MP3s in this folder. See the [full
 | `story-2-reply-b.mp3` | What did Zahra say? | That I’d missed a verse. She’d written down the names from the ships. If anybody but you had put us together, I’d never have stayed to hear it. |
 
 POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `DcCmmtqDRRoF5vnCOj6Y`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Enemy POW! recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `zf076DdRWEVLC5CwC4Vz`. Trimmed with short fades and level matching. Time-compressed for the cast window.

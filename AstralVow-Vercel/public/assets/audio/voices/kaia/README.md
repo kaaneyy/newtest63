@@ -37,3 +37,5 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | `story-2-reply-b.mp3` | Want me there when she finds out? | Of course. You’re the only reason I’ll face her without a blade. Besides, I want to see you try to keep a straight face. |
 
 POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc0yuiqivWYfxDFsd`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+
+Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `Vdivamz7Fon0xxqHJBWW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
