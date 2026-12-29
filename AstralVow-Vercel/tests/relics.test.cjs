@@ -1,0 +1,92 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const source = readFileSync(join(__dirname, "../public/js/relics.js"), "utf8");
+
+function fixture(saved) {
+  const rolls = [];
+  const c = vm.createContext({
+    s: saved ? JSON.parse(saved) : { lv: [1, 1, 0] },
+    match: null,
+    Math: { floor: Math.floor, random: () => rolls.shift() ?? assert.fail("unexpected roll") },
+    save() {
+      c.saved = JSON.stringify(c.s);
+    },
+    rolls,
+  });
+  vm.runInContext(source, c);
+  return c;
+}
+
+test("completed League and Tournament fights roll at 35% on wins and losses", () => {
+  const c = fixture();
+  assert.equal(c.relicDrop({ league: true }, false, true), null);
+  assert.equal(c.relicDrop({ war: true, sim: true }, true, false), null);
+  assert.equal(c.relicDrop({}, true, false), null);
+  c.rolls.push(0.35);
+  assert.equal(c.relicDrop({ war: true }, false, false), null);
+  for (let i = 0; i < 6; i++) {
+    c.rolls.push(0.349, (i + 0.5) / 6);
+    assert.equal(c.relicDrop(i % 2 ? { league: true } : { war: true }, i < 3, false), i);
+    assert.equal(c.relicOwned(i), 1);
+  }
+});
+
+test("legacy saves gain a bag and equipped stacks persist through reloads", () => {
+  let c = fixture();
+  assert.equal(c.s.relics, undefined);
+  assert.equal(c.relicOwned(0), 0);
+  assert.equal(c.relicLevel(0, 0), 0);
+  for (let i = 0; i < 7; i++) {
+    c.rolls.push(0, 0);
+    c.relicDrop({ league: true }, true, false);
+  }
+  for (const [i, level] of [1, 2, 2, 2, 2, 3].entries()) {
+    assert.equal(c.equipRelic(0, 0), true);
+    c = fixture(c.saved);
+    assert.equal(c.relicLevel(0, 0), level);
+    assert.equal(c.relicCount(0, 0), i + 1);
+    assert.equal(c.relicOwned(0), 6 - i);
+  }
+  assert.equal(c.equipRelic(0, 0), false);
+  assert.equal(c.equipRelic(1, 0), true);
+  assert.equal(c.unequipRelic(0, 0), true);
+  c = fixture(c.saved);
+  assert.equal(c.unequipRelic(0, 0), false);
+  assert.equal(c.relicLevel(0, 0), 0);
+  assert.equal(c.relicLevel(1, 0), 1);
+  assert.equal(c.relicOwned(0), 6);
+});
+
+test("locked fighters, mixed stacks and mid-battle edits cannot consume copies", () => {
+  const c = fixture();
+  c.rolls.push(0, 0, 0, 0.99);
+  c.relicDrop({ war: true }, true, false);
+  c.relicDrop({ league: true }, true, false);
+  assert.equal(c.equipRelic(2, 0), false);
+  assert.equal(c.equipRelic(0, 0), true);
+  assert.equal(c.equipRelic(1, 0), false);
+  assert.equal(c.equipRelic(0, 5), false);
+  assert.equal(c.unequipRelic(0, 5), false);
+  c.match = {};
+  assert.equal(c.unequipRelic(0, 0), false);
+  assert.equal(c.equipRelic(1, 5), false);
+  assert.equal(c.relicOwned(5), 1);
+  assert.equal(c.relicCount(0, 0), 1);
+});
+
+test("tournament recruits can equip and return their stacks after the tournament", () => {
+  const c = fixture();
+  c.inWar = true;
+  c.war = {};
+  c.me = () => ({ tiers: [0, 0, 1] });
+  c.rolls.push(0, 0);
+  c.relicDrop({ war: true }, false, false);
+  assert.equal(c.equipRelic(2, 0), true);
+  c.inWar = false;
+  assert.equal(c.unequipRelic(2, 0), true);
+  assert.equal(c.equipRelic(2, 0), false);
+  assert.equal(c.relicOwned(0), 1);
+});

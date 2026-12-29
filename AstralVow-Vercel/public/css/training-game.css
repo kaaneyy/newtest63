@@ -154,24 +154,22 @@
 }
 .sgCards .correct {border-color:var(--win); box-shadow:inset 0 0 14px #5affba77; color:var(--win)}
 .sgCards .wrong {border-color:#ff849a;background:#602039}
-.dojoStage.dueling{height:clamp(195px,32dvh,320px);pointer-events:auto;touch-action:none;cursor:crosshair}
-.dueling .dojoView{background-position:center 75%}
-.dueling .dojoActor{height:35%;bottom:auto;top:var(--playerY);translate:-50% -50%}
-.dueling .dojoFoot{display:none}
-.dueling .dojoTarget,.dueling .dojoBlast{height:30%;top:var(--goalY)}
-.dueling .dojoCast{top:var(--playerY);color:var(--spell)}
-.dueling .dojoView:before{content:"";position:absolute;inset:0;background:linear-gradient(#09092044 33%,#fff7 33.3%,#09143555 33.8% 66%,#fff7 66.6%,#09092055 67%)}
-.duelGuide,.duelThreat{position:absolute;left:0;width:100%;height:31%;translate:0 -50%;pointer-events:none}
-.duelGuide{top:var(--playerY);background:linear-gradient(90deg,color-mix(in srgb,var(--spell) 35%,transparent),transparent 75%);border-left:4px solid var(--spell)}
-.duelThreat{background:linear-gradient(90deg,#ff163444,#ff104478);border-block:1px solid #ff677d}
-.duelThreat i{position:absolute;top:50%;left:var(--shot);translate:-50% -50%;font:18px heavy;display:grid;place-items:center;width:27px;height:27px;border-radius:100%;background:#cf1833;color:white;border:2px solid white;box-shadow:0 0 16px #ff0022}
-.duelPad{background:#090f25bb;padding:10px;border-radius:16px;border:1px solid #ffffff20;text-align:center}
-.duelScore,.duelKeys{display:flex;justify-content:space-between;gap:5px}
-.duelScore{color:#fff3c3;padding:0 5px}.duelScore span{letter-spacing:4px;color:var(--light)}
-.duelKeys{margin:9px 0}
-.duelKeys button{flex:1;background:#202948;border-radius:12px;font:14px heavy;min-height:52px;border:1px solid #ffffff24;padding:3px}
-.duelKeys [aria-pressed=true]{border-color:var(--light);color:var(--light);background:#364261}
-.duelKeys .duelFire{flex:1.7;background:linear-gradient(#fff5d7,#ffc572);color:#291b29;box-shadow:0 3px #905436;font-size:17px}
-.duelPad [role=status]{font:13px body;min-height:18px}
-@media(prefers-reduced-motion:no-preference){.dueling.dojoMotion :is(.dojoActor,.dojoTarget,.duelGuide){transition:top 95ms ease-out}}
-@media(max-width:380px){.trModes button{padding:7px 2px;font-size:13px}}
+.dojoStage.skyRun{height:clamp(215px,36dvh,365px);pointer-events:auto;touch-action:none;user-select:none;background:#161b44 url("../assets/scenes/stage.webp") center 25% / cover;--elapsed:0}
+.skyClouds{position:absolute;inset:0;background:linear-gradient(#070d28aa,transparent 46%,#16123299),radial-gradient(#fff8 1px,transparent 1.6px) 0 0/59px 47px; background-position:0 0,calc(-1450px * var(--elapsed)) 0}
+.skyPilot{position:absolute;left:20%;top:50%;translate:-50% -50%;height:24%;aspect-ratio:1;z-index:2;filter:drop-shadow(0 0 4px var(--spell))}
+.skyPilot:before{content:"";position:absolute;right:55%;top:52%;width:100%;height:9%;background:linear-gradient(90deg,transparent,var(--spell),white);border-radius:90%;transform-origin:right}
+.skyPilot.lifting:before{transform:rotate(-25deg) scale(1.4,2)}
+.skyPilot.shielded{border-radius:100%;box-shadow:0 0 10px cyan,inset 0 0 10px #7cffff;border:2px solid white}
+.skyPilot.skyLost{filter:drop-shadow(0 0 14px red);opacity:.55}
+.skyPilot.skyWon{filter:drop-shadow(0 0 14px gold)}
+.skyGate{position:absolute;inset-block:0;width:7%;translate:-50% 0;filter:drop-shadow(0 0 6px #ff4065)}
+.skyGate i{position:absolute;width:100%;background:linear-gradient(90deg,#a4135c,#ff6495 35%,#fff3dd 47%,#ff3462 65%,#890f39);clip-path:polygon(0 0,100% 0,100% 80%,50% 100%,0 80%);height:calc(var(--center) - var(--gap)/2)}
+.skyGate i:last-child{bottom:0;rotate:180deg;height:calc(100% - var(--center) - var(--gap)/2)}
+.skyGate b{position:absolute;top:var(--center);left:50%;translate:-50% -50%;font-size:29px;color:#fff8b8;text-shadow:0 0 9px gold}
+.skyGate.shattered{opacity:.12}
+.skyClock{position:absolute;inset:8px 10px auto;display:flex;justify-content:space-between;z-index:3;pointer-events:none}
+.skyClock>*{background:#110f29c9;padding:4px 9px;border-radius:10px;color:#ffeba6}
+.skyTime{position:absolute;bottom:0;left:0;width:calc(100% * var(--elapsed));height:5px;background:#77ffdf}
+#trGame .skyLift{border-radius:15px;gap:8px;width:100%;min-height:58px;background:linear-gradient(#fff3ca,#ffc06e);font:18px heavy;color:#251828;touch-action:none;user-select:none;box-shadow:0 3px #9a5727}
+.skyLift:active{filter:brightness(1.15)}
+.skyHelp{text-align:center;font:13px body;margin:9px 0 2px}

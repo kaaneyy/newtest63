@@ -415,3 +415,14 @@
     font-size: 13px;
   }
 }
+.rankList li:has(.rankVisit){position:relative}
+.rankList .rankVisit{position:static;background:none;border:0;padding:0;color:#ded5fd;min-width:20px}
+.rankVisit::after{content:"";position:absolute;inset:0}
+.rankList li:has(.rankVisit):hover{background:#a894ff20}
+.scoutGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center;background:linear-gradient(#17152d8a,#121023f5),url("../assets/scenes/stage.webp") center/cover;border:1px solid #d2b58159;border-radius:16px;padding:8px}
+.scoutGrid>small{color:#ffde98}
+.scoutGrid>div{position:relative;border:1px solid #efe1ff33;border-radius:10px;min-height:clamp(54px,9dvh,92px);display:grid;justify-items:center;align-content:center;padding:4px}
+.scoutGrid .scoutUnit{background:#110e28ce;border-color:#f8d79999}
+.scoutGrid .likeness{width:clamp(36px,6.5dvh,64px);aspect-ratio:1;border-radius:10px}
+.scoutGrid b,.scoutGrid small{font:12px heavy}
+.scoutGrid i{color:#ffdf92;position:absolute;top:2px;right:4px;filter:drop-shadow(0 1px 2px #000)}

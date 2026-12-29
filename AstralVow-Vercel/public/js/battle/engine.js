@@ -54,6 +54,22 @@ function arenaFormation(ids, manual = null, chooseRank = null) {
   }
   return places;
 }
+function arenaRelics(m, u) {
+  // Offscreen Tournament pairings have two AI teams, even on the left.
+  if (u.side || m.sim || !(m.league || m.war)) return null;
+  if (typeof relicLevel !== "function" || typeof relics === "undefined") return null;
+  const [barrier, drain, haste, execute, rescue, echo] = relics.map(
+    (item, id) => (item.rates[relicLevel(u.id, id) - 1] || 0) / 100,
+  );
+  return { barrier, drain, haste, execute, rescue, echo, hits: 0 };
+}
+
+function relicNotice(m, u, id) {
+  if (!m.ctx || typeof playNotice !== "function") return;
+  const item = relics[id];
+  playNotice(m, icon(item.icon) + " " + battleName(u) + " · " + item.name, item.color, 1, 2);
+}
+
 function initArena(m) {
   Object.assign(m, {
     t: 0,
@@ -92,7 +108,9 @@ function initArena(m) {
         depth = 17 + 13 * (slot % 3);
       const [role, , reach, period, chargeTime] = arenaKit[u.id];
       const x = side ? 100 - depth : depth;
+      const gear = arenaRelics(m, u);
       Object.assign(u, {
+        gear,
         role,
         volleys: 0,
         volleyAt: heroes[u.id].volley ? 2.4 + m.random() * 3.1 : Infinity,
@@ -119,7 +137,7 @@ function initArena(m) {
         healing: 0,
         healReady: 0,
         absorbed: 0,
-        shield: (u.shield || 0) + Math.round(opening * u.max),
+        shield: (u.shield || 0) + Math.round(opening * u.max) + Math.round((gear?.barrier || 0) * u.max),
         charge: 0.08 + m.random() * 0.27,
         next: 0.28 + 0.1 * i + m.random() * 0.42,
         mark: null,
@@ -283,7 +301,8 @@ function arenaPlan(m, u, allies, enemies) {
   if (attack.kind === "heal") u.healReady = start + (u.id === 2 ? 2.45 : 3.35);
   // Change angle between attacks without pulling manually placed casters out of lane.
   if (!u.holdLine || u.reach === 17) u.drift = (m.random() - 0.5) * 17;
-  u.next = start + (u.period * (0.84 + m.random() * 0.32) + (attack.special ? 0.22 : 0)) / haste;
+  const period = attack.special ? u.period : u.period * (1 - (u.gear?.haste || 0));
+  u.next = start + (period * (0.84 + m.random() * 0.32) + (attack.special ? 0.22 : 0)) / haste;
   if (target !== u) u.dir = target.x > u.x ? 1 : -1;
   m.count++;
   arenaEvent(m, "start", u, target, u.action);
@@ -370,6 +389,10 @@ function arenaHeal(m, from, to, value, a) {
 
 function arenaDamage(m, from, to, value, a, crit = false) {
   if (!to.hp) return 0;
+  if (from?.gear?.execute && to.hp < to.max * 0.35) {
+    value *= 1 + from.gear.execute;
+    relicNotice(m, from, 3);
+  }
   const power = Math.round(value * (empoweredTile(m, to, 1) ? 0.9 : 1));
   const block = Math.min(power, to.shield);
   to.shield -= block;
@@ -378,6 +401,16 @@ function arenaDamage(m, from, to, value, a, crit = false) {
   to.hp -= damage;
   if (from) from.damage += damage;
   arenaEvent(m, "hit", from, to, a, damage, crit);
+  if (from?.gear?.drain && damage && from.hp < from.max) {
+    const hp = from.hp;
+    arenaHeal(m, from, from, damage * from.gear.drain, relics[1]);
+    if (from.hp > hp) relicNotice(m, from, 1);
+  }
+  if (to.gear?.rescue && damage && to.hp && to.hp < to.max * 0.3) {
+    arenaHeal(m, to, to, to.max * to.gear.rescue, relics[4]);
+    to.gear.rescue = 0;
+    relicNotice(m, to, 4);
+  }
   if (!to.hp) {
     to.ko = m.t;
     to.action = null;
@@ -416,6 +449,10 @@ function arenaContact(m, u, v, a) {
     else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3, 2.55, 1, 1][u.id];
   }
   if (a.volley && v !== a.target) damage *= 0.62;
+  if (u.gear?.echo && !a.special && ++u.gear.hits % 4 === 0) {
+    damage += u.atk * u.gear.echo;
+    relicNotice(m, u, 5);
+  }
   if (u.pairedAssassin && m.t < 3) damage *= 1.25;
   if (v.id === 5) damage *= 0.87;
 

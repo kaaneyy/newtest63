@@ -67,7 +67,7 @@ function leagueHub() {
  ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
  <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
  <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
- <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
+ <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
@@ -101,6 +101,10 @@ function enterLeague() {
 function setLeagueRivals() {
   const step = s.league.games;
   s.bot = step % bots.length;
+  s.enemy = leagueRoster(step);
+  syncRivalLevels(true);
+}
+function leagueRoster(step) {
   const teams = [
     [5, 6, 2],
     [5, 4, 7],
@@ -113,8 +117,7 @@ function setLeagueRivals() {
     [11, 1, 7],
     [9, 8, 11],
   ];
-  s.enemy = teams[step % teams.length].slice(0, s.team.length);
-  syncRivalLevels(true);
+  return teams[step % teams.length].slice(0, s.team.length);
 }
 // Refresh on deployment as Auto or a manual reserve can change the team average.
 function syncRivalLevels(league = inLeague) {
@@ -177,7 +180,7 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
+    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null?relicPrize(m.drop)+relicLink():""}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
   );
 }
 function openDuel() {

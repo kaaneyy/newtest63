@@ -637,7 +637,7 @@ function inspect(i, bot = false) {
         `<small>${passives[u.tier]}</small>`,
         `${i === c.leader ? "Captain" : "Captain only"} · ${Math.ceil(u.hp * powers[i][2])} damage or healing`,
       ) +
-      (bot ? "" : `<small>${mood(i).name} · ${mood(i).text}</small>`) +
+      (bot ? "" : relicLink(i)+`<small>${mood(i).name} · ${mood(i).text}</small>`) +
       attributes(i, u.level, !bot, true) +
       (other ? `<small>Team bonds · ${other}</small>` : "") +
       (actions ? `<div class="row">${actions}</div>` : ""),
@@ -675,16 +675,19 @@ function league() {
       standings().map((c) => ({
         name: c.name,
         own: c === me(),
+        visit: c === me() ? "" : "scoutClub("+war.clubs.indexOf(c)+")",
         crest: c === me() ? "wand-sparkles" : rivalCrests[bots.indexOf(c.name)],
         value: c.wins + "W · " + c.margin + " · " + chemistryScore(c.board) + "/100",
       })),
       "Wins · Margin · Chemistry",
     ) +
+      (!match && !war.complete ? relicLink(me().leader) : "") +
       "<small>Tiebreaks use HP margin, then power.</small>" +
       (war.results.length ? "<h3>Last round</h3><p>" + war.results.join("<br>") + "</p>" : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
       (war.complete || match || war.carousel ? "" : btn("Formation advice", "scoutWar()")) +
       (match ? btn("Resume", "closePanel()", true) : ""),
+    "standings", league,
   );
 }
 function rules() {
@@ -1108,6 +1111,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
     old = capacity(c);
   war.history ??= {};
   war.history[war.round] = { win, quit, margin };
+  if (m.drop != null) war.history[war.round].drop = m.drop;
   const losses = Object.values(war.history).filter((h) => !h.win).length;
   war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? crownBank : 0);
   war.results = [];
@@ -1137,6 +1141,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
     " vs " +
     other.name +
     (quit ? "" : ` · +${gold} gold · +${gems} crystals`);
+  if (m.drop != null) war.summary += " · +1 " + relics[m.drop].name;
   if (war.round === 7) {
     war.complete = true;
     const rank = standings().indexOf(c);
@@ -1164,6 +1169,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
   warSave();
   paintWar();
   if (!win && losses === 3) toast("Third loss · Prize vault shattered");
+  else if (m.drop != null) toast("+1 " + relics[m.drop].name + " · Relics");
   else if (!war.complete && !war.carousel) toast(war.note);
   if (war.complete && war.finalRank < 3) {
     uiCue("podium");

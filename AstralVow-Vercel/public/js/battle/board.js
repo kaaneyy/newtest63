@@ -200,7 +200,7 @@ function leaderboard() {
      (
        club,
        idx,
-     ) => `<button class="clanRow ${club === me() ? "ownClan" : match && club === opponent() ? "vsClan" : ""}" onclick="${match ? "scoutClub(" + war.clubs.indexOf(club) + ")" : "league()"}" title="${club.name} · ${club.wins} wins">
+     ) => `<button class="clanRow ${club === me() ? "ownClan" : match && club === opponent() ? "vsClan" : ""}" onclick="${club !== me() || match ? "scoutClub(" + war.clubs.indexOf(club) + ")" : "league()"}" title="${club.name} · ${club.wins} wins">
  <small>${idx + 1}</small><i>${face(club.leader)}</i><span>${club.name}</span><b>${club.wins}W</b></button>`,
    )
    .join("")}</div>
@@ -215,7 +215,9 @@ function scoutClub(j) {
   };
   panel(
     club.name,
-    chemistrySummary(club.board) +
+    scoutingGrid(club.board, club.board.map(id=>clubLevel(club,id)),club.leader,
+        club === me() ? (match ? match.formation : s.auto ? autoFormation(club.board) : war.formation) : null, club !== me()) +
+      chemistrySummary(club.board) +
       `<p>${club.wins} wins · ${fmt(club ? clubPower(club) : power())} power · ${club.margin} points</p>
  <div class="schedule">${club.board.map((id) => `<div class="scheduleLine">${face(id)}<b>${name(id)}</b><small>${arenaRole(id)}</small><span>Lv ${clubLevel(club, id)}</span></div>`).join("")}</div><p>${traitText(club.board)}</p>` +
       (match ? btn("Resume", "closePanel()", true) : ""),

@@ -45,7 +45,11 @@ function awardPractice(id) {
     left = bonusReps(id);
   if (left === 5) a.trained = now();
   a.bonusReps = Math.max(0, left - 1);
-  const gained = left ? 20 : 5;
+  return bankPracticeXP(id,left ? 20 : 5);
+}
+function bankPracticeXP(id,gained) {
+  if (!s.lv[id] || s.lv[id] >= 40) return 0;
+  const a = s.friends[id];
   a.xp = (a.xp || 0) + gained;
   if (a.xp >= 100) {
     a.xp -= 100;
@@ -80,10 +84,30 @@ function practiceProgress(id) {
   const a = s.friends[id], max = s.lv[id] >= 40, left = bonusReps(id);
   return `<div class="trProgress"><span>${max ? "Max level" : (a.xp || 0) + " / 100 XP"}</span>
     <div><i style="width:${max ? 100 : a.xp || 0}%"></i></div>
-    <span>${max ? "Mastery only" : left ? left + " × 20 XP" : "5 XP / hit"}</span></div>`;
+    <span>${max ? "Mastery only" : practice?.mode === "duel" ? "30s = 100 XP" : left ? left + " × 20 XP" : "5 XP / hit"}</span></div>`;
 }
 
+function flightXP(seconds) {
+  return Math.floor(Math.min(30,Math.max(0,seconds))*100/30);
+}
+function finishFlight(p, seconds) {
+  if (p.result || p !== practice || modal !== "training") return;
+  const a = s.friends[p.id], before = a.runes || 0;
+  p.seconds = Math.floor(seconds*10)/10;
+  a.bestFlight = Math.max(a.bestFlight || 0,p.seconds);
+  p.earned = bankPracticeXP(p.id,flightXP(seconds));
+  p.runeEarned = (a.runes || 0) > before;
+  p.hits = Math.floor(seconds/6);
+  p.result = finishTraining(p.id,{hits:p.hits,combo:p.hits,perfect:seconds===30?5:0,mode:"duel"});
+  for (let i=1;i<=p.hits;i++) globalThis.recordDaily?.("practice",{id:p.id,hit:true,reps:i});
+  if (seconds<30) globalThis.recordDaily?.("practice",{id:p.id,hit:false,reps:0});
+  save();
+  chime(seconds===30?[523,659,784,1047]:[440,330,220]);
+  p.busy = true;
+  trainingDelay = setTimeout(()=>{if (practice===p && modal==="training") showPractice()},550);
+}
 function practiceCast(p, result) {
+  if (p.mode === "duel") return finishFlight(p,result.seconds);
   if (practice !== p || modal !== "training" || p.reps >= 5) return "";
   const { id } = p, a = s.friends[id], {hit, perfect, combo} = result;
   const before = a.runes || 0, gained = hit ? awardPractice(id) : 0;
@@ -136,14 +160,14 @@ function showPractice() {
   <div class="trModes">${[["duel","Duel"],["sync","Timing"],["focus","Tactics"]].map(([key,title])=>
     `<button aria-pressed="${mode===key}" onclick="if(practice.mode!=='${key}') training(${id},'${key}')">${icon(key==="duel"?"sword":key==="sync"?"zap":"target")} ${title}</button>`).join("")}</div>
   <div id="trGame">${result ? `<div class="trReport" role="status">
-    <strong>${p.perfect===5?"Flawless":p.hits+" / 5 hits"} · ${p.perfect} perfect</strong>
-    <small>Best combo ×${p.best} · Personal best ${a.bestDrill}/5</small>
+    ${mode==="duel" ? `<strong>${p.seconds===30?"Perfect flight":p.seconds.toFixed(1)+"s survived"}</strong><small>Best flight · ${a.bestFlight.toFixed(1)}s</small>` : `<strong>${p.perfect===5?"Flawless":p.hits+" / 5 hits"} · ${p.perfect} perfect</strong>
+    <small>Best combo ×${p.best} · Personal best ${a.bestDrill}/5</small>`}
     <p>“${result.quote}”</p>
     <b>${[p.earned?"+"+p.earned+" XP":"",p.runeEarned?"+1 rune":"",result.reward].filter(Boolean).join(" · ")}</b>
     <div>${btn("Again","training("+id+")",true)}${owned.length>1?btn("Train "+heroes[nextId].name,"training("+nextId+")"):""}</div>
   </div>` : ""}</div>
   <details class="trPath"><summary class="trMastery"><b>${mastery.title}</b><span>${mastery.next}</span><i style="width:${mastery.progress}%"></i>⌄</summary>
-    <p>Each hit earns a mark. Get one extra for a combo of three and one for three perfect casts.</p>
+    <p>${mode==="duel"?"Earn a mark every 6 seconds, plus a bonus at 18 and 30 seconds.":"Each hit earns a mark. Get one extra for a combo of three and one for three perfect casts."}</p>
     ${practiceGoals.slice(1).map((goal,i)=>`<div><span>${(a.practiceMarks||0)>=goal?"✓ ":goal+" · "}${practicePaths[id].titles[i]}</span> +${i+1} bond</div>`).join("")}</details>
   <div class="trWallet"><span>100 XP = 1 personal rune</span><span><b id="trRunes">${a.runes||0}</b> personal · ${s.shards} shared</span></div>
   <div class="trUpgrade">${practiceUpgrades(id)}</div>

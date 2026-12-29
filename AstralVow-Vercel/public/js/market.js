@@ -261,14 +261,14 @@ function rateMatch(rival, tournament, win) {
 function rankList(rows, label) {
   return `<section class="rankList"><div class="rankHeading"><span>Place · Coven</span><span>${label}</span></div><ol>${rows
     .map(
-      ({ name, own, crest, value }, i) =>
+      ({ name, own, crest, value, visit }, i) =>
         `<li class="${own ? "rankSelf" : ""}"><b>${i + 1}</b><i>${icon(crest)}</i>
-  <span>${name}${own && s.teamName ? " <em>You</em>" : ""}</span><strong>${value}</strong></li>`,
+  <span>${name}${own && s.teamName ? " <em>You</em>" : ""}</span><strong>${value}</strong>${visit ? `<button class="rankVisit" aria-label="Scout ${name}" onclick="${visit}">${icon("chevron-right")}</button>` : ""}</li>`,
     )
     .join("")}</ol></section>`;
 }
 function ranks() {
-  const rows = bots.map((name, i) => ({ name, crest: rivalCrests[i], value: s.ratings[i] }));
+  const rows = bots.map((name, i) => ({ name, crest: rivalCrests[i], value: s.ratings[i], visit: "visitRival("+i+")" }));
   rows.push({ name: teamName(), own: true, crest: "wand-sparkles", value: s.rating });
   rows.sort((a, b) => b.value - a.value);
   const index = rows.findIndex((row) => row.own);
@@ -285,5 +285,37 @@ function ranks() {
       ) +
       `<small>All modes · ${s.wins}W / ${s.loss}L${total ? " · " + Math.round((s.wins / total) * 100) + "% wins" : ""}</small>
 `,
+    "rankings", ranks,
   );
+}
+
+// Rivals face left, exactly as they spawn on the opposing half of the arena.
+function scoutingGrid(team, levels, captain, manual = null, enemy = true) {
+  const slots = arenaFormation(team,manual);
+  const labels = enemy ? ["Front","Mid","Back"] : ["Back","Mid","Front"];
+  return `<div class="scoutGrid">${labels.map(label=>`<small>${label}</small>`).join("")}
+    ${Array.from({length:9},(_,i)=>{
+      const slot = enemy ? i + 2 - 2*(i%3) : i;
+      const j = team.findIndex(id=>slots[id]===slot);
+      if (j<0) return '<div></div>';
+      const id = team[j];
+      return `<div class="scoutUnit">${face(id)}${id===captain?'<i aria-label="Captain">'+icon("crown")+'</i>':""}
+        <b>${heroes[id].name} · ${levels[j]}</b><small>${arenaRole(id)}</small></div>`;
+    }).join("")}</div>`;
+}
+function visitRival(index) {
+  if (!bots[index]) return;
+  const club = war?.clubs.findIndex((c,j)=>j>0 && c.name===bots[index]);
+  if (club>0 && !war.complete) return scoutClub(club);
+  const step = s.league.games + (index - s.league.games % bots.length + bots.length) % bots.length;
+  const projected = leagueRoster(step);
+  const preview = s.scouting?.[index] || {
+    source:"League projection", team:projected, captain:projected[0],
+    levels:projected.map(()=>Math.min(leagueStanding().level,rivalCeiling(s.team,s.lv))),
+  };
+  const {team,levels,captain,slots,source} = preview;
+  panel(bots[index], `<div class="row between"><b>${source}</b><small>${fmt(s.ratings[index])} rating</small></div>
+    ${scoutingGrid(team,levels,captain,slots)}
+    <small>${icon("crown")} ${heroes[captain].name} · Captain</small>
+    ${chemistrySummary(team)}<p>${traitText(team)}</p>`, "scout-"+index);
 }

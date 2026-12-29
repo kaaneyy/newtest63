@@ -184,6 +184,16 @@ function settleBattle(win, quit) {
   if (!quit) recordParticipation(party);
   if (!quit) globalThis.recordDaily?.("battle", m);
   const { gold, gems } = fightReward(m, win, quit);
+  if (!m.war && !quit) {
+    const foes = m.fighters.filter(u => u.side);
+    (s.scouting ??= {})[s.bot] = {
+      team: foes.map(u => u.id), levels: foes.map(u => u.level),
+      captain: foes.find(u => u.captain)?.id ?? foes[0]?.id,
+      slots: Object.fromEntries(foes.map(u => [u.id,u.slot])),
+      source: m.league ? "Last League match" : "Last Quick Duel",
+    };
+  }
+  m.drop = globalThis.relicDrop?.(m, win, quit) ?? null;
   s.gold += gold;
   s.gems += gems;
   if (!m.league) rateMatch(m.war ? bots.indexOf(opponent().name) : s.bot, m.war, win);

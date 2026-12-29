@@ -22,6 +22,8 @@ const source = [
   "league",
   "training",
   "navigation",
+  "relics",
+  "relic-ui",
   "coven",
   "market",
   "summon",
@@ -1576,4 +1578,27 @@ test("Tournament Auto rotates the captain once and can bench her when recovering
   assert.equal(JSON.stringify(c.club.board),plan);
   const score = team => c.lineupValue(team,c.clubPower(c.club,team,c.club.tiers));
   assert.equal(score(c.club.board), Math.max(...[...c.lineups([0,1,2,3],2)].map(score)));
+});
+
+test("flight time earns proportional XP and keeps overflow after a personal rune", () => {
+  const c = fixture();
+  assert.deepEqual([0,2.4,15,29.99,30,60].map(c.flightXP), [0,8,50,99,100,100]);
+  const a = c.player.friends[1];
+  a.xp = 83;
+  a.runes = 0;
+  assert.equal(c.bankPracticeXP(1,c.flightXP(15)),50);
+  assert.deepEqual([a.xp,a.runes],[33,1]);
+  c.player.lv[1] = 40;
+  assert.equal(c.bankPracticeXP(1,100),0);
+  assert.deepEqual([a.xp,a.runes],[33,1]);
+});
+
+test("League scouting projects the same lineup the rival will deploy, without advancing the season", () => {
+  const c = fixture(), s = c.player;
+  const preview = c.leagueRoster(s.league.games);
+  assert.equal(s.league.games,0);
+  c.setLeagueRivals();
+  assert.deepEqual(s.enemy,preview);
+  const slots = c.arenaFormation(preview);
+  assert.equal(new Set(Object.values(slots)).size,preview.length);
 });

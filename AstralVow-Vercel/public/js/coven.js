@@ -4,6 +4,7 @@ function team(slot = -1) {
     slot === -1 ? teamName() : "Replace " + heroes[s.team[slot]].name,
     (slot < 0 ? chemistrySummary(s.team) : "") +
       energyLink() +
+      (slot < 0 ? relicLink() : "") +
       '<div class="grid covenGrid">' +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
@@ -29,7 +30,7 @@ function team(slot = -1) {
             "</span>" +
             '</small><small class="origin">' +
             raceTraits(i) +
-            "</small></button>"
+            "</small>" + relicBadge(i) + "</button>"
           );
         })
         .join("") +
@@ -105,6 +106,7 @@ function profile(i, enemy = -1) {
       (own && s.energy[i] < staminaCap(i)
         ? btn("Restore stamina · " + s.nectar + " Nectar", "energyHub()")
         : "") +
+      (own ? relicLink(i) : "") +
       skill +
       (shortScreen
         ? `<details class="fighterDetails"><summary>Aptitudes</summary>${chart}</details>`
