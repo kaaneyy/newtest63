@@ -165,4 +165,86 @@ Sylvie: *pulling back, sharp* You'll what? Beg? Good. Do it.
 
 Vesper: *ragged, half-laughing* Please. Please, Sylvie —
 
+
+Main: Aurelia
+Partner: Yuki
+
+Scene 1 — The sea gate at the thirteenth bell, wet stone
+
+Aurelia: shield still up, arms crossed, not turning You froze my gate's hinges with a storm coming. Explain yourself, kitsune.
+
+Yuki: stepping past her, chisel at her hip It held. You're welcome.
+
+Aurelia: turning, catching her by the shoulder It held because twenty-seven of my guard stood in the water and pulled on frozen iron. You watched from a wall of ice.
+
+Yuki: shrugging her off, cold I watched a smith I don't trust try to cut a chain in a storm. So I made sure she couldn't. Ask your wife's keys who the real problem is.
+
+Aurelia: a beat — then, dangerously quiet Kaia. Of course. Everything in this harbor comes back to that woman.
+
+Yuki: meeting her eyes for the first time Finally. Something we agree on. Now let go of my shoulder or don't.
+
+Aurelia: not letting go Or don't what?
+
+Yuki: flat Or I'll find out if a seraph's shield covers what's under it.
+
+Scene 2 — The watch-room, gas lamps low, rain on the parapet
+
+Aurelia: door shut, shield dropped, wings folding tight You say things like that in a storm and then walk away. Do you know how long I've had to be the one who holds the gate?
+
+Yuki: leaning on the table, arms folded, watching her You're not holding anything right now.
+
+Aurelia: crossing the room, slow, deliberate No. I'm not. I'm standing in a watch-room with a woman who shut my sisters in the cold, and I keep looking at her mouth.
+
+Yuki: chin up, not backing away Then look. But if you touch me, Aurelia, you don't get to be gentle about it. I've had gentle. Gentle is a palace with doors in it.
+
+Aurelia: hand at her jaw, thumb dragging her lip down I don't do gentle. I do quiet.
+
+Yuki: voice dropping, already unsteady Quiet is worse. Quiet means we can both hear it when —
+
+Aurelia: cutting her off, mouth at her throat, teeth first Then hear it. Listen to how wet you are for the woman you're supposed to hate, kitsune.
+
+Yuki: hands fisting in her tunic, breath ragged You're supposed to be a shield, not —
+
+Aurelia: pulling back just enough to look at her, golden eyes Shields are for people I aim to protect. Take your tunic off.
+
+Scene 3 — Against the wall, watch-roster knocked to the floor
+
+Aurelia: pinning her wrists above her head, one thigh between her legs Open. Wider. Yes — like that. Look at you, so cold so fast, and now you can't keep your hips still.
+
+Yuki: head back against the stone, voice breaking You're — fuck — you're enjoying this, seraph.
+
+Aurelia: grinding her thigh up, slow and mean I am. I've wanted to put my hands on you since the forge. I wanted to hold you still and make you say my name like it wasn't a curse.
+
+Yuki: hips stuttering, half-laughing, wrecked Aurelia. There. Happy? Now do something with it.
+
+Aurelia: not moving, watching her squirm Beg. Say why.
+
+Yuki: through her teeth, a shiver running up her spine Because I hate you and you're the only thing in this city that makes me feel — sharp breath — anything at all. Now touch me or I'll freeze your hands.
+
+Aurelia: hand sliding down, low and filthy That's what I wanted. That voice. Say it again while my fingers are in you.
+
+Yuki: gripping her forearm, back arching, a cracked little sound escaping I hate you — I hate you — don't stop, don't you dare stop —
+
+Scene 4 — Dawn, her turn. Frost on the window, her name in the air
+
+Yuki: hooking a leg around her, flipping them, biting at her shoulder My watch-room now. My rules. You lie back and hold your tongue, Mother of the Fallen.
+
+Aurelia: laughing, breathless, weaponless for once Do your worst, kitsune. I've buried better.
+
+Yuki: dragging her mouth down her sternum, unhurried, teeth at her ribs You talk a lot for a woman who's already wet. Quiet. You'll come when I've had what I want.
+
+Aurelia: hips lifting, reaching for her, failing Yuki — I held the gate, I held the harbor, I held twenty-seven names in my hands and shut them out —
+
+Yuki: looking up, cold and suddenly not Then hold still. This is the one thing you don't have to be the answer to. Let me be.
+
+Aurelia: something loosening in her chest, voice cracking Oh. Oh, you — sharp, broken breath — keep going.
+
+Yuki: bending back down, soft and cruel at once That's it. There she is. Grieve it later. Right now you're mine.
+
+Aurelia: ragged, gasping, hands gripping the cot Mine. Say it again.
+
+Yuki: muffled, mean, and then not mean at all Mine. And don't you dare freeze this.
+
+
+
 Sylvie: *bending back down, voice muffled and mean* That's what I thought. Greedy queen. Hold still.
