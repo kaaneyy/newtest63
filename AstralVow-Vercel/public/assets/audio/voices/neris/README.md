@@ -51,3 +51,5 @@ Visit happy recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generatio
 Summon recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `9xLR9OR7RFK3AEZZ3W4M`. Trimmed with short fades and level matching.
 
 Gift received recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `zXWsJ1pm1BaxTEgmOjX3`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `thGOC2YBUUv4AidWNK5S`. Trimmed with short fades and level matching.

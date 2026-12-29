@@ -51,3 +51,5 @@ Visit happy recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generatio
 Summon recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `4AF3aOTAC1g39mOyj2vQ`. Trimmed with short fades and level matching.
 
 Gift received recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `EEvrubFGgrMqBSx0QLlE`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `KVgWCP3jWd5CduRf5s4F`. Trimmed with short fades and level matching.
