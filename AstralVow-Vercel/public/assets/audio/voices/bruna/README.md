@@ -63,3 +63,5 @@ Captain selected recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, gen
 Level up recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `ee3omtINucVizl8xVWug`. Trimmed with short fades and level matching.
 
 Request recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `GEWwifnJ2H5hwfBcra1M`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `E5V7ktYXA3xzBQKSWsrJ`. Trimmed with short fades and level matching.
