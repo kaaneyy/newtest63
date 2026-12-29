@@ -165,6 +165,8 @@ Sylvie: *pulling back, sharp* You'll what? Beg? Good. Do it.
 
 Vesper: *ragged, half-laughing* Please. Please, Sylvie —
 
+Sylvie: *bending back down, voice muffled and mean* That's what I thought. Greedy queen. Hold still.
+
 
 Main: Aurelia
 Partner: Yuki
@@ -248,7 +250,3 @@ Yuki: *bending back down, soft and cruel at once* That's it. There she is. Griev
 Aurelia: *ragged, gasping, hands gripping the cot* Mine. Say it again.
 
 Yuki: *muffled, mean, and then not mean at all* Mine. And don't you dare freeze this.
-
-
-
-Sylvie: *bending back down, voice muffled and mean* That's what I thought. Greedy queen. Hold still.
