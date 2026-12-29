@@ -53,3 +53,5 @@ Summon recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `
 Gift received recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `6gI8CTcwkiiXRzw03ujK`. Trimmed with short fades and level matching.
 
 Gift liked recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `ZEiiin6oiyjZoMwomXg4`. Trimmed with short fades and level matching.
+
+Gift disliked recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `1EEag7ebZdIdgrZKJzOf`. Trimmed with short fades and level matching.
