@@ -63,3 +63,5 @@ Captain selected recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, gener
 Level up recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `dGtSsiUNwT6Ztevqvkwz`. Trimmed with short fades and level matching.
 
 Request recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `KOdG4Gkhwh4EMdSrc5z3`. Trimmed with short fades and level matching.
+
+Story 1 intro recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `HbUtYRhfwOD6Fa3IoHa6`. Trimmed with short fades and level matching.
