@@ -47,3 +47,5 @@ Captain loss recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generat
 Visit sad recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `vXkGrcsSyyH3Npg1XSYX`. Trimmed with short fades and level matching.
 
 Visit happy recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `0uqmLvak3fxLVkiFgHDR`. Trimmed with short fades and level matching.
+
+Summon recorded with Sorrel (`U8IgIt6wJwcg8P18O4tl`), `eleven_v4`, generation `8LWk0Z9vJ63DTyaOdps3`. Trimmed with short fades and level matching.
