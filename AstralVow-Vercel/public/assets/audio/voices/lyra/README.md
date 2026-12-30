@@ -73,3 +73,5 @@ Story 1 reply b recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, gener
 Story 2 intro recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `UDtGZwgzkBXTOKLisk2n`. Trimmed with short fades and level matching.
 
 Story 2 reply a recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `DN2X9DrgqWyCou69Cpvf`. Trimmed with short fades and level matching.
+
+Story 2 reply b recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `CszkfDqfsQWJWJoG952l`. Trimmed with short fades and level matching.
