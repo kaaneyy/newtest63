@@ -58,8 +58,6 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
   assert.equal(c.s.summons.history.length, 55);
   assert.equal(c.s.summons.epic, 10);
   assert.equal(c.s.summons.ultra, 9);
-  for (const { spin, id, tier } of pulls)
-    assert.deepEqual({ ...spin.cards[Math.round(spin.landing)] }, { id, tier });
 });
 test("only the drawn variant resets its counter, including duplicate pack cards", () => {
   const c = fixture(),
@@ -74,7 +72,7 @@ test("only the drawn variant resets its counter, including duplicate pack cards"
   book.ultra = 199;
   c.drawSummons(3);
   assert.deepEqual([book.epic, book.ultra], [3, 2]);
-  assert.deepEqual([...c.summonRates()], [70, 25, 5]);
+  assert.deepEqual([...c.summonRates()], [75, 22, 3]);
 });
 
 test("rejected pulls cannot advance guarantees, spend balances or rewrite history", () => {
@@ -106,4 +104,47 @@ test("all five pack sizes respect base rarities and ignore a saved wish", () => 
     assert.ok(cards.every(({ id, tier }) => tier >= c.units[id].stars - 3));
   }
   assert.ok(!("wish" in c.s.summons));
+});
+
+test("pack odds and guaranteed Ultra Rare in every size survive reload without repurchase", () => {
+  const c = fixture();
+  const distribution = [0, 0, 0];
+  for (let i = 0; i < 100; i++)
+    distribution[c.weightedTier(vm.runInContext("packTypes.map(p => p.rate)", c), (i + .5) / 100)]++;
+  assert.deepEqual(distribution, [79, 20, 1]);
+  for (const count of [1, 3, 5, 10, 50]) {
+    const f = fixture();
+    vm.runInContext("spinStrip=count=>({cards:[{count,tier:2}],landing:0})", f);
+    f.drawSummons(count, false, true);
+    const restored = fixture(f.saved);
+    const { rewards } = restored.s.pendingPack;
+    assert.equal(rewards.length, count + Math.floor(count / 10));
+    assert.equal(rewards.filter(card => card.tier === 2).length, 1);
+    assert.equal(restored.drawSummons(1).length, 0);
+    assert.equal(restored.s.gems, 100000 - count * 160);
+  }
+});
+
+test("only the final flip announces the rarest card in draw order", () => {
+  const c = fixture();
+  const calls = [];
+  const button = {
+    classList: { add() {} }, removeAttribute() {}, insertAdjacentHTML() {},
+    isConnected: true,
+  };
+  c.document.getElementById = () => button;
+  c.modal = "packCards";
+  c.uiCue = () => {};
+  c.playVoice = (...args) => calls.push(args);
+  c.setTimeout = fn => fn();
+  c.s.pendingPack = { torn: true, opened: [], rewards: [
+    { id: 1, tier: 2 }, { id: 2, tier: 0 }, { id: 8, tier: 2 },
+  ] };
+  for (const i of [2, 2, 0]) c.turnCard(button, i);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(JSON.parse(c.saved).pendingPack.opened, [2, 0]);
+  c.turnCard(button, 1);
+  c.turnCard(button, 1);
+  assert.deepEqual(calls, [[1, "summon"]]);
+  assert.equal(JSON.parse(c.saved).pendingPack, undefined);
 });

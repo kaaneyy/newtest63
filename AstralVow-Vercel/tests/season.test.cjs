@@ -235,7 +235,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
   const c = fixture(),
     s = c.player;
   vm.runInContext(
-    "spinStrip=()=>({cards:[{id:8,tier:2}],landing:0}); this.time=86400000*500-1; Date.now=()=>time;",
+    "rollCard=()=> ({id:8,tier:2}); this.time=86400000*500-1; Date.now=()=>time;",
     c,
   );
   const { gems, shards } = s;
@@ -260,7 +260,7 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
 test("crystal batches charge once and grant one rune for each duplicate, including repeats", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("spinStrip=()=>({cards:[{id:2,tier:0}],landing:0})", c);
+  vm.runInContext("rollCard=()=> ({id:2,tier:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
   assert.equal(s.lv[2], 1);
   assert.equal(s.shards, 6);
@@ -383,22 +383,17 @@ test("replacement keeps the cell and rejects duplicate, locked and exhausted fig
   assert.equal(s.formation[3], 4);
   assert.equal(s.formation[1], undefined);
 });
-test("the reel awards its actual stopping card and shows every rarity", () => {
-  const c = fixture(),
-    s = c.player;
-  s.gems = 100000;
-  for (let i = 0; i < 20; i++) {
-    const [{ spin, id }] = c.drawSummons(1);
-    assert.equal(id, spin.cards[Math.round(spin.landing)].id);
-    assert.ok(Math.abs(spin.landing - Math.round(spin.landing)) <= 0.34);
-    assert.ok(spin.cards.every((card) => card.tier >= c.units[card.id].stars - 3));
-    const strip = spin.cards.slice(0, 40);
-    assert.deepEqual(
-      [0, 1, 2].map((tier) => strip.filter((x) => x.tier === tier).length),
-      [28, 10, 2],
-    );
+test("the reel selects a single pack matching the purchased size", () => {
+  const c = fixture();
+  c.player.gems = 100000;
+  for (const n of [1, 3, 5, 10, 50]) {
+    const spin = c.drawSummons(n, false, true);
+    assert.equal(c.player.pendingPack.tier, spin.cards[spin.landing].tier);
+    assert.ok(spin.cards.every(p => p.count === n && !("id" in p)));
+    delete c.player.pendingPack;
   }
 });
+
 test("pentagrams reflect level, mood and mastery without altering arena stats", () => {
   const c = fixture(),
     s = c.player;
@@ -754,8 +749,8 @@ test("Summon keeps the reel, crystal costs and daily action without unrelated na
     [1, 3, 5, 10, 50],
   );
   assert.match(c.html, /summonHistory\(\)/);
-  assert.doesNotMatch(c.html.replace(/<[^>]*>/g, ""), /\d%/);
-  assert.doesNotMatch(c.html, /market\(|team\(|rune|odds|UTC|Lv 40|purse|wish|chances|guarantee|rates/i);
+  assert.match(c.html, /1% Ultra Rare pack/);
+  assert.doesNotMatch(c.html, /market\(|team\(|rune|UTC|Lv 40|purse|wish/i);
   vm.runInContext("s.lastFreeDay=summonDay()", c);
   c.summon();
   assert.match(c.html, /Free in \d\d:\d\d:\d\d/);
@@ -1137,7 +1132,7 @@ test("Vault reveals each rivalry independently and reserves the oath for all fou
 test("the fifth Ultra Rare awakens only its owner, including a daily draw, without changing level or the reel", () => {
   const c = fixture(),
     s = c.player;
-  vm.runInContext("spinStrip=()=>({cards:[{id:11,tier:2}],landing:0});s.gems=5000", c);
+  vm.runInContext("rollCard=()=> ({id:11,tier:2});s.gems=5000", c);
   c.drawSummons(1);
   assert.equal(s.ultraCopies[11], 1);
   assert.throws(() => c.summonReward(11, false, 3), /Invalid draw tier/);
@@ -1210,7 +1205,7 @@ test("original rarity floors apply to every reel, with five matching Ultras need
     [...pools[2]],
     Array.from(c.units, (h) => h.id),
   );
-  assert.deepEqual([...c.summonRates()], [70, 25, 5]);
+  assert.deepEqual([...c.summonRates()], [75, 22, 3]);
   for (const id of [6, 8, 10]) {
     for (const tier of [0, 1]) assert.throws(() => c.summonReward(id, false, tier), /Invalid draw tier/);
     assert.equal(c.player.lv[id], 0);

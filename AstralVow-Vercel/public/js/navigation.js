@@ -218,7 +218,7 @@ function panel(title, body, key = "", reopen = null) {
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
   const id = key || title;
-  if (currentView && currentView.id !== id && currentView.open) {
+  if (currentView && currentView.id !== id && currentView.open && id !== "rolling") {
     pathStack.push({ ...currentView, top: $("panel").scrollTop });
   }
   const prior = pathStack.findIndex((v) => v.id === id);
@@ -227,6 +227,7 @@ function panel(title, body, key = "", reopen = null) {
   const top = key === modal && ["league", "settings", "team"].includes(key) ? $("panel").scrollTop : 0;
   $("toast").hidden = true;
   modal = key;
+  if ($("shade").dataset) $("shade").dataset.area = id;
   $("shade").hidden = false;
   $("panel").innerHTML =
     '<div class="stack"><div class="row between"><button class="returnBtn" aria-label="Go back" onclick="gameBack()">← Back</button><h2>' +

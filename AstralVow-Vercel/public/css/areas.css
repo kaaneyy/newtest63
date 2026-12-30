@@ -1,0 +1,56 @@
+/* The panel and the world behind it share a horizon and a palette. */
+#shade[data-area]:not([data-area=training]) {
+  background: radial-gradient(ellipse at 50% 36%, transparent 10%, #070719b8 100%),
+    linear-gradient(135deg,var(--sky,#30295399),transparent 62%,var(--earth,#161131c9)),
+    var(--place,url(../assets/scenes/lobby.webp)) center/cover;
+}
+#shade[data-area]:not([data-area=training]) #panel {
+  background:var(--motif,linear-gradient(transparent,transparent)),
+    linear-gradient(155deg,var(--sky,#382459) -20%,#141129e8 66%,var(--earth,#161131)),
+    var(--place,url(../assets/scenes/lobby.webp)) center/cover;
+}
+#shade {
+  --stars:radial-gradient(circle,#ffefcf40 1px,transparent 1.4px) 0 0/41px 43px,
+          radial-gradient(circle,#e8dfff2b 1px,transparent 1.5px) 13px 17px/63px 71px;
+  --rings:repeating-radial-gradient(circle at 50% 0,#ffdb9210 0 1px,transparent 2px 44px);
+  --silk:repeating-linear-gradient(48deg,#ffc8930a 0 1px,transparent 1px 22px),
+         repeating-linear-gradient(-48deg,#ffc8930a 0 1px,transparent 1px 22px);
+  --steel:repeating-linear-gradient(119deg,#fff4b309 0 2px,transparent 2px 42px);
+}
+#shade:is([data-area=summon],[data-area=rolling],[data-area=opening],[data-area=packCards],[data-area=summonHistory]) {
+  --place:url(../assets/scenes/stage.webp);--sky:#55338ac9;--earth:#132854ef;--motif:var(--stars);
+}
+#shade[data-area=opening] {--sky:#915629c9;--motif:var(--rings)}
+#shade[data-area=packCards] {--sky:#18565bd9;--motif:var(--silk)}
+#shade[data-area=castle] {--sky:#753c62ce;--earth:#33214bed;--motif:var(--silk)}
+#shade:is([data-area=room],[data-area=bag],[data-area=memory],[data-area=profile]) {
+  --place:url(../assets/scenes/room.webp);--sky:#703942cf;--earth:#321c38ed;
+}
+#shade[data-area=memory] {--sky:#56457ac9;--motif:var(--stars)}
+#shade[data-area=bag] {--sky:#89532cce;--motif:var(--silk)}
+#shade[data-area=profile] {--sky:#283b74da}
+#shade:is([data-area=league],[data-area=crownGate],[data-area=crownLimit],[data-area=standings],[data-area=rankings],[data-area^=scout-],[data-area=team],[data-area=relics]) {
+  --place:url(../assets/scenes/battle.webp);--sky:#883835ce;--earth:#2e1629fa;--motif:var(--steel);
+}
+#shade[data-area=team] {--sky:#184962db;--earth:#102439ed}
+#shade:is([data-area=crownGate],[data-area=crownLimit]) {--sky:#835b21d9;--motif:var(--rings)}
+#shade:is([data-area=rankings],[data-area=standings]) {--sky:#3d4382db;--motif:var(--silk)}
+#shade[data-area^=scout-] {--sky:#15515bde}
+#shade[data-area=relics] {--sky:#614282df;--motif:var(--rings)}
+#shade:is([data-area=energy],[data-area=energyHub],[data-area=store],[data-area=jobs]) {
+  --place:url(../assets/scenes/town-landscape.webp);--sky:#176052dd;--earth:#15293aed;--motif:var(--rings);
+}
+#shade[data-area=store] {--sky:#9b4425d4;--earth:#461c40ef;--motif:var(--silk)}
+#shade[data-area=jobs] {--sky:#385578d6;--motif:var(--steel)}
+#shade:is([data-area=vault],[data-area=vaultShelf],[data-area=vaultRead]) {
+  --sky:#6f502ed9;--earth:#352039ed;--motif:var(--rings);
+}
+#shade:is([data-area=whispers],[data-area=whisperPartners],[data-area=whisperScene]) {
+  --place:url(../assets/scenes/room.webp);--sky:#652455de;--earth:#220e2aef;--motif:var(--stars);
+}
+#shade[data-area=settings] {--sky:#274154dc;--motif:var(--rings)}
+#shade:is([data-area="Battle paused"],[data-area="Battle report"],[data-area="Last battle"],[data-area="War schedule"],[data-area="Tournament guide"],[data-area="Reserve"],[data-area="Formation advice"],[data-area="Formation"],[data-area="Team matchup"],[data-area="Replace a fighter"],[data-area=trait],[data-area=auto-swap]) {
+  --place:url(../assets/scenes/battle.webp);--sky:#354572db;--earth:#141a33ed;--motif:var(--steel);
+}
+#shade[data-area="Victory!"] {--place:url(../assets/scenes/stage.webp);--sky:#985424cd;--motif:var(--stars)}
+#shade:is([data-area=Defeat],[data-area="Match forfeited"]) {--place:url(../assets/scenes/battle.webp);--sky:#722337d9}

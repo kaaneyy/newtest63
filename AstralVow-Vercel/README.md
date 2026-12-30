@@ -89,7 +89,15 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 55 results. The card under the center marker wins. Results save before the reel animation, so skipping or reloading cannot change them.
+Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Drag across the seam, then tap numbered cards in any order. Results save before the roll, and reopening Summon resumes unfinished packs. The highest rarity revealed plays its summon line once at the end, with ties going to the earliest card in draw order.
+
+| Pack | Chance | Common card | Epic card | Ultra Rare card |
+| --- | --- | --- | --- | --- |
+| Common | 79% | 75% | 22% | 3% |
+| Epic | 20% | 51% | 37% | 12% |
+| Ultra Rare | 1% | 30% | 45% | 25% |
+
+Card odds apply before guarantees. Every Ultra Rare pack includes at least one Ultra Rare, even at ×1. If that single card replaces a due Epic, the Epic remains due.
 
 ### Arcane Store and gifts
 
