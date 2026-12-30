@@ -41,3 +41,5 @@ Enemy pow recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation 
 Captain loss recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `UtAzSiXjayBu2k8daZXU`. Trimmed with short fades and level matching.
 
 Visit happy recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `zTQqxPPyPe4rpPvBJoGb`. Trimmed with short fades and level matching.
+
+Summon recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `nHKEqCJWjbl6zdYeS3Mv`. Trimmed with short fades and level matching.
