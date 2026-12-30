@@ -49,3 +49,5 @@ Captain selected recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, gene
 Level up recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `pi7l73JIg1sqhQfCFdXm`. Trimmed with short fades and level matching.
 
 Request recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `3m4IWrOGSSf9e3qe3Cjz`. Trimmed with short fades and level matching.
+
+Gift hint recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `mmwr3AAyEfs004mO4UAM`. Trimmed with short fades and level matching.
