@@ -50,6 +50,33 @@ function uiCue(key, value = 0) {
     case "land":
       playPhrase([62, 69, 74], 0.044, 0.29, 0.095);
       return;
+    case "finish":
+      // One motif per reveal, even when a full pack turns at once.
+      switch (value) {
+        case 1: // Handetched — quick engraving strokes
+          tone(840, 0.09, "triangle", 0.06, 230);
+          tone(1230, 0.14, "triangle", 0.05, 480, 0.09);
+          break;
+        case 2: // Silverlined — two ringing overtones
+          playPhrase([88, 93], 0.09, 0.55, 0.065);
+          break;
+        case 3: // Holographic — crossing glissandos
+          tone(440, 0.35, "sine", 0.08, 1760, 0, -0.55);
+          tone(1760, 0.32, "sine", 0.055, 660, 0.06, 0.55);
+          break;
+        case 4: // Golden — bright major arpeggio
+          playPhrase([62, 69, 78, 86], 0.067, 0.58, 0.08);
+          break;
+        case 5: // Dark Magic — falling bass with a minor echo
+          tone(220, 0.58, "triangle", 0.12, 55);
+          playPhrase([74, 69, 65, 62], 0.078, 0.42, 0.07);
+          break;
+        case 6: // Godlike — layered bells and octave bloom
+          playPhrase([50, 57, 62], 0.035, 0.95, 0.09);
+          playPhrase([74, 78, 81, 86, 90, 93], 0.055, 0.82, 0.065, 0.06);
+          break;
+      }
+      return;
     case "reveal":
       playPhrase([50, 57, 62], 0.036, 0.75, 0.103);
       playPhrase(

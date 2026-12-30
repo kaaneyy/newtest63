@@ -178,3 +178,46 @@ test("cosmetic rolls allocate exact basis points and retain the best finish sepa
   assert.equal(c.s.variants[2], 1);
   assert.equal(c.s.finishes[2], 6);
 });
+
+test("turn them all skips open cards, saves once and announces one finish and fighter", () => {
+  const c = fixture(), sounds = [], voices = [], inserted = [];
+  const cards = [0,1,2,3].map(i => ({
+    classList: { add() {} }, removeAttribute() {},
+    insertAdjacentHTML() { inserted.push(i); },
+  }));
+  let saves = 0;
+  c.save = () => saves++;
+  c.document.querySelectorAll = () => cards;
+  c.document.getElementById = () => ({isConnected:true});
+  c.uiCue = (...args) => sounds.push(args);
+  c.playVoice = (...args) => voices.push(args);
+  c.setTimeout = fn => fn();
+  c.modal = "packCards";
+  c.s.pendingPack = {torn:true,opened:[1],rewards:[
+    {id:2,tier:0,finish:1},{id:8,tier:2,finish:6},
+    {id:0,tier:1,finish:5},{id:1,tier:1,finish:0},
+  ]};
+  c.turnAllCards();
+  c.turnAllCards();
+  assert.deepEqual(inserted,[0,2,3]);
+  assert.equal(saves,1);
+  assert.equal(c.s.pendingPack,undefined);
+  assert.deepEqual(sounds.filter(([key])=>key==="finish"),[["finish",5]]);
+  assert.deepEqual(voices,[[8,"summon"]]);
+});
+
+test("each finish has a distinct sound and respects mute", () => {
+  const notes = [];
+  const c = vm.createContext({ document: { addEventListener() {} }, ac: {}, s: { sound: true }, tone: (...args) => notes.push(args) });
+  vm.runInContext(readFileSync(join(__dirname, "../public/js/earcons.js"), "utf8"), c);
+  const motifs = new Set();
+  for (let rank = 1; rank <= 6; rank++) {
+    c.uiCue("finish", rank);
+    assert.ok(notes.length);
+    motifs.add(JSON.stringify(notes.splice(0)));
+  }
+  assert.equal(motifs.size, 6);
+  c.s.sound = false;
+  for (let rank = 1; rank <= 6; rank++) c.uiCue("finish", rank);
+  assert.equal(notes.length, 0);
+});

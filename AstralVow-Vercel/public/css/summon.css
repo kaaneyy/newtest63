@@ -887,3 +887,43 @@ span.rarity3::after {
 #panel .cardFront .finishLabel {font-size:9cqw;margin:0}
 .cardFront:has(.finishLabel) {gap:2%}
 .cardFront:has(.finishLabel) .likeness {width:60%}
+
+#turnAll {padding:8px 12px;font-size:14px;white-space:nowrap}
+@media(max-width:480px) {
+  .packMeter {display:grid;grid-template-columns:1fr auto;font-size:13px;gap:2px}
+  .packMeter button {grid-column:2;grid-row:1 / 3}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .flipMotion .flipCard.turned {transition-delay:var(--flipDelay,0ms)}
+  [data-finish="1"] {--gleam:etchLines 3s ease-in-out}
+  [data-finish="2"] {--gleam:silverSweep 3.5s ease-in-out}
+  [data-finish="3"] {--gleam:prismShift 4s linear}
+  [data-finish="4"] {--gleam:goldPulse 2.8s ease-in-out}
+  [data-finish="5"] {--gleam:shadowTide 3.6s ease-in-out}
+  [data-finish="6"] {--gleam:starRise 3s linear}
+  :is(.flipMotion,.foilMotion) :is(.cardFront,.card)[data-finish]:not([data-finish="0"])::after {
+    animation:var(--gleam) infinite;
+    animation-delay:var(--flipDelay,0ms);
+  }
+  @keyframes etchLines {
+    0%,100% {background-position:0 0;opacity:.6}
+    50% {background-position:16px 0;opacity:1}
+  }
+  @keyframes silverSweep {
+    0%,100% {background-size:240% 100%;background-position:0% 0}
+    50% {background-size:240% 100%;background-position:100% 0}
+  }
+  @keyframes prismShift {to {filter:hue-rotate(360deg)}}
+  @keyframes goldPulse {
+    50% {box-shadow:inset 0 0 25px #ffd036,inset 0 0 6px #fff8cc;filter:brightness(1.4)}
+  }
+  @keyframes shadowTide {
+    0%,100% {background-size:100% 100%;opacity:.8}
+    50% {background-size:160% 140%;box-shadow:inset 0 0 24px #9916ff}
+  }
+  @keyframes starRise {
+    0%,100% {opacity:.68}
+    50% {opacity:1;filter:brightness(1.45)}
+    to {background-position:23px -58px,0 0}
+  }
+}

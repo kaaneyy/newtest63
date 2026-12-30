@@ -62,7 +62,7 @@
         ${busy ? "<small>Roster and progression tools unlock after the match or tournament.</small>" : ""}
       </section>
       <section><h3>Card studio</h3>
-        <div class="qaStudio"><div id="qaCard"></div><div>
+        <div class="qaStudio"><div id="qaCard" class="${s.motion ? "foilMotion" : ""}"></div><div>
         <label>Preview hero<select id="qaHero">${heroes.map(h=>`<option value="${h.id}">${h.name}</option>`).join("")}</select></label>
         <label>Finish · natural drop rate<select id="qaFinish">${finishes.map((f,i)=>`<option value="${i}">${i ? f.name+" · "+f.weight/100+"%" : "Original"}</option>`).join("")}</select></label>
         <button data-do="voice">Play summon voice</button></div></div>
@@ -87,7 +87,10 @@
     }
     summary();
     preview();
-    root.onchange = preview;
+    root.onchange = e => {
+      preview();
+      if (e.target.id === "qaFinish") uiCue("finish", +e.target.value);
+    };
     root.onclick = e => {
       const button = e.target.closest("button[data-do]");
       if (!button || modal !== "admin" || button.matches(":disabled")) return;

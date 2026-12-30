@@ -319,6 +319,7 @@ function showCards(pack) {
   panel("Your cards", `<section class="packTable ${s.motion ? 'flipMotion' : ''}">
     <div class="packMeter"><b>${packTypes[pack.tier].name} ×${pack.count}</b>
     <span id="cardCount" role="status">${pack.opened.length} / ${pack.rewards.length} opened</span>
+    <button class="btn gold" id="turnAll" onclick="turnAllCards()">Turn them all</button>
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
@@ -327,26 +328,45 @@ function showCards(pack) {
     }).join("")}</div></section>`, "packCards");
 }
 function turnCard(button, index) {
+  revealCards([[button, index]]);
+}
+function turnAllCards() {
+  revealCards(Array.from(document.querySelectorAll("#panel .packGrid .flipCard"), (button, i) => [button, i]));
+}
+function revealCards(entries) {
   const pack = s.pendingPack;
-  if (!pack?.torn || modal !== "packCards" || !pack.rewards[index] || pack.opened.includes(index)) return;
-  pack.opened.push(index);
-  button.disabled = true;
-  button.removeAttribute("aria-label");
-  button.insertAdjacentHTML("beforeend", cardFront(pack.rewards[index]));
-  button.classList.add("turned");
+  if (!pack?.torn || modal !== "packCards") return;
+  const hidden = entries.filter(([, i]) => pack.rewards[i] && !pack.opened.includes(i));
+  if (!hidden.length) return;
+  const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stagger = motion ? Math.min(65, 600 / hidden.length) : 0;
+  let finish = 0;
+  // Commit the whole batch together. Only the visual flips are staggered.
+  hidden.forEach(([button, i], n) => {
+    const card = pack.rewards[i];
+    pack.opened.push(i);
+    button.disabled = true;
+    button.removeAttribute("aria-label");
+    if (stagger) button.style.setProperty("--flipDelay", n * stagger + "ms");
+    button.insertAdjacentHTML("beforeend", cardFront(card));
+    button.classList.add("turned");
+    finish = Math.max(finish, card.finish || 0);
+  });
   $("cardCount").textContent = pack.opened.length + " / " + pack.rewards.length + " opened";
   uiCue("reel", 0.8);
+  if (finish) uiCue("finish", finish);
   if (pack.opened.length === pack.rewards.length) {
     delete s.pendingPack;
+    $("turnAll").hidden = true;
     const rank = card => card.awakened ? 3 : card.tier;
     const best = pack.rewards.reduce((a,b) => rank(b) > rank(a) ? b : a);
     const done = $("packDone");
     setTimeout(() => {
       if (!done.isConnected) return;
       done.hidden = false;
-      uiCue("reveal", Math.min(5, rank(best) + 3));
+      if (!finish) uiCue("reveal", Math.min(5, rank(best) + 3));
       playVoice(best.id, "summon");
-    }, s.motion ? 420 : 0);
+    }, (motion ? 420 : 0) + stagger * (hidden.length - 1));
   }
   save();
 }

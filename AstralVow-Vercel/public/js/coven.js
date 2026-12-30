@@ -5,7 +5,7 @@ function team(slot = -1) {
     (slot < 0 ? chemistrySummary(s.team) : "") +
       energyLink() +
       (slot < 0 ? relicLink() : "") +
-      '<div class="grid covenGrid">' +
+      `<div class="grid covenGrid${s.motion ? " foilMotion" : ""}">` +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
         .map((i) => {
