@@ -33,9 +33,25 @@ Matches start at 2v2 and expand to 3v3 when you recruit a third fighter. Each fi
 
 Each fighter recovers one stamina every 20 minutes on her own clock. Common fighters hold 20, Epic 10, Ultra Rare 5 and Deadly 3. A promotion caps current stamina at the new maximum. Rarity never decreases. Tap the lightning bolt to check timers or use Moon Nectar on a fighter. A rested reserve can replace an exhausted fighter in League.
 
-A win earns three division points and a loss earns one. Each nine points earns a promotion until Astral. Each promotion grants two shared runes and three bonus marks. League rivals gain one level per six points from Lv 1, staying within two levels below your deployed team’s rounded average and never exceeding it. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
+Start Unranked at League level 0. Three wins earn Iron IV. Iron through Diamond each have four divisions (IV to I), followed by Master, Grandmaster and Astral. Every 100 LP advances one division with overflow. Losses and forfeits deduct LP down to zero in the current division. Astral keeps accumulating LP. Returning players with League matches keep their old tier and start at its first division.
 
-Wins earn 3, 4 or 5 marks according to difficulty, plus one extra mark per division above Bronze. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
+| Tier | League level | Minimum fighter level | Mastery | Win / loss LP |
+| --- | --- | --- | --- | --- |
+| Unranked | 0 | 1 | 0 | +34 / 0 |
+| Iron | 1–4 | 1 | 0 | +32 / −8 |
+| Bronze | 5–8 | 3 | 0 | +30 / −10 |
+| Silver | 9–12 | 6 | 1 | +28 / −12 |
+| Gold | 13–16 | 10 | 2 | +26 / −14 |
+| Platinum | 17–20 | 15 | 2 | +24 / −16 |
+| Emerald | 21–24 | 20 | 3 | +23 / −17 |
+| Diamond | 25–28 | 25 | 4 | +22 / −18 |
+| Master | 29 | 30 | 4 | +21 / −19 |
+| Grandmaster | 30 | 35 | 5 | +20 / −20 |
+| Astral | 31 | 40 | 5 | +20 / −20 |
+
+Every deployed fighter must meet the next tier’s minimums on the promoting win. Otherwise LP stops at 99. Train or swap the listed fighters and win again. Entering a new tier grants two shared runes and three bonus marks. League opponents start up to two levels below your deployed average and can exceed it by one from Platinum onward. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
+
+Wins earn 3, 4 or 5 marks according to difficulty, plus up to four extra marks by tier. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
 
 Trade three marks for a shared rune in League or the store. You can redeem all complete sets of three in one tap. Ability mastery costs three League marks per destination rank, up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 

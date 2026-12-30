@@ -12,7 +12,7 @@ The table shows Tactical payouts. For a victory, multiply gold and crystals by 0
 | Quick Duel | 800 | 60 | 280 | 20 |
 | Crown round | 400 | 32 | 120 | 8 |
 
-League victories also give 3, 4 or 5 marks on Relaxed, Tactical or Expert. Add one mark per division above Bronze, using the division at the start of the match. A Tactical Astral win earns 8 marks. League defeats give 2 marks. Trade 3 marks for 1 shared rune. Each promotion gives 2 shared runes and 3 extra marks.
+League victories also give 3, 4 or 5 marks on Relaxed, Tactical or Expert. Use the starting tier for bonus marks. Silver adds 1, Gold 2, Platinum and Emerald 3, Diamond and higher 4. A Tactical Astral win earns 8 marks. League defeats give 2 marks. Trade 3 marks for 1 shared rune. Each new tier gives 2 shared runes and 3 extra marks.
 
 ## Crown placement
 
@@ -31,8 +31,8 @@ Only placement gold uses the victory multiplier. Each win adds 300 gold to the p
 
 ## Worked examples
 
-- **First promotion.** Three consecutive Tactical wins from Bronze pay 1,800 gold, 120 crystals, 15 marks and 2 promotion runes. Trading the marks and buying two single runes yields 9 shared runes total.
-- **Five matches.** Five Tactical League matches starting in Bronze with three wins and two losses, plus all three daily jobs, yield 2,780 gold, 232 crystals, 19 marks and 3 shared runes including the promotion. Trading the marks and buying three single runes gives 12 runes total, with 1 mark and 80 gold left.
+- **First promotion.** Three consecutive Tactical wins from Unranked pay 1,800 gold, 120 crystals, 15 marks and 2 promotion runes. Trading the marks and buying two single runes yields 9 shared runes total.
+- **Five matches.** Five Tactical League matches starting Unranked with three wins and two losses, plus all three daily jobs, yield 2,780 gold, 232 crystals, 19 marks and 3 shared runes including the promotion. Trading the marks and buying three single runes gives 12 runes total, with 1 mark and 80 gold left.
 - **Tournament sweep.** A Tactical 7–0 run pays 2,800 gold from rounds, 2,100 from the vault and 3,200 for first place. That is 8,100 gold, 544 crystals and 4 runes, down from 31,700 gold and 1,580 crystals with 3 runes. Two tournament entries refresh at midnight UTC. Every fight costs one battle energy. Only League also spends one stamina per deployed fighter.
 - **Later levels.** Each upgrade costs its destination level in runes. Starting at Lv 1, reaching Lv 5 costs 14, Lv 12 costs 77, Lv 20 costs 209 and Lv 40 costs 819. Five Tactical Astral victories give 40 marks and 3,000 gold, enough for 16 shared runes at single-item prices. Training, packs, duplicates and jobs provide additional paths.
 
