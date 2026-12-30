@@ -62,17 +62,17 @@ test("League placements and permanent mastery, with access retained for veterans
   const attack = vm.runInContext("stats(1).atk", c);
   c.trainAbility(1);
   assert.ok(vm.runInContext("stats(1).atk", c) > attack);
-  assert.equal(s.shards, 1);
-  assert.equal(s.league.marks, 8);
+  assert.equal(s.shards, 2);
+  assert.equal(s.league.marks, 5);
   c.trainAbility(1);
   assert.equal(s.league.rank[1], 1);
   c.exchangeRune();
-  assert.equal(s.league.marks, 5);
-  c.trainAbility(1);
+  assert.equal(s.league.marks, 2);
+  assert.equal(s.shards, 3);
+  s.league.marks += 4;
   c.trainAbility(1);
   assert.equal(s.league.rank[1], 2);
-  assert.equal(s.shards, 0);
-  assert.equal(s.league.marks, 5);
+  assert.equal(s.league.marks, 0);
   assert.equal(fixture(true).player.league.qualified, true);
 });
 test("bench streaks change actual stats, deployment recovers and inspires", () => {
@@ -135,7 +135,7 @@ test("background training honors deadlines, rune balances and permanent limits",
   assert.equal(c.enroll(0),true);
   assert.equal(c.enroll(0),false);
   assert.equal(c.enroll(1),false);
-  c.upgrade(0);
+  assert.equal(s.gold,12300);
   assert.equal(s.shards,2);
   const end = s.ground.lessons[0].end;
   assert.equal(c.settleLessons(end-1).length,0);
@@ -151,22 +151,32 @@ test("background training honors deadlines, rune balances and permanent limits",
   assert.equal(c.enroll(0),false);
 });
 test("grounds open two and three slots and settle simultaneous lessons after reload", () => {
-  const c = fixture(true), s = c.player;
+  const c = fixture(), s = c.player;
+  s.ground.completed=100;
+  s.lv[0]=20;
+  s.lv[1]=9;
   assert.equal(c.groundLevel(),1);
-  s.ground.completed=3;
-  assert.equal(c.enroll(0),true);
-  assert.equal(c.enroll(1),true);
-  assert.equal(c.enroll(2),false);
-  s.ground.completed=9;
-  c.settleLessons(s.ground.lessons[0].end);
-  assert.equal(c.groundLevel(),3);
+  c.advanceLevel(1);
+  assert.equal(c.groundLevel(),2);
+  s.lv[2]=19;
+  s.lv[1]=20;
   assert.equal(c.enroll(0),true);
   assert.equal(c.enroll(2),true);
+  assert.equal(c.enroll(1),false);
+  c.settleLessons(s.ground.lessons[1].end);
+  assert.equal(c.groundLevel(),3);
+  s.lv[3]=1;
+  c.unlockGrounds();
+  assert.equal(c.enroll(2),true);
+  assert.equal(c.enroll(1),true);
+  assert.equal(c.enroll(3),false);
   const reload = fixture();
   Object.assign(reload.player, JSON.parse(JSON.stringify(s)));
   assert.equal(reload.settleLessons(Date.now()+86400000).length,3);
-  assert.deepEqual([...reload.player.lv.slice(0,3)],[14,15,12]);
-  assert.equal(reload.player.ground.completed,13);
+  assert.deepEqual([...reload.player.lv.slice(0,3)],[21,21,21]);
+  assert.equal(reload.player.ground.completed,104);
+  assert.equal(reload.groundLevel(),3);
+  assert.equal(fixture(true).groundLevel(),2);
 });
 test("old high-tier offers give a single event level and ignore permanent stats", () => {
   const c = fixture(),
@@ -260,30 +270,16 @@ test("crystal batches charge once and grant one rune for each duplicate, includi
   assert.equal(s.gems, 480);
   assert.ok(c.dailyReady());
 });
-test("gold and marks cannot directly level or rank up a fighter", () => {
-  const c = fixture(),
-    s = c.player;
-  s.shards = 0;
-  s.league.marks = 20;
-  s.friends[1].runes = 1;
-  const before = s.gold;
-  c.upgrade(0);
-  c.trainAbility(0);
-  assert.equal(s.lv[0], 1);
-  assert.equal(s.league.rank[0], 0);
-  assert.equal(s.gold, before);
-  assert.equal(s.league.marks, 20);
-  assert.equal(s.friends[1].runes, 1);
-  s.shards = 1;
-  c.upgrade(8);
-  assert.equal(s.shards, 1);
-  c.upgrade(0);
-  assert.equal(s.lv[0], 1);
-  assert.equal(s.shards, 1);
-  s.shards++;
-  c.upgrade(0);
-  assert.equal(s.lv[0], 2);
-  assert.equal(s.shards, 0);
+test("training requires gold and cannot charge twice", () => {
+  const c = fixture(), s = c.player;
+  s.gold = 199;
+  assert.equal(c.enroll(0),false);
+  assert.equal(s.gold,199);
+  s.gold = 200;
+  assert.equal(c.enroll(0),true);
+  assert.equal(s.gold,0);
+  assert.equal(c.enroll(0),false);
+  assert.equal(s.lv[0],1);
 });
 test("all favorites are hidden until discovered and mismatches consume one item without bond", () => {
   const c = fixture(),
@@ -407,7 +403,7 @@ test("pentagrams reflect level, mood and mastery without altering arena stats", 
   const c = fixture(),
     s = c.player;
   const first = c.currentAptitudes(0).scores;
-  c.upgrade(0);
+  c.advanceLevel(0);
   const second = c.currentAptitudes(0).scores;
   assert.ok(second.every((n, i) => n > first[i]));
   s.friends[0].benched = 3;
@@ -968,27 +964,26 @@ test("both sides of tournament and duel get matching war modifiers on top of tra
   }
 });
 
-test("every upgrade uses the next level price, with personal runes first and no partial spend", () => {
-  const c = fixture(),
-    s = c.player;
-  for (let target = 2; target <= 40; target++) {
-    s.friends[0].runes = 1;
-    s.shards = target - 2;
-    assert.equal(c.levelCost(0), target);
-    c.upgrade(0);
-    assert.equal(s.lv[0], target - 1);
-    assert.equal(s.friends[0].runes, 1);
-    assert.equal(s.shards, target - 2);
-    s.shards += 2;
-    c.upgrade(0);
-    assert.equal(s.lv[0], target);
-    assert.equal(s.friends[0].runes, 0);
-    assert.equal(s.shards, 1);
-  }
-  s.shards = 100;
-  c.upgrade(0);
-  assert.equal(s.shards, 100);
-  assert.equal(s.lv[0], 40);
+test("runes grant fixed 10% XP without completing training or wasting a rune", () => {
+  const c = fixture(), s = c.player;
+  vm.runInContext("this.time=100000; Date.now=()=>time",c);
+  s.friends[0].runes=1;
+  s.shards=10;
+  assert.equal(c.boostLesson(0),false);
+  c.enroll(0);
+  const job=c.lessonFor(0), end=job.end;
+  c.time+=12000;
+  assert.equal(c.boostLesson(0),true);
+  assert.equal(job.end,end-12000);
+  assert.equal(s.friends[0].runes,0);
+  assert.equal(s.shards,10);
+  for(let i=0;i<7;i++) assert.equal(c.boostLesson(0),true);
+  assert.equal(c.boostLesson(0),false);
+  assert.equal(s.shards,3);
+  assert.equal(s.lv[0],1);
+  assert.equal(job.end-c.time,12000);
+  c.settleLessons(job.end);
+  assert.equal(s.lv[0],2);
 });
 
 test("daily duplicates cover high-level prices without draining either rune balance", () => {

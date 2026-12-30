@@ -1,10 +1,35 @@
 // A saved deadline is authoritative even when the page is closed or suspended.
-const groundMilestones = [0, 3, 10];
+const groundMilestones = [1, 10, 20];
 s.ground ??= { completed: 0, lessons: [] };
 let pupil;
 
 function groundLevel() {
-  return groundMilestones.filter(n => s.ground.completed >= n).length;
+  return s.ground.level || 1;
+}
+// Capture thresholds immediately, even if another recruit arrives before the next visit.
+function unlockGrounds() {
+  const lowest = Math.min(...s.lv.filter(Boolean));
+  if (Number.isFinite(lowest))
+    s.ground.level = Math.max(groundLevel(), groundMilestones.filter(n => lowest >= n).length);
+}
+unlockGrounds();
+
+function tuition(id) {
+  return (s.lv[id] + 1) * 100;
+}
+function runeTime(job) {
+  return lessonTime(job.target) / 10;
+}
+function boostLesson(id) {
+  const job = lessonFor(id);
+  if (!job || match || inWar || job.end - now() <= runeTime(job) || !spendRunes(id, 1)) return false;
+  job.end -= runeTime(job);
+  save();
+  if (modal === "training") {
+    lessonClocks(now());
+    chime([554, 740]);
+  }
+  return true;
 }
 function lessonTime(target) {
   // Equal relative growth between the two endpoints, rounded to seconds.
@@ -18,7 +43,8 @@ function canTrain(id) {
     !lessonFor(id) && s.ground.lessons.length < groundLevel();
 }
 function enroll(id) {
-  if (match || inWar || !canTrain(id)) return false;
+  if (match || inWar || !canTrain(id) || !(s.gold >= tuition(id))) return false;
+  s.gold -= tuition(id);
   const start = now(), target = s.lv[id] + 1;
   s.ground.lessons.push({ id, start, end: start + lessonTime(target), target });
   save();
@@ -67,7 +93,14 @@ function lessonClocks(time) {
     const row = $("lesson" + job.id);
     if (!row) continue;
     row.querySelector("time").textContent = lessonDuration(Math.max(0, job.end - time));
-    row.querySelector("progress").value = Math.max(0, (time - job.start) / (job.end - job.start));
+    const remaining = job.end - time;
+    const xp = Math.max(0, Math.min(1, 1 - remaining / lessonTime(job.target)));
+    row.querySelector("progress").value = xp;
+    row.querySelector(".lessonXP").textContent = Math.floor(xp * 100 + 1e-8) + "% XP";
+    const boost = row.querySelector("button");
+    boost.disabled = remaining <= runeTime(job) || !runeCount(job.id);
+    boost.textContent = remaining <= runeTime(job) ? "Finishing…" : "1 rune · +10% XP";
+    row.querySelector(".runeStock").textContent = runeCount(job.id) + " available";
   }
 }
 function training(id = s.team[0]) {
@@ -75,6 +108,7 @@ function training(id = s.team[0]) {
   pupil = id;
   panel("Training Grounds", '<div id="trainingRoom"></div>', "training", () => training(pupil));
   showPractice();
+  startGroundAudio();
 }
 function beginLesson(id) {
   if (modal !== "training" || !enroll(id)) return;
@@ -84,37 +118,45 @@ function beginLesson(id) {
 }
 function lessonSlot(index) {
   const job = s.ground.lessons[index];
-  if (job) return `<div class="lesson active" id="lesson${job.id}">${face(job.id)}
-    <div><b>${heroes[job.id].name} · Lv ${job.target - 1} → ${job.target}</b>
-    <progress aria-label="${heroes[job.id].name} training" max="1"></progress></div><time></time></div>`;
+  if (job) return `<article class="lesson active" id="lesson${job.id}">
+    ${face(job.id)}<div class="lessonInfo"><b>${heroes[job.id].name} · Lv ${job.target - 1} → ${job.target}</b>
+    <progress aria-label="${heroes[job.id].name} training" max="1"></progress>
+    <div><span class="lessonXP"></span><time></time></div></div>
+    <div class="lessonBoost"><button onclick="boostLesson(${job.id})"></button><small class="runeStock"></small></div></article>`;
   const locked = index >= groundLevel();
-  return `<div class="lesson ${locked ? 'locked' : ''}">${icon(locked ? 'lock' : 'target')}
-    ${locked ? 'Slot ' + (index + 1) + ' · ' + groundMilestones[index] + ' lessons' : 'Open slot · Choose a hero below'}</div>`;
+  return `<div class="lesson ${locked ? 'locked' : 'open'}">${icon(locked ? 'lock' : 'target')}
+    ${locked ? 'All heroes Lv ' + groundMilestones[index] : 'Open spot'}</div>`;
 }
+
 function showPractice() {
   const room = $("trainingRoom");
   if (!room || modal !== "training") return;
-  const id = pupil, level = s.lv[id], rank = s.league.rank[id], mastery = trainingMastery(id);
+  const id = pupil, level = s.lv[id], mastery = trainingMastery(id);
   const ground = s.ground, tier = groundLevel(), goal = groundMilestones[tier];
-  const status = level >= 40 ? 'Max level' : lessonFor(id) ? 'Training in progress'
-    : !canTrain(id) ? 'All slots occupied' : 'Train to Lv ' + (level + 1) + ' · ' + lessonDuration(lessonTime(level + 1));
+  const owned = ids.filter(i => s.lv[i]);
+  const ready = owned.filter(i => s.lv[i] >= goal).length;
+  const cost = tuition(id), job = lessonFor(id);
+  const action = level >= 40 ? 'Max level' : job ? 'In training'
+    : !canTrain(id) ? 'Grounds full' : s.gold < cost ? 'Need ' + fmt(cost - s.gold) + ' more gold'
+    : 'Train · ' + fmt(cost) + ' gold';
   room.innerHTML = `<div class="mouseHall">
-    <img src="assets/ui/master-pip.svg" alt="Master Pip, a mouse with a bamboo staff">
-    <div><small>MASTER TRAINER</small><strong>Master Pip</strong>
-    <span>“Leave them with me. They can still fight, and we’ll train while you’re away.”</span></div></div>
-    <div class="groundRank"><b>Grounds Lv ${tier}</b><span>${ground.lessons.length} / ${tier} training</span></div>
-    <progress aria-label="Grounds progress" max="${goal || 10}" value="${ground.completed}"></progress>
-    <small>${goal ? ground.completed + ' / ' + goal + ' lessons completed · Next level unlocks slot ' + (tier + 1) : 'All slots unlocked · ' + ground.completed + ' lessons completed'}</small>
-    ${ground.report ? '<div class="lessonReport">✓ Last lesson · ' + ground.report + '</div>' : ''}
+    <img src="assets/ui/master-pip.svg" alt="Mouse trainer with a bamboo staff">
+    <div><small>MASTER PIP</small>
+    <strong>${goal ? ready + ' of ' + owned.length + ' at Lv ' + goal : 'All slots open'}</strong>
+    <span>${goal ? 'All heroes at Lv ' + goal + ' unlock slot ' + (tier + 1) + '.' : 'Three heroes can train together.'}</span></div></div>
+    <div class="groundRank"><b>${icon('swords')} Grounds Lv ${tier}</b><span>${ground.lessons.length} / ${tier} in training</span></div>
     <div class="lessonList">${[0,1,2].map(lessonSlot).join('')}</div>
-    <div class="groundRank"><b>Choose a hero</b><small>Free · One level per lesson</small></div>
-    <div class="pupils">${ids.filter(i => s.lv[i]).map(i =>
+    ${ground.report ? '<small class="lessonReport">✓ Last lesson · ' + ground.report + '</small>' : ''}
+    <div class="groundRank"><b>Choose a hero</b><span>${fmt(s.gold)} gold</span></div>
+    <div class="pupils">${owned.map(i =>
       `<button onclick="pupil=${i};showPractice()" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
-    <button class="btn gold" ${canTrain(id) ? '' : 'disabled'} onclick="beginLesson(${id})">${heroes[id].name} · ${status}</button>
-    <small>Lv 2 takes 2m · Lv 40 takes 24h · Progress saves offline.</small>
-    <details><summary>${mastery.title} · ${runeCount(id)} runes · Upgrades</summary>
-    <p>+5 title marks per lesson · ${mastery.next}</p>
-    <div class="groundRunes">${levelButton(id,false)}
-    <button class="btn" ${rank>=5||runeCount(id)<rank+1?"disabled":""} onclick="trainAbility(${id})">${rank>=5?"Max skill":"Skill "+rank+" → "+(rank+1)+" · "+(rank+1)+(rank?" runes":" rune")}</button></div></details>`;
+    <div class="enrollment"><div><b>${heroes[id].name} · Lv ${level}${level < 40 ? ' → ' + (level+1) : ''}</b>
+    <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + ' · ' + fmt(cost) + ' gold')}</small></div>
+    <button class="btn gold" ${canTrain(id) && s.gold >= cost ? '' : 'disabled'} onclick="beginLesson(${id})">${action}</button></div>
+    <small>Training continues offline. Each rune skips 10% of the full lesson. The timer finishes the level.</small>
+    <small>${mastery.title} · ${mastery.next} · +5 marks per lesson</small>`;
+  const rail = room.querySelector(".pupils");
+  const selected = rail.querySelector('[aria-pressed="true"]');
+  rail.scrollLeft = selected.offsetLeft - (rail.clientWidth - selected.offsetWidth) / 2;
   lessonClocks(now());
 }

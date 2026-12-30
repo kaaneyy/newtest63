@@ -372,3 +372,44 @@ function previewSkill(button, id) {
     button.disabled = false;
   }, 1000);
 }
+
+// Distant sparring, routed through the game's effects and mute controls.
+let yardTimer, yardBus = null;
+function stopGroundAudio() {
+  clearTimeout(yardTimer);
+  if (!yardBus) return;
+  const bus = yardBus;
+  yardBus = null;
+  bus.gain.setTargetAtTime(0, ac.currentTime, 0.012);
+  setTimeout(() => bus.disconnect(), 100);
+}
+function startGroundAudio() {
+  stopGroundAudio();
+  if (!s.sound || !ac || !output || document.hidden || modal !== "training") return;
+  yardBus = ac.createGain();
+  yardBus.gain.value = 0.085;
+  yardBus.connect(output);
+  function spar() {
+    if (modal !== "training" || document.hidden || !s.sound) return stopGroundAudio();
+    if (!bank) {
+      yardTimer = setTimeout(spar, 400);
+      return;
+    }
+    for (const [name, delay] of [["steel", 0], ["slam", 0.42], ["steel", 1.24]]) {
+      const src = ac.createBufferSource(), gain = ac.createGain();
+      const [offset, duration] = clips[name], start = ac.currentTime + delay;
+      src.buffer = bank;
+      src.playbackRate.value = 0.72 + Math.random() * 0.26;
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(delay ? 0.55 : 0.8, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+      src.connect(gain).connect(yardBus);
+      src.start(start, offset, duration);
+    }
+    yardTimer = setTimeout(spar, 5600 + Math.random() * 3400);
+  }
+  spar();
+}
+document.addEventListener("visibilitychange", () => {
+  if (modal === "training") startGroundAudio();
+});

@@ -2,7 +2,7 @@ const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
   ["Moon Nectar", 300, "+1 stamina · Use on any fighter"],
-  ["Enhancement Rune", 900, "Level a fighter or train a skill"],
+  ["Enhancement Rune", 900, "Add 10% level XP during training"],
   ["Battle Charm", 1200, "+10% HP and attack next fight"],
   ["160 Crystals", 2000, "1 summon"],
 ];

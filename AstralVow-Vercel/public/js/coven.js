@@ -89,7 +89,7 @@ function profile(i, enemy = -1) {
   const shortScreen = typeof matchMedia === "function" && matchMedia("(max-height: 710px)").matches;
   const details = `<details class="fighterDetails"><summary>About ${h.name}</summary><p class="voice">“${journals[i].hello}”</p><p>${h.bio}</p>${own && heirlooms(i) ? `<p>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</p>` : ""}${profileNotes(i)}</details>`;
   const actions = own
-    ? `<div class="fighterActions">${levelButton(i)}${btn("Visit", "visit(" + i + ")")}${btn("Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
+    ? `<div class="fighterActions">${btn("Visit", "visit(" + i + ")")}${btn(lessonFor(i) ? "Training" : "Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
     : btn("Formation advice", "duelPlan()");
   panel(
     (own ? rarityName(i) : h.name) + " · " + arenaRole(i),
@@ -126,34 +126,6 @@ function deploy(i) {
         .join("") +
       "</div>",
   );
-}
-function levelButton(id, showBalance = true) {
-  if (lessonFor(id)) return "<small>Training to Lv " + (s.lv[id] + 1) + "</small>";
-  if (s.lv[id] >= 40) return "<small>Max level</small>";
-  const n = runeCount(id),
-    cost = levelCost(id);
-  return n >= cost
-    ? btn(
-        "Lv " + cost + " · " + cost + " runes" + (showBalance ? " (" + n + " owned)" : ""),
-        "upgrade(" + id + ")",
-        true,
-      )
-    : btn("Get runes · " + n + "/" + cost, "market()", true);
-}
-function upgrade(i) {
-  if (lessonFor(i)) return;
-  if (match || inWar || !s.lv[i] || s.lv[i] >= 40 || !spendRunes(i, levelCost(i))) return;
-  advanceLevel(i);
-  render();
-  if (modal === "training") showPractice();
-  else {
-    const scroll = $("panel").scrollTop;
-    profile(i);
-    $("panel").scrollTop = scroll;
-  }
-  chime([440, 660, 880]);
-  playVoice(i, "level-up");
-  toast(heroes[i].name + " reached level " + s.lv[i] + vaultLevelNotice(i));
 }
 // Preserve the outgoing fighter's exact cell when a rested reserve joins.
 function substitute(slot, id) {

@@ -72,9 +72,9 @@ function leagueHub() {
    .filter((i) => s.lv[i])
    .map((i) => {
      const r = l.rank[i],
-       cost = r + 1;
+       cost = 3 * (r + 1);
      return `<div class="mastery">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
- <button class="btn" ${r >= 5 || runeCount(i) < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + (cost === 1 ? " rune" : " runes")}</button></div>`;
+ <button class="btn" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
    })
    .join("")}`,
     "league",
@@ -83,14 +83,14 @@ function leagueHub() {
 function trainAbility(id) {
   const l = s.league,
     rank = l.rank[id],
-    cost = rank + 1;
-  if (!s.lv[id] || rank >= 5 || match || inWar || !spendRunes(id, cost)) return;
+    cost = 3 * (rank + 1);
+  if (!s.lv[id] || rank >= 5 || match || inWar || l.marks < cost) return;
+  l.marks -= cost;
   l.rank[id]++;
   save();
   chime([523, 659, 880]);
   render();
-  if (modal === "training") showPractice();
-  else leagueHub();
+  leagueHub();
 }
 function enterLeague() {
   if (match || inWar) return;

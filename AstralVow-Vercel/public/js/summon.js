@@ -166,9 +166,6 @@ function summonReward(id, free, tier = baseTier(id)) {
   } else if (upgraded) {
     result = summonTiers[previous].name + " → " + summonTiers[tier].name;
   } else if (free && level < 40 && !globalThis.lessonFor?.(id)) {
-    const cost = levelCost(id);
-    s.friends[id].runes = (s.friends[id].runes || 0) + cost;
-    spendRunes(id, cost);
     advanceLevel(id);
     result = "Daily level · Lv " + level + " → " + s.lv[id] + vaultLevelNotice(id);
   } else {

@@ -1,41 +1,52 @@
+#shade:has(#trainingRoom) {background:linear-gradient(150deg,#2a183aca,#793646aa,#17152bed),url(../assets/scenes/battle.webp) center/cover}
 #panel:has(#trainingRoom) {
-  width:min(620px,100%); padding:clamp(11px,2vw,21px);
-  background:linear-gradient(150deg,#203d48,#15192e 55%,#241934);
+  width:min(625px,100%);padding:clamp(11px,2vw,20px);
+  background:radial-gradient(ellipse at top right,#723548,transparent 62%),linear-gradient(155deg,#342035,#16142b 70%,#202041);
 }
 #panel:has(#trainingRoom)>.stack {gap:10px}
-#trainingRoom {display:grid;gap:9px;min-width:0;font:15px body}
-#trainingRoom small {font-size:13px;color:#cedadf}
+#trainingRoom {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font:15px body}
+#trainingRoom small {font-size:13px;color:#d6c6dd}
 .mouseHall {
-  display:flex;align-items:center;border-radius:14px;border:1px solid #e8c88b69;
-  background:linear-gradient(90deg,#15343b40,#102531ed 48%,#102130fa),url(../assets/scenes/town-landscape.webp) center 45%/cover;
+  display:flex;align-items:center;border-radius:14px;border:1px solid #ffc77488;
+  background:linear-gradient(90deg,#25152ec9,#35182ce8 47%,transparent 79%),url(../assets/ui/yard.svg) right bottom/auto 100% no-repeat,linear-gradient(#ae475b,#ffac61 55%,#632847);
 }
-.mouseHall img {width:33%;max-width:150px;align-self:end}
-.mouseHall div {padding:12px 12px 12px 0;display:grid;gap:3px;text-shadow:0 1px 4px #10111d}
-#trainingRoom .mouseHall small {font-size:10px;letter-spacing:2px;color:#96ebd7}
-.mouseHall strong {font:22px royal;color:var(--gold)}
-.groundRank,.lesson {display:flex;align-items:center;gap:8px}
-.groundRank {justify-content:space-between;color:var(--gold);margin-top:3px}
-#trainingRoom progress {display:block;width:100%;height:8px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#0b1223;accent-color:#71dfc1}
-#trainingRoom progress::-webkit-progress-bar {background:#0b1223}
+.mouseHall img {width:26%;max-width:134px;align-self:end}
+.mouseHall div {padding:15px 0;max-width:47%;display:grid;gap:4px;text-shadow:0 2px 4px #180f22}
+#trainingRoom .mouseHall small {font-size:11px;letter-spacing:1px;color:#ffce91}
+.mouseHall strong {font:21px royal;color:#fff3d6}
+.groundRank,.lesson,.lessonInfo div,.enrollment,.groundRank b {display:flex;align-items:center;gap:8px}
+.groundRank,.lessonInfo div,.enrollment {justify-content:space-between}
+.groundRank {color:var(--gold);margin-top:4px}
+.groundRank b {font:15px royal}
+#trainingRoom progress {display:block;width:100%;height:7px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:#100d21;accent-color:#71dfc1;margin:6px 0}
+#trainingRoom progress::-webkit-progress-bar {background:#100d21}
 #trainingRoom progress::-webkit-progress-value {background:linear-gradient(90deg,#259c97,#91f6c0);border-radius:9px}
 .lessonList {display:flex;flex-wrap:wrap;gap:6px}
-.lesson {flex:1 1 100%;justify-content:center;background:#15454b;border:1px dashed #63bcb2;border-radius:10px;padding:9px;color:#abffeb}
-.lesson svg {width:17px;height:17px}
-.lesson.locked {opacity:1;flex:1 1 130px;background:#14192e;border:1px solid #ffffff19;color:#bcbad2;font-size:12px;gap:4px}
-.lesson.active {border-style:solid;color:white}
-.lesson.active div {flex:1;display:grid;gap:5px}
-.lesson time {color:#a5ffdf;font-variant-numeric:tabular-nums}
-.lessonReport {color:#97edd1;font-size:13px}
-.pupils {display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
-.pupils button {flex-direction:column;border:1px solid #ffffff24;border-radius:11px;padding:7px;gap:2px;background:#101528;font-size:14px}
-.pupils button[aria-pressed=true] {background:#433245;border-color:#ffd994;color:var(--gold);box-shadow:inset 0 0 14px #ffbc4b25}
+.lesson {justify-content:center;border-radius:10px;padding:8px;flex:1 1 100px;font-size:13px;border:1px solid #ffffff21;background:#170e2180;color:#c5b4ca}
+.lesson svg,.groundRank svg {width:17px;height:17px}
+.lesson.open {border:1px dashed #ffa97888;color:#ffda97;background:#ffae5412}
+.lesson.active {flex-basis:100%;background:linear-gradient(115deg,#124449,#242744);color:white;border-color:#66ccbc88}
+.lessonInfo {flex:1}
+.lessonInfo div {color:#abffeb;font-variant-numeric:tabular-nums}
+.lessonBoost {display:grid;text-align:center;gap:3px}
+.lessonBoost button {border-radius:7px;padding:9px;background:#7348a7;color:white}
+#trainingRoom .lessonReport {color:#97edd1}
+.pupils {position:relative;display:flex;overflow:auto;gap:7px;scrollbar-width:thin;padding-bottom:4px}
+.pupils button {flex:1 0 73px;flex-direction:column;border:1px solid #ffffff24;border-radius:11px;padding:7px;gap:2px;background:#100d21;font-size:14px}
+.pupils button[aria-pressed=true] {background:linear-gradient(#944b46,#44263a);border-color:#ffd994;color:var(--gold)}
 #trainingRoom .likeness {width:42px;height:42px;border-radius:50%}
-#trainingRoom summary {cursor:pointer;color:var(--gold);padding:6px 0}
-.groundRunes {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.enrollment {padding:11px;border:1px solid #f0bc7455;background:#f0944e12;border-radius:12px}
+.enrollment small {display:block;margin-top:3px}
 @media(max-width:480px){
-  .pupils {grid-template-columns:repeat(4,1fr)}
-  #trainingRoom {font-size:13px}
+  #trainingRoom,.lesson {font-size:13px}
   #trainingRoom small {font-size:12px}
-  #panel:has(#trainingRoom) h2 {font-size:17px}
-  .lesson time {max-width:83px}
+  #panel:has(#trainingRoom) h2,.mouseHall strong {font-size:16px}
+  .lesson {gap:4px;font-size:11px;padding:7px 4px}
+  .lesson.locked {opacity:1;flex-basis:110px}
+  .lesson.active {gap:7px}
+  .lessonBoost button {padding:10px 6px}
+  .mouseHall {background-size:auto,65% auto,auto}
+  .mouseHall img {width:22%}
+  .mouseHall div {max-width:44%}
+  .enrollment .btn {font-size:13px;padding:10px}
 }

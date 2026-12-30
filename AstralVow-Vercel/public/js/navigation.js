@@ -94,7 +94,7 @@ function guide() {
     <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
-    <p><b>Training</b> · Train for free while away or spend runes for instant levels. Finish 3 and 10 lessons to unlock more slots. Tournament levels start at 1.</p>
+    <p><b>Training</b> · Pay gold for offline lessons. Each rune adds 10% of a level during training. Reach levels 10 and 20 with every recruited hero to unlock more slots. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
     <p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
     <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
@@ -213,6 +213,7 @@ function gameBack() {
 }
 function panel(title, body, key = "", reopen = null) {
   globalThis.stopWhisper?.();
+  globalThis.stopGroundAudio?.();
   disposeRoom?.();
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
@@ -246,6 +247,7 @@ function panel(title, body, key = "", reopen = null) {
 }
 function closePanel() {
   globalThis.stopWhisper?.();
+  globalThis.stopGroundAudio?.();
   disposeRoom?.();
   stopVoice();
   currentView = null;

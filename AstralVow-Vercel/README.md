@@ -33,7 +33,7 @@ A win earns three division points and a loss earns one. Each nine points earns a
 
 Wins earn 3, 4 or 5 marks according to difficulty, plus one extra mark per division above Bronze. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
 
-Trade three marks for a shared rune in League or the store. You can redeem all complete sets of three in one tap. Permanent upgrades cost the destination level in runes, from 2 through 40. Ability mastery costs one rune for rank 1, two for rank 2, and so on up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
+Trade three marks for a shared rune in League or the store. You can redeem all complete sets of three in one tap. Ability mastery costs three League marks per destination rank, up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
 
 Castle rooms and the Coven roster show only permanent recruits. Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
@@ -69,9 +69,9 @@ The first Castle conversation offers a clue about an ally and the second about a
 
 ### Training Grounds
 
-Open Training from Town, League or the Coven. Choose a recruited hero and start a free lesson with Master Pip. Each lesson grants one permanent level, even while the game is closed. Heroes can fight during lessons. Level 2 takes 2 minutes and durations grow geometrically to 24 hours for level 40.
+Open Training from Town, League or the Coven. Choose a recruited hero and pay 100 gold per destination level for a lesson with Master Pip. Each lesson grants one permanent level, even while the game is closed. Heroes can fight during lessons. Level 2 takes 2 minutes and durations grow geometrically to 24 hours for level 40.
 
-Complete 3 lessons to open a second slot and 10 total to open a third. Each lesson also earns five title marks until mastery. Idle heroes can still level instantly with runes. Daily duplicates of active trainees grant a shared rune instead of a level.
+Raise all recruited heroes to Lv 10 for a second slot and Lv 20 for a third. Later recruits keep unlocked slots open. Each lesson also earns five title marks until mastery. Each rune adds 10% of the full level’s XP to an active lesson, using personal runes first. The timer must finish the level. Daily duplicates of active trainees grant a shared rune instead of a level.
 
 ### Star Summon
 

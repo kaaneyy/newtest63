@@ -89,10 +89,6 @@ let quickReady = false,
   delay = 0,
   war = s.war || null;
 s.pairs ??= {};
-// Each permanent level costs its destination level in runes.
-function levelCost(id) {
-  return s.lv[id] + 1;
-}
 const renameCost = 1000;
 function teamName() {
   return s.teamName || "Your Coven";
@@ -269,6 +265,7 @@ function spendRunes(id, cost) {
 function advanceLevel(id) {
   if (s.lv[id] >= 40) return;
   s.lv[id]++;
+  globalThis.unlockGrounds?.();
   if (s.lv[id] === 40) s.friends[id].xp = 0;
 }
 function exchangeButton() {
