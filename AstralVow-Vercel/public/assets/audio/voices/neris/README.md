@@ -69,3 +69,5 @@ Story 1 intro recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generat
 Story 1 reply a recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `Lcl4myzq0zabfF1fX0gb`. Trimmed with short fades and level matching.
 
 Story 1 reply b recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `vcn60FIrsUafl3JxF0p5`. Trimmed with short fades and level matching.
+
+Story 2 intro recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `axRzWiGuxZTwEHoDR4ey`. Trimmed with short fades and level matching.
