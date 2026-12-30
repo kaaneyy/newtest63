@@ -56,13 +56,6 @@
 #shade:is([data-area=Defeat],[data-area="Match forfeited"]) {--place:url(../assets/scenes/battle.webp);--sky:#722337d9}
 
 .pipPortrait {width:clamp(38px,6vh,62px);aspect-ratio:1;object-fit:contain}
-.gate .pipLink {
-  background:linear-gradient(115deg,#132239ed,#1e173cd6);border:1px solid #efce847d;
-  color:#ffe5aa;gap:10px;padding:4px 12px;border-radius:16px;
-  font:clamp(13px,1.1vw,18px) heavy;text-align:left;max-width:95%;
-}
-.pipLink small {display:block;color:#cef8fa;font:13px/1.25 body}
-.pipLink svg {flex:none}
 .draftNotice .pipPortrait {width:clamp(28px,5vh,52px)}
 #shade:is([data-area=council],[data-area=succession],[data-area^="confirm-"]) {
   --sky:#603866d9;--earth:#102745;--motif:var(--rings);
@@ -85,4 +78,85 @@
 .petition .btn {min-width:min(100%,290px)}
 .petition .callOptions {width:min(100%,470px)}
 .petition .callOptions button {min-width:0;padding:8px 2px}
-@media(max-height:530px){.gate .pipLink small {display:none}.gate .pipLink img{width:28px}}
+
+/* Home actions stay clear of the persistent navigation bar. */
+#atrium {
+  --rail:clamp(88px,14vw,168px);
+  --edge:clamp(10px,3vw,54px);
+  --base:calc(var(--foot) + max(14px,3dvh) + env(safe-area-inset-bottom));
+}
+.homeBrief,.modeRail {position:absolute;bottom:var(--base);display:grid;gap:clamp(10px,2dvh,22px)}
+.homeBrief {left:var(--edge);width:min(500px,50%);text-shadow:0 2px 6px #050724}
+.homeStanding {display:grid;gap:6px;justify-items:start}
+.homeStanding h1 {
+  margin:0;font:clamp(38px,6vw,76px)/1 royal;letter-spacing:-.055em;
+  background:linear-gradient(#fff,#fff2ca 50%,#edb75a);background-clip:text;
+  color:transparent;text-shadow:none;filter:drop-shadow(0 3px 8px #060521)
+}
+.homeStanding strong {display:flex;align-items:center;gap:6px;color:#ffe3a5;font:clamp(15px,1.6vw,21px) heavy}
+.homeStanding strong svg {width:1.1em;height:1.1em}
+.homeStanding small {font:clamp(13px,1.35vw,18px) body;color:#eeeaff}
+.homeStanding .eyebrow {letter-spacing:.08em;overflow-wrap:anywhere}
+.modeRail {right:var(--edge);width:var(--rail);justify-items:center;gap:clamp(9px,1.7dvh,18px)}
+.modeRail button {
+  width:100%;min-height:clamp(77px,13dvh,120px);border-radius:18px;
+  flex-direction:column;position:relative;font:clamp(12px,1.4vw,20px) heavy;
+  background:linear-gradient(155deg,#473970fa,#1a1538f7 85%);
+  border:1px solid #dcc2ff99;color:#fff0d7;box-shadow:inset 0 0 0 4px #17112e66,0 4px 14px #03041488
+}
+.modeRail button>svg:first-child {width:clamp(27px,4vw,43px);height:auto;color:#ffe4a4}
+.modeRail button:first-child {
+  color:#3a1d0b;background:linear-gradient(#fff1b6,#ffcc70 58%,#efa141);border-color:#fff2cc;
+  box-shadow:inset 0 0 0 3px #ffe3a5,inset 0 0 0 4px #be732f,0 4px 16px #e68f3944
+}
+.modeRail button:first-child svg {color:inherit}
+.modeRail button:last-child {width:clamp(48px,7vw,70px);aspect-ratio:1;min-height:0;border-radius:50%}
+.modeRail button:last-child>svg:first-child {width:50%}
+.modeRail .lucide-lock {position:absolute;top:-4px;right:-4px;padding:4px;background:#121328;border:1px solid #9286b3;border-radius:50%;color:white}
+#pipDesk {
+  display:grid;grid-template-columns:clamp(80px,9vw,118px) 1fr 40px;align-items:center;
+  gap:8px;padding:12px;border-radius:20px;border:1px solid #dfbb788f;
+  background:radial-gradient(circle at 0 90%,#413366,#111932ed 60%),#121733;
+  box-shadow:inset 0 0 0 3px #caa7e20d,0 6px 24px #02031966
+}
+.pipCouncil {grid-row:1/3}
+.pipCouncil img {width:100%;filter:drop-shadow(0 5px 4px #070827)}
+.pipMessage {display:grid;gap:4px;justify-items:start;font:clamp(14px,1.25vw,18px)/1.25 body}
+.pipMessage button {gap:3px;color:#ffdc94;font:1.12em heavy}
+.pipMessage svg {width:16px;height:16px}
+.pipNext {width:40px;height:40px;border-radius:50%;background:#ffffff0c;color:#cecbef}
+.pipNext svg {width:18px}
+.pipActions {display:flex;grid-column:2/-1;gap:7px}
+.pipActions button {border:1px solid #9996c771;border-radius:11px;min-height:42px;padding:6px 10px;background:#282746;font-size:clamp(13px,1.15vw,16px)}
+.pipActions button:first-child {flex:1;background:linear-gradient(#ffeba8,#ffc069);color:#381d0d}
+.pipActions [aria-pressed=true] {background:#194b50;color:#9affe3;border-color:#60cabd}
+@media(max-aspect-ratio:1/1) {
+  #atrium {--edge:2.5vw;--rail:clamp(85px,22vw,132px);--base:calc(var(--foot) + 2dvh + env(safe-area-inset-bottom))}
+  .homeBrief {width:calc(100% - var(--rail) - 3 * var(--edge));gap:13px}
+  .homeStanding {justify-items:center;text-align:center;gap:5px}
+  .homeStanding h1 {font-size:10vw}
+  .homeStanding .eyebrow {font-size:clamp(10px,2.6vw,14px)}
+  .homeStanding .eyebrow:before,.homeStanding .eyebrow:after {width:1.6em}
+  .homeStanding small {font-size:clamp(11px,3.1vw,16px)}
+  .modeRail button {font-size:clamp(11px,2.8vw,16px);min-height:clamp(82px,14dvh,145px)}
+  #pipDesk {grid-template-columns:clamp(62px,17vw,105px) 1fr 32px;padding:10px 8px;gap:7px}
+  .pipCouncil {grid-row:1}
+  .pipActions {grid-column:1/-1}
+  .pipNext {width:34px;height:36px}
+  .pipMessage {font-size:clamp(12px,3.2vw,18px)}
+  .pipActions button {padding:5px;font-size:clamp(12px,3vw,16px)}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  #atrium {--base:calc(var(--foot) + 5px);--rail:105px}
+  .homeBrief,.modeRail,.homeStanding {gap:5px}
+  .homeBrief {width:min(60%,420px)}
+  .homeStanding {grid-template-columns:auto 1fr;align-items:center;column-gap:10px}
+  .homeStanding h1 {font-size:4.5vw}
+  .homeStanding .eyebrow {display:none}
+  .homeStanding small {grid-column:1/-1}
+  .modeRail button {min-height:clamp(56px,17dvh,80px);gap:3px}
+  #pipDesk {padding:6px;gap:4px;grid-template-columns:70px 1fr 40px}
+  .pipMessage {font-size:12px}
+  .pipActions button {min-height:34px}
+}
+@media(max-width:350px) { .pipMessage button {font-size:12px;gap:0} }

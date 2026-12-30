@@ -57,29 +57,76 @@ function beginReign(choice) {
   resettingSave = true;
   location.reload();
 }
-function pipAdvice() {
-  if (s.request != null && s.played >= (s.audienceAfter || 0)) return [heroes[s.request].name+" asks for an audience", "Hear her petition", "readRequest()"];
-  const prize = royalGoals().find(g=>g.ready);
-  if (prize) return [prize.name+" · Reward ready", "Choose a reward", "openLedger()"];
-  const id=nextPupil();
-  if (id != null && s.gold >= tuition(id))
-    return [heroes[id].name+" can train to Lv "+(s.lv[id]+1)+" while we fight.", "Review training · "+fmt(tuition(id))+" gold", "training("+id+")"];
-  if (dailyReady()) return ["Your free pack awaits at the summoning hall.", "Visit Summon", "summon()"];
-  if (s.league.marks >= 3) return ["We can exchange your marks for "+Math.floor(s.league.marks/3)+" runes.", "Review exchange", "leagueHub()"];
-  if (!s.mainEnergy || s.team.some(i=>!s.energy[i])) return ["We need to replenish the guard before battle.", "Review stamina", "energyHub()"];
-  if (relics.some((_,i)=>relicOwned(i))) return ["Your League stash holds unused relics.", "Equip relics", "openRelics()"];
-  if (war && !war.complete) return ["Round "+war.round+" of the Cup awaits your orders.", "Resume Cup", "warHome()"];
-  return ["I can lead the next League match. Enable Auto during planning.", "Plan a match", "enterLeague()"];
-}
 const pipPortrait = '<img class="pipPortrait" src="assets/ui/master-pip.svg" alt="Master Pip">';
+let pipIndex = 0;
+function pipTips() {
+  const tips = [];
+  if (s.request != null && s.played >= (s.audienceAfter || 0))
+    tips.push([heroes[s.request].name+" asks for an audience.", "Hear petition", "readRequest()"]);
+  const prize = royalGoals().find(g=>g.ready);
+  if (prize) tips.push([prize.name+" · Reward ready", "Pick reward", "openLedger()"]);
+  const id = nextPupil();
+  if (id != null && s.gold >= tuition(id)) {
+    const price = tuition(id);
+    tips.push([heroes[id].name+" can train to Lv "+(s.lv[id]+1)+" while we fight.",
+      "Train · "+fmt(price)+" gold", "pipTrain("+id+","+price+")"]);
+  }
+  const story = ids.find(i=>s.lv[i] && s.friends[i].memory != null);
+  if (story != null) tips.push([heroes[story].name+" wants to talk.", "Visit "+heroes[story].name, "visit("+story+")"]);
+  if (s.pendingPack) tips.push(["You have an unfinished pack.", "Resume pack", "summon()"]);
+  else if (dailyReady()) tips.push(["Your free pack is ready.", "Free summon", "summon();pull(1,true)"]);
+  if (s.league.marks >= 3) tips.push(["Trade 3 marks for a shared rune.", "Trade 3 marks", "exchangeRune()"]);
+  if (!s.mainEnergy || s.team.some(i=>!s.energy[i])) tips.push(["The guard needs rest before battle.", "Check stamina", "energyHub()"]);
+  if (relics.some((_,i)=>relicOwned(i))) tips.push(["Your League stash holds unused relics.", "Equip relics", "openRelics()"]);
+  if (war && !war.complete) tips.push(["Round "+war.round+" awaits your orders.", "Resume Cup", "warHome()"]);
+  if (s.ground.lessons.length) {
+    const job = s.ground.lessons.reduce((a,b)=>a.end<b.end?a:b);
+    tips.push([heroes[job.id].name+" finishes training in "+lessonDuration(job.end-now())+".", "Training", "training("+job.id+")"]);
+  }
+  tips.push([s.auto ? "I’ll command your next League match." : "Your League team awaits orders.", "Plan match", "enterLeague()"]);
+  return tips;
+}
+function pipTrain(id, price) {
+  if (modal || match || inWar || inLeague || !$("game").classList.contains("home")) return;
+  if (price !== tuition(id) || !enroll(id)) return refreshPip();
+  pipIndex = 0;
+  render();
+  chime([440,554,659]);
+  toast(heroes[id].name+" started training · −"+fmt(price)+" gold");
+}
+function currentPipTip() {
+  const tips = pipTips();
+  if (pipIndex >= tips.length) pipIndex = 0;
+  return tips[pipIndex];
+}
 function pipLink() {
-  return `<button class="pipLink" onclick="royalCouncil()">${pipPortrait}<span>${teamName()} · Reign ${(s.reign||0)+1}<small>${pipAdvice()[0]}</small></span>${icon("chevron-right")}</button>`;
+  const [tip,label,action] = currentPipTip();
+  return `<button class="pipCouncil" onclick="royalCouncil()" aria-label="Open Royal Council">${pipPortrait}</button>
+    <div class="pipMessage"><button onclick="royalCouncil()">Master Pip ${icon("chevron-right")}</button>
+    <span>${tip}</span></div>
+    <button class="pipNext" aria-label="Next suggestion" onclick="pipIndex++;refreshPip()">${icon("refresh-cw")}</button>
+    <div class="pipActions"><button onclick="${action}">${label}</button>
+      <button aria-pressed="${s.auto}" onclick="s.auto=!s.auto;save();refreshPip()">Auto ${s.auto?"on":"off"}</button></div>`;
+}
+function refreshPip() {
+  const desk = $("pipDesk");
+  if (!desk || match || inWar || !$("shade").hidden || !$("game").classList.contains("home")) return;
+  const [tip,label,action] = currentPipTip();
+  const message = desk.querySelector(".pipMessage span");
+  const [primary,auto] = desk.querySelectorAll(".pipActions button");
+  if (message.textContent !== tip) message.textContent = tip;
+  if (primary.textContent !== label) primary.textContent = label;
+  if (primary.getAttribute("onclick") !== action) primary.setAttribute("onclick",action);
+  if (auto.getAttribute("aria-pressed") !== String(s.auto)) {
+    auto.setAttribute("aria-pressed",s.auto);
+    auto.textContent = s.auto ? "Auto on" : "Auto off";
+  }
 }
 function royalCouncil() {
   if (match || inWar) return;
-  const [tip,action,route]=pipAdvice();
+  const [tip,action,route]=pipTips()[0];
   panel("Royal Council", `<section class="dynasty">${pipPortrait}
-    <h3>Master Pip · Royal adviser</h3><p>Your Majesty, here’s my report.</p><p>${tip}</p>${btn(action,route,true)}
+    <h3>Master Pip · Royal adviser</h3><p>Your Majesty, here’s my report.</p><p>${tip}</p>${btn(action,"closePanel();"+route,true)}
     ${ledgerLink()}
     <p>${advice(s.rotation?.win === false)}</p>
     ${btn("Review my lineup", "team()")}

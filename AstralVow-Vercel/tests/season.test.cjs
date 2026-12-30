@@ -1755,3 +1755,21 @@ test("ledger requires progress, rejects repeat claims, and respects the energy c
   c.claimMilestone("voices",0,6);
   assert.equal(s.gifts[0],1);
 });
+
+test("home keeps the division beside saved Cup progress and offers priced training", () => {
+  const c = fixture(), s = c.player, elements = {};
+  c.document.getElementById = id => elements[id] ??= { classList: { contains: name => name === "home" } };
+  vm.runInContext("refreshLandmarks=refreshProgressBadges=()=>{}", c);
+  c.landing();
+  assert.match(elements.atrium.innerHTML, /Bronze.*0\/3 matches/s);
+  assert.match(elements.atrium.innerHTML, /leagueHub\(\).*tournamentGate\(\).*aria-label="Quick Duel"/s);
+  Object.assign(s.league, { qualified:true, games:10, wins:6 });
+  vm.runInContext("war={round:4,complete:false}", c);
+  c.landing();
+  assert.match(elements.atrium.innerHTML, /Gold.*Crown Cup · Round 4\/7/s);
+  const id = c.nextPupil(), price = c.tuition(id), gold = s.gold;
+  assert.ok(elements.atrium.innerHTML.includes('pipTrain('+id+','+price+')'));
+  c.pipTrain(id, price);
+  assert.equal(s.gold, gold - price);
+  assert.equal(s.ground.lessons[0].id, id);
+});

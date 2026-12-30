@@ -36,6 +36,7 @@ function refreshDaily() {
     if (!inWar && !match && $("game").classList.contains("home")) landing();
   }
   globalThis.refreshJobs?.();
+  globalThis.refreshPip?.();
   globalThis.refreshStore?.();
   if ($("game").classList.contains("map")) refreshLandmarks();
   const badge = $("freeBadge");

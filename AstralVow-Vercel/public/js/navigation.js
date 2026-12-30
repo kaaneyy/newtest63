@@ -124,15 +124,27 @@ function refreshProgressBadges() {
 }
 function landing() {
   refreshLandmarks();
-  let active = war && !war.complete;
-  const l = s.league;
-  $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
- ${globalThis.pipLink?.() || ""}
- <h1>${active ? "Crown Cup" : "Star League"}</h1>
- <div class="lead">${active ? "Round " + war.round + "/7 · " + crownStatus() : l.qualified ? divisions[leagueStanding().index] + " · " + fmt(l.marks) + " marks" : l.games + "/3 matches to unlock all modes"}</div>
- <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
- <button class="secondary" onclick="tournamentGate()">${icon(l.qualified ? "trophy" : "lock")}${active ? "Resume" : war?.complete ? "Results" : l.qualified ? "Crown · " + crownRemaining() + "/2" : "Tournament"}</button>
- <button class="secondary" onclick="openDuel()">${l.qualified ? "" : icon("lock")}Quick Duel</button></div>${encounterLink()}</div>`;
+  const l = s.league, division = divisions[leagueStanding().index];
+  const stage = war?.complete ? "Crown Cup · Finished #" + (war.finalRank + 1)
+    : war ? "Crown Cup · Round " + war.round + "/7" + (war.carousel ? " · Carousel" : "")
+    : l.qualified ? "Crown Cup · " + crownRemaining() + "/2 entries left"
+    : l.games + "/3 matches to unlock all modes";
+  const lock = l.qualified ? "" : icon("lock");
+  $("atrium").innerHTML = `<div class="heroArt"></div>
+    <div class="homeBrief">
+      <div class="homeStanding">
+        <div class="eyebrow">${teamName()} · Reign ${(s.reign||0)+1}</div>
+        <h1>Star League</h1>
+        <strong>${icon("shield")} ${division} · ${fmt(l.marks)} marks</strong>
+        <small>${stage}</small>
+      </div>
+      <div id="pipDesk">${globalThis.pipLink?.() || ""}</div>
+    </div>
+    <div class="modeRail" role="group" aria-label="Battle modes">
+      <button onclick="leagueHub()">${icon("shield")} League</button>
+      <button onclick="tournamentGate()">${icon("trophy")} Tournament${lock}</button>
+      <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()">${icon("swords")}${lock}</button>
+    </div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
   const jobs = dailyBadge();
   $("nav").innerHTML = [
@@ -257,6 +269,7 @@ function closePanel() {
   if (match) match.paused = false;
   modal = "";
   $("shade").hidden = true;
+  globalThis.refreshPip?.();
   if (leavingResult) globalThis.audienceDue?.();
 }
 

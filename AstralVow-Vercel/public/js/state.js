@@ -285,7 +285,7 @@ function exchangeRune(count = 1) {
   s.shards += count;
   render();
   if (modal === "league") leagueHub();
-  else market();
+  else if (modal) market();
   chime([620, 830, 1046]);
   toast(count === 1 ? "Shared rune acquired" : "+" + count + " shared runes");
 }
