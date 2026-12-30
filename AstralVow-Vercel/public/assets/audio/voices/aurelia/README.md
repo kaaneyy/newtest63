@@ -47,3 +47,5 @@ Summon recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `nH
 Captain selected recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `A2R2omHsj92dec8sAFG6`. Trimmed with short fades and level matching.
 
 Level up recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `pi7l73JIg1sqhQfCFdXm`. Trimmed with short fades and level matching.
+
+Request recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `3m4IWrOGSSf9e3qe3Cjz`. Trimmed with short fades and level matching.
