@@ -39,3 +39,5 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 Enemy pow recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `TwjQZS3ipWBNcAq8xwTZ`. Trimmed with short fades and level matching. Time-compressed for the cast window.
 
 Captain loss recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `UtAzSiXjayBu2k8daZXU`. Trimmed with short fades and level matching.
+
+Visit happy recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `zTQqxPPyPe4rpPvBJoGb`. Trimmed with short fades and level matching.
