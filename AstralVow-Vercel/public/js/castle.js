@@ -28,11 +28,11 @@ function bar(i) {
     "</span>"
   );
 }
-const face = (i, extra = "") =>
+const face = (i, extra = "", finish) =>
   '<span class="likeness ' +
   extra +
   (i >= 9 ? " recruit" + i : "") +
-  '" role="img" aria-label="' +
+  '"' + heroFinish(i, finish) + ' role="img" aria-label="' +
   heroes[i].name +
   '" style="--face:' +
   (0.45 + (i % 3) * 49.55) +
@@ -298,7 +298,7 @@ function room(i, msg = "", mode = "", reaction = "") {
     giftsMode
       ? body
       : `<div class="roomLayout"${asset ? ` data-media="${asset.layout}"` : ""}>
-    ${asset ? `<div class="roomMedia" role="img" aria-label="${h.name}">${face(i)}</div>` : ""}
+    ${asset ? `<div class="roomMedia" role="img" aria-label="${h.name}"${heroFinish(i)}>${face(i, "", 0)}</div>` : ""}
     <div class="roomInfo">${body}</div></div>`,
     mode === "give" ? "bag" : "room",
     () => room(i, "", mode),

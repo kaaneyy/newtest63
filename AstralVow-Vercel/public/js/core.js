@@ -9,11 +9,18 @@ const $ = (id) => document.getElementById(id),
   pick = (a) => a[Math.floor(Math.random() * a.length)],
   sum = (a) => a.reduce((x, y) => x + y, 0);
 document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+// Collection art follows the saved hero. Individual receipts can override it.
+function heroFinish(i, rank = s.finishes?.[i]) {
+  if (!rank) return "";
+  const name = finishes[rank]?.name;
+  if (!name) return "";
+  return ` data-finish="${rank}" title="${name}"${s.motion ? " data-shimmer" : ""}`;
+}
 function sprite(i) {
   return (
     '<span class="sprite ' +
     (i >= 9 ? "recruit" + i : i >= 6 ? "extra" : "") +
-    '" style="--pos:' +
+    '"' + heroFinish(i) + ' style="--pos:' +
     (i % 3) * 50 +
     "% " +
     (i > 2 && i < 6 ? 100 : 0) +

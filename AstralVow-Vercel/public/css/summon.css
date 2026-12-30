@@ -859,7 +859,7 @@ span.rarity3::after {
 .packGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(29%,124px),1fr));gap:9px;justify-content:center;padding:14px 0;perspective:1100px}
 .flipCard {position:relative;display:block;width:100%;max-width:210px;justify-self:center;aspect-ratio:.63;transform-style:preserve-3d;container-type:inline-size}
 .flipMotion .flipCard {transition:transform .42s ease}
-.flipCard.turned:disabled {transform:rotateY(180deg);filter:none;opacity:1;cursor:default}
+.flipCard.turned {transform:rotateY(180deg);filter:none;opacity:1;cursor:pointer}
 .cardBack,.cardFront {position:absolute;inset:0;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;border:3px double var(--foil,#ebcb8d);box-shadow:0 6px 14px #09051c80;gap:4%;overflow:hidden}
 .cardBack {background:repeating-linear-gradient(45deg,#ffffff0b 0 1px,transparent 1px 8px),radial-gradient(ellipse,#613f90,#201946 67%);color:#ffe5b3}
 .cardBack::before {content:"✧";position:absolute;inset:5%;border:1px solid #ffdb9588;border-radius:25% 4%;padding:3px}
@@ -901,6 +901,7 @@ span.rarity3::after {
   [data-finish="4"] {--gleam:goldPulse 2.8s ease-in-out}
   [data-finish="5"] {--gleam:shadowTide 3.6s ease-in-out}
   [data-finish="6"] {--gleam:starRise 3s linear}
+  :is(.likeness,.roomMedia,.sprite)[data-shimmer]::after,
   :is(.flipMotion,.foilMotion) :is(.cardFront,.card)[data-finish]:not([data-finish="0"])::after {
     animation:var(--gleam) infinite;
     animation-delay:var(--flipDelay,0ms);
@@ -927,3 +928,21 @@ span.rarity3::after {
     to {background-position:23px -58px,0 0}
   }
 }
+
+/* Portraits share the foil palette. Keep the face readable even on tiny icons. */
+:where(.likeness,.sprite)[data-finish] {position:relative}
+:is(.likeness,.roomMedia,.sprite)[data-finish]::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:var(--film);border:2px var(--edge,solid) var(--ink);
+  box-shadow:inset 0 0 10px var(--ink);
+  mask-image:radial-gradient(ellipse,#0004 20%,#0009 57%,black 74%);
+}
+.roomMedia[data-finish]::after {z-index:2}
+.sprite[data-finish]::after {
+  border:0;mask:var(--units) var(--pos)/300% 200% no-repeat;
+}
+.sprite.extra[data-finish]::after {mask:var(--more) var(--pos)/300% 100% no-repeat}
+.sprite:is(.recruit9,.recruit10,.recruit11)[data-finish]::after {
+  mask:url("../assets/characters/coast.webp") var(--column) 50%/303% 303% no-repeat;
+}
+#live .likeness[data-finish]::after {content:none}

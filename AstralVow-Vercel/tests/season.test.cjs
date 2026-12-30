@@ -1635,3 +1635,18 @@ test("auto training respects tuition, available slots, level cap and exact expir
   c.settleLessons(3601000);
   assert.equal(s.gold, 900);
 });
+
+test("permanent finishes cover castle portraits, room media and formation pieces", () => {
+  const c = fixture();
+  vm.runInContext('panel=(title,body)=>this.html=body;s.lv[3]=1;s.finishes={3:5};s.motion=true', c);
+  c.castle();
+  assert.match(c.html, /class="likeness [^"]*" data-finish="5" title="Dark Magic" data-shimmer/);
+  c.room(3);
+  assert.match(c.html, /class="roomMedia"[^>]*data-finish="5"/);
+  assert.match(c.sprite(3), /data-finish="5"/);
+  assert.doesNotMatch(c.sprite(0), /data-finish/);
+  c.player.summons = { history: [{id:3, tier:2, finish:1, result:"Duplicate"}] };
+  c.summonHistory();
+  assert.match(c.html, /title="Handetched"/);
+  assert.doesNotMatch(c.html, /Dark Magic/);
+});

@@ -234,7 +234,7 @@ function summonHistory() {
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -311,8 +311,8 @@ function showPack() {
 function cardFront(card) {
   const {id, tier, awakened, bonus, result} = card;
   const rarity = awakened ? deadlyTier : summonTiers[tier];
-  return `<span class="cardFront" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
-    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id)}${finishLabel(card.finish)}
+  return `<span class="cardFront" data-tier="${tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
+    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", 0)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
 function showCards(pack) {
@@ -323,50 +323,61 @@ function showCards(pack) {
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
-      return `<button class="flipCard ${opened ? 'turned' : ''}" ${opened ? 'disabled' : `aria-label="Reveal card ${i+1}" onclick="turnCard(this,${i})"`}>
+      return `<button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`} onclick="turnCard(this,${i})">
         <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button>`;
     }).join("")}</div></section>`, "packCards");
 }
+function playCardSound(card) {
+  if (card.finish) uiCue("finish", card.finish);
+  else uiCue("card", card.tier);
+}
 function turnCard(button, index) {
+  if (modal !== "packCards") return;
+  const front = button.querySelector?.(".cardFront");
+  if (front) {
+    playCardSound({finish: +front.dataset.finish, tier: +front.dataset.tier});
+    return;
+  }
   revealCards([[button, index]]);
 }
 function turnAllCards() {
-  revealCards(Array.from(document.querySelectorAll("#panel .packGrid .flipCard"), (button, i) => [button, i]));
+  revealCards(Array.from(document.querySelectorAll("#panel .packGrid .flipCard"), (button, i) => [button, i]), true);
 }
-function revealCards(entries) {
+function revealCards(entries, bulk = false) {
   const pack = s.pendingPack;
   if (!pack?.torn || modal !== "packCards") return;
   const hidden = entries.filter(([, i]) => pack.rewards[i] && !pack.opened.includes(i));
   if (!hidden.length) return;
   const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stagger = motion ? Math.min(65, 600 / hidden.length) : 0;
-  let finish = 0;
+  const manual = bulk ? null : pack.rewards[hidden[0][1]];
   // Commit the whole batch together. Only the visual flips are staggered.
   hidden.forEach(([button, i], n) => {
     const card = pack.rewards[i];
     pack.opened.push(i);
-    button.disabled = true;
     button.removeAttribute("aria-label");
     if (stagger) button.style.setProperty("--flipDelay", n * stagger + "ms");
     button.insertAdjacentHTML("beforeend", cardFront(card));
     button.classList.add("turned");
-    finish = Math.max(finish, card.finish || 0);
   });
   $("cardCount").textContent = pack.opened.length + " / " + pack.rewards.length + " opened";
-  uiCue("reel", 0.8);
-  if (finish) uiCue("finish", finish);
+  if (manual) playCardSound(manual);
+  else uiCue("reel", 0.8);
   if (pack.opened.length === pack.rewards.length) {
     delete s.pendingPack;
     $("turnAll").hidden = true;
     const rank = card => card.awakened ? 3 : card.tier;
-    const best = pack.rewards.reduce((a,b) => rank(b) > rank(a) ? b : a);
+    const score = card => rank(card) * finishes.length + (card.finish || 0);
+    const best = pack.rewards.reduce((a,b) => score(b) > score(a) ? b : a);
     const done = $("packDone");
     setTimeout(() => {
       if (!done.isConnected) return;
       done.hidden = false;
-      if (!finish) uiCue("reveal", Math.min(5, rank(best) + 3));
+      // A final hand flip can already have played the winning motif.
+      if (!manual || best.finish !== manual.finish || (!best.finish && best.tier !== manual.tier))
+        playCardSound(best);
       playVoice(best.id, "summon");
-    }, (motion ? 420 : 0) + stagger * (hidden.length - 1));
+    }, (motion ? 420 : manual && s.sound ? 320 : 0) + stagger * (hidden.length - 1));
   }
   save();
 }

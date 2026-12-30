@@ -202,7 +202,7 @@ test("turn them all skips open cards, saves once and announces one finish and fi
   assert.deepEqual(inserted,[0,2,3]);
   assert.equal(saves,1);
   assert.equal(c.s.pendingPack,undefined);
-  assert.deepEqual(sounds.filter(([key])=>key==="finish"),[["finish",5]]);
+  assert.deepEqual(sounds.filter(([key])=>key==="finish"),[["finish",6]]);
   assert.deepEqual(voices,[[8,"summon"]]);
 });
 
@@ -220,4 +220,30 @@ test("each finish has a distinct sound and respects mute", () => {
   c.s.sound = false;
   for (let rank = 1; rank <= 6; rank++) c.uiCue("finish", rank);
   assert.equal(notes.length, 0);
+});
+
+test("hand flips sound individually and the best rarity wins over a higher finish", () => {
+  const c = fixture(), sounds = [], voices = [];
+  c.document.getElementById = () => ({isConnected:true});
+  c.uiCue = (key, rank) => sounds.push([key, rank]);
+  c.playVoice = id => voices.push(id);
+  c.setTimeout = fn => fn();
+  c.modal = "packCards";
+  const rewards = [
+    {id:2,tier:0,finish:6}, {id:8,tier:2,finish:3}, {id:0,tier:1,finish:5},
+  ];
+  c.s.pendingPack = {torn:true,opened:[],rewards};
+  const cards = rewards.map(card => ({
+    classList:{add() {}}, removeAttribute() {},
+    insertAdjacentHTML() { this.front = {dataset:card}; },
+    querySelector() { return this.front; },
+  }));
+  c.turnCard(cards[0],0);
+  c.turnCard(cards[0],0);
+  c.turnCard(cards[1],1);
+  c.turnCard(cards[2],2);
+  c.turnCard(cards[2],2);
+  assert.deepEqual(sounds, [6,6,3,5,3,5].map(rank=>["finish",rank]));
+  assert.deepEqual(voices,[8]);
+  assert.equal(c.s.pendingPack,undefined);
 });

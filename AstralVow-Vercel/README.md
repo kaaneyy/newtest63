@@ -91,11 +91,11 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Drag across the seam, then tap numbered cards in any order. Results save before the roll, and reopening Summon resumes unfinished packs. The highest rarity revealed plays its summon line once at the end, with ties going to the earliest card in draw order.
+Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Drag across the seam, then tap numbered cards in any order. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
 
 Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If that single card replaces a due Epic, the Epic remains due.
 
-Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Your Coven displays each fighter’s highest collected finish over their existing rarity. Finishes never change combat stats.
+Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits and formation previews show each fighter’s highest collected finish. Live arena combat stays clear of foil effects. Finishes never change combat stats.
 
 ### Arcane Store and gifts
 

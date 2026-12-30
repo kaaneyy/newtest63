@@ -37,7 +37,7 @@ function tapFeedback(e) {
   if (b?.closest("#commands, #spell, .formationGrid")) return;
   if (e.target.closest("input,textarea") || b?.disabled) return;
   uiPress(b);
-  if (b && s.motion) {
+  if (b && s.motion && !b.matches(".flipCard")) {
     b.animate(
       [{ transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
       225,

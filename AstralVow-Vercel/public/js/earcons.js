@@ -23,7 +23,7 @@ function uiPress(b) {
   if (!s.sound || !ac || b?.disabled || ac.currentTime - lastUiPress < 0.045) return;
   lastUiPress = ac.currentTime;
   if (!b) return tone(610, 0.058, "sine", 0.025, 390);
-  if (b.matches(".skillPreview,#audio,[onclick*='sound()']")) return;
+  if (b.matches(".flipCard,.skillPreview,#audio,[onclick*='sound()']")) return;
   // A short tactile attack under each melodic response.
   tone(305, 0.075, "triangle", 0.105, 91);
   if (b.matches(".landmark")) {
@@ -49,6 +49,9 @@ function uiCue(key, value = 0) {
       return;
     case "land":
       playPhrase([62, 69, 74], 0.044, 0.29, 0.095);
+      return;
+    case "card":
+      playPhrase([[69], [74, 81], [78, 81, 86]][value] || [69], 0.045, 0.24, 0.068);
       return;
     case "finish":
       // One motif per reveal, even when a full pack turns at once.
