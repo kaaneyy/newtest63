@@ -53,3 +53,5 @@ Request recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `3
 Gift hint recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `mmwr3AAyEfs004mO4UAM`. Trimmed with short fades and level matching.
 
 Gift received recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `zMH70kDvEFAv7xzC6pZ7`. Trimmed with short fades and level matching.
+
+Gift liked recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `X7GonB3Mpv9fBRCr4zE4`. Trimmed with short fades and level matching.
