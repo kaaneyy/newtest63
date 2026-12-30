@@ -69,3 +69,5 @@ Story 1 intro recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, genera
 Story 1 reply a recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `Z44rWpEREDrGo4AvMr9O`. Trimmed with short fades and level matching.
 
 Story 1 reply b recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `QXw2dP8blcbhj95w4Cof`. Trimmed with short fades and level matching.
+
+Story 2 intro recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `Gp0JNMvFw9XKdQ8eDo6R`. Trimmed with short fades and level matching.
