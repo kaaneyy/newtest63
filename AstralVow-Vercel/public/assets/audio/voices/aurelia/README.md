@@ -61,3 +61,5 @@ Gift disliked recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generat
 Story 1 intro recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `k0IK9qvl2yP00pc0oVQv`. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `69BalOH4Y5t4t7ATwgNs`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `6pldWw8KIHETATGLNknb`. Trimmed with short fades and level matching.
