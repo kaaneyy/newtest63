@@ -327,6 +327,7 @@ function recordParticipation(party) {
     if (!s.lv[i]) return;
     const a = s.friends[i],
       active = party.includes(i);
+    if (active) delete a.appeals;
     a.benched = active ? 0 : (a.benched || 0) + 1;
     a.run = active ? (a.run || 0) + 1 : 0;
     bond(i, active ? 2 : -2);
@@ -495,13 +496,16 @@ function considerRequest(party) {
     const a = s.friends[i];
     a.absent = party.includes(i) ? 0 : (a.absent ?? Math.max(0, a.benched - 1)) + 1;
   }
-  if (party.includes(s.request)) delete s.request;
+  if (party.includes(s.request)) {
+    delete s.request;
+    delete s.audienceAfter;
+  }
   if (party.includes(s.promised)) delete s.promised;
   if (s.request != null || s.promised != null || round < (s.requestAfter || 0)) return;
   const waiting = ids
     .filter((i) => s.lv[i] && s.friends[i].absent >= 3 && round >= (s.friends[i].askAfter || 0))
     .sort((i, j) => s.friends[j].absent - s.friends[i].absent);
-  if (waiting.length && (s.friends[waiting[0]].absent >= 6 || Math.random() < 0.38)) {
+  if (waiting.length) {
     s.request = waiting[0];
     s.requestAfter = round + 3;
   }
@@ -511,9 +515,22 @@ function requestLink() {
   if (!s.lv[id]) return "";
   return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${rarityName(id)} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
 }
+// Interrupt only between battles. The request survives dismissal and reload.
+function audienceDue() {
+  if (match || inWar || s.request == null || !s.lv[s.request] ||
+      s.played < (s.audienceAfter || 0)) return false;
+  readRequest();
+  return true;
+}
 function readRequest() {
   const id = s.request;
   if (!s.lv[id] || match || inWar) return;
+  const friend = s.friends[id];
+  if (s.played >= (s.audienceAfter || 0)) {
+    friend.appeals = (friend.appeals || 0) + 1;
+    s.audienceAfter = s.played + 2;
+    save();
+  }
   const swapOptions = s.team.includes(id)
     ? btn("Keep in lineup", "replyRequest(" + id + ",true)")
     : '<small>Who sits out next match?</small><div class="callOptions">' +
@@ -525,11 +542,15 @@ function readRequest() {
         .join("") +
       "</div>";
   panel(
-    "Lineup request",
-    identity(id, true) +
-      `<p class="voice">“${requests[id]}”</p>` +
-      (!inLeague || s.energy[id] ? swapOptions : btn("Get stamina", "energyHub()")) +
-      btn("Maybe later", "replyRequest(" + id + ",false)"),
+    "Royal audience",
+    `<div class="petition" data-fighter="${id}">${face(id)}
+      <h2>${rarityName(id)}</h2><small>${friend.absent} matches on the sidelines</small>
+      <p>Your Majesty, ${friend.appeals > 1 ? "I’m asking again. What must I do to earn my place?" : "why have you left me out of the fight?"}</p>
+      <p class="voice">“${requests[id]}”</p>
+      ${s.energy[id] ? swapOptions : btn("Restore stamina", "energyHub()")}
+      ${btn("Ask again in two matches", "closePanel()")}
+      ${btn("Stand down for six matches", "replyRequest(" + id + ",false)")}</div>`,
+    "audience",
   );
   playVoice(id, "request");
 }
@@ -543,6 +564,7 @@ function replyRequest(id, accept, slot) {
     }
     s.promised = id;
   }
+  delete s.audienceAfter;
   s.friends[id].askAfter = s.played + 6;
   delete s.request;
   closePanel();

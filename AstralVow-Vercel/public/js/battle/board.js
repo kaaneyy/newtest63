@@ -243,7 +243,7 @@ function boardRail() {
 }
 function arenaFrame(m) {
   const stage = m
-    ? `<div id="playfield">
+    ? `<div id="playfield"><div id="caption" class="actionRibbon" role="status" hidden></div>
     <canvas id="gardenArt"></canvas><canvas id="battleArt"></canvas>
     <div id="finalCall" hidden></div>
     <button id="spell" class="castPrompt" hidden onpointerdown="cast()" onclick="cast()"></button>

@@ -13,6 +13,10 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, occupied training slots and the free daily summon.
 
+Tap **Master Pip** on the home screen for the Royal Council. He suggests a next action based on your roster, stamina, training spaces and rewards. Pip commands Auto in League and Crown Cup. The deployed captain retains her POW.
+
+**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Pick one decree per reign for 20% shorter training or 25% extra match gold. Recruits, rarity, awakening progress, finishes, summon guarantees, daily limits, crowns and preferences carry over. Levels, relationships, stories, inventory, balances, ranks and mastery restart. Finish active training and pending packs before confirming.
+
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 
 **Rankings** tracks your coven and eight local rivals. Quick Duels award 25 rating for a win and deduct 12 for a loss. Tournament rounds award 38 or deduct 24. Your opponent receives the opposite change, with a floor of zero. League matches leave ratings unchanged.
@@ -37,7 +41,7 @@ Trade three marks for a shared rune in League or the store. You can redeem all c
 
 Castle rooms and the Coven roster show only permanent recruits. Visits and completed matches can trigger optional conversations. Replies appear in random order with equal emphasis. Each leads to a different response. Both award the same keepsake once per memory. Two consecutive deployments inspire a fighter (+6% attack). Three matches benched make her sad (−6% attack), five make her angry (+5% attack and −10% HP). Very low bond can also cause sadness. Visit, give her favorite gift or field her to help her recover.
 
-After three matches on the bench, a fighter may ask to play. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
+After three matches on the bench, a fighter can request a full-screen audience between battles. Defer for two matches or ask her to stand down for six. Check the home or results screen to read her request and choose a teammate to rest. League Auto honors that lineup while everyone has energy. If difficulty-adjusted enemy power exceeds yours and a stronger lineup is available, Auto pauses to offer the swap. Closing the prompt keeps your promise. You can also defer the original request.
 
 Auto compares all legal lineups, including rested reserves, and rechecks energy before combat. League scoring includes variant bonuses. Switching Auto off keeps the formation it chose. During combat, switching controls leaves the fighters in place.
 
@@ -106,6 +110,8 @@ Shop for energy, shared runes, battle charms, crystals or twelve illustrated gif
 The five-point aptitude chart shows ratings out of 100, updated for level, mood, mastery and keepsakes. Tournament charts use event levels and omit permanent upgrades. The fourth point averages Force and Discipline and lists both scores in the key. These ratings describe her fighting style. Combat still uses the level, attack, health and abilities shown in the profile.
 
 ### Planning
+
+Drag relics from the stash to eligible allies while combat continues. A Crown Cup has its own stash and equipment until the final ends. League gear lasts for a set of five completed matches. Any drop earned at the end of the fifth starts the next set. Forfeits do not advance the League counter.
 
 Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 

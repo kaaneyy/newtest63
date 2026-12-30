@@ -39,10 +39,7 @@ test("legacy saves gain a bag and equipped stacks persist through reloads", () =
   assert.equal(c.s.relics, undefined);
   assert.equal(c.relicOwned(0), 0);
   assert.equal(c.relicLevel(0, 0), 0);
-  for (let i = 0; i < 7; i++) {
-    c.rolls.push(0, 0);
-    c.relicDrop({ league: true }, true, false);
-  }
+  c.s.relics.bag[0] = 7; // Imported collection before any new matches.
   for (const [i, level] of [1, 2, 2, 2, 2, 3].entries()) {
     assert.equal(c.equipRelic(0, 0), true);
     c = fixture(c.saved);
@@ -77,7 +74,7 @@ test("locked fighters, mixed stacks and mid-battle edits cannot consume copies",
   assert.equal(c.relicCount(0, 0), 1);
 });
 
-test("tournament recruits can equip and return their stacks after the tournament", () => {
+test("tournament equipment stays with its Cup and never enters League", () => {
   const c = fixture();
   c.inWar = true;
   c.war = {};
@@ -86,9 +83,13 @@ test("tournament recruits can equip and return their stacks after the tournament
   c.relicDrop({ war: true }, false, false);
   assert.equal(c.equipRelic(2, 0), true);
   c.inWar = false;
-  assert.equal(c.unequipRelic(2, 0), true);
+  assert.equal(c.unequipRelic(2, 0), false);
   assert.equal(c.equipRelic(2, 0), false);
-  assert.equal(c.relicOwned(0), 1);
+  assert.equal(c.relicOwned(0), 0);
+  c.inWar = true;
+  assert.equal(c.relicCount(2,0),1);
+  c.war = {};
+  assert.equal(c.relicCount(2,0),0);
 });
 
 test("relic restrictions reject incompatible fighters and refund old saves", () => {
@@ -105,4 +106,20 @@ test("the drop shown on the board is paid exactly once", () => {
   assert.equal(c.relicDrop(m,true,false),0);
   assert.equal(c.relicDrop(m,true,false),null);
   assert.equal(c.relicOwned(0),1);
+});
+
+test("five completed League games expire both stacks and stock before paying the last drop", () => {
+  const c = fixture();
+  for (let i = 0; i < 4; i++) c.relicDrop({ league:true, relicRoll:0 },false,false);
+  c.equipRelic(1,0);
+  c.relicDrop({ league:true },false,true);
+  assert.equal(c.relicCount(1,0),1);
+  assert.equal(c.relicOwned(0),3);
+  const last={ league:true, relicRoll:2 };
+  c.relicDrop(last,true,false);
+  assert.equal(last.stashExpired,true);
+  assert.equal(c.relicCount(1,0),0);
+  assert.equal(c.relicOwned(0),0);
+  assert.equal(c.relicOwned(2),1);
+  assert.equal(c.s.relicGames,0);
 });

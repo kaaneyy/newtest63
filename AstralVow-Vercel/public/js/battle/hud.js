@@ -43,7 +43,7 @@ function launchScene() {
     emit: (e) => onArenaEvent(m, e),
   });
   $("live").innerHTML =
-    arenaFrame(m) + combatDeck() + '<div id="caption" class="actionRibbon" role="status"></div>';
+    arenaFrame(m) + combatDeck();
   bindArenaStash($("live").querySelector(".arenaFrame"));
   m.pins = m.fighters.map((u) => $("fighterPin" + u.k));
   fields.forEach((field, index) => {
@@ -153,12 +153,12 @@ function statusHUD(m) {
   let message = speaker
     ? `<b>${battleName(speaker[0])}</b> ${speaker[1]}`
     : m.t < m.tactics[0].until
-      ? (autoEnabled() ? "Auto · " : "") + fields[m.tactics[0].field].detail
+      ? (autoEnabled() ? "Pip · " : "") + fields[m.tactics[0].field].detail
       : m.tactics[0].uses >= fieldLimit || m.tactics[0].readyAt >= m.limit
         ? "No field casts left this fight"
         : m.tactics[0].readyAt > m.t
           ? "Field recharge · " + Math.ceil(m.tactics[0].readyAt - m.t) + "s"
-          : (autoEnabled() ? "Auto" : "Choose a field") +
+          : (autoEnabled() ? "Pip in command" : "Choose a field") +
             " · " +
             (fieldLimit - m.tactics[0].uses) +
             " left · 20s recharge";

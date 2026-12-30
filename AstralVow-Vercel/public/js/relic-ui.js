@@ -69,7 +69,7 @@ function openRelics(i = s.team[0], selected) {
       <div class="relicActions">${action}</div>
     </div>
     <small>Equip one type per fighter. Stack 1, 2 or 6 copies for levels 1, 2 or 3. Removing a relic returns every copy.</small>
-    <small>League and Tournament fights have a 35% chance to drop a relic, win or lose.</small>
+    <small>${inWar ? "Crown relics expire at the end of this tournament." : "League relics expire after five matches. Next match " + ((s.relicGames || 0)+1) + "/5."} Each completed fight except the Cup final has a 35% drop chance.</small>
   </section>`, "relics", () => openRelics(i, id));
   $("panel").scrollTop = previous;
 }
@@ -84,7 +84,7 @@ function changeRelic(i, id, remove = false, selected = id) {
 
 function arenaStash(layout) {
   return `<div class="arenaStash stash-${layout}" aria-label="Relic stash">
-    <strong>Stash</strong>${relics.map((r,k)=>{
+    <strong>Stash<br><small>${inWar ? "Cup" : ((s.relicGames || 0)+1)+"/5"}</small></strong>${relics.map((r,k)=>{
       const count=relicOwned(k);
       return `<button data-gem="${k}" title="${r.name} · ${r.description}" aria-label="${r.name}, ${count} in stash" ${count?"":"disabled"}>
         ${relicJewel(k)}<b>${count||""}</b></button>`;
@@ -118,9 +118,11 @@ function applyArenaRelic(id,item) {
     relicNotice(m,u,item);
     const frame=$("live").querySelector(".arenaFrame");
     frame.querySelectorAll(".arenaStash").forEach(tray=>{
-      tray.outerHTML=arenaStash(tray.classList[1].slice(6));
+      const slot=tray.querySelector('[data-gem="'+item+'"]'), count=relicOwned(item);
+      slot.disabled=!count;
+      slot.querySelector("b").textContent=count||"";
+      slot.setAttribute("aria-label",relics[item].name+", "+count+" in stash");
     });
-    bindArenaStash(frame);
   }
   chime([466,698,932]);
   toast(heroes[id].name+" · "+relics[item].name+" Lv "+relicLevel(id,item));
@@ -138,7 +140,7 @@ function bindArenaStash(frame) {
       let closest=null, distance=Infinity;
       for(const t of targets) {
         const d=Math.hypot(e.clientX-t.x,e.clientY-t.y);
-        if(d<t.radius && d<distance) { closest=t;distance=d; }
+        if(!t.marker.hidden && d<t.radius && d<distance) { closest=t;distance=d; }
       }
       for(const t of targets) t.marker.classList.toggle("aimed",t===closest);
       drag.target=closest;
@@ -151,7 +153,7 @@ function bindArenaStash(frame) {
       const {target,targets,ghost,hint,item,m,startX,startY}=drag;
       drag=null;
       window.removeEventListener("blur",release);
-      if(m) m.draggingRelic=false;
+      if(m) delete m.trackRelic;
       else draggingFormation=false;
       ghost.remove();
       hint.remove();
@@ -167,7 +169,7 @@ function bindArenaStash(frame) {
     tray.oncontextmenu=e=>e.preventDefault();
     tray.onpointerdown=e=>{
       const b=e.target.closest("[data-gem]");
-      if(!b || b.disabled || e.button!==0 || !e.isPrimary || drag || match?.result || match?.paused || match?.powScene) return;
+      if(!b || b.disabled || e.button!==0 || !e.isPrimary || drag || match?.trackRelic || match?.result || match?.paused || match?.powScene) return;
       e.preventDefault();
       tray.setPointerCapture(e.pointerId);
       const item=+b.dataset.gem, targets=[], m=match;
@@ -180,10 +182,23 @@ function bindArenaStash(frame) {
         targets.push({id,x,y,radius,reason,marker});
       }
       if(m) {
-        m.draggingRelic=true;
-        const box=m.ctx.canvas.getBoundingClientRect();
-        for(const d of m.actors.values()) if(!d.u.side && d.u.hp>0)
-          target(d.u.id,box.left+d.px,box.top+d.py-.43*d.z,Math.max(32,d.z*.57));
+        for(const d of m.actors.values()) if(!d.u.side && d.u.hp>0) {
+          target(d.u.id,0,0,Math.max(32,d.z*.57));
+          targets.at(-1).actor=d;
+        }
+        m.trackRelic=()=>{
+          if(m.result || m.paused || m.powScene) return release({type:"cancel"});
+          const box=m.ctx.canvas.getBoundingClientRect();
+          for(const t of targets) {
+            const d=t.actor;
+            t.marker.hidden=d.u.hp<=0;
+            t.x=box.left+d.px;
+            t.y=box.top+d.py-.43*d.z;
+            t.marker.style.left=t.x+"px";
+            t.marker.style.top=t.y+"px";
+          }
+        };
+        m.trackRelic();
       } else {
         draggingFormation=true;
         for(const piece of frame.querySelectorAll(".pieceSlot,[data-reserve]")) {
@@ -226,13 +241,13 @@ function showArenaDrop(item) {
   ],{duration:950,fill:"forwards"}).onfinish=()=>gem.remove();
   else gem.remove();
   slot.disabled=false;
-  slot.querySelector("b").textContent=relicOwned(item)+1;
+  slot.querySelector("b").textContent=inLeague && s.relicGames===4 ? 1 : relicOwned(item)+1;
   slot.classList.add("newGem");
   chime([660,880,1320]);
 }
 const tagGems=[];
 function drawRelicTag(c,id,width) {
-  const slot=s.relics?.equipped[id];
+  const slot=relicInventory().equipped[id];
   if(!slot) return;
   const k=slot.item;
   const paths=tagGems[k]??=relicCuts[k].map(d=>new Path2D(d));

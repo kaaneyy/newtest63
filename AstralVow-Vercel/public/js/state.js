@@ -136,7 +136,7 @@ const bots = [
 const stats = (i, l = s.lv[i], own = true, league = inLeague) => {
   let h = heroes[i],
     variant = own && league ? 1 + variantBonus(i) / 100 : 1,
-    factor = own ? 1 + 0.03 * heirlooms(i) : 1,
+    factor = own ? (1 + 0.03 * heirlooms(i)) * (1 + 0.05 * (s.reign || 0)) : 1,
     hp = Math.round(h.hp * (1 + l * 0.065) * factor * (own ? mood(i).hp : 1)),
     atk = Math.round(
       h.atk *
@@ -164,6 +164,7 @@ function power(r = false, team = r ? s.enemy : s.team, league = inLeague) {
   );
 }
 function save() {
+  if (resettingSave) return;
   globalThis.refreshProgressBadges?.();
   $("streak").innerHTML = icon("flame") + s.streak;
   $("streak").title = streakText();

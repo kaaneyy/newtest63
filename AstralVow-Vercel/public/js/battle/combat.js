@@ -1,4 +1,5 @@
 function start() {
+  if (!inLeague && globalThis.audienceDue?.()) return;
   if (match) return;
   if (!inLeague && !s.league.qualified) return leagueHub();
   quickReady = false;
@@ -58,7 +59,7 @@ function start() {
 
 function fight(dt) {
   const m = match;
-  if (!m || m.paused || m.draggingRelic) return;
+  if (!m || m.paused) return;
   if (m.powScene) return advanceCaptainScene(m, dt);
   if (m.endDelay !== undefined) {
     m.endDelay -= dt;
@@ -83,7 +84,7 @@ function fight(dt) {
     m.prompt = 0;
     m.endDelay = 1.15;
     if (m.league || m.war) {
-      m.relicRoll = rollArenaRelic(m,false);
+      m.relicRoll = m.war && war.round === 7 ? null : rollArenaRelic(m,false);
       if (m.relicRoll != null) showArenaDrop(m.relicRoll);
     }
     $("spell").hidden = $("caption").hidden = true;
@@ -229,6 +230,6 @@ function settleBattle(win, quit) {
       btn("Compare teams", "compare()") +
       btn("Next rival", "scout();closePanel()") +
       btn("Rematch", "start()", true) +
-      "</div></div>",
+      "</div></div>", "battle-result",
   );
 }

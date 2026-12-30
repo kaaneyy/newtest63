@@ -1,0 +1,82 @@
+// One completed Cup per succession. A new charter replaces the previous one.
+const decrees = {
+  academy: ["Royal Academy", "Training takes 20% less time"],
+  trade: ["Crown Treasury", "Earn 25% more gold from match payouts"],
+};
+function successionBlock() {
+  if (s.reign >= 5) return "Your dynasty has reached its maximum strength.";
+  if (!s.cupCleared && !war?.complete) return "Complete a Crown Cup this reign to unlock succession.";
+  if (war && !war.complete) return "Finish the current tournament first.";
+  if (s.pendingPack) return "Finish opening your summon pack first.";
+  if (s.ground.lessons.length || s.ground.autoUntil > now()) return "Wait for training and Auto Training to finish first.";
+  return "";
+}
+function successor(decree) {
+  const next = {
+    reign: (s.reign || 0) + 1, decree,
+    gold: 12500, gems: 1280, shards: 2, boost: 0,
+    lv: s.lv.map(level => level ? 1 : 0),
+    team: [...s.team], enemy: [3,5,8].slice(0,s.team.length),
+    levels: s.team.map(() => 1), bot: 0, rating: 1000, wins: 0, loss: 0,
+    auto: false, league: {games:0, wins:0, marks:0, qualified:true},
+  };
+  for (const key of ["teamName","variants","ultraCopies","finishes","summons",
+    "lastFreeDay","jobs","storeStock","firstLight","crownEntries","crowns",
+    "sound","motion","lighting","musicVolume","fxVolume","voiceVolume","difficulty","speed"])
+    if (key in s) next[key] = s[key];
+  return next;
+}
+function succession(choice) {
+  if (match || inWar) return;
+  const blocked = successionBlock(), rank = s.reign || 0;
+  const selected = !blocked && Object.hasOwn(decrees,choice);
+  panel("New Game+", `<section class="dynasty">
+    <div class="royalSeal">${icon("crown")}<b>Reign ${rank+1}</b>
+    <small>League & Quick Duel · +${rank*5}% HP and attack${rank<5?" → +"+(rank+1)*5+"%":""}</small>
+    ${s.decree ? "<small>Active · "+decrees[s.decree][0]+"</small>" : ""}</div>
+    <p><b>Keep</b> · All recruited heroes, rarity, awakening progress, finishes, summon history and guarantees, team name, crowns, settings and unlocked modes. Daily limits and jobs carry over.</p>
+    <p><b>Restart</b> · Heroes return to Lv 1. Reset bonds, stories, training, rankings, League mastery, relics and inventory. Start with 12,500 gold, 1,280 crystals and 2 runes.</p>
+    ${blocked ? "<strong>"+blocked+"</strong>" : selected ?
+      `<strong>${decrees[choice].join(" · ")}</strong>
+      <p>This permanently replaces your current save and decree.</p>
+      ${btn("Keep playing","closePanel()")}${btn("Reset & begin reign "+(rank+2),"beginReign('"+choice+"')",true)}` :
+      "<b>Choose one decree for your next reign</b>"+Object.entries(decrees).map(([key,[title,detail]])=>
+        `<button class="btn" onclick="succession('${key}')"><b>${title}</b><small>${detail}</small></button>`).join("")}
+    </section>`, selected ? "confirm-"+choice : "succession", () => succession(choice));
+}
+function beginReign(choice) {
+  if (match || inWar || !Object.hasOwn(decrees,choice) || modal !== "confirm-"+choice || successionBlock()) return;
+  try {
+    localStorage.setItem("astral-vow-1", JSON.stringify(successor(choice)));
+  } catch {
+    return toast("Could not save the new reign. Check device storage.");
+  }
+  resettingSave = true;
+  location.reload();
+}
+function pipAdvice() {
+  if (s.request != null && s.played >= (s.audienceAfter || 0)) return [heroes[s.request].name+" asks for an audience", "Hear her petition", "readRequest()"];
+  const id=nextPupil();
+  if (id != null && s.gold >= tuition(id))
+    return [heroes[id].name+" can train to Lv "+(s.lv[id]+1)+" while we fight.", "Review training · "+fmt(tuition(id))+" gold", "training("+id+")"];
+  if (dailyReady()) return ["Your free pack awaits at the summoning hall.", "Visit Summon", "summon()"];
+  if (s.league.marks >= 3) return ["We can exchange your marks for "+Math.floor(s.league.marks/3)+" runes.", "Review exchange", "leagueHub()"];
+  if (!s.mainEnergy || s.team.some(i=>!s.energy[i])) return ["We need to replenish the guard before battle.", "Review stamina", "energyHub()"];
+  if (relics.some((_,i)=>relicOwned(i))) return ["Your League stash holds unused relics.", "Equip relics", "openRelics()"];
+  if (war && !war.complete) return ["Round "+war.round+" of the Cup awaits your orders.", "Resume Cup", "warHome()"];
+  return ["I can lead the next League match. Enable Auto during planning.", "Plan a match", "enterLeague()"];
+}
+const pipPortrait = '<img class="pipPortrait" src="assets/ui/master-pip.svg" alt="Master Pip">';
+function pipLink() {
+  return `<button class="pipLink" onclick="royalCouncil()">${pipPortrait}<span>${teamName()} · Reign ${(s.reign||0)+1}<small>${pipAdvice()[0]}</small></span>${icon("chevron-right")}</button>`;
+}
+function royalCouncil() {
+  if (match || inWar) return;
+  const [tip,action,route]=pipAdvice();
+  panel("Royal Council", `<section class="dynasty">${pipPortrait}
+    <h3>Master Pip · Royal adviser</h3><p>Your Majesty, here’s my report.</p><p>${tip}</p>${btn(action,route,true)}
+    <p>${advice(s.rotation?.win === false)}</p>
+    ${btn("Review my lineup", "team()")}
+    <p>Give me command with Auto and I’ll handle recruitment, formations and field spells. Your captain keeps her POW. You can take back command at any time.</p>
+    ${btn("New Game+ · Royal succession","succession()")}</section>`, "council", royalCouncil);
+}

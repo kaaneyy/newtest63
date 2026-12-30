@@ -45,7 +45,8 @@ const relics = [
 ].map((item) => ({ ...item, description: item.description.replace("$", item.rates.join("/")) }));
 
 function relicInventory() {
-  return (s.relics ??= { bag: relics.map(() => 0), equipped: {} });
+  const owner = typeof inWar !== "undefined" && inWar && war ? war : s;
+  return (owner.relics ??= { bag: relics.map(() => 0), equipped: {} });
 }
 function relicOwned(itemId) {
   return relicInventory().bag[itemId] ?? 0;
@@ -111,6 +112,15 @@ function rollArenaRelic(m, quit) {
 function relicDrop(m, win, quit) {
   if (quit || m.sim || !(m.league || m.war) || m.relicPaid) return null;
   m.relicPaid = true;
+  // Match five uses the old gear. Its drop starts the next set.
+  if (m.league) {
+    s.relicGames = ((s.relicGames || 0) + 1) % 5;
+    if (!s.relicGames) {
+      delete s.relics;
+      m.stashExpired = true;
+    }
+  }
+  if (m.war && typeof war !== "undefined" && war?.round === 7) return null;
   const itemId = "relicRoll" in m ? m.relicRoll : rollArenaRelic(m, quit);
   if (itemId == null) return null;
   const bag = relicInventory().bag;

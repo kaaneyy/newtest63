@@ -70,7 +70,7 @@ function frame(now) {
       return;
     }
     fight(dt);
-    if (match) drawScene();
+    if (match) { drawScene(); match.trackRelic?.(); }
   } else if (!match) {
     if ($("draftArt")) drawPlanningBoard(now);
     tickAuto(dt);

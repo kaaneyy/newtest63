@@ -164,6 +164,7 @@ function leaveWar() {
   $("game").classList.remove("war", "map");
   $("war").innerHTML = "";
   go(true);
+  globalThis.audienceDue?.();
 }
 function warSave() {
   s.war = war;
@@ -954,7 +955,7 @@ function prepareCoach(field) {
       title = next === -2 ? "Refresh shop" : "Checking lineup";
       detail = next === -2 ? "2 coins" : "Comparing roles and traits";
     }
-    banner.innerHTML = face(portrait) + "<span><b>" + title + "</b><small>" + detail + "</small></span>";
+    banner.innerHTML = `<img class="pipPortrait" src="assets/ui/master-pip.svg" alt="Master Pip">` + "<span><b>Pip · " + title + "</b><small>" + detail + "</small></span>";
     field.append(banner);
   }
 }
@@ -1144,6 +1145,8 @@ function roundOver(win, quit, m, margin, gold, gems) {
   if (m.drop != null) war.summary += " · +1 " + relics[m.drop].name;
   if (war.round === 7) {
     war.complete = true;
+    s.cupCleared = true;
+    delete war.relics;
     const rank = standings().indexOf(c);
     war.finalOrder = standings().map((c) => war.clubs.indexOf(c));
     war.finalRank = rank;

@@ -54,3 +54,35 @@
 }
 #shade[data-area="Victory!"] {--place:url(../assets/scenes/stage.webp);--sky:#985424cd;--motif:var(--stars)}
 #shade:is([data-area=Defeat],[data-area="Match forfeited"]) {--place:url(../assets/scenes/battle.webp);--sky:#722337d9}
+
+.pipPortrait {width:clamp(38px,6vh,62px);aspect-ratio:1;object-fit:contain}
+.gate .pipLink {
+  background:linear-gradient(115deg,#132239ed,#1e173cd6);border:1px solid #efce847d;
+  color:#ffe5aa;gap:10px;padding:4px 12px;border-radius:16px;
+  font:clamp(13px,1.1vw,18px) heavy;text-align:left;max-width:95%;
+}
+.pipLink small {display:block;color:#cef8fa;font:13px/1.25 body}
+.pipLink svg {flex:none}
+.draftNotice .pipPortrait {width:clamp(28px,5vh,52px)}
+#shade:is([data-area=council],[data-area=succession],[data-area^="confirm-"]) {
+  --sky:#603866d9;--earth:#102745;--motif:var(--rings);
+}
+.dynasty,.petition,.royalSeal {display:grid;justify-items:center;text-align:center;gap:14px}
+.dynasty p,.petition p {line-height:1.42;max-width:46ch;margin:0}
+.dynasty .pipPortrait {width:min(165px,22vh)}
+.dynasty .btn {width:100%;display:grid;gap:5px}
+.dynasty b,.royalSeal,.petition small {color:#ffdb90}
+.royalSeal svg {width:52px;height:52px}
+#game #shade[data-area=audience] {padding:0;--motif:var(--stars)}
+#game #shade[data-area=audience] #panel {
+  width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;
+  background:radial-gradient(ellipse at 50% 26%,color-mix(in srgb,var(--fighter) 47%,transparent),#0b1027ef 62%),url(../assets/scenes/stage.webp) center/cover;
+}
+#shade[data-area=audience] .stack {max-width:720px;margin:auto}
+.petition {gap:clamp(8px,1.6vh,18px)}
+.petition>.likeness {width:clamp(90px,24vh,245px);aspect-ratio:1;border-radius:50%;border:3px double #ffe2a4;box-shadow:0 0 44px var(--fighter)}
+.petition .voice {color:#ffe3b3;font-size:1.12em}
+.petition .btn {min-width:min(100%,290px)}
+.petition .callOptions {width:min(100%,470px)}
+.petition .callOptions button {min-width:0;padding:8px 2px}
+@media(max-height:530px){.gate .pipLink small {display:none}.gate .pipLink img{width:28px}}

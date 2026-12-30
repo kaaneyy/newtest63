@@ -93,6 +93,7 @@ function trainAbility(id) {
   leagueHub();
 }
 function enterLeague() {
+  if (globalThis.audienceDue?.()) return;
   if (match || inWar) return;
   inLeague = true;
   setLeagueRivals();
@@ -144,10 +145,11 @@ function winReward(base, difficulty) {
 function fightReward(matchInfo, win, quit) {
   if (quit) return { gold: 0, gems: 0 };
   const purse = matchPurses[matchInfo.war ? "crown" : matchInfo.league ? "league" : "duel"];
+  const bonus = s.decree === "trade" ? 1.25 : 1;
   const [gold, gems] = win ? purse.win : purse.loss;
   return win
-    ? { gold: winReward(gold, matchInfo.difficulty), gems: winReward(gems, matchInfo.difficulty) }
-    : { gold, gems };
+    ? { gold: Math.round(bonus * winReward(gold, matchInfo.difficulty)), gems: winReward(gems, matchInfo.difficulty) }
+    : { gold: Math.round(bonus * gold), gems };
 }
 function leagueMarks(division, difficulty) {
   return 3 + difficulty + division;
@@ -180,7 +182,7 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueIntro"><h3>${detail}</h3>${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null?relicPrize(m.drop)+relicLink():""}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`,
+    `<div class="leagueIntro"><h3>${detail}</h3>${m.stashExpired ? "<p>Five matches complete. League stash and equipment reset.</p>" : ""}${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null?relicPrize(m.drop)+relicLink():""}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`, "battle-result",
   );
 }
 function openDuel() {

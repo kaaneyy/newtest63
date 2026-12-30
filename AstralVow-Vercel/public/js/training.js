@@ -33,7 +33,7 @@ function boostLesson(id) {
 }
 function lessonTime(target) {
   // Equal relative growth between the two endpoints, rounded to seconds.
-  return Math.round(120 * 720 ** ((target - 2) / 38)) * 1000;
+  return Math.round(120 * 720 ** ((target - 2) / 38) * (s.decree === "academy" ? 0.8 : 1)) * 1000;
 }
 function lessonFor(id) {
   return s.ground.lessons.find(job => job.id === id);

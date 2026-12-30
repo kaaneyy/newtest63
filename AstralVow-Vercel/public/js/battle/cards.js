@@ -2,7 +2,7 @@ const orders = fields;
 // The draft and live controls share a four-card hand and the same Auto switch.
 function deckAuto(style = "") {
   if (!inWar && !inLeague) return "";
-  return `<button class="${style}" id="auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
+  return `<button class="${style}" id="auto" title="Master Pip leads Auto" onclick="auto()" aria-pressed="${s.auto}">Auto <span class="switch ${s.auto ? "on" : ""}"></span></button>`;
 }
 
 const warCoin = '<i class="warCoin" aria-hidden="true"></i>';
@@ -125,7 +125,7 @@ function order(j, automatic = false) {
     let r = b.getBoundingClientRect();
     burst(r.left + r.width / 2, r.top, card.color, 8);
   }
-  playNotice(m, icon(card.icon) + " " + (message || card.name), card.color, 1.45, 3);
+  playNotice(m, icon(card.icon) + (automatic ? " Pip · " : " ") + (message || card.name), card.color, 1.45, 3);
   cardsHUD();
 }
 function cardsHUD() {
@@ -156,7 +156,7 @@ function cardsHUD() {
 }
 function autoOrders(m) {
   if (m.t < m.nextAuto || !fieldReady(m)) return;
-  const j = chooseTactic(m, false, autoRank);
+  const j = chooseTactic(m, false, (m.war ? war : s).rotation?.win === false ? null : autoRank);
   m.nextAuto = m.t + 0.24;
   if (j !== undefined) order(j, true);
 }

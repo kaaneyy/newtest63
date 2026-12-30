@@ -127,7 +127,7 @@ function landing() {
   let active = war && !war.complete;
   const l = s.league;
   $("atrium").innerHTML = `<div class="heroArt"></div><div class="gate">
- ${s.teamName ? `<div class="eyebrow">${s.teamName}</div>` : ""}
+ ${globalThis.pipLink?.() || ""}
  <h1>${active ? "Crown Cup" : "Star League"}</h1>
  <div class="lead">${active ? "Round " + war.round + "/7 · " + crownStatus() : l.qualified ? divisions[leagueStanding().index] + " · " + fmt(l.marks) + " marks" : l.games + "/3 matches to unlock all modes"}</div>
  <div class="gateBtns"><button class="gold primary launch" onclick="leagueHub()">${icon("swords")} League</button>
@@ -247,6 +247,7 @@ function panel(title, body, key = "", reopen = null) {
   checkEnergy();
 }
 function closePanel() {
+  const leavingResult = modal === "battle-result";
   globalThis.stopWhisper?.();
   globalThis.stopGroundAudio?.();
   disposeRoom?.();
@@ -256,6 +257,7 @@ function closePanel() {
   if (match) match.paused = false;
   modal = "";
   $("shade").hidden = true;
+  if (leavingResult) globalThis.audienceDue?.();
 }
 
 function settings() {
@@ -281,6 +283,7 @@ function settings() {
       (!match && !inLeague && !inWar ? btn("Tutorial", "welcome()") : "") +
       btn(icon("book-open") + " How to play", "guide()") +
       "</div>" +
+      (!match && !inWar ? btn("New Game+ · Royal succession", "succession()", true) : "") +
       (!match && !inWar ? btn("New game", "confirmNewGame()") : ""),
     "settings",
   );

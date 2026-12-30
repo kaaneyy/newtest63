@@ -28,6 +28,7 @@ const source = [
   "coven",
   "market",
   "summon",
+  "court",
 ]
   .map((name) => readFileSync(join(__dirname, "../public/js", name + ".js"), "utf8"))
   .join("\n");
@@ -1649,4 +1650,50 @@ test("permanent finishes cover castle portraits, room media and formation pieces
   c.summonHistory();
   assert.match(c.html, /title="Handetched"/);
   assert.doesNotMatch(c.html, /Dark Magic/);
+});
+
+test("succession requires a Cup, protects training and keeps the collection", () => {
+  const c=fixture(true), s=c.player;
+  s.team=[0,1,2];
+  assert.match(c.successionBlock(),/Crown Cup/);
+  s.cupCleared=true;
+  s.ground.lessons.push({id:0});
+  assert.match(c.successionBlock(),/training/);
+  s.ground.lessons=[];
+  s.finishes={1:5};
+  s.lastFreeDay=1200;
+  assert.equal(c.successionBlock(),"");
+  const next=c.successor("academy");
+  assert.equal(next.reign,1);
+  assert.equal(next.lv[0],1);
+  assert.equal(next.lv[3],0);
+  assert.equal(next.finishes[1],5);
+  assert.equal(next.lastFreeDay,1200);
+  assert.equal(next.cupCleared,undefined);
+  assert.equal(s.lv[0],12);
+  const stats=()=>vm.runInContext("stats(0)",c);
+  const before=stats();
+  s.reign=1;
+  assert.ok(stats().hp>before.hp && stats().atk>before.atk);
+  s.decree="academy";
+  assert.equal(c.lessonTime(2),96000);
+  s.decree="trade";
+  assert.equal(c.fightReward({league:true,difficulty:1},true,false).gold,750);
+});
+
+test("petitions recur after two battles and stop when the hero plays", () => {
+  const c=fixture(), s=c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  vm.runInContext("panel=playVoice=()=>{}",c);
+  const battle=()=>c.recordParticipation([0,1,2]);
+  battle(); battle(); battle();
+  assert.equal(c.audienceDue(),true);
+  battle();
+  assert.equal(c.audienceDue(),false);
+  battle();
+  assert.equal(c.audienceDue(),true);
+  assert.equal(s.friends[3].appeals,2);
+  c.recordParticipation([0,1,3]);
+  assert.equal(c.audienceDue(),false);
 });
