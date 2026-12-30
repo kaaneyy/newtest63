@@ -67,3 +67,5 @@ Story 1 reply b recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, gener
 Story 2 intro recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `56MpQ8iCkJmY2jiQIQBP`. Trimmed with short fades and level matching.
 
 Story 2 reply a recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `OxFUZ8mTCqAZNU0FLUme`. Trimmed with short fades and level matching.
+
+Story 2 reply b recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `ndNG3R8wKBYt9HZVgFyN`. Trimmed with short fades and level matching.

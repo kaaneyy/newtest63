@@ -3,7 +3,7 @@
 **Start here before generating.** Pull the latest main branch and run `python3 scripts/voice-status.py` from `AstralVow-Vercel` with FFmpeg installed. The script refreshes the inventory below. Check for manual uploads and pending ElevenLabs jobs before requesting a take. Preserve every working recording, including Aurelia’s own uploads.
 
 <!-- inventory -->
-**251 of 252 playable** · 1 missing · 0 empty · 0 broken
+**252 of 252 playable** · 0 missing · 0 empty · 0 broken
 
 Each name links to the full script. Only decoded clips with nonzero audio count.
 
@@ -20,19 +20,14 @@ Each name links to the full script. Only decoded clips with nonzero audio count.
 | [Vesper](../public/assets/audio/voices/vesper/README.md) | Duchess | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, captain-selected, enemy-pow, pow, captain-win, captain-loss, summon, level-up, request, story-1-intro, story-1-reply-a, story-1-reply-b, story-2-intro, story-2-reply-a, story-2-reply-b | 0 | — |
 | [Yuki](../public/assets/audio/voices/yuki/README.md) | Elowen | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, captain-selected, enemy-pow, pow, captain-win, captain-loss, summon, level-up, request, story-1-intro, story-1-reply-a, story-1-reply-b, story-2-intro, story-2-reply-a, story-2-reply-b | 0 | — |
 | [Zahra](../public/assets/audio/voices/zahra/README.md) | Matilda | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, captain-selected, enemy-pow, pow, captain-win, captain-loss, summon, level-up, request, story-1-intro, story-1-reply-a, story-1-reply-b, story-2-intro, story-2-reply-a, story-2-reply-b | 0 | — |
-| [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, captain-selected, enemy-pow, pow, captain-win, captain-loss, summon, level-up, request, story-1-intro, story-1-reply-a, story-1-reply-b, story-2-intro, story-2-reply-a | 1 | — |
+| [Aurelia](../public/assets/audio/voices/aurelia/README.md) | Sarah | visit, visit-sad, visit-happy, gift-hint, gift-received, gift-liked, gift-disliked, captain-selected, enemy-pow, pow, captain-win, captain-loss, summon, level-up, request, story-1-intro, story-1-reply-a, story-1-reply-b, story-2-intro, story-2-reply-a, story-2-reply-b | 0 | — |
 <!-- end inventory -->
 
-## Where to resume
+## Recording status
 
-All eleven other fighters are complete. Only Aurelia remains. Continue with story-2-reply-b starting with Aurelia. Use ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Recording sheets identify selected takes. Aurelia’s POW!, victory and sad visit were supplied by the owner. Keep her existing takes and record her remaining lines **after all other fighters**.
+All 12 fighters have all 21 scripted clips. Recording sheets identify selected takes from ElevenLabs flow `P6BymdiP8WXUnxbtD9W0`. Preserve the owner’s recordings of Aurelia’s allied POW!, victory and sad visit.
 
-For the other eleven, work across the cast one event at a time. Skip playable files and check any broken files with the owner before replacing them.
-
-1. Allied POW!, then enemy POW! with the same voice and a taunting delivery.
-2. Captain victory, captain defeat, any missing main visits, then summon.
-3. Sad and happy visits, captain selection, level up and deployment requests.
-4. Gift hints, receipt and reactions, then both story introductions and their replies.
+Aurelia’s enemy POW! pronounces “Bow” to rhyme with “go”. The original single take was retained.
 
 ## Allied POW! prompts
 
