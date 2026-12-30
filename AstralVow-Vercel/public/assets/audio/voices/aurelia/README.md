@@ -45,3 +45,5 @@ Visit happy recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generatio
 Summon recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `nHKEqCJWjbl6zdYeS3Mv`. Trimmed with short fades and level matching.
 
 Captain selected recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `A2R2omHsj92dec8sAFG6`. Trimmed with short fades and level matching.
+
+Level up recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `pi7l73JIg1sqhQfCFdXm`. Trimmed with short fades and level matching.
