@@ -1,6 +1,6 @@
 // A local animation track per fighter. Windup and contact keyframes follow
 // each fighter's release time, even when several attacks overlap.
-function actorPose(d, t, height) {
+function actorPose(d, t, height, actors, dt) {
   const { u, x, y, z } = d,
     a = u.action;
   let pose = "",
@@ -8,38 +8,44 @@ function actorPose(d, t, height) {
     py = y,
     angle = 0,
     trail = 0;
-  let bounce = Math.sin(t * (u.moving ? 14 : 3.2) + u.k * 1.8);
-  if (u.moving) {
-    pose = "wind";
-    angle = 0.045;
+  // Tiny collision corrections aren't footsteps. Ease into a stride only
+  // when the simulation shows sustained travel between attacks.
+  const walking = !a && !u.jump && Math.hypot(u.x - u.prevX, u.y - u.prevY) > 0.08;
+  d.stride = mix(d.stride || 0, walking ? 1 : 0, 1 - Math.exp(-dt * 14));
+  if (d.stride > 0.65) d.walking = true;
+  if (d.stride < 0.25) d.walking = false;
+  if (d.walking) pose = "wind";
+  if (s.motion) {
+    angle = 0.035 * d.stride;
+    py -= z * mix(0.009 * (1 + Math.sin(t * 3.2 + u.k * 1.8)),
+      0.022 * (1 + Math.sin(t * 14 + u.k * 1.8)), d.stride);
   }
-  if (s.motion) py -= z * (u.moving ? 0.05 : 0.014) * (bounce + 1);
   if (a) {
     const wind = clamp((t - a.start) / Math.max(0.01, a.release - a.start));
     const out = clamp((t - a.release) / Math.max(0.01, a.end - a.release));
     const melee = a.kind === "melee";
     const lunge = clamp((wind - 0.59) / 0.41) * (1 - out);
     const gather = Math.sin(wind * pi);
-    let dx = u.dir,
-      dy = 0;
-    if (a.target?.screen && melee) {
-      const [bx, by] = a.target.screen;
-      let len = Math.hypot(bx - x, by + z * 0.46 - y) || 1;
-      dx = (bx - x) / len;
-      dy = (by + z * 0.46 - y) / len;
+    // Lock each lunge at the start of the swing. Following another
+    // fighter's screen position feeds their recoil back into our own pose.
+    if (d.swing !== a || wind < 0.59) {
+      const target = melee && actors.get(a.target?.k);
+      const dx = target ? target.x - x : u.dir;
+      const dy = target ? target.y - y : 0;
+      const gap = Math.hypot(dx, dy);
+      d.swing = a;
+      d.aimX = gap ? dx / gap : u.dir;
+      d.aimY = gap ? dy / gap : 0;
+      d.step = melee ? Math.min(0.4, Math.max(0.1, gap / z - 0.78)) : 0.045;
     }
+    const { aimX: dx, aimY: dy, step } = d;
     const leap = a.special && wind > 0.26 && wind < 0.8;
     pose = wind < 0.76 ? (leap ? "leap" : "wind") : out < 0.61 ? "strike" : out < 0.91 ? "guard" : "";
-    const gap =
-      melee && a.target?.screen
-        ? Math.hypot(a.target.screen[0] - x, a.target.screen[1] + z * 0.46 - y) / z
-        : 0;
-    const step = melee ? Math.min(0.57, Math.max(0.18, gap - 0.74)) : 0.045;
     let reach = step * lunge - 0.047 * gather;
     px += z * dx * reach;
     py += z * dy * reach;
     if (s.motion) {
-      py -= z * (leap ? 0.163 : a.special ? 0.098 : melee ? 0.054 : 0.071) * gather;
+      py -= z * (a.special ? 0.10 : melee ? 0.035 : 0.045) * gather;
       angle = -gather * 0.082 + 0.119 * lunge;
       trail = melee && wind > 0.71 && out < 0.29 ? lunge : 0;
     }
@@ -56,7 +62,7 @@ function actorPose(d, t, height) {
     if (!a || t < a.release - 0.09 || t > a.release + 0.07) pose = u.block ? "guard" : "hurt";
     if (s.motion) {
       px -= u.dir * z * 0.126 * recoil;
-      py -= z * 0.102 * recoil;
+      py -= z * 0.055 * recoil;
       angle -= recoil * 0.19;
     }
   }

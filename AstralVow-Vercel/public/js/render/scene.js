@@ -76,9 +76,11 @@ function actorsForFrame(m, dt) {
     d.z = m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
     // Carry a little of the previous solution through the next frame. This
     // prevents adjacent fighters from exchanging places on tiny movements.
-    const inertia = u.jump || dt === null ? 0 : 0.42;
-    d.tx = mix(x, d.x, inertia);
-    d.ty = mix(y, d.y, inertia);
+    const inertia = u.jump || dt === null ? 0 : Math.exp(-dt * 10);
+    d.tx = x + ((d.tx ?? x) - (d.worldX ?? x)) * inertia;
+    d.ty = y + ((d.ty ?? y) - (d.worldY ?? y)) * inertia;
+    d.worldX = x;
+    d.worldY = y;
     d.plateWidth = Math.round(Math.min(94, Math.max(56, d.z * 0.78)));
     m.actors.set(u.k, d);
     all.push(d);
@@ -129,11 +131,20 @@ function actorsForFrame(m, dt) {
       d.ty = Math.max(minY, Math.min(maxY, d.ty));
     }
   }
-  let blend = dt === null ? 1 : 1 - Math.exp(-dt * 19);
-  for (let d of all) {
-    d.x = d.u.jump ? d.tx : mix(d.x, d.tx, blend);
-    d.y = d.u.jump ? d.ty : mix(d.y, d.ty, blend);
-    actorPose(d, m.visualTime, m.h);
+  // Keep the solver's displacement separate from the displayed position.
+  // Switching rows or freeing a KO's slot must never teleport a grounded sprite.
+  const elapsed = dt ?? 0;
+  for (const d of all) {
+    const distance = Math.hypot(d.tx - d.x, d.ty - d.y);
+    const blend = dt === null || d.u.jump ? 1 :
+      Math.min(1 - Math.exp(-elapsed * 17), d.z * Math.min(0.15, elapsed * 3) / (distance || 1));
+    d.x = mix(d.x, d.tx, blend);
+    d.y = mix(d.y, d.ty, blend);
+  }
+  // Aim at stable feet after everyone has moved, independent of draw order.
+  for (const d of all) {
+    const lastX = d.px, lastY = d.py;
+    actorPose(d, m.visualTime, m.h, m.actors, elapsed);
     const cast = m.powScene;
     if (cast?.u === d.u && !m.pendingPower) {
       const phase = cast.motion ? clamp(cast.elapsed * 2) : 0.5;
@@ -141,6 +152,15 @@ function actorsForFrame(m, dt) {
       d.px = d.x + d.u.dir * d.z * (cast.motion ? 0.18 * Math.sin(pi * phase) : 0);
       d.py = d.y;
       d.angle = 0;
+    }
+    if (lastX != null && !d.u.jump && !cast && dt !== null) {
+      // Bound abrupt pose changes, including interrupted attacks and stuns.
+      const distance = Math.hypot(d.px - lastX, d.py - lastY);
+      const limit = d.z * Math.min(0.16, elapsed * 4.8);
+      if (distance > limit) {
+        d.px = mix(lastX, d.px, limit / distance);
+        d.py = mix(lastY, d.py, limit / distance);
+      }
     }
     d.u.screen = [d.px, d.py - d.z * 0.46];
     d.u.screenSize = d.z;
@@ -154,7 +174,7 @@ function drawScene() {
   const { ctx: c, w, h } = m;
   // Animate every display frame, even between fixed simulation updates.
   const t = (m.visualTime = m.t + (m.result || m.powScene ? 0 : m.acc));
-  const dt = m.lastDraw === null ? null : t - m.lastDraw;
+  const dt = m.lastDraw === null ? null : Math.max(0, t - m.lastDraw);
   m.lastDraw = t;
   const all = actorsForFrame(m, dt);
   m.visuals = m.visuals.filter((v) => t - v.time < v.life);
