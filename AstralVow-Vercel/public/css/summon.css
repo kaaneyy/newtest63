@@ -844,10 +844,6 @@ span.rarity3::after {
 .seal svg {width:73%;height:73%;transform:rotate(-45deg);color:var(--foil);stroke-width:1.4}
 .foil em {font:16cqw royal;line-height:1}
 .foil small {font:7cqw royal;letter-spacing:.11em;color:var(--foil)}
-.packOdds {padding:9px 12px;background:#100c245e;border-radius:10px;font-size:13px}
-.packOdds summary {cursor:pointer;color:var(--gold)}
-.packOdds table {width:100%;text-align:center;font-size:12px}
-.packOdds th:first-child {text-align:left}
 .opening {display:grid;justify-items:center;text-align:center;gap:20px;padding:20px 0;color:var(--gold);background:radial-gradient(ellipse,color-mix(in srgb,var(--foil) 32%,transparent),transparent 68%)}
 #ripSeal {position:relative;display:block;touch-action:none;cursor:ew-resize;width:min(56vw,30dvh,230px);filter:drop-shadow(0 8px 16px #030210aa)}
 .tearLine {position:absolute;left:-3%;width:106%;top:24%;height:3px;background:linear-gradient(90deg,#fffbc7 var(--rip,0%),transparent 0),repeating-linear-gradient(90deg,#fff 0 6px,transparent 6px 10px);color:white;text-shadow:0 0 5px black;font-size:23px;line-height:1px;text-align:left}
@@ -873,3 +869,21 @@ span.rarity3::after {
 .cardFront .likeness {width:72%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid var(--foil)}
 #panel .cardFront small {font:9cqw/1.1 body;color:white;padding-inline:2px}
 @media(prefers-reduced-motion:reduce){.flipMotion .flipCard{transition:none}#ripSeal.torn .foil{animation:none}}
+
+/* A surface treatment over the existing portrait and rarity border. */
+[data-finish="1"] {--ink:#ffce9b;--film:repeating-linear-gradient(130deg,#ffc28430 0 1px,transparent 1px 5px)}
+[data-finish="2"] {--ink:#e4f1ff;--film:linear-gradient(120deg,#cdd9ff66,transparent 28% 63%,#f4ffff66);--edge:double}
+[data-finish="3"] {--ink:#99fff7;--film:linear-gradient(125deg,#44fff765,#ff67ed52,#fff69e59,#8c71ff59,#44fff765)}
+[data-finish="4"] {--ink:#ffdb61;--film:linear-gradient(115deg,#ffac00a6,transparent 36%,#ffeb8555 50%,transparent 62%,#ffac00a6);--edge:double}
+[data-finish="5"] {--ink:#e2a1ff;--film:repeating-radial-gradient(ellipse at top left,#a339ff55,transparent 14%,#2c004d77 26%),linear-gradient(35deg,#bd2aff88,transparent 43%)}
+[data-finish="6"] {--ink:#fff6bd;--film:radial-gradient(circle,#fffc 1px,transparent 2px) 0 0/23px 29px,repeating-conic-gradient(from 12deg at 50% 34%,#ffdb6888,transparent 9deg,#fff7 12deg,transparent 18deg);--edge:double}
+:is(.cardFront,.covenGrid .card)[data-finish]:not([data-finish="0"])::after {
+  content:"";position:absolute;inset:2px;border:3px var(--edge,solid) var(--ink);border-radius:7px;
+  background:var(--film);box-shadow:inset 0 0 15px var(--ink);pointer-events:none;
+  mask-image:linear-gradient(black, #0006 40%,transparent 75%,#0009);
+}
+#panel .finishLabel {display:block;width:fit-content;margin:auto;margin-block:2px;color:var(--ink);background:#131027;
+  font: bold 11px/1.2 body;border:1px solid var(--ink);padding:1px 5px;border-radius:6px;white-space:nowrap;position:relative;z-index:1}
+#panel .cardFront .finishLabel {font-size:9cqw;margin:0}
+.cardFront:has(.finishLabel) {gap:2%}
+.cardFront:has(.finishLabel) .likeness {width:60%}

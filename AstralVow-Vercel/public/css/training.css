@@ -50,3 +50,8 @@
   .mouseHall div {max-width:44%}
   .enrollment .btn {font-size:13px;padding:10px}
 }
+.autoLessons {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:12px;
+  background:linear-gradient(110deg,#352549,#244764);border:1px solid #a3dafa66}
+.autoLessons small {display:block;margin-top:3px}
+.autoLessons time {font-variant-numeric:tabular-nums;color:#a6ffdb;white-space:nowrap}
+.autoLessons .btn {white-space:nowrap;font-size:14px;padding:10px;background:linear-gradient(#855bcc,#46358b)}

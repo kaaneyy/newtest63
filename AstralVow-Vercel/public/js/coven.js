@@ -15,12 +15,12 @@ function team(slot = -1) {
             (j >= 0 ? "selected" : "") +
             '" onclick="' +
             (slot >= 0 ? "replace(" + i + ")" : "profile(" + i + ")") +
-            `" style="--glint:${moodBackground(i)}"><span class="portrait">` +
+            `" data-finish="${s.finishes?.[i] || 0}" style="--glint:${moodBackground(i)}"><span class="portrait">` +
             face(i) +
             '</span><span class="badge">' +
             (j === 0 ? "Captain" : j > 0 ? arenaRole(i) : "") +
             "</span><span>" +
-            rarityName(i) +
+            rarityName(i) + finishLabel(s.finishes?.[i]) +
             `</span><small style="color:${tierOf(i).color}">${tierOf(i).name}</small><small>` +
             "Lv " +
             s.lv[i] +
@@ -99,6 +99,7 @@ function profile(i, enemy = -1) {
       (own ? tierOf(i).name : "Rival") + (own && j === 0 ? " · Captain" : ""),
       statsLine,
     ) +
+      (own ? finishLabel(s.finishes?.[i]) : "") +
       info +
       (own
         ? `<small style="color:${tierOf(i).color}">${variantBonus(i) ? "+" + variantBonus(i) + "% ATK · League only" : "Common · Base League ATK"}</small>`

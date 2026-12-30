@@ -749,7 +749,7 @@ test("Summon keeps the reel, crystal costs and daily action without unrelated na
     [1, 3, 5, 10, 50],
   );
   assert.match(c.html, /summonHistory\(\)/);
-  assert.match(c.html, /1% Ultra Rare pack/);
+  assert.doesNotMatch(c.html, /Pack odds|%|packOdds/);
   assert.doesNotMatch(c.html, /market\(|team\(|rune|UTC|Lv 40|purse|wish/i);
   vm.runInContext("s.lastFreeDay=summonDay()", c);
   c.summon();
@@ -1583,4 +1583,55 @@ test("League scouting projects the same lineup the rival will deploy, without ad
   assert.deepEqual(s.enemy,preview);
   const slots = c.arenaFormation(preview);
   assert.equal(new Set(Object.values(slots)).size,preview.length);
+});
+
+test("auto training replays offline deadlines, charges once and never renews", () => {
+  const run = live => {
+    const c = fixture(), s = c.player;
+    vm.runInContext('modal="training";showPractice=refreshLandmarks=()=>{};Date.now=()=>1000',c);
+    s.gems = 998;
+    assert.equal(c.buyAutoTraining(), false);
+    s.gems = 2000;
+    s.gold = 100000;
+    assert.equal(c.buyAutoTraining(), true);
+    assert.equal(s.ground.autoUntil, 3601000);
+    assert.equal(c.buyAutoTraining(), false);
+    assert.equal(s.gems, 1001);
+    assert.equal(s.gold, 99800);
+    assert.equal(s.ground.lessons[0].id, 0);
+    if (live) {
+      c.settleLessons(121000);
+      assert.equal(s.ground.lessons[0].id, 1);
+      for (let t = 122000; t < 3601000; t += 10000) c.settleLessons(t);
+    } else s.ground = JSON.parse(JSON.stringify(s.ground));
+    c.settleLessons(3601000);
+    assert.equal(s.ground.autoUntil, undefined);
+    const paid = s.gold;
+    c.settleLessons(86400000);
+    assert.equal(s.ground.lessons.length, 0);
+    assert.equal(s.gold, paid);
+    assert.equal(s.gems, 1001);
+    assert.ok(s.ground.completed > 2);
+    return JSON.stringify([s.lv,s.gold,s.ground.completed]);
+  };
+  assert.equal(run(true), run(false));
+});
+
+test("auto training respects tuition, available slots, level cap and exact expiration", () => {
+  const c = fixture(), s = c.player;
+  vm.runInContext('modal="training";showPractice=refreshLandmarks=()=>{};Date.now=()=>1000',c);
+  s.gems = 999;
+  s.gold = 199;
+  assert.equal(c.buyAutoTraining(), false);
+  assert.equal(s.gems, 999);
+  s.ground.level = 3;
+  s.lv[2] = 40;
+  s.gold = 400;
+  assert.equal(c.buyAutoTraining(), true);
+  assert.deepEqual(Array.from(s.ground.lessons,j=>j.id), [0,1]);
+  c.settleLessons(121000);
+  assert.equal(s.ground.lessons.length, 0);
+  s.gold = 900;
+  c.settleLessons(3601000);
+  assert.equal(s.gold, 900);
 });

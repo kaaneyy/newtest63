@@ -71,6 +71,8 @@ The first Castle conversation offers a clue about an ally and the second about a
 
 Open Training from Town, League or the Coven. Choose a recruited hero and pay 100 gold per destination level for a lesson with Master Pip. Each lesson grants one permanent level, even while the game is closed. Heroes can fight during lessons. Level 2 takes 2 minutes and durations grow geometrically to 24 hours for level 40.
 
+Auto training costs 999 crystals for one hour. Master Pip fills open slots with the lowest-level recruits first, charging normal gold tuition per lesson. The clock continues offline and while waiting for gold. Lessons already paid for finish after expiry. The pass never renews automatically.
+
 Raise all recruited heroes to Lv 10 for a second slot and Lv 20 for a third. Later recruits keep unlocked slots open. Each lesson also earns five title marks until mastery. Each rune adds 10% of the full level’s XP to an active lesson, using personal runes first. The timer must finish the level. Daily duplicates of active trainees grant a shared rune instead of a level.
 
 ### Star Summon
@@ -91,13 +93,9 @@ All draws and pack cards share two saved counters. Epic is guaranteed within 40 
 
 Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Drag across the seam, then tap numbered cards in any order. Results save before the roll, and reopening Summon resumes unfinished packs. The highest rarity revealed plays its summon line once at the end, with ties going to the earliest card in draw order.
 
-| Pack | Chance | Common card | Epic card | Ultra Rare card |
-| --- | --- | --- | --- | --- |
-| Common | 79% | 75% | 22% | 3% |
-| Epic | 20% | 51% | 37% | 12% |
-| Ultra Rare | 1% | 30% | 45% | 25% |
+Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If that single card replaces a due Epic, the Epic remains due.
 
-Card odds apply before guarantees. Every Ultra Rare pack includes at least one Ultra Rare, even at ×1. If that single card replaces a due Epic, the Epic remains due.
+Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Your Coven displays each fighter’s highest collected finish over their existing rarity. Finishes never change combat stats.
 
 ### Arcane Store and gifts
 

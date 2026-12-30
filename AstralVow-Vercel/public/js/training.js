@@ -44,42 +44,85 @@ function canTrain(id) {
 }
 function enroll(id) {
   if (match || inWar || !canTrain(id) || !(s.gold >= tuition(id))) return false;
-  s.gold -= tuition(id);
-  const start = now(), target = s.lv[id] + 1;
-  s.ground.lessons.push({ id, start, end: start + lessonTime(target), target });
+  startLesson(id, now());
   save();
+  return true;
+}
+function startLesson(id, start) {
+  s.gold -= tuition(id);
+  const target = s.lv[id] + 1;
+  s.ground.lessons.push({ id, start, end: start + lessonTime(target), target });
+}
+const autoTrainingPrice = 999;
+const autoTrainingHour = 3600000;
+function nextPupil() {
+  return ids.filter(canTrain).sort((a, b) => s.lv[a] - s.lv[b] || a - b)[0];
+}
+function canBuyTraining(time) {
+  const id = nextPupil();
+  return id !== undefined && !(s.ground.autoUntil > time) && s.gems >= autoTrainingPrice && s.gold >= tuition(id);
+}
+function fillLessons(time) {
+  let started = false;
+  while (time < s.ground.autoUntil) {
+    const id = nextPupil();
+    if (id === undefined || s.gold < tuition(id)) break;
+    startLesson(id, time);
+    started = true;
+  }
+  return started;
+}
+function buyAutoTraining() {
+  const time = now();
+  if (modal !== "training" || match || inWar || !canBuyTraining(time)) return false;
+  s.gems -= autoTrainingPrice;
+  s.ground.autoUntil = time + autoTrainingHour;
+  fillLessons(time);
+  save();
+  showPractice();
+  refreshLandmarks();
+  chime([440, 554, 659]);
   return true;
 }
 function settleLessons(time) {
   const ground = s.ground;
-  const due = ground.lessons.filter(job => job.end <= time);
-  if (!due.length) return [];
-  ground.lessons = ground.lessons.filter(job => job.end > time);
   const done = [];
-  for (const {id, target, start, end} of due) {
-    if (s.lv[id] !== target - 1 || !s.lv[id] || target > 40) continue;
-    advanceLevel(id);
-    ground.completed++;
-    finishTraining(id, { hits: 5 });
-    globalThis.creditLesson?.(start, end);
-    done.push(heroes[id].name + " · Lv " + target + vaultLevelNotice(id));
+  let changed = false;
+  // Replay completions in deadline order so offline time refills the same slots.
+  while (ground.lessons.some(job => job.end <= time)) {
+    const deadline = Math.min(...ground.lessons.map(job => job.end));
+    const due = ground.lessons.filter(job => job.end === deadline);
+    ground.lessons = ground.lessons.filter(job => job.end !== deadline);
+    for (const {id, target, start, end} of due) {
+      if (s.lv[id] !== target - 1 || !s.lv[id] || target > 40) continue;
+      advanceLevel(id);
+      ground.completed++;
+      finishTraining(id, { hits: 5 });
+      globalThis.creditLesson?.(start, end);
+      done.push(heroes[id].name + " · Lv " + target + vaultLevelNotice(id));
+    }
+    fillLessons(deadline);
+    changed = true;
   }
-  ground.report = done.join(" · ");
-  save();
+  if (ground.autoUntil <= time) {
+    delete ground.autoUntil;
+    changed = true;
+  }
+  if (done.length) ground.report = done.slice(-3).join(" · ");
+  if (fillLessons(time) || changed) save();
   return done;
 }
 function tickGround(time) {
-  const before = groundLevel();
+  const before = groundLevel(), slots = s.ground.lessons.length, expiry = s.ground.autoUntil;
   const done = settleLessons(time);
-  if (done.length) {
-    if (!match && !inWar) {
-      render();
-      if (modal === "training") showPractice();
-      if (modal === "team") team(swap);
-      if (modal === "profile") currentView?.open?.();
-      if (modal === "jobs") openDaily();
-      toast(done.join(" · ") + (before < groundLevel() ? " · New training slot!" : ""));
-    }
+  if (!match && !inWar && (done.length || slots !== s.ground.lessons.length || expiry !== s.ground.autoUntil)) {
+    render();
+    if (modal === "training") showPractice();
+    if (modal === "team") team(swap);
+    if (modal === "profile") currentView?.open?.();
+    if (modal === "jobs") openDaily();
+    if (done.length) toast((done.length > 3 ? done.length + " lessons completed" : done.join(" · ")) +
+      (before < groundLevel() ? " · New training slot!" : ""));
   }
   if (modal === "training") lessonClocks(time);
 }
@@ -89,6 +132,9 @@ function lessonDuration(ms) {
     .filter(part => part !== "0h" && part !== "0m" && part !== "0s").join(" ") || "0s";
 }
 function lessonClocks(time) {
+  const clock = $("autoClock");
+  if (clock && s.ground.autoUntil > time) clock.textContent = lessonDuration(s.ground.autoUntil - time);
+
   for (const job of s.ground.lessons) {
     const row = $("lesson" + job.id);
     if (!row) continue;
@@ -145,6 +191,11 @@ function showPractice() {
     <strong>${goal ? ready + ' of ' + owned.length + ' at Lv ' + goal : 'All slots open'}</strong>
     <span>${goal ? 'All heroes at Lv ' + goal + ' unlock slot ' + (tier + 1) + '.' : 'Three heroes can train together.'}</span></div></div>
     <div class="groundRank"><b>${icon('swords')} Grounds Lv ${tier}</b><span>${ground.lessons.length} / ${tier} in training</span></div>
+    <div class="autoLessons"><div><b>Auto training · 1 hour</b>
+    <small>Lowest levels first. Each lesson spends gold. No automatic renewal.</small></div>
+    ${ground.autoUntil > now()
+      ? `<div><time id="autoClock"></time><small>${nextPupil() !== undefined ? "Waiting for gold" : "Active"}</small></div>`
+      : `<button class="btn" onclick="buyAutoTraining()" ${canBuyTraining(now()) ? "" : "disabled"}>${autoTrainingPrice} crystals</button>`}</div>
     <div class="lessonList">${[0,1,2].map(lessonSlot).join('')}</div>
     ${ground.report ? '<small class="lessonReport">✓ Last lesson · ' + ground.report + '</small>' : ''}
     <div class="groundRank"><b>Choose a hero</b><span>${fmt(s.gold)} gold</span></div>

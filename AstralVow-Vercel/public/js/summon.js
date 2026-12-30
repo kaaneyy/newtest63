@@ -58,10 +58,28 @@ function summonLedger() {
   return book;
 }
 const packTypes = [
-  { rate: 79, cards: [75, 22, 3], foil: "#93dbc7" },
-  { rate: 20, cards: [51, 37, 12], foil: "#a698ff" },
-  { rate: 1, cards: [30, 45, 25], foil: "#ffbc54" },
+  { name: "Ember", rate: 79, cards: [75, 22, 3], foil: "#93dbc7" },
+  { name: "Moonveil", rate: 20, cards: [51, 37, 12], foil: "#a698ff" },
+  { name: "Eclipse", rate: 1, cards: [30, 45, 25], foil: "#ffbc54" },
 ];
+// One cosmetic roll per card, in basis points. Index zero is an untreated card.
+const finishes = [
+  { name: "", weight: 8309 },
+  { name: "Handetched", weight: 1000 },
+  { name: "Silverlined", weight: 500 },
+  { name: "Holographic", weight: 100 },
+  { name: "Golden", weight: 70 },
+  { name: "Dark Magic", weight: 20 },
+  { name: "Godlike", weight: 1 },
+];
+function rollFinish() {
+  let ticket = Math.floor(Math.random() * 10000);
+  return finishes.findIndex(f => (ticket -= f.weight) < 0);
+}
+function finishLabel(rank) {
+  const name = finishes[rank]?.name;
+  return name ? `<span class="finishLabel" data-finish="${rank}">${name}</span>` : "";
+}
 const seals = ["moon", "flower-2", "star", "shield", "crown"];
 function weightedTier(rates, roll = Math.random()) {
   const value = roll * 100;
@@ -74,8 +92,15 @@ function summonRates(pack = 0) {
   if (epic >= epicLimit - 1 || (epic === epicLimit - 2 && ultra === ultraLimit - 2)) return [0, 100, 0];
   return packTypes[pack].cards;
 }
-function rollCard(pack, guaranteed) {
-  const tier = guaranteed ? 2 : weightedTier(summonRates(pack));
+function rollCard(pack, guaranteed, exclude) {
+  const rates = summonRates(pack);
+  let tier = guaranteed ? 2 : weightedTier(rates);
+  // If all earlier cards matched, sample the last from the other two tiers.
+  // A forced pity card cannot repeat here since the first card resets its counter.
+  if (!guaranteed && tier === exclude) {
+    const a = (tier + 1) % 3, b = (tier + 2) % 3;
+    tier = Math.random() * (rates[a] + rates[b]) < rates[a] ? a : b;
+  }
   return { tier, id: pick(summonPools[tier]) };
 }
 function spinStrip(count) {
@@ -84,7 +109,7 @@ function spinStrip(count) {
 }
 function wrapper({ count, tier }) {
   return `<div class="foil" style="--foil:${packTypes[tier].foil};--angle:${drawSizes.indexOf(count)*18}deg">
-    <i></i><strong>${summonTiers[tier].name}</strong>
+    <i></i><strong>${packTypes[tier].name}</strong>
     <div class="seal">${icon(seals[drawSizes.indexOf(count)])}</div>
     <em>×${count}</em><small>ASTRAL VOW</small></div>`;
 }
@@ -113,7 +138,7 @@ function spinSummon(spin) {
     if (p < 1) return requestAnimationFrame(frame);
     scene.classList.add("landed");
     strip.children[landing].classList.add("winner");
-    scene.querySelector(".reelResult").textContent = summonTiers[cards[landing].tier].name + " ×" + cards[landing].count;
+    scene.querySelector(".reelResult").textContent = packTypes[cards[landing].tier].name + " ×" + cards[landing].count;
     uiCue("land");
     setTimeout(() => { if (scene.isConnected) stopSummon(); }, moving ? 650 : 0);
   }
@@ -150,7 +175,10 @@ function summonReward(id, free, tier = baseTier(id)) {
   if (progress && !awakened) result += " · Deadly " + copies[id] + "/" + deadlyCopies;
   s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
   if (s.energy) clampStamina(id);
-  return { id, tier, result, upgraded, awakened, fresh: !level };
+  const finish = rollFinish();
+  const collection = (s.finishes ??= {});
+  if (finish > (collection[id] || 0)) collection[id] = finish;
+  return { id, tier, finish, result, upgraded, awakened, fresh: !level };
 }
 function drawSummons(count, free = false, animate = false) {
   if (match || inWar || s.pendingPack || !drawSizes.includes(count)) return [];
@@ -167,15 +195,19 @@ function drawSummons(count, free = false, animate = false) {
   const pack = spin.cards[spin.landing].tier;
   // Let a due Epic land first in multi-card packs. A single Ultra keeps Epic due.
   const ultraSlot = pack !== 2 ? -1 : count > 1 && summonRates(pack)[1] === 100 ? 1 : 0;
-  const rewards = Array.from({ length: count + packBonus(count) }, (_, index) => {
-    const { id, tier } = rollCard(pack, index === ultraSlot);
+  const total = count + packBonus(count);
+  const rewards = [];
+  for (let index = 0; index < total; index++) {
+    const exclude = index === total - 1 && rewards.every(r => r.tier === rewards[0].tier)
+      ? rewards[0]?.tier : undefined;
+    const { id, tier } = rollCard(pack, index === ultraSlot, exclude);
     const reward = summonReward(id, free, tier);
     if (index >= count) reward.bonus = true;
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
     book.history.unshift({ ...reward, free, pack: !free });
-    return reward;
-  });
+    rewards.push(reward);
+  }
   book.history.splice(55);
   if (animate) s.pendingPack = { count, tier: pack, rewards, torn: false, opened: [] };
   save();
@@ -197,12 +229,12 @@ function summonHistory() {
     history.length
       ? `<small>Last ${history.length} draws · Newest first</small>
     <div class="drawList">${history
-      .map(({ id, result, free, pack, bonus, awakened, tier = baseTier(id) }) => {
+      .map(({ id, result, free, pack, bonus, awakened, finish, tier = baseTier(id) }) => {
         // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small><h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -223,11 +255,6 @@ function summon() {
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
- <details class="packOdds"><summary>Pack odds · 1% Ultra Rare pack</summary>
- <p>Each pull rolls one pack. An Ultra Rare pack always contains at least one Ultra Rare fighter.</p>
- <table><thead><tr><th>Pack</th><th>Chance</th><th>Common</th><th>Epic</th><th>Ultra</th></tr></thead>
- <tbody>${packTypes.map((p,i)=>`<tr><th>${summonTiers[i].name}</th><td>${p.rate}%</td>${p.cards.map(n=>`<td>${n}%</td>`).join("")}</tr>`).join("")}</tbody></table>
- <p>Last three columns show card odds before guarantees. Epic within 40 cards, Ultra Rare within 200. If a single guaranteed Ultra replaces a due Epic, the Epic carries over.</p></details>
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
  </div>`,
@@ -246,7 +273,7 @@ function showPack() {
   const pack = s.pendingPack;
   if (pack.torn) return showCards(pack);
   panel("Open pack", `<section class="opening" style="--foil:${packTypes[pack.tier].foil}">
-    <b>${summonTiers[pack.tier].name} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
+    <b>${packTypes[pack.tier].name} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
     <button id="ripSeal" aria-label="Tear open pack" aria-describedby="ripHint">
       ${wrapper(pack)}<span class="tearLine">✂</span>
     </button>
@@ -284,13 +311,13 @@ function showPack() {
 function cardFront(card) {
   const {id, tier, awakened, bonus, result} = card;
   const rarity = awakened ? deadlyTier : summonTiers[tier];
-  return `<span class="cardFront" style="--foil:${rarity.color}">
-    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id)}
+  return `<span class="cardFront" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
+    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
 function showCards(pack) {
   panel("Your cards", `<section class="packTable ${s.motion ? 'flipMotion' : ''}">
-    <div class="packMeter"><b>${summonTiers[pack.tier].name} ×${pack.count}</b>
+    <div class="packMeter"><b>${packTypes[pack.tier].name} ×${pack.count}</b>
     <span id="cardCount" role="status">${pack.opened.length} / ${pack.rewards.length} opened</span>
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {

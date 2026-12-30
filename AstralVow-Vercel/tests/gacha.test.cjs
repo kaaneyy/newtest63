@@ -49,14 +49,14 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
   for (let i = 0; i < 3; i++) pulls.push(...c.drawSummons(50));
   assert.deepEqual(
     pulls.flatMap((x, i) => (x.tier === 1 ? [i + 1] : [])),
-    [40, 80, 120, 160, 199],
+    [11, 22, 33, 38, 44, 84, 124, 164, 204],
   );
   assert.deepEqual(
     pulls.flatMap((x, i) => (x.tier === 2 ? [i + 1] : [])),
     [200],
   );
   assert.equal(c.s.summons.history.length, 55);
-  assert.equal(c.s.summons.epic, 10);
+  assert.equal(c.s.summons.epic, 5);
   assert.equal(c.s.summons.ultra, 9);
 });
 test("only the drawn variant resets its counter, including duplicate pack cards", () => {
@@ -147,4 +147,34 @@ test("only the final flip announces the rarest card in draw order", () => {
   c.turnCard(button, 1);
   assert.deepEqual(calls, [[1, "summon"]]);
   assert.equal(JSON.parse(c.saved).pendingPack, undefined);
+});
+
+test("every multi-card pack mixes rarities even on identical rolls", () => {
+  for (const rate of [0, 0.85, 0.99999]) {
+    for (const count of [3, 5, 10, 50]) {
+      const c = fixture();
+      vm.runInContext("Math.random=()=>" + rate, c);
+      const cards = c.drawSummons(count);
+      assert.ok(new Set(cards.map(r => r.tier)).size >= 2);
+      if (rate > .99) assert.ok(cards.some(r => r.tier === 2));
+    }
+  }
+});
+
+test("cosmetic rolls allocate exact basis points and retain the best finish separately", () => {
+  const c = fixture();
+  const bins = Array(7).fill(0);
+  vm.runInContext("this.ticket=0;Math.random=()=>ticket", c);
+  for (let i = 0; i < 10000; i++) {
+    c.ticket = (i + .5) / 10000;
+    bins[c.rollFinish()]++;
+  }
+  assert.deepEqual(bins, [8309, 1000, 500, 100, 70, 20, 1]);
+  c.ticket = 0.99999;
+  assert.equal(c.summonReward(2, false, 0).finish, 6);
+  assert.equal(c.s.variants[2], 0);
+  c.ticket = 0;
+  assert.equal(c.summonReward(2, false, 1).finish, 0);
+  assert.equal(c.s.variants[2], 1);
+  assert.equal(c.s.finishes[2], 6);
 });
