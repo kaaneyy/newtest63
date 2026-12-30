@@ -28,6 +28,7 @@ const source = [
   "coven",
   "market",
   "summon",
+  "daily",
   "court",
 ]
   .map((name) => readFileSync(join(__dirname, "../public/js", name + ".js"), "utf8"))
@@ -1652,7 +1653,7 @@ test("permanent finishes cover castle portraits, room media and formation pieces
   assert.doesNotMatch(c.html, /Dark Magic/);
 });
 
-test("succession requires a Cup, protects training and keeps the collection", () => {
+test("succession requires a Cup, protects training and resets all earned progress", () => {
   const c=fixture(true), s=c.player;
   s.team=[0,1,2];
   assert.match(c.successionBlock(),/Crown Cup/);
@@ -1661,13 +1662,24 @@ test("succession requires a Cup, protects training and keeps the collection", ()
   assert.match(c.successionBlock(),/training/);
   s.ground.lessons=[];
   s.finishes={1:5};
+  s.variants[1]=3;
+  s.ultraCopies[1]=5;
+  s.summons={epic:39,ultra:199,history:[{id:2}]};
+  s.crowns=3;
+  s.jobs={date:1200,keys:["visit","practice","battle"],claimed:["visit"],battle:1};
   s.lastFreeDay=1200;
   assert.equal(c.successionBlock(),"");
   const next=c.successor("academy");
   assert.equal(next.reign,1);
   assert.equal(next.lv[0],1);
   assert.equal(next.lv[3],0);
-  assert.equal(next.finishes[1],5);
+  assert.deepEqual([...next.team],[0,1]);
+  assert.deepEqual([...next.lv].filter(Boolean),[1,1]);
+  assert.equal(next.league.qualified,false);
+  for (const key of ["finishes","variants","ultraCopies","summons","crowns","friends","ground","relics"])
+    assert.equal(next[key],undefined);
+  assert.equal(next.jobs.battle,0);
+  assert.deepEqual([...next.jobs.claimed],["visit"]);
   assert.equal(next.lastFreeDay,1200);
   assert.equal(next.cupCleared,undefined);
   assert.equal(s.lv[0],12);

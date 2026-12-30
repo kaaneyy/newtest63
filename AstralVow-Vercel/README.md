@@ -15,7 +15,7 @@ New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players throug
 
 Tap **Master Pip** on the home screen for the Royal Council. He suggests a next action based on your roster, stamina, training spaces and rewards. Pip commands Auto in League and Crown Cup. The deployed captain retains her POW.
 
-**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Pick one decree per reign for 20% shorter training or 25% extra match gold. Recruits, rarity, awakening progress, finishes, summon guarantees, daily limits, crowns and preferences carry over. Levels, relationships, stories, inventory, balances, ranks and mastery restart. Finish active training and pending packs before confirming.
+**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Pick one decree per reign for 20% shorter training or 25% extra match gold. Only reign bonuses, the coven name, preferences and daily limits carry over. All earned progress resets, including recruits, rarity upgrades, awakenings, cosmetics, summon history and guarantees, crowns, inventory and mode unlocks. Start with level 1 Lyra and Kaia at base rarity and play three League matches to unlock the Cup and Quick Duel again. Finish active training and pending packs before confirming.
 
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 

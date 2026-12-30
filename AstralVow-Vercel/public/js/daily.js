@@ -93,6 +93,14 @@ const jobLetters = [
   ],
 ];
 
+function freshJobs(date, keys, claimed = []) {
+  return {
+    date, keys, claimed: [...claimed],
+    visited: [], read: [], trained: [],
+    practice: 0, battle: 0, streak: 0, session: 0, field: 0, impact: 0, league: 0,
+  };
+}
+
 function jobBoard() {
   const today = summonDay();
   if (!s.jobs || s.jobs.date < today) {
@@ -100,21 +108,7 @@ function jobBoard() {
     const keys = dailyPools.map(
       (pool, i) => pool.jobs[(today + (i ? Math.floor(today / 4 ** i) : 0)) % 4].key,
     );
-    s.jobs = {
-      date: today,
-      keys,
-      claimed: [],
-      visited: [],
-      read: [],
-      trained: [],
-      practice: 0,
-      battle: 0,
-      streak: 0,
-      session: 0,
-      field: 0,
-      impact: 0,
-      league: 0,
-    };
+    s.jobs = freshJobs(today, keys);
   }
   const board = s.jobs;
   // Older boards keep their original three tasks, progress and payments until reset.
@@ -142,6 +136,7 @@ function creditLesson(start, end) {
   board.lessonMs = (board.lessonMs || 0) + lessonToday(start, end, board.date);
 }
 function jobCount(board, job) {
+  if (board.claimed.includes(job.key)) return job.goal;
   if (job.key === board.keys[1]) {
     const active = (s.ground?.lessons || []).reduce((ms, j) =>
       ms + lessonToday(j.start, j.end, board.date), 0);

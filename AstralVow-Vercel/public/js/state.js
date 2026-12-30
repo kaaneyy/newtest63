@@ -1,4 +1,4 @@
-const initial = {
+const freshState = () => ({
   gold: 12500,
   gems: 1280,
   team: [0, 1],
@@ -14,7 +14,8 @@ const initial = {
   motion: true,
   shards: 2,
   boost: 0,
-};
+});
+const initial = freshState();
 let s = initial,
   match = null,
   timer,

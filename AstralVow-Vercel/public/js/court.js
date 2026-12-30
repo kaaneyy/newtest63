@@ -13,17 +13,16 @@ function successionBlock() {
 }
 function successor(decree) {
   const next = {
+    ...freshState(),
     reign: (s.reign || 0) + 1, decree,
-    gold: 12500, gems: 1280, shards: 2, boost: 0,
-    lv: s.lv.map(level => level ? 1 : 0),
-    team: [...s.team], enemy: [3,5,8].slice(0,s.team.length),
-    levels: s.team.map(() => 1), bot: 0, rating: 1000, wins: 0, loss: 0,
-    auto: false, league: {games:0, wins:0, marks:0, qualified:true},
+    // Returning saves normally skip placements. A new reign must earn them.
+    league: {games:0, wins:0, marks:0, qualified:false},
   };
-  for (const key of ["teamName","variants","ultraCopies","finishes","summons",
-    "lastFreeDay","jobs","storeStock","firstLight","crownEntries","crowns",
-    "sound","motion","lighting","musicVolume","fxVolume","voiceVolume","difficulty","speed"])
+  for (const key of ["teamName","sound","motion","lighting","musicVolume","fxVolume",
+    "voiceVolume","difficulty","speed","lastFreeDay","storeStock","crownEntries"])
     if (key in s) next[key] = s[key];
+  // Keep today's payout receipts without carrying any unfinished tasks forward.
+  if (s.jobs) next.jobs = freshJobs(s.jobs.date, s.jobs.keys, s.jobs.claimed);
   return next;
 }
 function succession(choice) {
@@ -34,8 +33,9 @@ function succession(choice) {
     <div class="royalSeal">${icon("crown")}<b>Reign ${rank+1}</b>
     <small>League & Quick Duel · +${rank*5}% HP and attack${rank<5?" → +"+(rank+1)*5+"%":""}</small>
     ${s.decree ? "<small>Active · "+decrees[s.decree][0]+"</small>" : ""}</div>
-    <p><b>Keep</b> · All recruited heroes, rarity, awakening progress, finishes, summon history and guarantees, team name, crowns, settings and unlocked modes. Daily limits and jobs carry over.</p>
-    <p><b>Restart</b> · Heroes return to Lv 1. Reset bonds, stories, training, rankings, League mastery, relics and inventory. Start with 12,500 gold, 1,280 crystals and 2 runes.</p>
+    <p><b>Keep</b> · Reign bonuses, your coven name and settings. Daily limits still apply.</p>
+    <p><b>Lose</b> · All recruited heroes, rarity upgrades, awakenings, cosmetics, summon guarantees and history. All other earned progress resets, including crowns, mode unlocks, ranks, bonds, stories, training and inventory.</p>
+    <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity, 12,500 gold, 1,280 crystals and 2 runes. Play three League matches to unlock the Cup and Quick Duel.</p>
     ${blocked ? "<strong>"+blocked+"</strong>" : selected ?
       `<strong>${decrees[choice].join(" · ")}</strong>
       <p>This permanently replaces your current save and decree.</p>
