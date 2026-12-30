@@ -164,3 +164,18 @@ test("wrong witness, rival damage, misses and unassigned jobs never award progre
   for (const hit of [true, true, false]) c.recordDaily("practice", { hit, id: 0 });
   assert.equal(c.dailyBadge(), "2 READY");
 });
+
+test("overlapping lessons count only today's minutes and keep credit after completion", () => {
+  const c = fixture();
+  c.now = () => 90000;
+  const board = c.jobBoard(), job = c.activeJobs(board)[1];
+  c.s.ground = { lessons: [{start:-60000, end:60000}, {start:0,end:180000}] };
+  assert.equal(c.jobCount(board,job),2);
+  const finished = c.s.ground.lessons.shift();
+  c.creditLesson(finished.start,finished.end);
+  assert.equal(c.jobCount(board,job),2);
+  c.now = () => 120000;
+  assert.equal(c.jobCount(board,job),3);
+  c.now = () => c.day + 1000;
+  assert.equal(c.jobCount(c.jobBoard(),c.activeJobs(c.s.jobs)[1]),0);
+});

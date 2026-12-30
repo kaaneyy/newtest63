@@ -20,6 +20,7 @@ const source = [
   "tournament",
   "whispers",
   "league",
+  "training-mastery",
   "training",
   "navigation",
   "relics",
@@ -125,43 +126,47 @@ test("both dialogue options grant a keepsake only once", () => {
     assert.equal(s.friends[0].records[0], 3);
   }
 });
-test("each fighter has a distinct drill and independent permanent training progress", () => {
-  const c = fixture(),
-    s = c.player;
-  assert.equal(c.awardPractice(8), 0);
-  const rules = vm.runInContext("drills", c);
-  assert.equal(new Set(rules.map((r) => r[0])).size, s.lv.length);
-  s.lv.fill(11);
-  s.shards = s.lv.length * 11 + 39;
-  for (let id = 0; id < s.lv.length; id++) {
-    assert.equal(s.lv[id], 11);
-    for (let j = 0; j < 5; j++) {
-      const { choices, target } = c.trainingWave(id);
-      const values = choices.map((x) => x.value);
-      assert.equal(new Set(values).size, 3);
-      assert.equal(choices[target].value, (rules[id][3] ? Math.max : Math.min)(...values));
-      assert.equal(c.awardPractice(id), 20);
-    }
-    assert.equal(s.lv[id], 11);
-    assert.equal(s.friends[id].runes, 1);
-    c.upgrade(id);
-    assert.equal(s.friends[id].runes, 0);
-    assert.equal(s.shards, (s.lv.length - id - 1) * 11 + 39);
-    assert.equal(s.lv[id], 12);
-    assert.equal(s.friends[id].xp, 0);
-    assert.equal(c.awardPractice(id), 5);
-    assert.equal(s.friends[id].xp, 5);
-    s.friends[id].trained -= 86400000;
-    assert.equal(c.awardPractice(id), 20);
-    assert.equal(s.energy[id], c.staminaCap(id));
-  }
-  s.lv[0] = 39;
-  s.friends[0].xp = 90;
-  c.awardPractice(0);
+test("background training honors deadlines, rune balances and permanent limits", () => {
+  const c = fixture(), s = c.player;
+  assert.equal(c.lessonTime(2),120000);
+  assert.equal(c.lessonTime(40),86400000);
+  for(let i=3;i<=40;i++) assert.ok(c.lessonTime(i)>c.lessonTime(i-1));
+  assert.equal(c.enroll(8),false);
+  assert.equal(c.enroll(0),true);
+  assert.equal(c.enroll(0),false);
+  assert.equal(c.enroll(1),false);
   c.upgrade(0);
-  assert.equal(s.lv[0], 40);
-  assert.equal(c.awardPractice(0), 0);
-  assert.equal(s.friends[0].xp, 0);
+  assert.equal(s.shards,2);
+  const end = s.ground.lessons[0].end;
+  assert.equal(c.settleLessons(end-1).length,0);
+  assert.equal(c.settleLessons(end).length,1);
+  assert.equal(c.settleLessons(end+1).length,0);
+  assert.equal(s.lv[0],2);
+  assert.equal(s.friends[0].practiceMarks,5);
+  assert.equal(s.energy[0],c.staminaCap(0));
+  s.lv[0]=39;
+  c.enroll(0);
+  c.settleLessons(s.ground.lessons[0].end);
+  assert.equal(s.lv[0],40);
+  assert.equal(c.enroll(0),false);
+});
+test("grounds open two and three slots and settle simultaneous lessons after reload", () => {
+  const c = fixture(true), s = c.player;
+  assert.equal(c.groundLevel(),1);
+  s.ground.completed=3;
+  assert.equal(c.enroll(0),true);
+  assert.equal(c.enroll(1),true);
+  assert.equal(c.enroll(2),false);
+  s.ground.completed=9;
+  c.settleLessons(s.ground.lessons[0].end);
+  assert.equal(c.groundLevel(),3);
+  assert.equal(c.enroll(0),true);
+  assert.equal(c.enroll(2),true);
+  const reload = fixture();
+  Object.assign(reload.player, JSON.parse(JSON.stringify(s)));
+  assert.equal(reload.settleLessons(Date.now()+86400000).length,3);
+  assert.deepEqual([...reload.player.lv.slice(0,3)],[14,15,12]);
+  assert.equal(reload.player.ground.completed,13);
 });
 test("old high-tier offers give a single event level and ignore permanent stats", () => {
   const c = fixture(),
@@ -1580,19 +1585,6 @@ test("Tournament Auto rotates the captain once and can bench her when recovering
   assert.equal(score(c.club.board), Math.max(...[...c.lineups([0,1,2,3],2)].map(score)));
 });
 
-test("runner time earns proportional XP and keeps overflow after a personal rune", () => {
-  const c = fixture();
-  assert.deepEqual([0,2.4,15,29.99,30,60].map(c.runnerXP), [0,8,50,99,100,100]);
-  const a = c.player.friends[1];
-  a.xp = 83;
-  a.runes = 0;
-  assert.equal(c.bankPracticeXP(1,c.runnerXP(15)),50);
-  assert.deepEqual([a.xp,a.runes],[33,1]);
-  c.player.lv[1] = 40;
-  assert.equal(c.bankPracticeXP(1,100),0);
-  assert.deepEqual([a.xp,a.runes],[33,1]);
-});
-
 test("League scouting projects the same lineup the rival will deploy, without advancing the season", () => {
   const c = fixture(), s = c.player;
   const preview = c.leagueRoster(s.league.games);
@@ -1601,25 +1593,4 @@ test("League scouting projects the same lineup the rival will deploy, without ad
   assert.deepEqual(s.enemy,preview);
   const slots = c.arenaFormation(preview);
   assert.equal(new Set(Object.values(slots)).size,preview.length);
-});
-
-test("runner waves keep a route open, switch lanes and get faster with stronger foes", () => {
-  const c = fixture();
-  vm.runInContext(readFileSync(join(__dirname, "../public/js/training-game.js"), "utf8"), c);
-  let previous = 1, travel = Infinity;
-  for (let t = 0; t < 30; t++) {
-    const wave = c.runnerWave(t, previous, () => t % 2 ? .8 : .2);
-    const lanes = wave.enemies.map(e => e.lane);
-    assert.ok([0,1,2].includes(wave.open));
-    assert.notEqual(wave.open, previous);
-    assert.ok(!lanes.includes(wave.open) && lanes.includes(previous));
-    assert.equal(new Set(lanes).size, lanes.length);
-    assert.ok(wave.travel < travel);
-    if (t >= 20) {
-      assert.equal(lanes.length,2);
-      assert.equal(wave.enemies[0].hp,3);
-    }
-    travel = wave.travel;
-    previous = wave.open;
-  }
 });

@@ -117,7 +117,7 @@ function trainingMastery(id) {
   };
 }
 
-// Called once after five casts. The caller saves alongside XP and daily progress.
+// Each completed lesson awards five marks toward the existing titles.
 function finishTraining(id, { hits, perfect = 0, combo = 0, mode }) {
   if (!s.lv[id] || !Number.isInteger(hits) || hits < 0 || hits > 5)
     return { quote: "", reward: "" };

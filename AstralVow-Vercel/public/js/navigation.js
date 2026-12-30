@@ -24,7 +24,7 @@ function streakText() {
 function refreshLandmarks() {
   const owned = ids.filter((i) => s.lv[i]);
   const visits = owned.filter((i) => now() - s.friends[i].reward >= day).length;
-  const bonus = owned.reduce((n, i) => n + (s.lv[i] < 40 ? bonusReps(i) : 0), 0);
+  const slots = groundLevel();
   const tags = [
     s.friends.some((a, i) => s.lv[i] && a.memory != null)
       ? "NEW STORY"
@@ -39,7 +39,7 @@ function refreshLandmarks() {
           ? s.league.games + "/3 MATCHES"
           : "CROWN · " + crownRemaining() + "/2",
     owned.some((i) => !s.energy[i]) ? "NECTAR" : s.league.marks >= 3 ? "TRADE MARKS" : "",
-    bonus ? bonus + (bonus === 1 ? " BOOST" : " BOOSTS") : "",
+    s.ground.lessons.length + "/" + slots + " TRAINING",
   ];
   tags.forEach((text, i) => {
     const badge = $("placeTag" + i);
@@ -94,7 +94,7 @@ function guide() {
     <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
-    <p><b>Training</b> · Trade 3 marks for a rune. Each level costs its number in runes. Tournament levels start at 1.</p>
+    <p><b>Training</b> · Train for free while away or spend runes for instant levels. Finish 3 and 10 lessons to unlock more slots. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
     <p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
     <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
@@ -213,7 +213,6 @@ function gameBack() {
 }
 function panel(title, body, key = "", reopen = null) {
   globalThis.stopWhisper?.();
-  globalThis.stopTraining?.();
   disposeRoom?.();
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
@@ -247,7 +246,6 @@ function panel(title, body, key = "", reopen = null) {
 }
 function closePanel() {
   globalThis.stopWhisper?.();
-  globalThis.stopTraining?.();
   disposeRoom?.();
   stopVoice();
   currentView = null;

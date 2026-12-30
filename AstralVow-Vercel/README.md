@@ -11,7 +11,7 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 ## Play
 
-New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, boosted training casts and the free daily summon.
+New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players through naming a coven, swapping the front and back lines, and reading the battle signals. Replay her field guide or change your team name in **Settings**. The first name is free and subsequent changes cost 1,000 gold. Find Castle, Store and Summon in **Town**. The badges show available stories or visits, arena progress, store offers, occupied training slots and the free daily summon.
 
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 
@@ -54,7 +54,7 @@ Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a lette
 | Reward | Possible objectives |
 | --- | --- |
 | 500 gold | Visit two fighters, read records from two fighters, visit the sender and read her record, or use the free summon. |
-| 30 crystals | Land three training casts, land one with two different fighters, land three in a row, or finish a five-cast session. |
+| 30 crystals | Accumulate 1–3 minutes of training. Simultaneous lessons each count. |
 | 50 crystals | Complete two matches, finish a match using a field card, deal or heal 120 HP in completed matches, or finish a League match. |
 
 Wins and losses count. Forfeits do not. Claim all three rewards before midnight UTC for one extra shared rune and the sender’s closing note. The reset uses the device clock.
@@ -69,15 +69,15 @@ The first Castle conversation offers a clue about an ally and the second about a
 
 ### Training Grounds
 
-Open Training from Town, League or the Coven. Choose an unlocked fighter and practice five casts. Read her cue and pick one of three targets. Sylvie heals the ally with the lowest HP, while Yuki freezes the rival with the most spell charge.
+Open Training from Town, League or the Coven. Choose a recruited hero and start a free lesson with Master Pip. Each lesson grants one permanent level, even while the game is closed. Heroes can fight during lessons. Level 2 takes 2 minutes and durations grow geometrically to 24 hours for level 40.
 
-Each fighter earns 20 XP for her first five correct casts every 24 hours, then 5 XP per correct cast. Practice costs no energy. Every 100 XP earns one personal rune for that fighter. Combine runes for permanent levels up to Lv 40 or spend them on ability mastery. Personal runes are used before shared runes.
+Complete 3 lessons to open a second slot and 10 total to open a third. Each lesson also earns five title marks until mastery. Idle heroes can still level instantly with runes. Daily duplicates of active trainees grant a shared rune instead of a level.
 
 ### Star Summon
 
 Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. Repeats are possible.
 
-Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate below Lv 40 gives a free level. Quick Duel and Crown ignore variants for stats. In battle, names show collection rarity and guests use their base rarity. Rival name colors simulate a separate collection for each fight without changing damage. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
+Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate of an idle fighter below Lv 40 gives a free level. Quick Duel and Crown ignore variants for stats. In battle, names show collection rarity and guests use their base rarity. Rival name colors simulate a separate collection for each fight without changing damage. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
 
 | Minimum rarity | Fighters |
 | --- | --- |
@@ -176,7 +176,7 @@ Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression
 | `public/js/league.js` | League progression, mastery, difficulty and tournament entry |
 | `public/js/market.js` | Store, purchases and inventory artwork |
 | `public/js/summon.js` | Daily and crystal summons, rewards and reveal sequences |
-| `public/js/training.js` | Individual practice, targeting drills and permanent XP |
+| `public/js/training.js` | Offline lessons, training slots and grounds progression |
 | `public/js/tournament.js` | Draft, bots, standings and round progression |
 | `public/js/carousel.js` | Free picks, saved selection, bot picks and Auto timing |
 | `public/js/welcome.js` | First-time naming and interactive formation guide |

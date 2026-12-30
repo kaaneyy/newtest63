@@ -22,10 +22,10 @@ const dailyPools = [
     amount: 30,
     go: "training()",
     jobs: [
-      { key: "practice", task: "Land 3 casts or run for 18s", goal: 3, icon: "target" },
-      { key: "relay", task: "Hit or run 6s with 2 fighters", goal: 2, icon: "users-round" },
-      { key: "streak", task: "Land 3 casts in a row or run 18s", goal: 3, icon: "zap" },
-      { key: "session", task: "Finish 5 casts or run 30s", goal: 1, icon: "target" },
+      { key: "practice", task: "Train for 3 minutes", goal: 3, icon: "target" },
+      { key: "relay", task: "Train for 2 minutes", goal: 2, icon: "users-round" },
+      { key: "streak", task: "Train for 3 minutes", goal: 3, icon: "zap" },
+      { key: "session", task: "Train for 1 minute", goal: 1, icon: "target" },
     ],
   },
   {
@@ -133,7 +133,22 @@ function activeJobs(board) {
   }));
 }
 
+// Count each simultaneous lesson once, clipping overnight lessons to this UTC day.
+function lessonToday(start, end, date) {
+  return Math.max(0, Math.min(end, now(), (date + 1) * day) - Math.max(start, date * day));
+}
+function creditLesson(start, end) {
+  const board = jobBoard();
+  board.lessonMs = (board.lessonMs || 0) + lessonToday(start, end, board.date);
+}
 function jobCount(board, job) {
+  if (job.key === board.keys[1]) {
+    const active = (s.ground?.lessons || []).reduce((ms, j) =>
+      ms + lessonToday(j.start, j.end, board.date), 0);
+    const legacy = job.key === "relay" ? board.trained.length : board[job.key];
+    if (s.lv.every(level => !level || level >= 40)) return job.goal;
+    return Math.min(job.goal, (legacy || 0) + Math.floor(((board.lessonMs || 0) + active) / 60000));
+  }
   switch (job.key) {
     case "visit":
       return board.visited.length;
@@ -143,8 +158,6 @@ function jobCount(board, job) {
       return Number(board.visited.includes(board.author)) + Number(board.read.includes(board.author));
     case "summon":
       return Number(s.lastFreeDay === board.date);
-    case "relay":
-      return board.trained.length;
     case "impact":
       return Math.floor(board.impact);
     default:
@@ -199,6 +212,8 @@ function refreshJobs() {
   const clock = $("jobsClock");
   if (!clock) return;
   if (+clock.dataset.date !== jobBoard().date) return openDaily();
+  const progress = $("lessonJob");
+  if (progress && +progress.value !== jobCount(jobBoard(), activeJobs(jobBoard())[1])) return openDaily();
   clock.textContent = new Date(day - (now() % day)).toISOString().slice(11, 19);
 }
 
@@ -240,7 +255,7 @@ function jobRow(board, job) {
   return `<article class="jobSlip ${paid ? "paid" : ready ? "ready" : ""}">
     <span class="jobStamp">${icon(paid ? "check" : job.icon)}</span>
     <div><strong>${task}</strong>
-    <div class="jobCount"><progress max="${job.goal}" value="${count}" aria-label="${task}"></progress>${count}/${job.goal}</div></div>
+    <div class="jobCount"><progress ${job.key === board.keys[1] ? 'id="lessonJob"' : ""} max="${job.goal}" value="${count}" aria-label="${task}"></progress>${count}/${job.goal}</div></div>
     <button class="btn ${ready ? "gold" : ""}" ${paid ? "disabled" : `onclick="${action}"`}
       aria-label="${paid ? "Claimed" : ready ? "Claim" : "Go to"} ${task} · ${description}">
       <span>${reward}${job.amount}</span>${paid ? "Claimed" : ready ? "Claim" : "Go →"}</button>

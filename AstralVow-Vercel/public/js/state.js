@@ -243,6 +243,7 @@ function checkEnergy(force = false) {
   if (resettingSave || (document.hidden && !force)) return;
   const time = now();
   const changed = recoverEnergy(time);
+  globalThis.tickGround?.(time);
   if (changed || force || time - energySaved >= 30000) {
     energySaved = time;
     save();

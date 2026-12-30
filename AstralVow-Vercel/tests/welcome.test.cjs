@@ -22,12 +22,13 @@ function guide() {
   const get = (id) => (elements[id] ??= { scrollTop: 0 });
   const store = new Map();
   const game = vm.createContext({
+    Date: class extends Date { static now() { return 1700000000000; } },
     document: { querySelectorAll: () => [], getElementById: get, querySelector: get },
     localStorage: { getItem: store.get.bind(store), setItem: store.set.bind(store) },
     setInterval() {},
     chime() {},
   });
-  vm.runInContext(source + "\nrender=()=>{};this.player=s;", game);
+  vm.runInContext(source + "\nrender=()=>{};energySaved=loadedAt;this.player=s;", game);
   game.welcome();
   return { game, get, store };
 }

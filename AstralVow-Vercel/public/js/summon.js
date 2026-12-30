@@ -165,7 +165,7 @@ function summonReward(id, free, tier = baseTier(id)) {
     result = "Deadly awakened";
   } else if (upgraded) {
     result = summonTiers[previous].name + " → " + summonTiers[tier].name;
-  } else if (free && level < 40) {
+  } else if (free && level < 40 && !globalThis.lessonFor?.(id)) {
     const cost = levelCost(id);
     s.friends[id].runes = (s.friends[id].runes || 0) + cost;
     spendRunes(id, cost);

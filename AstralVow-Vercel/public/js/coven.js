@@ -128,6 +128,7 @@ function deploy(i) {
   );
 }
 function levelButton(id, showBalance = true) {
+  if (lessonFor(id)) return "<small>Training to Lv " + (s.lv[id] + 1) + "</small>";
   if (s.lv[id] >= 40) return "<small>Max level</small>";
   const n = runeCount(id),
     cost = levelCost(id);
@@ -140,7 +141,7 @@ function levelButton(id, showBalance = true) {
     : btn("Get runes · " + n + "/" + cost, "market()", true);
 }
 function upgrade(i) {
-  if (modal === "training" && practice?.busy) return;
+  if (lessonFor(i)) return;
   if (match || inWar || !s.lv[i] || s.lv[i] >= 40 || !spendRunes(i, levelCost(i))) return;
   advanceLevel(i);
   render();
