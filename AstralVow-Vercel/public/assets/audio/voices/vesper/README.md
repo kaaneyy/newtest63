@@ -67,3 +67,5 @@ Request recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation 
 Story 1 intro recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `xfHlbRY0mcZ3A9ZVYegg`. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `4ORvf8Ji51LrjiBYp9pw`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Duchess (`kfvIMuzo1IW4QLnsCT92`), `eleven_v4`, generation `7xGQEdwWP21GLhX3pC2S`. Trimmed with short fades and level matching.
