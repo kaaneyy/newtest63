@@ -110,8 +110,8 @@
   box-shadow:inset 0 0 0 3px #ffe3a5,inset 0 0 0 4px #be732f,0 4px 16px #e68f3944
 }
 .modeRail button:first-child svg {color:inherit}
-.modeRail button:last-child {width:clamp(48px,7vw,70px);aspect-ratio:1;min-height:0;border-radius:24%}
-.modeRail button:last-child>svg:first-child {width:50%}
+.modeRail button:last-child {min-height:clamp(44px,7dvh,65px)}
+.modeRail button:last-child>svg:first-child {width:clamp(24px,3vw,34px)}
 .modeRail .lucide-lock {position:absolute;top:-4px;right:-4px;padding:4px;background:#121328;border:1px solid #9286b3;border-radius:50%;color:white}
 #pipDesk {
   display:grid;grid-template-columns:clamp(80px,9vw,118px) 1fr 40px;align-items:center;
@@ -170,16 +170,51 @@
 .entryDots {display:inline-flex;gap:5px;vertical-align:middle}
 .entryDots i {height:10px;width:10px;border-radius:50%;border:1px solid #a198be;background:#130e27}
 .entryDots .available {border-color:#fff3bc;background:#ffcb53;box-shadow:0 0 7px #ffb13699}
-.arenaChoices {display:grid;gap:12px}
-.arenaChoices button {
-  padding:16px 14px;text-align:left;gap:12px;color:#fff2cf;font:20px heavy;
-  border-radius:16px;border:1px solid #ae97de88;background:linear-gradient(135deg,#393660,#16162e)
-}
-.arenaChoices button:first-child {background:linear-gradient(135deg,#503c3e,#201934);border-color:#f2c66f99}
-.arenaChoices button>span {flex:1}
-.arenaChoices button>svg:first-child {width:32px;height:32px;color:#ffda84}
-.arenaChoices small {display:block;margin-top:4px;color:#f2edff;font:14px body}
 @media(max-height:540px) and (orientation:landscape) {
   .modeRail button:not(:last-child) {gap:2px;padding:4px 0}
   .modeRail button>svg:first-child {width:22px}
+}
+
+#shade[data-area=arena] {place-items:center;padding:10px}
+#shade[data-area=arena] #panel {width:min(780px,100%);padding:clamp(10px,2vw,22px);border-radius:22px}
+.arenaChoices {display:grid;gap:clamp(12px,2dvh,22px)}
+.arenaChoices button {
+  position:relative;isolation:isolate;overflow:hidden;flex-direction:column;gap:8px;
+  min-height:clamp(154px,29dvh,270px);padding:16px 8px;border-radius:18px;
+  color:#fff2d5;font:clamp(28px,5vw,45px)/1.1 royal;text-shadow:0 2px 5px #12031e,0 0 14px #14071c;
+  border:1px solid #ffc88b;box-shadow:inset 0 0 0 4px #27071866,inset 0 0 30px #ff682555;
+  background:radial-gradient(ellipse at bottom,#ff8124,transparent 57%),linear-gradient(145deg,#d31a20,#45091b 45%,#ac121c 80%,#ff4a17)
+}
+.arenaChoices button:last-child {
+  color:#fff1ff;border-color:#ebbdff;box-shadow:inset 0 0 0 4px #150c4266,inset 0 0 26px #d676ff77;
+  background:radial-gradient(ellipse at top right,#b778ff,transparent 55%),linear-gradient(135deg,#7726d7,#260749 51%,#8f24c8)
+}
+.arenaChoices button:disabled {opacity:1;filter:saturate(.7)}
+.arenaChoices button>svg:nth-child(2) {width:clamp(36px,6dvh,65px);height:auto;filter:drop-shadow(0 2px 5px #29041b)}
+.arenaChoices button>svg:last-child {position:absolute;right:4%;top:12%}
+.arenaChoices small {display:block;width:fit-content;margin:8px auto 0;padding:5px 14px;border-radius:16px;color:white;background:#140824ce;font:clamp(13px,2vw,18px) body}
+.arenaChoices .entryDots {display:flex;justify-content:center;margin-top:8px}
+.arenaChoices .arenaArt {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;stroke:none}
+.arenaArt :is(.flames,.embers,.bolts,.burst) {filter:drop-shadow(0 0 5px currentColor)}
+.arenaArt .flames {transform-origin:bottom;color:#f21}
+.arenaArt :is(.bolts,.burst) {color:#eeaeff}
+@media(prefers-reduced-motion:no-preference) {
+  .arenaChoices[data-motion=true] .flames {animation:arenaFire 1.2s ease-in-out infinite alternate}
+  .arenaChoices[data-motion=true] .embers {animation:arenaSparks 3s linear infinite}
+  .arenaChoices[data-motion=true] .bolts {animation:arenaStorm 4s infinite}
+  .arenaChoices[data-motion=true] .burst {animation:arenaBurst 2.6s ease-out infinite}
+  .arenaChoices[data-motion=true] .late {animation-delay:-1.3s}
+}
+@keyframes arenaFire {to {transform:scaleY(.78) skewX(-4deg)}}
+@keyframes arenaSparks {0% {opacity:0;transform:translateY(48px)} 45% {opacity:1} 100% {opacity:0;transform:translateY(-34px)}}
+@keyframes arenaStorm {0%,72%,100% {opacity:.32} 78%,86% {opacity:1} 83% {opacity:.55}}
+@keyframes arenaBurst {0% {transform:scale(.1);opacity:0} 20% {opacity:1} 80%,100% {transform:scale(1.5);opacity:0}}
+@media(min-aspect-ratio:6/5) and (max-height:580px) {
+  .arenaChoices {grid-template-columns:1fr 1fr}
+  .arenaChoices button {min-height:50dvh;font-size:clamp(20px,4vw,32px)}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .homeStanding {width:fit-content;padding:4px 8px;background:#0b0b29b8;border-radius:10px}
+  .homeStanding h1 {font-size:min(4vw,30px)}
+  .homeStanding strong {font-size:13px}
 }

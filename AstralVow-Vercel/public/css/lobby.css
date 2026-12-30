@@ -36,9 +36,11 @@
   background:
     linear-gradient(90deg, #0609215c, transparent 55%),
     linear-gradient(0deg, #090a23 0%, transparent 22%),
-    url("../assets/scenes/lobby.webp") 75% center/cover;
+    url("../assets/scenes/lobby.webp") 77% 37%/cover;
+  /* Keep the eyes between the standings and the mode buttons. */
+  mask-image:linear-gradient(90deg,#000 81%,transparent);
   position: absolute;
-  inset: 0 0 calc(var(--foot) * 0.35);
+  inset: 0 14vw calc(var(--foot) * 0.35) 0;
   z-index: -1;
 }
 .gate {
@@ -332,7 +334,8 @@
     background-position:
       center,
       center,
-      83% center;
+      calc(77% - 29vw) center;
+    mask-image:none;
   }
   #game.home:not(.war):not(.map) #atrium {
     align-items: end;
