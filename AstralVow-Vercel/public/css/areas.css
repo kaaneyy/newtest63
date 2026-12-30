@@ -29,7 +29,7 @@
 #shade[data-area=memory] {--sky:#56457ac9;--motif:var(--stars)}
 #shade[data-area=bag] {--sky:#89532cce;--motif:var(--silk)}
 #shade[data-area=profile] {--sky:#283b74da}
-#shade:is([data-area=league],[data-area=crownGate],[data-area=crownLimit],[data-area=standings],[data-area=rankings],[data-area^=scout-],[data-area=team],[data-area=relics]) {
+#shade:is([data-area=arena],[data-area=league],[data-area=crownGate],[data-area=crownLimit],[data-area=standings],[data-area=rankings],[data-area^=scout-],[data-area=team],[data-area=relics]) {
   --place:url(../assets/scenes/battle.webp);--sky:#883835ce;--earth:#2e1629fa;--motif:var(--steel);
 }
 #shade[data-area=team] {--sky:#184962db;--earth:#102439ed}
@@ -110,7 +110,7 @@
   box-shadow:inset 0 0 0 3px #ffe3a5,inset 0 0 0 4px #be732f,0 4px 16px #e68f3944
 }
 .modeRail button:first-child svg {color:inherit}
-.modeRail button:last-child {width:clamp(48px,7vw,70px);aspect-ratio:1;min-height:0;border-radius:50%}
+.modeRail button:last-child {width:clamp(48px,7vw,70px);aspect-ratio:1;min-height:0;border-radius:24%}
 .modeRail button:last-child>svg:first-child {width:50%}
 .modeRail .lucide-lock {position:absolute;top:-4px;right:-4px;padding:4px;background:#121328;border:1px solid #9286b3;border-radius:50%;color:white}
 #pipDesk {
@@ -160,3 +160,26 @@
   .pipActions button {min-height:34px}
 }
 @media(max-width:350px) { .pipMessage button {font-size:12px;gap:0} }
+.divisionName[data-tier="0"] {color:#ffb17e}
+.divisionName[data-tier="1"] {color:#dae6ff}
+.divisionName[data-tier="2"] {color:#ffda54}
+.divisionName[data-tier="3"] {color:#73f5ea}
+.divisionName[data-tier="4"] {color:#e5a4ff}
+.modeRail button:not(:last-child) {gap:4px;padding:6px 0}
+.modeRail .divisionName {font:clamp(10px,1.1vw,15px) heavy;background:#231733;border-radius:1em;padding:1px 9px}
+.entryDots {display:inline-flex;gap:5px;vertical-align:middle}
+.entryDots i {height:10px;width:10px;border-radius:50%;border:1px solid #a198be;background:#130e27}
+.entryDots .available {border-color:#fff3bc;background:#ffcb53;box-shadow:0 0 7px #ffb13699}
+.arenaChoices {display:grid;gap:12px}
+.arenaChoices button {
+  padding:16px 14px;text-align:left;gap:12px;color:#fff2cf;font:20px heavy;
+  border-radius:16px;border:1px solid #ae97de88;background:linear-gradient(135deg,#393660,#16162e)
+}
+.arenaChoices button:first-child {background:linear-gradient(135deg,#503c3e,#201934);border-color:#f2c66f99}
+.arenaChoices button>span {flex:1}
+.arenaChoices button>svg:first-child {width:32px;height:32px;color:#ffda84}
+.arenaChoices small {display:block;margin-top:4px;color:#f2edff;font:14px body}
+@media(max-height:540px) and (orientation:landscape) {
+  .modeRail button:not(:last-child) {gap:2px;padding:4px 0}
+  .modeRail button>svg:first-child {width:22px}
+}

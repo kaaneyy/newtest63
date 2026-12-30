@@ -52,7 +52,7 @@ function refreshLandmarks() {
 function townMap() {
   let places = [
     ["Castle", "crown", "castle()", 50, 29, 51, 26, "#bd7528"],
-    ["Arena", "swords", "s.league.qualified?tournamentGate():leagueHub()", 19, 50, 21, 46, "#c0484c"],
+    ["Arena", "swords", "arenaHub()", 19, 50, 21, 46, "#c0484c"],
     ["Store", "store", "market()", 81, 51, 81, 49, "#268785"],
     ["Training", "target", "training()", 25, 84, 25, 82, "#347676"],
     ["Summon", "sparkles", "summon()", 76, 84, 79, 81, "#8046be"],
@@ -112,19 +112,29 @@ function openMap() {
   go(true);
 }
 function refreshProgressBadges() {
-  const vault = $("vaultBadgeNav"),
-    league = $("leagueBadge");
-  if (!vault || !league || !s.league || typeof vaultUnread !== "function") return;
+  const vault = $("vaultBadgeNav");
+  if (!vault || typeof vaultUnread !== "function") return;
   const unread = sum(ids.filter((i) => s.lv[i]).map(vaultUnread));
   vault.textContent = unread ? unread + " NEW" : "";
   vault.hidden = !unread;
-  const count = Math.floor(s.league.marks / 3);
-  league.textContent = count ? count + " READY" : !s.league.qualified ? s.league.games + "/3" : "";
-  league.hidden = !league.textContent;
+}
+function entryDots() {
+  const left = crownRemaining();
+  return `<span class="entryDots" role="img" aria-label="${left} of ${crownLimit} entries left today">${Array.from({length:crownLimit},(_,i)=>`<i class="${i<left?"available":"spent"}"></i>`).join("")}</span>`;
+}
+function arenaHub() {
+  const l = s.league, left = crownRemaining();
+  const status = !l.qualified ? `Unlock after 3 League matches · ${l.games}/3`
+    : war?.complete ? "View results" : war ? "Resume round " + war.round + "/7"
+    : left + "/" + crownLimit + " entries left today";
+  panel("Arena", `<div class="arenaChoices">
+    <button onclick="leagueHub()">${icon("shield")}<span>League<small>${divisionLabel()} · ${fmt(l.marks)} marks</small></span>${icon("chevron-right")}</button>
+    <button onclick="tournamentGate()" ${l.qualified?"":"disabled"}>${icon("trophy")}<span>Tournament ${entryDots()}<small>${status}</small></span>${icon(l.qualified?"chevron-right":"lock")}</button>
+    </div>`, "arena", arenaHub);
 }
 function landing() {
   refreshLandmarks();
-  const l = s.league, division = divisions[leagueStanding().index];
+  const l = s.league, division = divisionLabel();
   const stage = war?.complete ? "Crown Cup · Finished #" + (war.finalRank + 1)
     : war ? "Crown Cup · Round " + war.round + "/7" + (war.carousel ? " · Carousel" : "")
     : l.qualified ? "Crown Cup · " + crownRemaining() + "/2 entries left"
@@ -141,8 +151,8 @@ function landing() {
       <div id="pipDesk">${globalThis.pipLink?.() || ""}</div>
     </div>
     <div class="modeRail" role="group" aria-label="Battle modes">
-      <button onclick="leagueHub()">${icon("shield")} League</button>
-      <button onclick="tournamentGate()">${icon("trophy")} Tournament${lock}</button>
+      <button onclick="leagueHub()">${icon("shield")} League${division}</button>
+      <button onclick="tournamentGate()">${icon("trophy")} Tournament${entryDots()}${lock}</button>
       <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()">${icon("swords")}${lock}</button>
     </div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
@@ -150,7 +160,6 @@ function landing() {
   $("nav").innerHTML = [
     [showHome ? "Home" : "Town", showHome ? "homePage()" : "openMap()", 0],
     ["Coven", "team()", 2],
-    ["League", "leagueHub()", 3, "leagueBadge"],
     ["Jobs", "openDaily()", 4, "jobsBadge"],
     ["Vault", "openVault()", 1, "vaultBadgeNav"],
     ["Rankings", "ranks()", 5],

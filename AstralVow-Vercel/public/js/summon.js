@@ -32,6 +32,7 @@ function refreshDaily() {
     lastCalendarDay = summonDay();
     if (modal === "crownLimit") closePanel();
     if (modal === "crownGate") tournamentGate();
+    if (modal === "arena") arenaHub();
     if (inWar && !match && (!war || war.complete)) paintWar();
     if (!inWar && !match && $("game").classList.contains("home")) landing();
   }

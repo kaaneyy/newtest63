@@ -1,5 +1,5 @@
 #nav button {
-  width: min(16.66%, 220px);
+  width: min(20%, 220px);
 }
 .navTag {
   position: absolute;
@@ -322,11 +322,6 @@
   color: #24153f;
   background: linear-gradient(#ffdcff, #cdabff);
   border-color: #f2d7ff;
-}
-#leagueBadge {
-  color: #052e30;
-  background: linear-gradient(#c5ffe7, #54dfcc);
-  border-color: #a8ffe4;
 }
 @media (max-width: 1000px) {
   #nav .navArt {

@@ -1773,3 +1773,24 @@ test("home keeps the division beside saved Cup progress and offers priced traini
   assert.equal(s.gold, gold - price);
   assert.equal(s.ground.lessons[0].id, id);
 });
+
+test("Town Arena offers League then Tournament and refreshes daily entry dots", () => {
+  const c = fixture(), elements = {};
+  c.document.getElementById = id => elements[id] ??= {};
+  c.panel = (_, html) => { elements.menu = html; };
+  c.townMap();
+  assert.match(elements.town.innerHTML, /onclick="arenaHub\(\)"/);
+  c.arenaHub();
+  assert.match(elements.menu, /leagueHub\(\).*tournamentGate\(\)" disabled/s);
+  Object.assign(c.player.league, { qualified:true, games:10, wins:6 });
+  for (const used of [0,1,2]) {
+    c.player.crownEntries = { date:vm.runInContext("summonDay()", c), used };
+    c.arenaHub();
+    assert.match(elements.menu, /data-tier="2">Gold/);
+    assert.doesNotMatch(elements.menu, /disabled/);
+    assert.equal((elements.menu.match(/class="available"/g)||[]).length, 2-used);
+    assert.equal((elements.menu.match(/class="spent"/g)||[]).length, used);
+  }
+  c.player.crownEntries.date = "yesterday";
+  assert.match(c.entryDots(), /2 of 2 entries left today/);
+});

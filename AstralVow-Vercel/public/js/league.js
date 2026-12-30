@@ -50,10 +50,13 @@ function leagueStanding() {
   const level = Math.max(1, average - 2, Math.min(average, 1 + Math.floor(points / 6)));
   return { index, points, level };
 }
+function divisionLabel(index = leagueStanding().index) {
+  return `<span class="divisionName" data-tier="${index}">${divisions[index]}</span>`;
+}
 function divisionTrack() {
   const { index, points, level } = leagueStanding();
   const last = index === divisions.length - 1;
-  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisions[index]} · Lv ${level} rivals</b><small>${last ? points + " points" : (points % 9) + " / 9 to " + divisions[index + 1]}</small><progress max="9" value="${last ? 9 : points % 9}"></progress></div>`;
+  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisionLabel(index)} · Lv ${level} rivals</b><small>${last ? points + " points" : (points % 9) + " / 9 to " + divisions[index + 1]}</small><progress max="9" value="${last ? 9 : points % 9}"></progress></div>`;
 }
 function leagueHub() {
   const l = s.league;
