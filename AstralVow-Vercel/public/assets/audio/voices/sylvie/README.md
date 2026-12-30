@@ -73,3 +73,5 @@ Story 1 reply b recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, gene
 Story 2 intro recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `vtKWpDmCZu9a9HaMAyrT`. Trimmed with short fades and level matching.
 
 Story 2 reply a recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `hrRfHAhuhXKVVyqqojuY`. Trimmed with short fades and level matching.
+
+Story 2 reply b recorded with Louise (`eb80Cvby6IBjy5dVXwhu`), `eleven_v4`, generation `2e1o1irKGCtw9NeYMX0I`. Trimmed with short fades and level matching.
