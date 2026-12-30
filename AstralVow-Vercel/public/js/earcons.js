@@ -50,6 +50,10 @@ function uiCue(key, value = 0) {
     case "land":
       playPhrase([62, 69, 74], 0.044, 0.29, 0.095);
       return;
+    case "rise":
+      tone(147, value * 0.00055, "sine", 0.082, value >= 1200 ? 880 : 440);
+      if (value >= 1200) playPhrase([50, 57, 62, 69], value * 0.0001, 0.46, 0.055);
+      return;
     case "card":
       playPhrase([[69], [74, 81], [78, 81, 86]][value] || [69], 0.045, 0.24, 0.068);
       return;

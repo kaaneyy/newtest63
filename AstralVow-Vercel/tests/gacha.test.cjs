@@ -132,7 +132,7 @@ test("only the final flip announces the rarest card in draw order", () => {
     classList: { add() {} }, removeAttribute() {}, insertAdjacentHTML() {},
     isConnected: true,
   };
-  c.document.getElementById = () => button;
+  c.document.getElementById = id => id === "shade" ? {hidden:false} : button;
   c.modal = "packCards";
   c.uiCue = () => {};
   c.playVoice = (...args) => calls.push(args);
@@ -246,4 +246,15 @@ test("hand flips sound individually and the best rarity wins over a higher finis
   assert.deepEqual(sounds, [6,6,3,5,3,5].map(rank=>["finish",rank]));
   assert.deepEqual(voices,[8]);
   assert.equal(c.s.pendingPack,undefined);
+});
+
+test("reveal pacing builds with rarity and finish, and the spotlight breaks ties by draw order", () => {
+  const { revealTime, bestReward } = fixture();
+  const cards = [{tier:0}, {tier:1}, {tier:2}, {tier:2, awakened:true}];
+  for (const [i, card] of cards.entries()) {
+    if (i) assert.ok(revealTime(card) > revealTime(cards[i - 1]));
+    assert.ok(revealTime({...card, finish:6}) > revealTime({...card, finish:1}));
+  }
+  const winner = {tier:2, finish:1};
+  assert.equal(bestReward([{tier:1, finish:6}, cards[2], winner, {...winner}]), winner);
 });

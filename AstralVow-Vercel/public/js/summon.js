@@ -315,17 +315,144 @@ function cardFront(card) {
     <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", 0)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
+function revealTime(card) {
+  return [440, 800, 1260, 1570][card.awakened ? 3 : card.tier] + 85 * (card.finish || 0);
+}
 function showCards(pack) {
-  panel("Your cards", `<section class="packTable ${s.motion ? 'flipMotion' : ''}">
+  const total = pack.rewards.length;
+  const moving = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  panel("Your cards", `<section class="packTable ${moving ? 'flipMotion' : ''}">
     <div class="packMeter"><b>${packTypes[pack.tier].name} ×${pack.count}</b>
-    <span id="cardCount" role="status">${pack.opened.length} / ${pack.rewards.length} opened</span>
-    <button class="btn gold" id="turnAll" onclick="turnAllCards()">Turn them all</button>
-    <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
+    <span id="cardCount" role="status">${pack.opened.length} / ${total} opened</span></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
-      return `<button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`} onclick="turnCard(this,${i})">
-        <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button>`;
-    }).join("")}</div></section>`, "packCards");
+      return `<div class="sleeve"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
+        <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button></div>`;
+    }).join("")}</div>
+    <div class="coverNav"><button aria-label="Previous card">‹</button>
+    <div><b id="coverHint"></b><input aria-label="Browse cards" type="range" min="1" max="${total}" ${total===1?'hidden':''}></div>
+    <button aria-label="Next card">›</button></div>
+    <div class="coverActions"><button class="btn" id="autoTurn">Auto · One by one</button>
+    <button class="btn gold" id="turnAll">Turn them all</button>
+    <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
+    </section>`, "packCards");
+  const grid = $("panel").querySelector(".packGrid");
+  const sleeves = [...grid.children];
+  const [prev, next] = $("panel").querySelectorAll(".coverNav button");
+  const slider = $("panel").querySelector(".coverNav input");
+  const auto = $("autoTurn");
+  let current = pack.rewards.findIndex((_, i) => !pack.opened.includes(i));
+  let timer, running = false, readyAt = 0;
+  const live = () => grid.isConnected && modal === "packCards" && !$("shade").hidden;
+  function position(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    sleeves.forEach((el, i) => {
+      const offset = i - current, depth = Math.abs(offset);
+      el.style.setProperty("--slide", Math.sign(offset) * (depth ? 77 + 29 * Math.min(4, depth - 1) : 0) + "%");
+      el.style.setProperty("--tilt", -Math.sign(offset) * 55 + "deg");
+      el.style.setProperty("--depth", Math.min(depth, 5));
+      el.style.zIndex = total - depth;
+      el.inert = depth > 3;
+      el.firstElementChild.tabIndex = depth ? -1 : 0;
+    });
+    prev.disabled = current === 0;
+    next.disabled = current === total - 1;
+    slider.value = current + 1;
+    $("coverHint").textContent = (current + 1) + " / " + total +
+      (pack.opened.includes(current) ? " · Tap to replay" : " · Tap to reveal");
+  }
+  function stop() {
+    clearTimeout(timer);
+    running = false;
+    auto.textContent = "Auto · One by one";
+    auto.setAttribute("aria-pressed", "false");
+  }
+  function browse(index) {
+    stop();
+    position(index);
+  }
+  function flip() {
+    const card = pack.rewards[current];
+    const opening = !pack.opened.includes(current);
+    turnCard(sleeves[current].firstElementChild, current);
+    if (opening) readyAt = performance.now() + (moving ? revealTime(card) : 0);
+    position(current);
+    if (pack.opened.length === total) {
+      stop();
+      auto.hidden = true;
+    }
+  }
+  function advance() {
+    if (!running || !live() || document.hidden || s.pendingPack !== pack) return stop();
+    const wait = readyAt - performance.now();
+    if (wait > 0) {
+      timer = setTimeout(advance, Math.ceil(wait));
+      return;
+    }
+    const index = pack.rewards.findIndex((_, i) => !pack.opened.includes(i));
+    if (index < 0) return stop();
+    if (current !== index) {
+      position(index);
+      timer = setTimeout(advance, moving ? 360 : 0);
+      return;
+    }
+    flip();
+    if (running) {
+      readyAt += 640;
+      timer = setTimeout(advance, Math.max(0, readyAt - performance.now()));
+    }
+  }
+  auto.onclick = () => {
+    if (running) return stop();
+    running = true;
+    auto.textContent = "Pause auto";
+    auto.setAttribute("aria-pressed", "true");
+    advance();
+  };
+  $("turnAll").onclick = () => {
+    stop();
+    auto.hidden = true;
+    turnAllCards();
+    position(pack.rewards.indexOf(bestReward(pack.rewards)));
+  };
+  prev.onclick = () => browse(current - 1);
+  next.onclick = () => browse(current + 1);
+  slider.oninput = () => browse(+slider.value - 1);
+  grid.parentElement.onkeydown = e => {
+    if (e.target === slider || !["ArrowLeft","ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    browse(current + (e.key === "ArrowLeft" ? -1 : 1));
+    sleeves[current].firstElementChild.focus({preventScroll:true});
+  };
+  let origin, dragged = false;
+  grid.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    origin = e.clientX;
+    dragged = false;
+    e.target.setPointerCapture(e.pointerId);
+  };
+  grid.onpointercancel = () => { origin = null; };
+  grid.onpointerup = e => {
+    if (!e.isPrimary || origin == null) return;
+    const dx = e.clientX - origin;
+    origin = null;
+    if (Math.abs(dx) < 26) return;
+    dragged = true;
+    browse(current - Math.sign(dx));
+  };
+  sleeves.forEach((el, i) => {
+    el.firstElementChild.onclick = e => {
+      if (dragged && e.detail) return;
+      stop();
+      if (current === i) flip();
+      else position(i);
+    };
+  });
+  position(current);
+}
+function bestReward(cards) {
+  const score = card => (card.awakened ? 3 : card.tier) * finishes.length + (card.finish || 0);
+  return cards.reduce((a,b) => score(b) > score(a) ? b : a);
 }
 function playCardSound(card) {
   if (card.finish) uiCue("finish", card.finish);
@@ -351,33 +478,50 @@ function revealCards(entries, bulk = false) {
   const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stagger = motion ? Math.min(65, 600 / hidden.length) : 0;
   const manual = bulk ? null : pack.rewards[hidden[0][1]];
+  let duration = 0;
   // Commit the whole batch together. Only the visual flips are staggered.
   hidden.forEach(([button, i], n) => {
     const card = pack.rewards[i];
     pack.opened.push(i);
     button.removeAttribute("aria-label");
-    if (stagger) button.style.setProperty("--flipDelay", n * stagger + "ms");
+    if (motion) {
+      const ms = bulk ? 420 : revealTime(card);
+      duration = Math.max(duration, ms + n * stagger);
+      button.style.setProperty("--flipDelay", n * stagger + "ms");
+      button.style.setProperty("--turnTime", ms + "ms");
+      if (!bulk && (card.tier || card.finish)) {
+        const sleeve = button.parentElement;
+        sleeve.style.setProperty("--light", card.awakened ? deadlyTier.color : summonTiers[card.tier].color);
+        sleeve.style.setProperty("--burstTime", ms + "ms");
+        sleeve.classList.add("burst");
+        if (ms >= 1200) sleeve.classList.add("radiant");
+      }
+    }
     button.insertAdjacentHTML("beforeend", cardFront(card));
     button.classList.add("turned");
   });
   $("cardCount").textContent = pack.opened.length + " / " + pack.rewards.length + " opened";
-  if (manual) playCardSound(manual);
+  if (manual && duration > 0) {
+    const button = hidden[0][0];
+    if (duration >= 800) uiCue("rise", duration);
+    setTimeout(() => {
+      if (button.isConnected && modal === "packCards" && !$("shade").hidden) playCardSound(manual);
+    }, duration * 0.53);
+  } else if (manual) playCardSound(manual);
   else uiCue("reel", 0.8);
   if (pack.opened.length === pack.rewards.length) {
     delete s.pendingPack;
     $("turnAll").hidden = true;
-    const rank = card => card.awakened ? 3 : card.tier;
-    const score = card => rank(card) * finishes.length + (card.finish || 0);
-    const best = pack.rewards.reduce((a,b) => score(b) > score(a) ? b : a);
+    const best = bestReward(pack.rewards);
     const done = $("packDone");
     setTimeout(() => {
-      if (!done.isConnected) return;
+      if (!done.isConnected || modal !== "packCards" || $("shade").hidden) return;
       done.hidden = false;
       // A final hand flip can already have played the winning motif.
       if (!manual || best.finish !== manual.finish || (!best.finish && best.tier !== manual.tier))
         playCardSound(best);
       playVoice(best.id, "summon");
-    }, (motion ? 420 : manual && s.sound ? 320 : 0) + stagger * (hidden.length - 1));
+    }, duration || (manual && s.sound ? 320 : 0));
   }
   save();
 }
