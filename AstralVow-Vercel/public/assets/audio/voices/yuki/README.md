@@ -71,3 +71,5 @@ Story 1 reply a recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, gene
 Story 1 reply b recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `QXw2dP8blcbhj95w4Cof`. Trimmed with short fades and level matching.
 
 Story 2 intro recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `Gp0JNMvFw9XKdQ8eDo6R`. Trimmed with short fades and level matching.
+
+Story 2 reply a recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `ypJUfN87A0128wGVci3o`. Trimmed with short fades and level matching.
