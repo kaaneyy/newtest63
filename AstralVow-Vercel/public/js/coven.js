@@ -256,7 +256,7 @@ function advice(afterFight = false) {
 }
 function duelPlan() {
   const places = autoEnabled() ? autoFormation(s.team) : manualSlots();
-  const exposed = s.team.filter((id) => !frontline(id) && places[id] % 3 !== 0);
+  const exposed = s.team.filter((id) => !frontline(id) && formationPoint(places, places[id]).x >= .5);
   const tip = exposed.length
     ? "Drag " + exposed.map((id) => heroes[id].name).join(", ") + " to the back."
     : "Guard against assassins.";

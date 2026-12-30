@@ -27,6 +27,13 @@ const arenaBound = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
 const rivalScale = [0.96, 1, 1.04];
 const arenaTick = 1 / 60;
 const assassin = (id) => heroes[id].traits.includes("Assassin");
+// Legacy slot numbers remain stable for saves, swaps and Auto. Manual positions
+// use sixteenths of the distance between neighboring slot centers.
+function formationPoint(slots, slot) {
+  const point = slots?.points?.[slot];
+  if (point && [point.x, point.y].every(n => Number.isFinite(n) && n >= 0 && n <= 2)) return point;
+  return {x:slot % 3, y:Math.floor(slot / 3)};
+}
 function arenaFormation(ids, manual = null, chooseRank = null) {
   const places = {},
     taken = new Set();
@@ -36,6 +43,7 @@ function arenaFormation(ids, manual = null, chooseRank = null) {
       if (Number.isInteger(slot) && slot >= 0 && slot < 9 && !taken.has(slot)) {
         places[id] = slot;
         taken.add(slot);
+        if (manual.points?.[slot]) (places.points ??= {})[slot] = formationPoint(manual, slot);
       }
     }
   for (const id of ids) {
@@ -104,8 +112,9 @@ function initArena(m) {
     const pair = team.filter((u) => assassin(u.id)).length === 2;
     team.forEach((u, i) => {
       const slot = slots[u.id],
-        lane = 13 + 17 * Math.floor(slot / 3),
-        depth = 17 + 13 * (slot % 3);
+        point = formationPoint(slots, slot),
+        lane = 13 + 17 * point.y,
+        depth = 17 + 13 * point.x;
       const [role, , reach, period, chargeTime] = arenaKit[u.id];
       const x = side ? 100 - depth : depth;
       const gear = arenaRelics(m, u);

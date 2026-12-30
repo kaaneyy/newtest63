@@ -190,25 +190,31 @@
   background:radial-gradient(ellipse at top right,#b778ff,transparent 55%),linear-gradient(135deg,#7726d7,#260749 51%,#8f24c8)
 }
 .arenaChoices button:disabled {opacity:1;filter:saturate(.7)}
-.arenaChoices button>svg:nth-child(2) {width:clamp(36px,6dvh,65px);height:auto;filter:drop-shadow(0 2px 5px #29041b)}
+.arenaChoices button>svg:first-child {width:clamp(36px,6dvh,65px);height:auto;filter:drop-shadow(0 2px 5px #29041b)}
 .arenaChoices button>svg:last-child {position:absolute;right:4%;top:12%}
 .arenaChoices small {display:block;width:fit-content;margin:8px auto 0;padding:5px 14px;border-radius:16px;color:white;background:#140824ce;font:clamp(13px,2vw,18px) body}
 .arenaChoices .entryDots {display:flex;justify-content:center;margin-top:8px}
-.arenaChoices .arenaArt {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;stroke:none}
-.arenaArt :is(.flames,.embers,.bolts,.burst) {filter:drop-shadow(0 0 5px currentColor)}
-.arenaArt .flames {transform-origin:bottom;color:#f21}
-.arenaArt :is(.bolts,.burst) {color:#eeaeff}
-@media(prefers-reduced-motion:no-preference) {
-  .arenaChoices[data-motion=true] .flames {animation:arenaFire 1.2s ease-in-out infinite alternate}
-  .arenaChoices[data-motion=true] .embers {animation:arenaSparks 3s linear infinite}
-  .arenaChoices[data-motion=true] .bolts {animation:arenaStorm 4s infinite}
-  .arenaChoices[data-motion=true] .burst {animation:arenaBurst 2.6s ease-out infinite}
-  .arenaChoices[data-motion=true] .late {animation-delay:-1.3s}
+/* Two panoramas share one texture with the live battlefield. */
+.arenaChoices button::before,.arenaChoices button::after {
+  content:"";position:absolute;inset:-5px;z-index:-1;pointer-events:none
 }
-@keyframes arenaFire {to {transform:scaleY(.78) skewX(-4deg)}}
-@keyframes arenaSparks {0% {opacity:0;transform:translateY(48px)} 45% {opacity:1} 100% {opacity:0;transform:translateY(-34px)}}
-@keyframes arenaStorm {0%,72%,100% {opacity:.32} 78%,86% {opacity:1} 83% {opacity:.55}}
-@keyframes arenaBurst {0% {transform:scale(.1);opacity:0} 20% {opacity:1} 80%,100% {transform:scale(1.5);opacity:0}}
+.arenaChoices button::before {
+  background:url(../assets/scenes/colosseum.webp) center top/100% 200% no-repeat;
+  filter:blur(1.6px) saturate(1.18)
+}
+.arenaChoices button:last-child::before {background-position:center bottom}
+.arenaChoices button::after {
+  background:linear-gradient(0deg,#480519bb,transparent 75%),radial-gradient(ellipse,#250315b8,transparent 70%)
+}
+.arenaChoices button:last-child::after {
+  background:linear-gradient(0deg,#25034cbb,transparent 76%),radial-gradient(ellipse,#170328bd,transparent 72%)
+}
+@media(prefers-reduced-motion:no-preference) {
+  .arenaChoices[data-motion=true] button::before {animation:arenaGlow 3s ease-in-out infinite alternate}
+  .arenaChoices[data-motion=true] button:last-child::before {animation:arenaThunder 5s infinite}
+}
+@keyframes arenaGlow {to {filter:blur(2px) saturate(1.35) brightness(1.24)}}
+@keyframes arenaThunder {0%,72%,100% {opacity:1} 79% {opacity:.66}}
 @media(min-aspect-ratio:6/5) and (max-height:580px) {
   .arenaChoices {grid-template-columns:1fr 1fr}
   .arenaChoices button {min-height:50dvh;font-size:clamp(20px,4vw,32px)}
@@ -217,4 +223,15 @@
   .homeStanding {width:fit-content;padding:4px 8px;background:#0b0b29b8;border-radius:10px}
   .homeStanding h1 {font-size:min(4vw,30px)}
   .homeStanding strong {font-size:13px}
+}
+
+#shade:is([data-area=arena],[data-area=league],[data-area=crownGate],[data-area=crownLimit]) {
+  --sky:#690c1799;--earth:#290b20db;--venue:top;isolation:isolate
+}
+#shade:is([data-area=crownGate],[data-area=crownLimit]) {--sky:#55178fab;--earth:#1c0d40eb;--venue:bottom}
+#shade:is([data-area=arena],[data-area=league],[data-area=crownGate],[data-area=crownLimit])::before {
+  content:"";position:absolute;inset:-8px;z-index:-1;pointer-events:none;
+  background:linear-gradient(145deg,var(--sky),transparent 50%,var(--earth)),
+    url(../assets/scenes/colosseum.webp) center var(--venue)/auto 200% no-repeat;
+  filter:blur(4px)
 }

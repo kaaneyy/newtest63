@@ -796,7 +796,7 @@ function scoutWar() {
   const c = me(),
     best = bestBoard(c).list,
     slots = s.auto ? autoFormation(c.board) : manualSlots();
-  const exposed = c.board.filter((i) => !frontline(i) && slots[i] % 3 !== 0);
+  const exposed = c.board.filter((i) => !frontline(i) && formationPoint(slots, slots[i]).x >= .5);
   const tip = exposed.length
     ? "Move " + exposed.map((i) => heroes[i].name).join(", ") + " to the back."
     : "Guard the back line against assassins.";
@@ -826,7 +826,7 @@ function auto() {
   if (s.auto && (!inWar || (war && !war.carousel && !war.complete))) {
     const owner = inWar ? war : s;
     owner.formation = match
-      ? Object.fromEntries(match.fighters.filter((u) => !u.side).map((u) => [u.id, u.slot]))
+      ? match.formation ?? Object.fromEntries(match.fighters.filter((u) => !u.side).map((u) => [u.id, u.slot]))
       : autoFormation(planTeam());
   }
   s.auto = !s.auto;

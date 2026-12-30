@@ -23,7 +23,7 @@ function stoneGradient(c, x, y, dx, dy, ...colors) {
   colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
   return g;
 }
-function buildGarden(c, bg, aspect, wideFloor) {
+function buildGarden(c, bg, aspect, wideFloor, storm) {
   let seed = 98538;
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const gold = stoneGradient(
@@ -44,33 +44,16 @@ function buildGarden(c, bg, aspect, wideFloor) {
   c.fillStyle = sky;
   c.fillRect(0, 0, 1000, 550);
   if (bg?.naturalWidth) {
-    // Retain the distant Moonveil skyline. Its reflection fades into mist
-    // beneath the levitating platform.
+    const half = Math.floor(bg.naturalHeight/2);
+    const horizon = wideFloor ? 160 : 180;
     c.save();
-    for (let i = 0; i < 2; i++) {
-      const skyHeight = wideFloor ? 275 : Math.min(275, aspect * 142);
-      c.drawImage(bg, 0, 0, bg.naturalWidth, bg.naturalHeight * 0.53, 0, 0, 1000, skyHeight);
-      if (skyHeight < 275) {
-        c.fillStyle = stoneGradient(c, 0, skyHeight * 0.46, 0, skyHeight * 0.54, "#19477300", "#265a79");
-        c.fillRect(0, skyHeight * 0.46, 1000, 275);
-      }
-      c.translate(0, 550);
-      c.scale(1, -1);
-    }
+    c.filter = "blur(1.5px)";
+    c.drawImage(bg, 0, storm ? half+2 : 0, bg.naturalWidth, half-4, -4,-3,1008,horizon);
     c.restore();
-    c.fillStyle = stoneGradient(
-      c,
-      0,
-      0,
-      0,
-      550,
-      "#121f4680",
-      "#11245340",
-      "#184368cc",
-      "#06475fdd",
-      "#060d22fa",
-    );
-    c.fillRect(0, 0, 1000, 550);
+    c.fillStyle = stoneGradient(c,0,0,0,horizon,"#09092125","#08062022",storm?"#311941":"#401624");
+    c.fillRect(0,0,1000,horizon);
+    c.fillStyle = stoneGradient(c,0,horizon,0,550-horizon,storm?"#311941":"#401624","#100e26");
+    c.fillRect(0,horizon,1000,550-horizon);
   }
   // A misty drop beneath the front edge.
   for (let i = 0; i < 420; i++) {
@@ -172,52 +155,20 @@ function buildGarden(c, bg, aspect, wideFloor) {
   gardenPath(c, platform(32));
   c.clip();
   const tile = c.createRadialGradient(480, 260, 0, 500, 320, 450);
-  tile.addColorStop(0, "#558480");
-  tile.addColorStop(0.5, "#346566");
-  tile.addColorStop(0.9, "#223d50");
-  tile.addColorStop(1, "#122c44");
+  tile.addColorStop(0, storm ? "#62466e" : "#845049");
+  tile.addColorStop(.75, storm ? "#38294f" : "#492937");
+  tile.addColorStop(1, "#19162e");
   c.fillStyle = tile;
-  c.fillRect(0, 0, 1000, 550);
-  // Project the hex corners individually, including the shared edges.
-  const cols = wideFloor ? 7 : aspect < 1 ? 7 : aspect > 2.6 ? 13 : 10;
-  const rows = wideFloor ? 6 : aspect < 1 ? 9 : 6;
-  const project = (x, y) => [500 + x * (700 + 176 * y), 117 + 345 * y + 12 * y * y];
-  for (let i = -1; i <= rows + 1; i++) {
-    for (let j = -cols / 2 - 1; j <= cols / 2 + 1; j++) {
-      const x = (j + 0.5 * (i & 1)) / cols;
-      const cell = [
-        [0, -2 / 3],
-        [0.5, -1 / 3],
-        [0.5, 1 / 3],
-        [0, 2 / 3],
-        [-0.5, 1 / 3],
-        [-0.5, -1 / 3],
-      ];
-      const points = (k) => cell.map(([a, b]) => project(x + (a * k) / cols, (i + b * k) / rows));
-      const [, y] = project(x, i / rows);
-      const opacity = rand() * 0.086;
-      gardenPath(
-        c,
-        points(1),
-        stoneGradient(
-          c,
-          0,
-          y - 38,
-          0,
-          72,
-          "rgba(187,255,233," + opacity + ")",
-          "#09203513",
-          "#02172424",
-        ),
-        "#081e2e77",
-        1.5,
-      );
-      gardenPath(c, points(0.946), null, "#a9efec38", 1);
-      for (const [a, b] of points(0.97).slice(0, 3)) {
-        c.fillStyle = "#d2fff766";
-        c.fillRect(a - 1, b - 1, 2, 2);
-      }
-    }
+  c.fillRect(0,0,1000,550);
+  // A faint reflection in polished stone, independent of formation positions.
+  if (bg?.naturalWidth) {
+    c.save();
+    c.translate(0,600);
+    c.scale(1,-1);
+    c.globalAlpha = .18;
+    c.filter = "blur(5px)";
+    c.drawImage(bg,0,storm ? bg.naturalHeight/2+2 : 0,bg.naturalWidth,bg.naturalHeight/2-5,0,90,1000,420);
+    c.restore();
   }
   // Fine mineral grain and mottled pools of reflected sky.
   for (let i = 0; i < 17000; i++) {
@@ -518,20 +469,22 @@ function paintGardenLayer(canvas, w, h, ratio, wideFloor = false) {
   const scale = Math.min(2, c.getTransform().a, Math.sqrt(2300000 / (w * h)));
   const width = Math.round(w * scale),
     height = Math.round(h * scale);
-  const bg = pictures.battle;
+  const bg = pictures.battle, storm = inWar;
   if (
     !gardenCache ||
+    gardenCache.storm !== storm ||
     gardenCache.width !== width ||
     gardenCache.height !== height ||
     gardenCache.wideFloor !== wideFloor ||
     gardenCache.sky !== bg?.naturalWidth
   ) {
     gardenCache = surface(width, height);
+    gardenCache.storm = storm;
     gardenCache.sky = bg?.naturalWidth;
     gardenCache.wideFloor = wideFloor;
     const ctx = gardenCache.getContext("2d");
     ctx.scale(width / 1000, height / 550);
-    buildGarden(ctx, bg, w / h, wideFloor);
+    buildGarden(ctx, bg, w / h, wideFloor, storm);
   }
   c.drawImage(gardenCache, 0, 0, w, h);
 }

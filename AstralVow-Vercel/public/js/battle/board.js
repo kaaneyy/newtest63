@@ -226,7 +226,7 @@ function scoutClub(j) {
 function positionGuide() {
   panel(
     "Formation",
-    `<p>Drag or use arrow keys to move. Drop on a teammate to swap. Tap to inspect.</p>
+    `<p>Drag freely or use arrow keys to fine-tune. Hold Shift for larger steps. Drop on a teammate to swap. Tap to inspect.</p>
  <p>Keep ranged fighters and healers in back. Guard them against Vesper and Rhea.</p>
  ${inWar || inLeague ? "<p>Moving a fighter saves your formation and turns off Auto.</p>" : ""}`,
   );
@@ -293,12 +293,10 @@ function planningField() {
   const roster = planTeam(),
     placements = autoEnabled() ? autoFormation(roster) : manualSlots();
   const bench = inWar ? ids.filter((i) => me().tiers[i] && !roster.includes(i)) : [];
-  const positions = Array.from({ length: 9 }, (_, slot) => {
-    const id = roster.find((i) => placements[i] === slot);
-    const pos = `data-slot="${slot}" style="--col:${slot % 3};--row:${Math.floor(slot / 3)};--delay:${-slot * 0.73}s"`;
-    const loc = ["Back", "Middle", "Front"][slot % 3] + ", row " + (1 + Math.floor(slot / 3));
-    if (id === undefined)
-      return `<button class="dropCell" ${pos} aria-label="${loc}" tabindex="-1"></button>`;
+  const positions = roster.map(id => {
+    const slot = placements[id], {x,y} = formationPoint(placements,slot);
+    const pos = `data-slot="${slot}" style="--col:${x};--row:${y};--delay:${-slot * 0.73}s"`;
+    const loc = ["Back", "Middle", "Front"][Math.round(x)] + ", row " + (1 + Math.round(y));
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
     return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
@@ -320,7 +318,11 @@ function refreshPlanSwitch() {
   const pieces = field.querySelectorAll(".pieceSlot");
   if (
     pieces.length !== roster.length ||
-    Array.from(pieces).some((el) => slots[el.dataset.id] !== +el.dataset.slot)
+    Array.from(pieces).some(el => {
+      const slot = slots[el.dataset.id], p = formationPoint(slots,slot);
+      return slot !== +el.dataset.slot || p.x !== +el.style.getPropertyValue("--col") ||
+        p.y !== +el.style.getPropertyValue("--row");
+    })
   )
     return false;
   const button = $("auto");
@@ -345,15 +347,33 @@ function redrawPlan() {
     paintWar();
   } else render();
 }
-function movePiece(from, to) {
+function finePoint(x,y) {
+  const step = n => Math.max(0, Math.min(2, Math.round(n * 16) / 16));
+  return {x:step(x), y:step(y)};
+}
+function movePiece(from, point) {
+  if (!point || match) return;
   const roster = planTeam();
   const owner = inWar ? war : s;
   const slots = autoEnabled() ? autoFormation(roster) : manualSlots();
-  const id = roster.find((i) => slots[i] === from),
-    other = roster.find((i) => slots[i] === to);
-  if (id === undefined || from === to || to < 0 || to > 8) return;
-  if (other !== undefined) slots[other] = from;
-  slots[id] = to;
+  const id = roster.find(i => slots[i] === from);
+  if (id === undefined) return;
+  // A direct drop swaps both fighters. Nearby positions remain independent.
+  const other = roster.find(i => {
+    const p = formationPoint(slots, slots[i]);
+    return i !== id && Math.hypot(p.x-point.x,p.y-point.y) < .55;
+  });
+  if (other !== undefined) {
+    slots[id] = slots[other];
+    slots[other] = from;
+  } else {
+    const nearest = Math.round(point.y)*3 + Math.round(point.x);
+    const to = roster.some(i => slots[i] === nearest) ? from : nearest;
+    slots[id] = to;
+    const points = slots.points ??= {};
+    delete points[from];
+    points[to] = point;
+  }
   owner.formation = slots;
   if (inWar || inLeague) s.auto = false;
   quickReady = false;
@@ -371,20 +391,17 @@ function bindFormation() {
   bindArenaStash(grid.closest(".arenaFrame"));
   let drag,
     ignoreClick = false;
-  const cells = Array.from(grid.querySelectorAll("[data-slot]"));
   function destination(e) {
     const box = grid.getBoundingClientRect();
-    const x = (e.clientX - box.left) / box.width,
-      y = (e.clientY - box.top) / box.height;
-    if (x < 0 || x > 1 || y < 0 || y > 1) return -1;
-    return Math.min(2, Math.floor(y * 3)) * 3 + Math.min(2, Math.floor(x * 3));
+    if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) return null;
+    return finePoint(drag.col + 3*(e.clientX-drag.x)/box.width, drag.row + 3*(e.clientY-drag.y)/box.height);
   }
   grid.onpointerdown = (e) => {
     const b = e.target.closest(".pieceSlot");
     if (!b || drag || e.button !== 0) return;
     ignoreClick = false;
     b.setPointerCapture(e.pointerId);
-    drag = { b, x: e.clientX, y: e.clientY, slot: +b.dataset.slot, pointer: e.pointerId };
+    drag = { b, col:+b.style.getPropertyValue("--col"), row:+b.style.getPropertyValue("--row"), x: e.clientX, y: e.clientY, slot: +b.dataset.slot, pointer: e.pointerId };
     draggingFormation = true;
   };
   grid.onpointermove = (e) => {
@@ -395,38 +412,39 @@ function bindFormation() {
     ignoreClick = true;
     grid.classList.add("placing");
     drag.b.classList.add("held");
-    drag.b.style.transform = `translate(${dx}px,${dy}px)`;
-    const slot = destination(e);
-    cells.forEach((cell, i) => cell.classList.toggle("dropHere", i === slot));
+    const p = destination(e);
+    drag.b.style.setProperty("--col",p?.x ?? drag.col);
+    drag.b.style.setProperty("--row",p?.y ?? drag.row);
   };
   function release(e) {
     if (!drag || drag.pointer !== e.pointerId) return;
-    const { b, slot } = drag;
+    const point = destination(e);
+    const { b, slot, col, row } = drag;
+    b.style.setProperty("--col",col);
+    b.style.setProperty("--row",row);
     drag = null;
     draggingFormation = false;
     grid.classList.remove("placing");
     b.classList.remove("held");
-    b.style.removeProperty("transform");
-    cells.forEach((cell) => cell.classList.remove("dropHere"));
-    if (ignoreClick && e.type === "pointerup") movePiece(slot, destination(e));
+    if (ignoreClick && e.type === "pointerup") movePiece(slot, point);
   }
   grid.onpointerup = grid.onpointercancel = grid.onlostpointercapture = release;
   grid.onclick = (e) => {
     if (ignoreClick && e.detail) return;
     const b = e.target.closest(".pieceSlot");
     if (b) inWar ? inspect(+b.dataset.id) : profile(+b.dataset.id);
-    else if (inWar && e.target.closest(".dropCell")) toast("Drag a fighter to this position");
   };
   grid.onkeydown = (e) => {
     const key = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[e.key];
     const b = e.target.closest(".pieceSlot");
     if (!key || !b) return;
     e.preventDefault();
-    const from = +b.dataset.slot,
-      to = from + key;
-    if (to < 0 || to > 8 || (Math.abs(key) === 1 && Math.floor(from / 3) !== Math.floor(to / 3))) return;
-    movePiece(from, to);
-    document.querySelector('.pieceSlot[data-slot="' + to + '"]')?.focus();
+    const step = e.shiftKey ? 1 : 1/16;
+    const x = +b.style.getPropertyValue("--col"), y = +b.style.getPropertyValue("--row");
+    const point = finePoint(x + (Math.abs(key)===1 ? key*step : 0), y + (Math.abs(key)===3 ? key*step/3 : 0));
+    if (point.x === x && point.y === y) return;
+    movePiece(+b.dataset.slot, point);
+    document.querySelector('.pieceSlot[data-id="' + b.dataset.id + '"]')?.focus();
   };
   drawPlanningBoard(performance.now(), true);
   const fighters = [...rosterForWarmup(false), ...rosterForWarmup(true)];

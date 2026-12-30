@@ -379,3 +379,12 @@ test("only a ready Auto field decision draws a rank, never an idle poll", () => 
   assert.equal(chooseTactic(m, false, worst), undefined);
   assert.equal(calls, 1);
 });
+
+test("fine positioning survives saves and initializes combat without snapping", () => {
+  const slots = arenaFormation([0,1], {0:5,1:2,points:{5:{x:1.75,y:1.125},2:{x:999,y:-1}}});
+  const restored = JSON.parse(JSON.stringify(slots));
+  const [a,b] = arena([0,1],[5],12,restored).fighters;
+  assert.deepEqual([a.x,a.y], [17+13*1.75,13+17*1.125]);
+  assert.deepEqual([a.prevX,a.prevY], [a.x,a.y]);
+  assert.deepEqual([b.x,b.y], [43,13]);
+});

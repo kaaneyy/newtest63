@@ -122,33 +122,14 @@ function entryDots() {
   const left = crownRemaining();
   return `<span class="entryDots" role="img" aria-label="${left} of ${crownLimit} entries left today">${Array.from({length:crownLimit},(_,i)=>`<i class="${i<left?"available":"spent"}"></i>`).join("")}</span>`;
 }
-function arenaArt(storm) {
-  const sparks = Array.from({length:24}, (_,i) =>
-    `<circle cx="${(i*137+12)%600}" cy="${(i*71+3)%180}" r="${1+i%3*.5}"/>`).join("");
-  const burst = Array.from({length:20}, (_,i) =>
-    `<path transform="rotate(${18*i})" d="M0 -9V-${28+i%3*8} m0 -6v-3"/>`).join("");
-  const flames = Array.from({length:14}, (_,i) =>
-    `<path transform="translate(${i*46} 185) scale(1 ${.35+Math.abs(i-6.5)*.12})" d="M-40 0 Q-16 -15 -24 -58 Q-16 -35 -8 -33 C-23 -74 16 -75 10 -116 C37 -76 -3 -57 14 -36 L28 -62 Q23 -27 50 0Z"/>`).join("");
-  return `<svg aria-hidden="true" class="arenaArt" viewBox="0 0 600 180" preserveAspectRatio="none">
-    ${storm ? `<g class="bolts" fill="none" stroke="#fff4ff" stroke-width="3">
-      <path d="M63 -5L109 38 83 37 138 96 116 60 136 62 76 -5 M550 -5L494 49 519 42 461 113 498 56 474 62 530 -5"/>
-      <path stroke-width="1" d="M110 67L67 75 21 121 M498 45L555 74 584 119 M493 75L540 96 558 139"/>
-    </g>
-    <g stroke="#ffbdff" stroke-width="2" transform="translate(184 47)"><g class="burst">${burst}</g></g>
-    <g stroke="#c5eaff" stroke-width="2" transform="translate(425 95)"><g class="burst late">${burst}</g></g>`
-    : `<g class="flames" fill="#ff4616">${flames}</g>
-      <g transform="translate(14 80) scale(1 .56)" fill="#ffbc39">${flames}</g>`}
-    <g class="embers" fill="${storm?"#fff":"#ffcc83"}">${sparks}</g>
-  </svg>`;
-}
 function arenaHub() {
   const l = s.league, left = crownRemaining();
   const status = !l.qualified ? `Unlock after 3 League matches · ${l.games}/3`
     : war?.complete ? "View results" : war ? "Resume round " + war.round + "/7"
     : left + "/" + crownLimit + " entries left today";
   panel("Arena", `<div class="arenaChoices" data-motion="${s.motion}">
-    <button onclick="leagueHub()">${arenaArt(false)}${icon("shield")}<span>League<small>${divisionLabel()} · ${fmt(l.marks)} marks</small></span>${icon("chevron-right")}</button>
-    <button onclick="tournamentGate()" ${l.qualified?"":"disabled"}>${arenaArt(true)}${icon("trophy")}<span>Tournament ${entryDots()}<small>${status}</small></span>${icon(l.qualified?"chevron-right":"lock")}</button>
+    <button onclick="leagueHub()">${icon("shield")}<span>League<small>${divisionLabel()} · ${fmt(l.marks)} marks</small></span>${icon("chevron-right")}</button>
+    <button onclick="tournamentGate()" ${l.qualified?"":"disabled"}>${icon("trophy")}<span>Tournament ${entryDots()}<small>${status}</small></span>${icon(l.qualified?"chevron-right":"lock")}</button>
     </div>`, "arena", arenaHub);
 }
 function landing() {

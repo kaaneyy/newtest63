@@ -9,7 +9,7 @@ const imagePaths = {
   guard: "assets/characters/guard.webp",
   leap: "assets/characters/leap.webp",
   faces: "assets/characters/portraits.webp",
-  battle: "assets/scenes/battle.webp",
+  battle: "assets/scenes/colosseum.webp",
 };
 for (const [name, path] of Object.entries(imagePaths)) {
   const img = new Image();
