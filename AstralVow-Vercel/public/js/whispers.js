@@ -262,7 +262,7 @@ function startWhisper(as, partner, restart = false) {
     `<div class="whisperThread">
  <div class="whisperPair">${face(partner)} <b>${heroes[partner].name}</b><small>You · ${heroes[as].name}</small>${face(as)}</div>
  <div id="whisperLog" role="log" aria-live="polite">${history}</div>
- <div><div id="whisperOptions" hidden></div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
+ <div><div id="whisperOptions" hidden></div><div id="whisperDraft" aria-hidden="true" hidden></div><div class="whisperTools"><small id="whisperStatus" role="status"></small><button id="whisperPause">Pause</button><button data-replay="${as}-${partner}" onclick="startWhisper(${as},${partner},true)">Replay</button></div></div></div>`,
     "whisperScene",
   );
   globalThis.whisperFire?.(heroes[partner].color, heroes[as].color);
