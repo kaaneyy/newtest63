@@ -73,3 +73,5 @@ Story 1 reply b recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, gen
 Story 2 intro recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `EheiqeOoLnF3d7x9ZcJY`. Trimmed with short fades and level matching.
 
 Story 2 reply a recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `gIkdue8niPqKig9WcWl3`. Trimmed with short fades and level matching.
+
+Story 2 reply b recorded with Jessica (`cgSgspJ2msm6clMCkdW9`), `eleven_v4`, generation `LxTi7HIY04wOiKgF4k1P`. Trimmed with short fades and level matching.
