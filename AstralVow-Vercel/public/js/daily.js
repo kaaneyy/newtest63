@@ -189,10 +189,11 @@ function recordDaily(event, data) {
 }
 
 function dailyBadge() {
+  const milestones = globalThis.royalGoals?.().filter(g=>g.ready).length || 0;
   const board = jobBoard();
-  if (board.claimed.length === dailyPools.length) return "";
+  if (board.claimed.length === dailyPools.length && !milestones) return "";
   const done = activeJobs(board).filter((job) => jobCount(board, job) >= job.goal).length;
-  const ready = done - board.claimed.length;
+  const ready = done - board.claimed.length + milestones;
   return ready ? ready + " READY" : done + "/" + dailyPools.length;
 }
 
@@ -219,6 +220,7 @@ function claimJob(key, date) {
   if (date !== board.date) return openDaily();
   if (!job || board.claimed.includes(key) || jobCount(board, job) < job.goal) return;
   board.claimed.push(key);
+  s.jobsCompleted = (s.jobsCompleted || 0) + 1;
   s[job.currency] += job.amount;
   const bonus = board.claimed.length === dailyPools.length;
   if (bonus) s.shards++;
@@ -267,6 +269,7 @@ function openDaily() {
   panel(
     "Daily jobs",
     `<section class="jobBoard">
+    ${globalThis.ledgerLink?.() || ""}
     <div class="jobLetter">${face(author)}<div><strong>${heroes[author].name}</strong><p>“${done ? closing : intro}”</p></div></div>
     ${activeJobs(board)
       .map((job) => jobRow(board, job))

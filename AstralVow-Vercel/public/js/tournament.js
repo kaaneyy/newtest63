@@ -682,7 +682,8 @@ function league() {
       })),
       "Wins · Margin · Chemistry",
     ) +
-      (!match && !war.complete ? relicLink(me().leader) : "") +
+      (!match && !war.complete ? relicLink() : "") +
+      (!match ? sealPanel() : "") +
       "<small>Tiebreaks use HP margin, then power.</small>" +
       (war.results.length ? "<h3>Last round</h3><p>" + war.results.join("<br>") + "</p>" : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
@@ -719,7 +720,7 @@ function avatar(id, t = 1) {
   );
 }
 function lastWarReport() {
-  panel("Last battle", "<p>" + war.summary + "</p>" + matchReport(war.lastReport));
+  panel("Last battle", "<p>" + war.summary + "</p>" + sealPanel() + matchReport(war.lastReport));
 }
 function captainGrid() {
   const picks = ids
@@ -1142,7 +1143,8 @@ function roundOver(win, quit, m, margin, gold, gems) {
     " vs " +
     other.name +
     (quit ? "" : ` · +${gold} gold · +${gems} crystals`);
-  if (m.drop != null) war.summary += " · +1 " + relics[m.drop].name;
+  if (m.seals) war.summary += " · +" + (m.seals === 2 ? "2 seals (captain swap)" : "1 seal");
+  if (m.drop != null) war.summary += (m.guaranteedRelic ? " · Guaranteed +1 " : " · +1 ") + relics[m.drop].name;
   if (war.round === 7) {
     war.complete = true;
     s.cupCleared = true;
@@ -1173,7 +1175,8 @@ function roundOver(win, quit, m, margin, gold, gems) {
   paintWar();
   if (!win && losses === 3) toast("Third loss · Prize vault shattered");
   else if (m.drop != null) toast("+1 " + relics[m.drop].name + " · Relics");
-  else if (!war.complete && !war.carousel) toast(war.note);
+  else if (!war.complete && !war.carousel)
+    toast(war.note + (war.relicMisses >= 2 && war.round < 7 ? " · Relic guaranteed next round" : ""));
   if (war.complete && war.finalRank < 3) {
     uiCue("podium");
     if (s.motion) burst(innerWidth * 0.5, innerHeight * 0.27, "#ffd070", 28);

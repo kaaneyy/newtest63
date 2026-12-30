@@ -67,6 +67,7 @@ function leagueHub() {
  ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
  <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
  <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
+ ${sealPanel()}
  <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
@@ -182,7 +183,7 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueIntro"><h3>${detail}</h3>${m.stashExpired ? "<p>Five matches complete. League stash and equipment reset.</p>" : ""}${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null?relicPrize(m.drop)+relicLink():""}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`, "battle-result",
+    `<div class="leagueIntro"><h3>${detail}</h3>${m.stashExpired ? "<p>Five matches complete. League stash and equipment reset.</p>" : ""}${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}${relicLink()}${sealPanel(m.seals)}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`, "battle-result",
   );
 }
 function openDuel() {

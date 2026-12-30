@@ -1,6 +1,10 @@
-const freshState = () => ({
-  gold: 12500,
-  gems: 1280,
+const reignSteps = rank => Math.min(5, rank || 0);
+function startingResources(rank) {
+  const scaled = amount => Math.round(amount * (10 + reignSteps(rank)) / 10);
+  return {gold: scaled(12500), gems: scaled(1280), shards: scaled(2), mainEnergy: scaled(20)};
+}
+const freshState = (rank = 0) => ({
+  ...startingResources(rank),
   team: [0, 1],
   lv: ids.map((i) => (i < 2 ? 1 : 0)),
   rating: 1000,
@@ -12,7 +16,6 @@ const freshState = () => ({
   auto: false,
   sound: true,
   motion: true,
-  shards: 2,
   boost: 0,
 });
 const initial = freshState();
@@ -137,7 +140,7 @@ const bots = [
 const stats = (i, l = s.lv[i], own = true, league = inLeague) => {
   let h = heroes[i],
     variant = own && league ? 1 + variantBonus(i) / 100 : 1,
-    factor = own ? (1 + 0.03 * heirlooms(i)) * (1 + 0.05 * (s.reign || 0)) : 1,
+    factor = own ? (1 + 0.03 * heirlooms(i)) * (1 + 0.05 * reignSteps(s.reign)) : 1,
     hp = Math.round(h.hp * (1 + l * 0.065) * factor * (own ? mood(i).hp : 1)),
     atk = Math.round(
       h.atk *

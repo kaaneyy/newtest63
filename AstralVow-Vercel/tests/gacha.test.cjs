@@ -258,3 +258,43 @@ test("reveal pacing builds with rarity and finish, and the spotlight breaks ties
   const winner = {tier:2, finish:1};
   assert.equal(bestReward([{tier:1, finish:6}, cards[2], winner, {...winner}]), winner);
 });
+
+test("duplicates award dust once at settlement, even across a pending pack reload", () => {
+  const c = fixture();
+  c.drawSummons(10,false,true);
+  const next = fixture(c.saved);
+  assert.equal(next.s.summons.dust,11);
+  assert.equal(next.s.pendingPack.rewards.filter(r=>r.dust).length,11);
+  next.drawSummons(1);
+  next.modal = "forge";
+  next.craftStar(0,1);
+  assert.equal(next.s.summons.dust,11);
+});
+
+test("Star Forge recruits at base rarity, respects guarantees and rejects stale purchases", () => {
+  const c = fixture(), s = c.s;
+  c.render = c.playVoice = c.uiCue = () => {};
+  c.unlockFighter = id => { s.lv[id]=1; s.variants[id]=c.units[id].stars-3; };
+  c.modal = "forge";
+  s.energy = Array(12).fill(1);
+  s.lv[6] = 0;
+  s.ultraCopies = Array(12).fill(0);
+  s.summons = {epic:35, ultra:70, history:[], dust:59};
+  c.craftStar(6,0);
+  assert.equal(s.lv[6],0);
+  s.summons.dust = 66;
+  c.craftStar(6,0);
+  c.craftStar(6,0);
+  assert.equal(s.lv[6],1);
+  assert.equal(s.variants[6],2);
+  assert.equal(s.ultraCopies[6],1);
+  assert.equal(s.summons.dust,6);
+  c.craftStar(6,6);
+  assert.equal(s.summons.dust,6);
+  c.craftStar(6,1);
+  assert.equal(s.finishes[6],1);
+  assert.deepEqual(s.summons,{epic:35,ultra:70,history:[],dust:0,target:6});
+  const restored = fixture(c.saved);
+  assert.match(restored.forgeLink(),/Zahra · Silverlined/);
+  assert.equal(restored.s.finishes[6],1);
+});

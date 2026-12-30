@@ -123,3 +123,46 @@ test("five completed League games expire both stacks and stock before paying the
   assert.equal(c.relicOwned(2),1);
   assert.equal(c.s.relicGames,0);
 });
+
+test("a targeted relic is guaranteed after two misses, with separate Cup progress", () => {
+  let c=fixture();
+  c.s.relicFocus=4;
+  c.rolls.push(.92,.81);
+  for(let i=0;i<2;i++) assert.equal(c.relicDrop({league:true},false,false),null);
+  c=fixture(JSON.stringify(c.s));
+  c.inWar=true;
+  c.war={round:1};
+  c.rolls.push(.9);
+  assert.equal(c.relicDrop({war:true},false,false),null);
+  assert.equal(c.war.relicMisses,1);
+  c.inWar=false;
+  const m={league:true};
+  m.relicRoll=c.rollArenaRelic(m,false);
+  assert.equal(m.relicRoll,4);
+  assert.equal(c.s.relicMisses,2);
+  assert.equal(c.relicDrop(m,true,false),4);
+  assert.equal(c.s.relicMisses,0);
+  assert.equal(c.relicOwned(4),1);
+  c.inWar=true;
+  c.war.round=7;
+  assert.equal(c.relicDrop({war:true},true,false),null);
+});
+
+test("all arenas grant seals once, changing captains pays extra, stale claims never spend twice", () => {
+  const c=fixture();
+  c.s.gems=10;
+  const battle=id=>({fighters:[{side:true,id:2},{side:false,id,captain:true}]});
+  const duel=battle(1);
+  c.awardBattleSeals(duel,false);
+  c.awardBattleSeals(duel,false);
+  c.awardBattleSeals({...battle(0),sim:true},false);
+  c.awardBattleSeals(battle(0),true);
+  assert.equal(c.s.battleSeals,1);
+  c.awardBattleSeals({...battle(0),league:true},false);
+  c.awardBattleSeals({...battle(1),war:true},false);
+  assert.equal(c.s.battleSeals,5);
+  assert.equal(c.exchangeSeals(1,5),true);
+  assert.equal(c.exchangeSeals(1,5),false);
+  assert.equal(c.s.gems,34);
+  assert.equal(c.s.battleSeals,0);
+});

@@ -70,3 +70,45 @@ test("all twelve fighters react distinctly to mode, accuracy and perfect sets", 
   }
   assert.equal(quotes.size, 60);
 });
+
+test("bond milestones guarantee both keepsake conversations and cannot reward a replay", () => {
+  const c = setup(), f = c.s.friends[0];
+  f.records = [-1,-1];
+  c.bond(0,9);
+  assert.equal(f.memory,undefined);
+  c.bond(0,1);
+  assert.equal(f.memory,0);
+  f.memory = null;
+  f.records[0] = 3;
+  c.bond(0,25);
+  assert.equal(f.memory,1);
+  c.bond(0,-20);
+  assert.equal(f.peakBond,65);
+  assert.equal(f.memory,1);
+  f.memory = null;
+  f.records[1] = 3;
+  c.bond(0,50);
+  assert.equal(f.memory,null);
+});
+
+test("paid lessons award personal title runes and late shared runes exactly once", () => {
+  const c=setup(), s=c.s;
+  s.shards=0; s.gold=100000;
+  const training=readFileSync(join(__dirname,"../public/js/training.js"),"utf8");
+  vm.runInContext(`
+    const ids=[0], heroes=[{name:"Lyra"}];
+    function advanceLevel(id){ s.lv[id]++; }
+    function vaultLevelNotice(){return "";}
+    function save(){}
+  `+training,c);
+  for (let target=2;target<=40;target++) {
+    c.startLesson(0,1000);
+    const end=c.lessonFor(0).end;
+    s.ground=JSON.parse(JSON.stringify(s.ground));
+    assert.equal(c.settleLessons(end).length,1);
+    assert.equal(c.settleLessons(end).length,0);
+  }
+  assert.equal(s.friends[0].runes,4);
+  assert.equal(s.friends[1].runes,0);
+  assert.equal(s.shards,4);
+});

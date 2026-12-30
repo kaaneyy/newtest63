@@ -111,6 +111,7 @@ function trainingMastery(id) {
   const floor = practiceGoals[tier], goal = practiceGoals[tier + 1];
   const titles = practicePaths[id].titles;
   return {
+    tier,
     title: tier ? titles[tier - 1] : "Unranked",
     progress: goal ? Math.floor((100 * (marks - floor)) / (goal - floor)) : 100,
     next: goal ? marks + "/" + goal + " marks · " + titles[tier] : "All titles earned",

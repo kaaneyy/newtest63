@@ -29,6 +29,7 @@ const source = [
   "market",
   "summon",
   "daily",
+  "ledger",
   "court",
 ]
   .map((name) => readFileSync(join(__dirname, "../public/js", name + ".js"), "utf8"))
@@ -1708,4 +1709,49 @@ test("petitions recur after two battles and stop when the hero plays", () => {
   assert.equal(s.friends[3].appeals,2);
   c.recordParticipation([0,1,3]);
   assert.equal(c.audienceDue(),false);
+});
+
+test("NG+ continues beyond five with starting resources and stats capped independently", () => {
+  const c=fixture(), s=c.player;
+  s.cupCleared=true;
+  s.ledger={archive:1};
+  s.jobsCompleted=8;
+  s.battleSeals=3;
+  for (let i=1;i<=8;i++) {
+    s.reign=i-1;
+    assert.equal(c.successionBlock(),"");
+    const next=c.successor("trade"), step=Math.min(i,5);
+    assert.equal(next.reign,i);
+    assert.deepEqual([next.gold,next.gems,next.shards,next.mainEnergy],
+      [12500+1250*step,1280+128*step,step>=3?3:2,20+step*2]);
+    for (const key of ["ledger","jobsCompleted","battleSeals"]) assert.equal(next[key],undefined);
+  }
+  const capped=vm.runInContext("stats(0)",c);
+  s.reign=5;
+  assert.deepEqual(vm.runInContext("stats(0)",c),capped);
+});
+test("ledger requires progress, rejects repeat claims, and respects the energy cap", () => {
+  const c=fixture(), s=c.player;
+  vm.runInContext('modal="reward-roster";openLedger=refreshJobs=()=>{}',c);
+  const start=s.gold;
+  c.claimMilestone("roster",0,0);
+  assert.equal(s.gold,start);
+  c.unlockFighter(2);
+  c.claimMilestone("roster",0,0);
+  c.claimMilestone("roster",0,0);
+  assert.equal(s.gold,start+400);
+  vm.runInContext('modal="reward-archive"',c);
+  s.friends[0].readVault=[true];
+  s.friends[1].readVault=[true];
+  s.mainEnergy=40;
+  c.claimMilestone("archive",0,5);
+  assert.equal(s.ledger.archive,undefined);
+  s.mainEnergy=39;
+  c.claimMilestone("archive",0,5);
+  assert.equal(s.mainEnergy,40);
+  assert.equal(s.ledger.archive,1);
+  s.whispers={"0-1":{positions:{0:0},furthest:{0:1}}};
+  vm.runInContext('modal="reward-voices"',c);
+  c.claimMilestone("voices",0,6);
+  assert.equal(s.gifts[0],1);
 });

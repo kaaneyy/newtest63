@@ -15,7 +15,7 @@ New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players throug
 
 Tap **Master Pip** on the home screen for the Royal Council. He suggests a next action based on your roster, stamina, training spaces and rewards. Pip commands Auto in League and Crown Cup. The deployed captain retains her POW.
 
-**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Pick one decree per reign for 20% shorter training or 25% extra match gold. Only reign bonuses, the coven name, preferences and daily limits carry over. All earned progress resets, including recruits, rarity upgrades, awakenings, cosmetics, summon history and guarantees, crowns, inventory and mode unlocks. Start with level 1 Lyra and Kaia at base rarity and play three League matches to unlock the Cup and Quick Duel again. Finish active training and pending packs before confirming.
+**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Starting gold, crystals, shared runes and battle energy increase 10% per reset, capped at +50% from NG+5 onward. Runes round to the nearest whole number. Further resets remain available after completing another Cup. Pick one decree per reign for 20% shorter training or 25% extra match gold. Only reign bonuses, the coven name, preferences and daily limits carry over. All earned progress resets, including recruits, rarity upgrades, awakenings, cosmetics, summon history and guarantees, crowns, inventory and mode unlocks. Start with level 1 Lyra and Kaia at base rarity and play three League matches to unlock the Cup and Quick Duel again. Finish active training and pending packs before confirming.
 
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 
@@ -50,6 +50,15 @@ Auto compares all legal lineups, including rested reserves, and rechecks energy 
 Each deployed ally pair adds **6 chemistry and 4% team ATK**. Each rival pair subtracts the same amount. Count each pair once, cancel opposing effects and cap the result at two pairs in either direction. The displayed score stays between 0 and 100. Tap a team banner or open the Coven to see contributing pairs. Changing affinity affects the existing bond score and dialogue while the historical modifier stays tied to each pair’s past.
 
 League uses rested recruits. Tournament Auto keeps your captain and ignores stamina. Power is an estimate, and positioning, abilities and tactics can change the result.
+
+### Royal Ledger and progression
+
+Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals across the collection, Vault, Whispers, gifts, keepsakes, lessons, mastery, rating, Cups and daily jobs. Choose gold, crystals, runes, charms, nectar, energy or a specific gift at each milestone. Progress lasts until New Game+. Each Whispers perspective counts its furthest scene, including after replay.
+
+- **Summon → Star Forge** awards one stardust per duplicate, including bonus draws. Pick a missing recruit or a cosmetic upgrade to track. Crafting spends dust without affecting pack guarantees.
+- **Training** awards a personal rune for each new title and a shared rune at levels 25, 30, 35 and 40 reached through lessons. Peak bond of 40 and 65 guarantees access to the first and second keepsake stories.
+- **Battle Seals** come from completed matches in any mode. Earn one per match plus one for changing captain. Exchange five for 250 gold, 24 crystals or a rune.
+- **Relics** drop at a base rate of 35%. After two misses the next eligible battle guarantees a drop. Choose a target in Relics. League and Cup track misses separately. Cup finals do not drop relics.
 
 ### Daily jobs
 

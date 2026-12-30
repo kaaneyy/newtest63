@@ -198,6 +198,7 @@ function settleBattle(win, quit) {
       source: m.league ? "Last League match" : "Last Quick Duel",
     };
   }
+  awardBattleSeals(m, quit);
   m.drop = globalThis.relicDrop?.(m, win, quit) ?? null;
   s.gold += gold;
   s.gems += gems;
@@ -224,6 +225,7 @@ function settleBattle(win, quit) {
       (s.streak ? `<strong>${s.streak} in a row · ${streakText()}</strong>` : "") +
       `<p>${m.t.toFixed(1)}s · ${win ? "+25" : "−12"} rating</p>` +
       (quit ? "" : `<div class="row item">${coin}+${gold} &nbsp; ${gem}+${gems}</div>`) +
+      sealPanel(m.seals) +
       encounterLink() +
       matchReport(m) +
       '<div class="row">' +

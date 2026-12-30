@@ -4,7 +4,6 @@ const decrees = {
   trade: ["Crown Treasury", "Earn 25% more gold from match payouts"],
 };
 function successionBlock() {
-  if (s.reign >= 5) return "Your dynasty has reached its maximum strength.";
   if (!s.cupCleared && !war?.complete) return "Complete a Crown Cup this reign to unlock succession.";
   if (war && !war.complete) return "Finish the current tournament first.";
   if (s.pendingPack) return "Finish opening your summon pack first.";
@@ -13,7 +12,7 @@ function successionBlock() {
 }
 function successor(decree) {
   const next = {
-    ...freshState(),
+    ...freshState((s.reign || 0) + 1),
     reign: (s.reign || 0) + 1, decree,
     // Returning saves normally skip placements. A new reign must earn them.
     league: {games:0, wins:0, marks:0, qualified:false},
@@ -28,14 +27,18 @@ function successor(decree) {
 function succession(choice) {
   if (match || inWar) return;
   const blocked = successionBlock(), rank = s.reign || 0;
+  const resources = startingResources(rank + 1), steps = reignSteps(rank + 1);
   const selected = !blocked && Object.hasOwn(decrees,choice);
   panel("New Game+", `<section class="dynasty">
-    <div class="royalSeal">${icon("crown")}<b>Reign ${rank+1}</b>
-    <small>League & Quick Duel · +${rank*5}% HP and attack${rank<5?" → +"+(rank+1)*5+"%":""}</small>
+    <div class="royalSeal">${icon("crown")}<b>Reign ${rank+1} → NG+${rank+1}</b>
+    <small>League & Quick Duel · +${reignSteps(rank)*5}% HP and attack${rank<5?" → +"+(rank+1)*5+"%":""}</small>
+    <b>Starting resources +${steps*10}%${steps===5?" · Max":""}</b>
+    <small>${fmt(resources.gold)} gold · ${fmt(resources.gems)} crystals · ${resources.shards} runes · ${resources.mainEnergy} energy</small>
+    <small>+10% per reset up to NG+5. Runes round to the nearest whole rune.</small>
     ${s.decree ? "<small>Active · "+decrees[s.decree][0]+"</small>" : ""}</div>
     <p><b>Keep</b> · Reign bonuses, your coven name and settings. Daily limits still apply.</p>
     <p><b>Lose</b> · All recruited heroes, rarity upgrades, awakenings, cosmetics, summon guarantees and history. All other earned progress resets, including crowns, mode unlocks, ranks, bonds, stories, training and inventory.</p>
-    <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity, 12,500 gold, 1,280 crystals and 2 runes. Play three League matches to unlock the Cup and Quick Duel.</p>
+    <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity. Play three League matches to unlock the Cup and Quick Duel.</p>
     ${blocked ? "<strong>"+blocked+"</strong>" : selected ?
       `<strong>${decrees[choice].join(" · ")}</strong>
       <p>This permanently replaces your current save and decree.</p>
@@ -56,6 +59,8 @@ function beginReign(choice) {
 }
 function pipAdvice() {
   if (s.request != null && s.played >= (s.audienceAfter || 0)) return [heroes[s.request].name+" asks for an audience", "Hear her petition", "readRequest()"];
+  const prize = royalGoals().find(g=>g.ready);
+  if (prize) return [prize.name+" · Reward ready", "Choose a reward", "openLedger()"];
   const id=nextPupil();
   if (id != null && s.gold >= tuition(id))
     return [heroes[id].name+" can train to Lv "+(s.lv[id]+1)+" while we fight.", "Review training · "+fmt(tuition(id))+" gold", "training("+id+")"];
@@ -75,6 +80,7 @@ function royalCouncil() {
   const [tip,action,route]=pipAdvice();
   panel("Royal Council", `<section class="dynasty">${pipPortrait}
     <h3>Master Pip · Royal adviser</h3><p>Your Majesty, here’s my report.</p><p>${tip}</p>${btn(action,route,true)}
+    ${ledgerLink()}
     <p>${advice(s.rotation?.win === false)}</p>
     ${btn("Review my lineup", "team()")}
     <p>Give me command with Auto and I’ll handle recruitment, formations and field spells. Your captain keeps her POW. You can take back command at any time.</p>

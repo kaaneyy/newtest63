@@ -254,8 +254,10 @@ const rivalCrests = ["moon", "flower-2", "sparkles", "crown", "star", "gem", "sh
 s.ratings = [1010, 1170, 940, 1060, 855, 1300, 1450, 965].map((initial, i) => s.ratings?.[i] ?? initial);
 
 function rateMatch(rival, tournament, win) {
+  const prior = s.rating;
   const delta = tournament ? (win ? 38 : -24) : win ? 25 : -12;
   s.rating = Math.max(0, s.rating + delta);
+  s.bestRating = Math.max(s.bestRating || 0, prior, s.rating);
   if (bots[rival]) s.ratings[rival] = Math.max(0, s.ratings[rival] - delta);
 }
 function rankList(rows, label) {

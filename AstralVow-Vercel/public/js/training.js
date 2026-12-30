@@ -84,6 +84,30 @@ function buyAutoTraining() {
   chime([440, 554, 659]);
   return true;
 }
+// Both title and high-level awards are tied to a paid lesson transition.
+function lessonMilestone(id, target) {
+  const marks = s.friends[id].practiceMarks || 0;
+  const tier = practiceTier(marks);
+  const title = practiceTier(marks + 5) > tier ? practicePaths[id].titles[tier] : "";
+  const shared = target >= 25 && target % 5 === 0;
+  return { title, shared };
+}
+function rewardLesson(id, target) {
+  const {title, shared} = lessonMilestone(id, target);
+  const {reward, quote} = finishTraining(id, {hits:5});
+  const prizes = reward ? [reward] : [];
+  if (title) {
+    const friend = s.friends[id];
+    friend.runes = (friend.runes || 0) + 1;
+    prizes.push("+1 personal rune");
+    s.ground.praise = heroes[id].name + " · “" + quote + "”";
+  }
+  if (shared) {
+    s.shards++;
+    prizes.push("+1 shared rune");
+  }
+  return prizes.join(" · ");
+}
 function settleLessons(time) {
   const ground = s.ground;
   const done = [];
@@ -97,9 +121,9 @@ function settleLessons(time) {
       if (s.lv[id] !== target - 1 || !s.lv[id] || target > 40) continue;
       advanceLevel(id);
       ground.completed++;
-      finishTraining(id, { hits: 5 });
+      const prize = rewardLesson(id, target);
       globalThis.creditLesson?.(start, end);
-      done.push(heroes[id].name + " · Lv " + target + vaultLevelNotice(id));
+      done.push(heroes[id].name + " · Lv " + target + vaultLevelNotice(id) + (prize ? " · " + prize : ""));
     }
     fillLessons(deadline);
     changed = true;
@@ -174,6 +198,23 @@ function lessonSlot(index) {
     ${locked ? 'All heroes Lv ' + groundMilestones[index] : 'Open spot'}</div>`;
 }
 
+function pupilPath(id, mastery) {
+  const level = s.lv[id], paths = practicePaths[id].titles;
+  const before = stats(id), after = stats(id, level + 1);
+  const late = [25, 30, 35, 40].find(n => n > level);
+  const goal = practiceGoals[mastery.tier + 1];
+  const left = Math.ceil((goal - (s.friends[id].practiceMarks || 0)) / 5);
+  const next = goal && left <= 40 - level && (!late || left <= late - level)
+    ? paths[mastery.tier] + " in " + left + (left === 1 ? " lesson" : " lessons") + " · +1 personal rune"
+    : late ? "Lv " + late + " lesson · +1 shared rune" : "Level cap reached";
+  return `<section class="pupilPath">
+    <div><b>${mastery.title}</b><small>${level < 40 ? "Next · +" + (after.hp-before.hp) + " HP · +" + (after.atk-before.atk) + " ATK" : "Lv 40"}</small></div>
+    <div class="practiceSteps">${paths.map((title,n)=>`<span class="${n < mastery.tier ? 'earned' : ''}" title="${title}">${n < mastery.tier ? "✓ " : ""}${practiceGoals[n+1]}</span>`).join("")}</div>
+    <small>${next}</small>
+    <small>${goal ? mastery.next + " · +5 marks per lesson" : mastery.next}</small>
+    <button onclick="visit(${id})">${icon("heart")} ${s.friends[id].memory != null ? "Story ready" : "Bond " + s.friends[id].value} · Visit ${heroes[id].name} ${icon("chevron-right")}</button>
+  </section>`;
+}
 function showPractice() {
   const room = $("trainingRoom");
   if (!room || modal !== "training") return;
@@ -205,7 +246,8 @@ function showPractice() {
     <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + ' · ' + fmt(cost) + ' gold')}</small></div>
     <button class="btn gold" ${canTrain(id) && s.gold >= cost ? '' : 'disabled'} onclick="beginLesson(${id})">${action}</button></div>
     <small>Training continues offline. Each rune skips 10% of the full lesson. The timer finishes the level.</small>
-    <small>${mastery.title} · ${mastery.next} · +5 marks per lesson</small>`;
+    ${pupilPath(id, mastery)}
+    ${ground.praise ? '<small class="lessonPraise">' + ground.praise + '</small>' : ''}`;
   const rail = room.querySelector(".pupils");
   const selected = rail.querySelector('[aria-pressed="true"]');
   rail.scrollLeft = selected.offsetLeft - (rail.clientWidth - selected.offsetWidth) / 2;

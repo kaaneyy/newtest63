@@ -1,12 +1,22 @@
+// Milestones stay earned even if mood, time or the lineup changes.
+const storyBonds = [40, 65];
+function rememberBond(i, previous = 0) {
+  const a = s.friends[i];
+  a.peakBond = Math.max(previous, a.peakBond || 0, a.value);
+  const next = a.records?.findIndex(r => r !== 3);
+  if (a.memory == null && next >= 0 && a.peakBond >= storyBonds[next]) a.memory = next;
+}
 function bond(i, d) {
   let a = s.friends[i],
     v = a.value;
   a.value = Math.max(0, Math.min(100, v + d));
+  rememberBond(i, v);
   return a.value - v;
 }
 function ageBonds() {
   let changed = false;
   s.friends.forEach((a, i) => {
+    if (s.lv[i]) rememberBond(i);
     let missed = Math.floor((now() - a.decay) / day);
     if (missed > 0) {
       bond(i, -3 * missed);
@@ -110,6 +120,7 @@ function castle() {
             mood(i).name +
             "</small></span>" +
             bar(i) +
+            (s.friends[i].memory != null ? '<span class="storyReady">Story ready</span>' : "") +
             (heirlooms(i)
               ? '<span class="relicCount">' + icon("sparkles") + heirlooms(i) + "</span>"
               : "") +
@@ -284,7 +295,7 @@ function room(i, msg = "", mode = "", reaction = "") {
     body += `<p class="voice">“${giftVoices[i][0]}”</p>${giftList(i)}${btn("Shop gifts", "shopGifts(" + i + ")", true)}`;
   } else {
     body += `<p class="voice">“${msg || j.hello}”</p>` + reaction + profileNotes(i);
-    body += memoryLink(i);
+    body += bondPath(i) + memoryLink(i);
     body += `<details class="fighterDetails"><summary>About ${rarityName(i)} · ${tierOf(i).name} · Lv ${s.lv[i]}</summary><p>${raceTraits(i)}</p><p>${j.role} · ${h.bio}</p>${attributes(i)}</details>`;
     body +=
       '<div class="row roomActions">' +
@@ -356,6 +367,18 @@ function encounterLink() {
   const i = s.friends.findIndex((a, i) => s.lv[i] && a.memory != null);
   if (i < 0) return "";
   return `<button class="encounter" onclick="visit(${i})">${face(i)} ${rarityName(i)} wants to talk ${icon("chevron-right")}</button>`;
+}
+function bondPath(i) {
+  const a = s.friends[i], count = heirlooms(i);
+  if (count === storyBonds.length)
+    return '<small class="bondComplete">Both keepsakes · +6% HP and attack</small>';
+  const goal = storyBonds[count], peak = Math.max(a.peakBond || 0, a.value);
+  const story = journals[i].stories[count];
+  return `<div class="bondPath"><b>${icon("sparkles")}${story.relic}</b>
+    <small>+3% HP and attack · 1 rune</small>
+    ${a.memory == null ? `<progress max="${goal}" value="${peak}" aria-label="Peak bond"></progress>
+      <small>Best bond ${peak}/${goal} to guarantee this story. Deploy together for +2 or give a favorite gift for up to +15.</small>` : ""}
+    </div>`;
 }
 function memoryLink(i) {
   const a = s.friends[i],

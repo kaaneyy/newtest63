@@ -202,6 +202,10 @@ function drawSummons(count, free = false, animate = false) {
       ? rewards[0]?.tier : undefined;
     const { id, tier } = rollCard(pack, index === ultraSlot, exclude);
     const reward = summonReward(id, free, tier);
+    if (!reward.fresh) {
+      book.dust = (book.dust || 0) + 1;
+      reward.dust = true;
+    }
     if (index >= count) reward.bonus = true;
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
@@ -242,6 +246,68 @@ function summonHistory() {
     summonHistory,
   );
 }
+// Duplicate currency is settled with the draw, never with a reveal or a replay.
+function forgeOffer(id) {
+  if (!Number.isInteger(id) || !heroes[id]) return null;
+  if (!s.lv[id]) return { rank: 0, price: [12,24,60][baseTier(id)], label: "Recruit" };
+  const rank = (s.finishes?.[id] || 0) + 1;
+  if (!finishes[rank]) return null;
+  return { rank, price: [6,12,30,50,120,500][rank-1], label: finishes[rank].name };
+}
+function forgeLink() {
+  const { dust = 0, target } = summonLedger();
+  const offer = forgeOffer(target);
+  const caption = offer ? heroes[target].name+" · "+offer.label : "Choose a fighter or finish";
+  return `<button class="forgeLink" onclick="starForge()">
+    <span><b>✦ Star Forge</b><small>${caption}</small></span>
+    <strong>${fmt(dust)}${offer ? " / "+offer.price : ""} dust ${icon("chevron-right")}</strong></button>`;
+}
+function starForge(id, message = "") {
+  if (match || inWar || s.pendingPack) return;
+  const book = summonLedger();
+  if (Number.isInteger(id) && heroes[id] && id !== book.target) {
+    book.target = id;
+    save();
+  }
+  const active = book.target ?? ids.find(i => !s.lv[i]) ?? 0;
+  const offer = forgeOffer(active), dust = book.dust || 0;
+  const roster = ids.map(i => `<button onclick="starForge(${i})" aria-pressed="${i===active}"
+      aria-label="${heroes[i].name}, ${s.lv[i] ? 'recruited' : 'missing'}">
+      ${face(i)}${s.lv[i] ? "" : icon("lock")}</button>`).join("");
+  const action = offer ? `
+    <small>${offer.rank ? "Cosmetic only · Replaces "+(finishes[offer.rank-1].name || "original") :
+      "Join at Lv 1 · "+summonTiers[baseTier(active)].name}</small>
+    <progress value="${Math.min(dust,offer.price)}" max="${offer.price}" aria-label="Stardust saved"></progress>
+    <button class="btn gold" onclick="craftStar(${active},${offer.rank})" ${dust < offer.price ? "disabled" : ""}>
+      ${offer.rank ? "Apply " : ""}${offer.label} · ${offer.price} dust</button>` : "<b>Highest finish reached</b>";
+  panel("Star Forge", `<section class="starForge">
+    <b>✦ ${fmt(dust)} stardust · ${s.lv.filter(Boolean).length}/${ids.length} recruited</b>
+    <small>Every duplicate adds 1 dust. Pick a goal to track in Summon.</small>
+    <div class="forgeRoster">${roster}</div>
+    <article>${face(active,"",offer?.rank ?? 6)}
+      <div><h3>${heroes[active].name}</h3>${action}</div>
+    </article>
+    <strong role="status">${message}</strong>
+    <small>Forging leaves your pack guarantees unchanged.</small>
+    </section>`, "forge", () => starForge());
+}
+function craftStar(id, rank) {
+  if (modal !== "forge" || match || inWar || s.pendingPack) return;
+  const offer = forgeOffer(id), book = summonLedger();
+  if (!offer || rank !== offer.rank || !(book.dust >= offer.price)) return;
+  if (rank === 0) {
+    unlockFighter(id);
+    if (baseTier(id) === 2) s.ultraCopies[id] = 1;
+    clampStamina(id);
+  } else (s.finishes ??= {})[id] = rank;
+  book.dust -= offer.price;
+  book.target = id;
+  save();
+  render();
+  starForge(id, heroes[id].name + (rank ? " · "+offer.label+" applied" : " joined your coven"));
+  if (rank) uiCue("finish",rank);
+  else playVoice(id,"summon");
+}
 function summon() {
   if (s.pendingPack) return showPack();
   panel(
@@ -255,6 +321,7 @@ function summon() {
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
+ ${forgeLink()}
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
  </div>`,
@@ -318,12 +385,17 @@ function cardFront(card) {
 function revealTime(card) {
   return [440, 800, 1260, 1570][card.awakened ? 3 : card.tier] + 85 * (card.finish || 0);
 }
+function openedCount(pack) {
+  const dust = pack.opened.filter(i => pack.rewards[i].dust).length;
+  return pack.opened.length + " / " + pack.rewards.length + " opened" +
+    (dust ? " · +"+dust+" ✦" : "");
+}
 function showCards(pack) {
   const total = pack.rewards.length;
   const moving = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   panel("Your cards", `<section class="packTable ${moving ? 'flipMotion' : ''}">
     <div class="packMeter"><b>${packTypes[pack.tier].name} ×${pack.count}</b>
-    <span id="cardCount" role="status">${pack.opened.length} / ${total} opened</span></div>
+    <span id="cardCount" role="status">${openedCount(pack)}</span></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
       return `<div class="sleeve"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
@@ -500,7 +572,7 @@ function revealCards(entries, bulk = false) {
     button.insertAdjacentHTML("beforeend", cardFront(card));
     button.classList.add("turned");
   });
-  $("cardCount").textContent = pack.opened.length + " / " + pack.rewards.length + " opened";
+  $("cardCount").textContent = openedCount(pack);
   if (manual && duration > 0) {
     const button = hidden[0][0];
     if (duration >= 800) uiCue("rise", duration);

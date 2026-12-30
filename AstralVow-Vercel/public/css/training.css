@@ -55,3 +55,20 @@
 .autoLessons small {display:block;margin-top:3px}
 .autoLessons time {font-variant-numeric:tabular-nums;color:#a6ffdb;white-space:nowrap}
 .autoLessons .btn {white-space:nowrap;font-size:14px;padding:10px;background:linear-gradient(#855bcc,#46358b)}
+
+.pupilPath,.bondPath {
+  display:grid;gap:6px;padding:12px;border-radius:12px;border:1px solid #b695df50;
+  background:linear-gradient(128deg,#342848,#181a37);
+}
+.pupilPath>div,.bondPath b,.pupilPath button {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pupilPath b,.bondPath b {color:#ffdb93}
+.practiceSteps span {flex:1;text-align:center;color:#c8bedb;background:#10122a;padding:4px;border-radius:6px;font:12px heavy}
+.practiceSteps .earned {color:#9df6dc;background:#195253}
+.pupilPath button {justify-content:center;padding:8px;color:#ffdfd2;background:#ffbcaa12;border-radius:8px}
+.pupilPath svg,.bondPath svg {width:16px;height:16px}
+#trainingRoom .lessonPraise {font-style:italic;color:#ffd89e}
+.roomtile .storyReady {position:absolute;top:5px;left:5px;font:11px heavy;padding:4px 6px;border-radius:12px;color:#192537;background:#8fefdc}
+.bondPath {font:14px body;gap:4px;padding:9px 12px;text-align:center}
+.bondPath b {justify-content:center}
+.bondPath progress {height:7px;width:100%;accent-color:#ffaaab}
+.bondComplete {color:#9df6dc;text-align:center}

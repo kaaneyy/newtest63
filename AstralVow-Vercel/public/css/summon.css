@@ -983,3 +983,24 @@ span.rarity3::after {
   mask:url("../assets/characters/coast.webp") var(--column) 50%/303% 303% no-repeat;
 }
 #live .likeness[data-finish]::after {content:none}
+
+.forgeLink,.starForge article {
+  display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;
+  padding:10px 14px;border:1px solid #c7a7ff66;border-radius:15px;
+  background:radial-gradient(ellipse at top left,#413364,#141630);color:#ffdf92;
+}
+.forgeLink strong {display:flex;align-items:center;white-space:nowrap;font:14px heavy}
+.forgeLink small {display:block;font:13px body;color:#eddfff}
+.starForge {display:grid;gap:10px;width:min(100%,540px);margin:auto;text-align:center}
+.starForge>b,.starForge strong {color:#ffe5a6}
+.starForge strong:empty {display:none}
+.forgeRoster {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.forgeRoster button {position:relative;background:#15182a;border:2px solid #ffffff20;border-radius:12px;padding:2px}
+.forgeRoster button[aria-pressed=true] {border-color:#ffe191;box-shadow:0 0 12px #ffde9855}
+.forgeRoster svg {position:absolute;bottom:0;right:0;color:white;width:18px;height:18px;padding:2px;border-radius:50%;background:#130e28}
+.starForge .likeness {width:100%;height:auto;aspect-ratio:1;border-radius:10px}
+.starForge article>.likeness {width:32%;flex:none;border-radius:50%;box-shadow:0 0 22px #a787ea77}
+.starForge article>div {display:grid;flex:1;gap:6px}
+.starForge progress {width:100%;height:10px;accent-color:#ffda72}
+.starForge .btn {font:14px heavy;padding:9px}
+@media(max-width:400px){.forgeRoster{grid-template-columns:repeat(4,minmax(0,1fr))}.starForge article{padding:9px}}

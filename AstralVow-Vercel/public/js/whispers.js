@@ -274,6 +274,8 @@ function startWhisper(as, partner, restart = false) {
   const remember = () => {
     record.positions ??= {};
     record.positions[as] = scene;
+    record.furthest ??= {...record.positions};
+    record.furthest[as] = Math.max(record.furthest[as] || 0, offset, scene);
     save();
   };
   remember();
@@ -410,7 +412,7 @@ function startWhisper(as, partner, restart = false) {
       status.textContent = "";
       if (scene === scenes.length) {
         pause.hidden = true;
-        status.textContent = "Caught up";
+        status.textContent = "Caught up · " + scene + " scenes";
         return;
       }
       resting = true;

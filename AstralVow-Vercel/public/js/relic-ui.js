@@ -31,7 +31,7 @@ function relicLink(i) {
   const stock = relics.reduce((total, _, k) => total + relicOwned(k), 0);
   return `<button class="relicLink" onclick="openRelics(${i ?? ""})">${id < 0 ? icon("gem") : relicJewel(id)}
     <b>${id < 0 ? "Relics" : relics[id].name}</b>
-    <small>${id < 0 ? stock + " available" : "Equipped · Lv " + relicLevel(i, id)}</small>${icon("chevron-right")}</button>`;
+    <small>${id < 0 ? stock + " available · " + relicProgress() : "Equipped · Lv " + relicLevel(i, id)}</small>${icon("chevron-right")}</button>`;
 }
 
 function openRelics(i = s.team[0], selected) {
@@ -41,7 +41,7 @@ function openRelics(i = s.team[0], selected) {
   if (!roster.includes(i)) i = roster[0];
   const worn = wornRelic(i);
   const first = relics.findIndex((_, k) => relicOwned(k) > 0);
-  const id = selected ?? (worn >= 0 ? worn : Math.max(0, first));
+  const id = selected ?? relicOwner().relicFocus ?? (worn >= 0 ? worn : Math.max(0, first));
   const item = relics[id];
   const count = relicCount(i, id);
   const level = relicLevel(i, id);
@@ -68,8 +68,12 @@ function openRelics(i = s.team[0], selected) {
       <p>${effect}</p>
       <div class="relicActions">${action}</div>
     </div>
+    <strong>${relicProgress()}</strong>
+    ${!inWar || war.round + (2 - (war.relicMisses || 0)) <= 6 ?
+      `<button class="btn" onclick="setRelicFocus(${i},${id})">${relicOwner().relicFocus===id ? "Clear target" : "Target "+item.name}</button>
+      <small>After two misses, the next drop is guaranteed. Choose its type here. An earlier random drop resets the count.</small>` : ""}
     <small>Equip one type per fighter. Stack 1, 2 or 6 copies for levels 1, 2 or 3. Removing a relic returns every copy.</small>
-    <small>${inWar ? "Crown relics expire at the end of this tournament." : "League relics expire after five matches. Next match " + ((s.relicGames || 0)+1) + "/5."} Each completed fight except the Cup final has a 35% drop chance.</small>
+    <small>${inWar ? "Crown relics expire at the end of this tournament." : "League relics expire after five matches. Next match " + ((s.relicGames || 0)+1) + "/5."} Base drop chance 35% · No drops in the Cup final.</small>
   </section>`, "relics", () => openRelics(i, id));
   $("panel").scrollTop = previous;
 }
@@ -262,4 +266,42 @@ function drawRelicTag(c,id,width) {
   c.font="10px heavy";c.fillStyle="#fff2b8";
   c.fillText("L"+relicLevel(id,k),9,24);
   c.restore();
+}
+
+function sealPanel(earned = 0) {
+  const balance = s.battleSeals || 0;
+  const available = balance >= sealCost;
+  const note = earned === 2 ? "+2 · Captain swap" : earned ? "+1 · Match complete" : "All battle modes";
+  const tip = s.sealCaptain == null ? "Finish a match for 1 seal." :
+    "Earn 1 per match. Field a different captain than "+heroes[s.sealCaptain].name+" for +1.";
+  return `<section class="battleSeals" aria-live="polite">
+    <div><b>Battle seals · ${balance}</b><span>${note}</span></div>
+    <progress max="${sealCost}" value="${Math.min(balance,sealCost)}" aria-label="Progress toward a prize"></progress>
+    <small>${tip}</small>
+    <small>${available ? "Spend 5 seals on one reward" : (sealCost-balance)+" more to choose a reward"}</small>
+    <div>${sealPrizes.map((p,i)=>`<button ${available ? "" : "disabled"} onclick="claimSeals(this,${i},${balance})">${p.label}</button>`).join("")}</div>
+  </section>`;
+}
+function claimSeals(button,index,balance) {
+  if (!button.isConnected || !exchangeSeals(index,balance)) return;
+  if (modal === "league") leagueHub();
+  else button.closest(".battleSeals").outerHTML = sealPanel();
+  toast("+"+sealPrizes[index].label+" · Battle seals");
+  chime([523,659,784]);
+}
+function relicProgress() {
+  const owner = relicOwner();
+  if (owner.round === 7) return "Final round · No drops";
+  const misses = owner.relicMisses || 0;
+  const focus = relics[owner.relicFocus]?.name || "Relic";
+  if (owner !== s && owner.round + (2 - misses) > 6) return "35% drop chance";
+  return misses === 2 ? focus+" guaranteed next" : "Drop within "+(3-misses)+" fights"+(owner.relicFocus != null ? " · Target "+focus : "");
+}
+function setRelicFocus(i,id) {
+  if (match || modal !== "relics" || !relics[id]) return;
+  const owner = relicOwner();
+  if (owner.relicFocus === id) delete owner.relicFocus;
+  else owner.relicFocus=id;
+  save();
+  openRelics(i,id);
 }
