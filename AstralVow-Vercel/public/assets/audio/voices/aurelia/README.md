@@ -36,7 +36,7 @@ Steady, protective, secretly sentimental. Put MP3s in this folder. See the [full
 | `story-2-reply-a.mp3` | Can I trust you to guard her? | With my life. You’re the only one I’d take that order from. |
 | `story-2-reply-b.mp3` | Could you have opened it? | The fleet was right behind them. My wife says I saved the city. I sometimes wish she’d let me finish telling her about the knocking. |
 
-Enemy pow recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `TwjQZS3ipWBNcAq8xwTZ`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy pow recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `TwjQZS3ipWBNcAq8xwTZ`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain loss recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `UtAzSiXjayBu2k8daZXU`. Trimmed with short fades and level matching.
 

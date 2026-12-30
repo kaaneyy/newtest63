@@ -31,7 +31,7 @@
 .lessonBoost {display:grid;text-align:center;gap:3px}
 .lessonBoost button {border-radius:7px;padding:9px;background:#7348a7;color:white}
 #trainingRoom .lessonReport {color:#97edd1}
-.pupils {position:relative;display:flex;overflow:auto;gap:7px;scrollbar-width:thin;padding-bottom:4px}
+.pupils {position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));max-height:30dvh;overflow-y:auto;overflow-x:hidden;gap:7px;scrollbar-width:thin;padding-bottom:4px}
 .pupils button {flex:1 0 73px;flex-direction:column;border:1px solid #ffffff24;border-radius:11px;padding:7px;gap:2px;background:#100d21;font-size:14px}
 .pupils button[aria-pressed=true] {background:linear-gradient(#944b46,#44263a);border-color:#ffd994;color:var(--gold)}
 #trainingRoom .likeness {width:42px;height:42px;border-radius:50%}

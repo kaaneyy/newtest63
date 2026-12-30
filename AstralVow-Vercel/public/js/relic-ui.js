@@ -285,7 +285,11 @@ function sealPanel(earned = 0) {
 function claimSeals(button,index,balance) {
   if (!button.isConnected || !exchangeSeals(index,balance)) return;
   if (modal === "league") leagueHub();
-  else button.closest(".battleSeals").outerHTML = sealPanel();
+  else {
+    const summary = button.closest(".leagueExtra")?.querySelector("summary");
+    if (summary) summary.textContent = "Rewards & relics · " + s.battleSeals + " seals";
+    button.closest(".battleSeals").outerHTML = sealPanel();
+  }
   toast("+"+sealPrizes[index].label+" · Battle seals");
   chime([523,659,784]);
 }

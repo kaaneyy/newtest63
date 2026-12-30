@@ -1,7 +1,7 @@
 // The cast has its own clock so the battlefield can hold the exact combat frame.
 function drawCaptainCast(shot) {
   const { ctx: c, u, motion } = shot;
-  const t = motion ? clamp(shot.elapsed / 1.4) : 0.72;
+  const t = motion ? clamp((shot.poseTime ?? 0) / 1.4) : 0.72;
   const wind = clamp(t / 0.4),
     strike = 1 - (1 - clamp((t - 0.4) / 0.18)) ** 3;
   const release = clamp((t - 0.46) / 0.54);

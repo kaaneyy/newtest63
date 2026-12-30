@@ -36,9 +36,9 @@ Blunt, generous, competitive. Put MP3s in this folder. See the [full file guide]
 | `story-2-reply-a.mp3` | How many did you really make? | Eleven extra. Last one went to a volunteer in a wet coat. I didn’t even ask her name. |
 | `story-2-reply-b.mp3` | Want me there when she finds out? | Of course. You’re the only reason I’ll face her without a blade. Besides, I want to see you try to keep a straight face. |
 
-POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc0yuiqivWYfxDFsd`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `fJpQc0yuiqivWYfxDFsd`. Trimmed with short fades and level matching. Original recording tempo restored.
 
-Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `Vdivamz7Fon0xxqHJBWW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `Vdivamz7Fon0xxqHJBWW`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `zmZ4WWchLmTnfkFe03C5`. Trimmed with short fades and level matching.
 

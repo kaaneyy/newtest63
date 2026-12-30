@@ -13,7 +13,8 @@
   isolation: isolate;
   display: grid;
   grid-template-rows: auto auto minmax(210px, 1fr) auto;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   text-align: center;
   color: var(--cream);
   background:

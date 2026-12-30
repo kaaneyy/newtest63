@@ -250,6 +250,6 @@ function showPractice() {
     ${ground.praise ? '<small class="lessonPraise">' + ground.praise + '</small>' : ''}`;
   const rail = room.querySelector(".pupils");
   const selected = rail.querySelector('[aria-pressed="true"]');
-  rail.scrollLeft = selected.offsetLeft - (rail.clientWidth - selected.offsetWidth) / 2;
+  rail.scrollTop = selected.offsetTop - (rail.clientHeight - selected.offsetHeight) / 2;
   lessonClocks(now());
 }

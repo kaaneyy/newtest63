@@ -36,9 +36,9 @@ Playful, inventive, easily bored. Put MP3s in this folder. See the [full file gu
 | `story-2-reply-a.mp3` | What did you do? | Carved her a door with a little brass knob. At fox height. She had to get on all fours to try it. |
 | `story-2-reply-b.mp3` | Why does it bother you? | Last time I made a wall without a way out, Kaia had people behind it. I still hear them hammering. |
 
-POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `SkevKF59oISYQ4rrHmFW`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `SkevKF59oISYQ4rrHmFW`. Trimmed with short fades and level matching. Original recording tempo restored.
 
-Enemy POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `68ID2ZT57txv6jFOke1n`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `68ID2ZT57txv6jFOke1n`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Elowen (`3bMMFnv44fDwVPsFtKwZ`), `eleven_v4`, generation `k6b8MCLCAsHLd8LUrCCs`. Trimmed with short fades and level matching.
 

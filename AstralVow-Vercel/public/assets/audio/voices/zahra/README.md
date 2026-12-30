@@ -38,7 +38,7 @@ Curious, skeptical, impatient with guesses. Put MP3s in this folder. See the [fu
 
 POW! recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `FYm0slwzbKC5jHJY1RvY`. Trimmed with short fades and level matching.
 
-Enemy POW! recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `R30lnVXFmRnrE10UclSU`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `R30lnVXFmRnrE10UclSU`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `5ObyiWpUzhAXaktd67xq`. Trimmed with short fades and level matching.
 

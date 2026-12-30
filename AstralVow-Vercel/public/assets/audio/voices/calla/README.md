@@ -36,9 +36,9 @@ Bright, resourceful, terrible at taking breaks. Put MP3s in this folder. See the
 | `story-2-reply-a.mp3` | Do you trust her? | With my life. It’s the seventh hour I worry about. Even dragons need sleep. |
 | `story-2-reply-b.mp3` | How did you get her to agree? | I said you’d be waiting for us on the quay. Never seen her move so fast. Please be there tonight. |
 
-POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `PCcLNsdlNjPks6BsMRMy`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `PCcLNsdlNjPks6BsMRMy`. Trimmed with short fades and level matching. Original recording tempo restored.
 
-Enemy POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `9p4KRkLaD0I8e91X6ivM`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `9p4KRkLaD0I8e91X6ivM`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `BGhAdhykM7s9ocDk6dUt`. Trimmed with short fades and level matching.
 

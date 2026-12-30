@@ -36,9 +36,9 @@ Restless, precise, an incurable eavesdropper. Put MP3s in this folder. See the [
 | `story-2-reply-a.mp3` | What’s she listening for? | Something under the stairs. I landed barefoot last night and heard a boat name come up through the stone. |
 | `story-2-reply-b.mp3` | What’s in her mail? | Sealed. I never peek. Now, if you want to know what she said when she opened it, move over. |
 
-POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IPXmsD4KDMyMSffAaPZZ`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IPXmsD4KDMyMSffAaPZZ`. Trimmed with short fades and level matching. Original recording tempo restored.
 
-Enemy POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IhbN5z30mKv229tQQLbV`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `IhbN5z30mKv229tQQLbV`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Laura (`FGY2WhTYpPnrIDTdsKH5`), `eleven_v4`, generation `u3KphahEBU4AVVvfLBlJ`. Trimmed with short fades and level matching.
 

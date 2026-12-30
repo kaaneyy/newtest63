@@ -50,7 +50,8 @@
   width: min(850px, 96%);
   margin: auto;
   text-align: center;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 16px;
   scrollbar-width: thin;
 }
@@ -224,7 +225,8 @@
   width: 23%;
   padding: 1vw;
   gap: 6px;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: thin;
 }
 .standing {

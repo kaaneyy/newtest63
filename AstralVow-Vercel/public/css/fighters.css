@@ -409,7 +409,8 @@
   }
   .synergyRail {
     max-height: 89%;
-    overflow: auto;
+    overflow-y: auto;
+  overflow-x: hidden;
     scrollbar-width: thin;
   }
   .teamFlag:not(.foe) .chemMark {

@@ -332,19 +332,29 @@ test("cinematic POW holds damage until release, then freezes the board for anoth
   const caster = m.fighters[0],
     target = m.fighters[2];
   const hud = readFileSync(join(__dirname, "../public/js/battle/hud.js"), "utf8");
-  const advance = vm.runInNewContext(source + "\n" + hud + "\nstatusHUD=()=>{};advanceCaptainScene");
+  const advance = vm.runInNewContext(source + "\n" + hud + "\nstatusHUD=()=>{};advanceCaptainScene", {
+    playCaptainPower: () => new Promise(() => {}),
+    stopVoice() {},
+  });
   m.cinematic = true;
   caster.damage = caster.powGoal;
   const hp = target.hp;
   arenaStep(m, arenaTick);
   assert.equal(m.pendingPower.from, caster);
-  m.powScene = { u: caster, motion: false, layer: { remove() {} }, elapsed: 0 };
+  m.powScene = { u: caster, motion: false, layer: { style:{}, remove() {} }, elapsed: 0, fadeAt:null };
   const time = m.t;
-  advance(m, 1.39);
+  advance(m, .25);
+  assert.equal(m.powScene.layer.style.opacity, .5);
+  advance(m, 3);
+  assert.equal(m.powScene.layer.style.opacity, 1);
+  m.powScene.voiceDone = true;
+  advance(m, 0);
+  advance(m, .25);
+  assert.equal(m.powScene.layer.style.opacity, .5);
   arenaStep(m, arenaTick);
   assert.equal(m.t, time);
   assert.equal(target.hp, hp);
-  advance(m, 0.02);
+  advance(m, .25);
   assert.ok(target.hp < hp);
   const post = target.hp;
   advance(m, 0.49);
@@ -387,4 +397,19 @@ test("fine positioning survives saves and initializes combat without snapping", 
   assert.deepEqual([a.x,a.y], [17+13*1.75,13+17*1.125]);
   assert.deepEqual([a.prevX,a.prevY], [a.x,a.y]);
   assert.deepEqual([b.x,b.y], [43,13]);
+});
+test("POW ends by ten seconds even if the voice never resolves", () => {
+  const hud = readFileSync(join(__dirname, "../public/js/battle/hud.js"), "utf8");
+  let stops = 0;
+  const advance = vm.runInNewContext(hud + "\nstatusHUD=()=>{};advanceCaptainScene", {
+    playCaptainPower: () => new Promise(() => {}),
+    stopVoice: () => stops++,
+    releasePower: m => {m.pendingPower = null},
+  });
+  const m = {pendingPower:{},powScene:{elapsed:0,fadeAt:null,layer:{style:{},remove(){}}}};
+  advance(m,.5);
+  advance(m,9);
+  assert.equal(stops,1);
+  advance(m,.5);
+  assert.equal(m.pendingPower,null);
 });

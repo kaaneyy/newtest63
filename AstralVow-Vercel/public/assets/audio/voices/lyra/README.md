@@ -36,9 +36,9 @@ Meticulous, quietly funny. Put MP3s in this folder. See the [full file guide](..
 | `story-2-reply-a.mp3` | What’s missing? | The way through. Pirates buy opera tickets too. I’ve done enough damage to Rhea’s reef with ink. |
 | `story-2-reply-b.mp3` | What if she sings the route? | My wife might find her way home in the fog. I’ve been awake for three nights thinking about that. |
 
-POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `5PrRmIzXqOernG5TPkFt`. Trimmed and time-compressed for the cutscene.
+POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `5PrRmIzXqOernG5TPkFt`. Trimmed at original recording tempo.
 
-Enemy POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `FkszJACujzJtXqbhfmlt`. Trimmed with short fades and level matching. Time-compressed for the cast window.
+Enemy POW! recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `FkszJACujzJtXqbhfmlt`. Trimmed with short fades and level matching. Original recording tempo restored.
 
 Captain win recorded with Alice (`Xb7hH8MSUJpSbSDYk0k2`), `eleven_v4`, generation `ui9V8SPoayuQ757yANf1`. Trimmed with short fades and level matching.
 

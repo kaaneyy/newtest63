@@ -186,7 +186,13 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueIntro"><h3>${detail}</h3>${m.stashExpired ? "<p>Five matches complete. League stash and equipment reset.</p>" : ""}${divisionTrack()}${quit ? "" : `<p>+${gold} gold · +${gems} crystals</p>`}</div>${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}${relicLink()}${sealPanel(m.seals)}${encounterLink()}${matchReport(m)}<div class="row">${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}${btn("Next match", "enterLeague()", true)}</div>`, "battle-result",
+    `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}</div>
+     <div class="leagueSummary"><b>${detail}</b>${quit ? "" : `<span>+${gold} gold · +${gems} crystals</span>`}${divisionTrack()}</div>
+     ${m.stashExpired ? "<p>League stash reset after five matches.</p>" : ""}
+     ${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}
+     ${encounterLink()}
+     <details class="leagueExtra"><summary>Rewards & relics · ${s.battleSeals || 0} seals</summary>${relicLink()}${sealPanel(m.seals)}</details>
+     <details class="leagueExtra"><summary>Battle report</summary>${matchReport(m)}</details>`, "battle-result",
   );
 }
 function openDuel() {

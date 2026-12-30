@@ -19,7 +19,7 @@
 }
 #panel {
   max-height: min(94dvh, 100%);
-  touch-action: pan-x pan-y pinch-zoom;
+  touch-action: pan-y pinch-zoom;
 }
 #panel > .stack {
   min-width: 0;
@@ -170,6 +170,7 @@
 @media (orientation: landscape) and (max-height: 520px) {
   #game.home:not(.war):not(.map) #atrium {
     overflow-y: auto;
+    overflow-x: hidden;
     align-items: flex-start;
     overscroll-behavior: contain;
   }

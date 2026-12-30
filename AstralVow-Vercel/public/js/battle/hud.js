@@ -209,21 +209,38 @@ function beginCaptainScene(m) {
     u,
     targets: new Set(),
     elapsed: 0,
+    fadeAt: null,
+    voiceDone: false,
   };
+  layer.style.opacity = 0;
   // Drive the CSS accents with the same real-time clock as the casting poses.
   m.powScene.accents = layer.getAnimations({ subtree: true });
   for (const animation of m.powScene.accents) animation.pause();
   drawCaptainCast(m.powScene);
   arenaAudio(m, event);
-  playCaptainPower(u);
+
 }
 function advanceCaptainScene(m, dt) {
   const shot = m.powScene;
   shot.elapsed += dt;
   if (m.pendingPower) {
-    if (shot.elapsed < 1.4) {
+    const fade = 0.5, limit = 10;
+    // Use the actual source end, independent of playback speed or network latency.
+    if (!shot.voiceStarted && shot.elapsed >= fade) {
+      shot.voiceStarted = true;
+      playCaptainPower(shot.u).finally(() => { shot.voiceDone = true; });
+    }
+    if (shot.fadeAt === null && (shot.voiceDone || shot.elapsed >= limit - fade)) {
+      shot.fadeAt = Math.min(limit - fade, Math.max(shot.elapsed, 1.4));
+      if (!shot.voiceDone) stopVoice();
+    }
+    const end = shot.fadeAt === null ? Infinity : shot.fadeAt + fade;
+    if (shot.elapsed < end) {
+      shot.layer.style.opacity = Math.min(1, shot.elapsed / fade, (end - shot.elapsed) / fade);
       if (shot.motion) {
-        for (const animation of shot.accents) animation.currentTime = shot.elapsed * 1000;
+        // Hold the pose while speaking, then complete the strike on fade-out.
+        shot.poseTime = Math.min(shot.elapsed, .7) + .7 * Math.max(0, 1 - (end - shot.elapsed) / fade);
+        for (const animation of shot.accents) animation.currentTime = shot.poseTime * 1000;
         drawCaptainCast(shot);
       }
       return;

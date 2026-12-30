@@ -31,7 +31,7 @@ Aurelia’s enemy POW! pronounces “Bow” to rhyme with “go”. The original
 
 ## Allied POW! prompts
 
-Use the first unrecorded entry in this order. Bracketed directions go to ElevenLabs only. Aim for a clear call around 1.2 seconds. Preserve intelligibility if a line runs longer.
+Use the first unrecorded entry in this order. Bracketed directions go to ElevenLabs only. Keep POW recordings at natural speed. The title card waits for playback with 0.5-second fades and a 10-second total cap.
 
 | Fighter | English prompt |
 | --- | --- |
