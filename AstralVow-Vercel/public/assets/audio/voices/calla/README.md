@@ -69,3 +69,5 @@ Story 1 intro recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generat
 Story 1 reply a recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `49xpXzTM8HuMn0CxK4sB`. Trimmed with short fades and level matching.
 
 Story 1 reply b recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `OoIUH888C4U1TRYW0C7D`. Trimmed with short fades and level matching.
+
+Story 2 intro recorded with Bella (`hpp4J3VqNfWAUOO0d1Us`), `eleven_v4`, generation `PNVrbxP54HdKbw9wEMBM`. Trimmed with short fades and level matching.
