@@ -43,3 +43,5 @@ Captain loss recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generati
 Visit happy recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `zTQqxPPyPe4rpPvBJoGb`. Trimmed with short fades and level matching.
 
 Summon recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `nHKEqCJWjbl6zdYeS3Mv`. Trimmed with short fades and level matching.
+
+Captain selected recorded with Sarah (`EXAVITQu4vr4xnSDxMaL`), `eleven_v4`, generation `A2R2omHsj92dec8sAFG6`. Trimmed with short fades and level matching.
