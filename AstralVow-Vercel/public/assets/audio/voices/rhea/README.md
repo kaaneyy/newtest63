@@ -67,3 +67,5 @@ Request recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `gC
 Story 1 intro recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `ClRtruPJSuKTa8gAsEiK`. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `G37fzcJhCDZAq47xR3EB`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Jess (`6H1r4Tcvs5iefXXWRtbq`), `eleven_v4`, generation `fYhparUkhx2fmVyAsNw0`. Trimmed with short fades and level matching.
