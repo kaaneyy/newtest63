@@ -69,3 +69,5 @@ Story 1 intro recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generati
 Story 1 reply a recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `PbRZWxukJRED97QC8hxZ`. Trimmed with short fades and level matching.
 
 Story 1 reply b recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `i4kOm8yWImbUjEdu3WWC`. Trimmed with short fades and level matching.
+
+Story 2 intro recorded with Lily (`pFZP5JQG7iQjIQuC4Bku`), `eleven_v4`, generation `SuJLaZqdg1x2p4ROGtu5`. Trimmed with short fades and level matching.
