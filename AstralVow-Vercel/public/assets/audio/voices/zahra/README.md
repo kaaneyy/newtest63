@@ -67,3 +67,5 @@ Request recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation 
 Story 1 intro recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `KNERcRUcezbJPSz8asv9`. Trimmed with short fades and level matching.
 
 Story 1 reply a recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `HLEF8qs8owfw3KZyZ8yH`. Trimmed with short fades and level matching.
+
+Story 1 reply b recorded with Matilda (`XrExE9yKIg1WjnnlVkGX`), `eleven_v4`, generation `QsKeds6PN6dohi5Wvx3a`. Trimmed with short fades and level matching.
