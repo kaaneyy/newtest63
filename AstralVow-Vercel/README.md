@@ -152,6 +152,8 @@ Each fighter has a race and two traits. Race describes the fighter, and both tra
 
 ### Sound
 
+The arena crowd follows the **Effects** slider. Only live battles play the crowd. The stands get louder in the final seconds and in a one-on-one fight. POW casts, knockouts, fields, heavy hits and saves trigger different reactions. The crowd fades under voice lines and stops on pause or when leaving combat.
+
 Tap a skill name in a Coven profile to preview its sound. The soundtrack changes between Town, tournament drafts and battle. Music, Effects and Voices have independent sliders in Settings. Game audio mutes all three. Add optional MP3s using the [voice pack guide and per-fighter scripts](public/assets/audio/voices/). Playback starts after the first interaction and the mix is saved locally.
 
 ### Whispers

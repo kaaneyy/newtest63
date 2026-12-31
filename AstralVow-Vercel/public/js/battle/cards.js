@@ -117,6 +117,7 @@ function order(j, automatic = false) {
   if (!message) return;
   m.nextAuto = m.tactics[0].readyAt;
   cardSound(j);
+  globalThis.crowdReaction?.(m, {type: "order"});
   if (s.motion) {
     b.animate(
       [{ scale: 0.95, filter: "brightness(1.9)" }, { scale: 1.04, translate: "0 -4px" }, { scale: 1 }],

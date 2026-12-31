@@ -124,6 +124,7 @@ function cast() {
   m.prompt = 0;
   $("spell").hidden = true;
   arenaWand(m, m.spell, s.streak >= 3);
+  globalThis.crowdReaction?.(m, {type: "wand"});
   playNotice(m, icon("wand-sparkles") + " " + m.spell, "#ffdb89", 1.6, 4);
   chime([440, 880, 1320, 1760]);
   thump(1.35);

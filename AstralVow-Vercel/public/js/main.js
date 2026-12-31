@@ -62,6 +62,7 @@ function tapFeedback(e) {
 let last = performance.now();
 function frame(now) {
   scoreTick();
+  updateCrowd(match);
   let dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   if (match && !match.paused) {
@@ -91,6 +92,7 @@ window.addEventListener("resize", () => {
 document.addEventListener("visibilitychange", () => {
   checkEnergy(true);
   if (document.hidden) stopVoice();
+  if (document.hidden) stopCrowd();
   if (document.hidden && match && !match.paused) pauseBattle();
 });
 document.addEventListener("keydown", (e) => {

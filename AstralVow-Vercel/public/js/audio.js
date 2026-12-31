@@ -295,6 +295,7 @@ function hitSound(a, weight, pan) {
 
 // Limit by real time so simultaneous strikes remain legible at every speed.
 function arenaAudio(m, e) {
+  crowdReaction(m, e);
   if (!ac || !s.sound) return;
   const { type, from, to, kind, special, crit, volley } = e;
   const time = ac.currentTime,
