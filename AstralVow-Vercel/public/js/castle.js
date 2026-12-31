@@ -38,19 +38,19 @@ function bar(i) {
     "</span>"
   );
 }
-const face = (i, extra = "", finish) =>
+const face = (i, extra = "", finish = s.finishes?.[i]) =>
   '<span class="likeness ' +
   extra +
   (i >= 9 ? " recruit" + i : "") +
   '"' + heroFinish(i, finish) + ' role="img" aria-label="' +
-  heroes[i].name +
+  portraitLabel(i, finish) +
   '" style="--face:' +
   (0.45 + (i % 3) * 49.55) +
   "% " +
   (0.45 + Math.floor(i / 3) * 49.55) +
   "%;--hue7:" +
   heroes[i].color +
-  '"></span>';
+  '">' + finishSeal(finish) + "</span>";
 const heirlooms = (i) => s.friends[i].records.filter((x) => x === 3).length;
 function moodBackground(i) {
   const color = heroes[i].color;
@@ -309,7 +309,7 @@ function room(i, msg = "", mode = "", reaction = "") {
     giftsMode
       ? body
       : `<div class="roomLayout"${asset ? ` data-media="${asset.layout}"` : ""}>
-    ${asset ? `<div class="roomMedia" role="img" aria-label="${h.name}"${heroFinish(i)}>${face(i, "", 0)}</div>` : ""}
+    ${asset ? `<div class="roomMedia" role="img" aria-label="${portraitLabel(i)}"${heroFinish(i)}>${face(i, "", 0)}${finishSeal(s.finishes?.[i])}</div>` : ""}
     <div class="roomInfo">${body}</div></div>`,
     mode === "give" ? "bag" : "room",
     () => room(i, "", mode),

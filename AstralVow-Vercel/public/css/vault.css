@@ -371,3 +371,79 @@
   gap: 4px;
   margin-top: 4px;
 }
+
+/* Contact prints from the harbor inquiry */
+#panel:has(.plateView) {
+  width: min(100%, 680px);
+  background: radial-gradient(ellipse at top left, #292849, #131328 72%);
+}
+.plateAlbum summary, .plateView summary {
+  color: #ffdfa1;
+  cursor: pointer;
+  padding: 10px 4px;
+  min-height: 44px;
+}
+.plateAlbum > div, .plateView nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.plateLink, .plateView figure {
+  margin: 0;
+  border-radius: 4px;
+  padding: 4px;
+  background: #e8dbc1;
+  color: #352318;
+  border: 1px solid #99816a;
+  box-shadow: 0 3px 8px #08071880;
+}
+.plateLink {
+  font: 600 14px/1.2 Georgia, serif;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-start;
+}
+.plateLink img, .plateView img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vaultPaper .plateLink { width: min(100%, 400px); margin: 14px auto; }
+.plateView { display: grid; gap: 10px; }
+.plateView nav button {
+  min-height: 44px;
+  border: 1px solid #ccb9ff55;
+  border-radius: 10px;
+  background: #ffffff0a;
+  font: 16px royal;
+  color: #efe6d2;
+}
+.plateView nav [aria-current=true] { background: #ffda8c; color: #382439; }
+.plateView figcaption {
+  font: 16px/1.4 Georgia, serif;
+  padding: 10px;
+}
+#panel .plateView figcaption h3 { color: #352318; margin: 4px 0; font: bold 21px Georgia, serif; }
+#panel .plateView figcaption small { color: #664731; font: 13px heavy; }
+.plateView details {
+  background: #ffffff08;
+  border: 1px solid #ccb9ff40;
+  padding: 0 12px;
+  border-radius: 12px;
+}
+.plateView summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.plateView summary::-webkit-details-marker { display: none; }
+.plateView summary > svg { margin-left: auto; }
+.plateView details[open] summary > svg { transform: rotate(90deg); }
+.plateView .likeness { width: 42px; }
+#panel .plateView details p { font: 17px/1.45 Georgia, serif; color: #f3edf9; margin: 0 0 10px; }
+.plateView details > :last-child { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+@media (max-width: 540px) {
+  .plateAlbum > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

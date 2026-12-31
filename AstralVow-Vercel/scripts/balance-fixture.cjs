@@ -11,7 +11,8 @@ const source = [
 
 module.exports = function fixture(seed = 12345, saved = null) {
   const noop = () => {};
-  const context = vm.createContext({
+  // Use a plain global where supported to keep multi-season simulations fast.
+  const context = Object.assign(vm.createContext(vm.constants?.DONT_CONTEXTIFY), {
     seed, console, clock: 1700000000000,
     document: {querySelectorAll: () => [], getElementById: () => ({classList: {add: noop, remove: noop}})},
     localStorage: {getItem: () => saved},

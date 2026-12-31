@@ -1,10 +1,11 @@
-// node scripts/simulate-league.cjs [seed] [rounds per tier]
+// node scripts/simulate-league.cjs [seed] [rounds per tier] [--trios]
 // Compare the same two fighters at their starting and Ultra rarities.
 // Both sides use the arena's offscreen Tactical AI, without relics or wand.
 const assert = require("node:assert/strict");
 const fixture = require("./balance-fixture.cjs");
-const seed = Number(process.argv[2] ?? 12345);
-const trials = Number(process.argv[3] ?? 30);
+const args = process.argv.slice(2).filter(value => value !== "--trios");
+const seed = Number(args[0] ?? 12345);
+const trials = Number(args[1] ?? 30);
 const game = fixture(seed);
 const s = game.player;
 const tiers = game.run("leagueTiers");
@@ -51,9 +52,24 @@ function compare(tier, rare) {
 
 console.log({seed, trials, fighters: s.team.map(id => game.run("heroes")[id].name)});
 console.table(tiers.map(tier => ({
-  tier: tier.name, level: tier.level, mastery: tier.mastery,
+  tier: tier.name, level: tier.level, mastery: tier.mastery, rivalKeepsakes: tier.keepsakes,
   starterWins: compare(tier, false), ultraWins: compare(tier, true),
 })));
+
+// At Astral, compare all third recruits before and after earning both keepsakes.
+if (process.argv.includes("--trios")) {
+  const starters = [...s.team];
+  const recruits = game.run("heroes").filter(hero => !starters.includes(hero.id));
+  console.table(recruits.map(({ id, name }) => {
+    game.unlockFighter(id);
+    s.team = [...starters, id];
+    function winsWithKeepsakes(earned) {
+      for (const fighter of s.team) s.friends[fighter].records.fill(earned ? 3 : 0);
+      return compare(tiers.at(-1), false);
+    }
+    return { third: name, baseWins: winsWithKeepsakes(false), keepsakeWins: winsWithKeepsakes(true) };
+  }));
+}
 
 // Independently run a fresh save. Pay tuition with starting gold and fight rewards,
 // purchase mastery with marks and advance the simulated clock for lessons/rest.

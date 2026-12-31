@@ -37,7 +37,7 @@ function selectDifficulty(j) {
   landing();
   settings();
 }
-// name, minimum level and mastery for each deployed fighter, win LP, loss LP, bonus marks, rival offset, subdivisions
+// name, minimum level and mastery for each deployed fighter, win LP, loss LP, bonus marks, rival offset, subdivisions, rival keepsakes
 const leagueTiers = [
   ["Unranked", 1, 0, 34, 0, 0, -2],
   ["Iron", 1, 0, 32, 8, 0, -1, true],
@@ -47,11 +47,11 @@ const leagueTiers = [
   ["Platinum", 15, 2, 24, 16, 3, 1, true],
   ["Emerald", 20, 3, 23, 17, 3, 1, true],
   ["Diamond", 25, 4, 22, 18, 4, 1, true],
-  ["Master", 30, 4, 21, 19, 4, 1],
-  ["Grandmaster", 35, 5, 20, 20, 4, 1],
-  ["Astral", 40, 5, 20, 20, 4, 1],
-].map(([name, level, mastery, gain, loss, bonus, offset, split]) =>
-  ({name, level, mastery, gain, loss, bonus, offset, split}));
+  ["Master", 30, 4, 21, 19, 4, 1, false, 1],
+  ["Grandmaster", 35, 5, 20, 20, 4, 1, false, 1],
+  ["Astral", 40, 5, 20, 20, 4, 1, false, 2],
+].map(([name, level, mastery, gain, loss, bonus, offset, split, keepsakes = 0]) =>
+  ({name, level, mastery, gain, loss, bonus, offset, split, keepsakes}));
 const divisions = leagueTiers.flatMap(tier => {
   const parts = tier.split ? [" IV", " III", " II", " I"] : [""];
   return parts.map(part => ({name: tier.name + part, tier}));
@@ -83,6 +83,10 @@ function divisionLabel(index = s.league.division) {
   const {name, tier} = divisions[index];
   return `<span class="divisionName" data-tier="${tier.bonus}">${name}</span>`;
 }
+function rivalTrainingLabel() {
+  const { mastery, keepsakes } = divisions[s.league.division].tier;
+  return "Mastery " + mastery + (keepsakes ? " · " + keepsakes + (keepsakes === 1 ? " keepsake" : " keepsakes") : "");
+}
 function divisionTrack(showMarks = false) {
   const {index, lp, tier, next, gate, missing, level} = leagueStanding();
   const requirement = gate && gate.level > 1
@@ -91,7 +95,7 @@ function divisionTrack(showMarks = false) {
        <strong>${missing.length ? "Upgrade " + missing.map(id => heroes[id].name).join(", ") : "Ready"}</strong></small>` : "";
   return `<div class="divisionTrack">
     <b>${icon("trophy")} ${divisionLabel()} · Lv ${index}</b>
-    <small>${icon("swords")} Lv ${level} rivals</small>
+    <small>${icon("swords")} Lv ${level} rivals${tier.mastery ? " · " + rivalTrainingLabel() : ""}</small>
     <div class="leagueMeter"><strong>${lp}${next ? " / 100" : ""} LP</strong>
       ${next ? '<progress aria-label="League points" max="100" value="' + lp + '"></progress><span>→ ' + next.name + '</span>' : "Top tier"}</div>
     ${requirement}

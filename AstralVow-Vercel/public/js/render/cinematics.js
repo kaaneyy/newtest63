@@ -268,7 +268,7 @@ function arenaPlate(c, m, d) {
   c.textAlign = "center";
   c.fillStyle = "#07142a";
   c.fillText(u.level, u.side ? width - badge / 2 : badge / 2, -4);
-  // Keep team colors on the badge and health bar, rarity on the name alone.
+  // Keep team colors on the badge and health bar, rarity on the name and silhouette.
   const center = (width + (u.side ? -badge : badge)) / 2;
   const space = width - badge - 5;
   const rarity = u.rarity;

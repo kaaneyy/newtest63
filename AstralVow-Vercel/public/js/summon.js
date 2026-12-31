@@ -67,20 +67,20 @@ const packTypes = [
 // One cosmetic roll per card, in basis points. Index zero is an untreated card.
 const finishes = [
   { name: "", weight: 8309 },
-  { name: "Handetched", weight: 1000 },
-  { name: "Silverlined", weight: 500 },
-  { name: "Holographic", weight: 100 },
-  { name: "Golden", weight: 70 },
-  { name: "Dark Magic", weight: 20 },
-  { name: "Godlike", weight: 1 },
+  { name: "Handetched", glyph: "wand-sparkles", weight: 1000 },
+  { name: "Silverlined", glyph: "shield", weight: 500 },
+  { name: "Holographic", glyph: "gem", weight: 100 },
+  { name: "Golden", glyph: "star", weight: 70 },
+  { name: "Dark Magic", glyph: "moon", weight: 20 },
+  { name: "Godlike", glyph: "sparkles", weight: 1 },
 ];
 function rollFinish() {
   let ticket = Math.floor(Math.random() * 10000);
   return finishes.findIndex(f => (ticket -= f.weight) < 0);
 }
-function finishLabel(rank) {
+function finishLabel(rank, hero = "") {
   const name = finishes[rank]?.name;
-  return name ? `<span class="finishLabel" data-finish="${rank}">${name}</span>` : "";
+  return name ? `<span class="finishLabel" data-finish="${rank}">${hero && hero + " · "}${name}</span>` : "";
 }
 const seals = ["moon", "flower-2", "star", "shield", "crown"];
 function weightedTier(rates, roll = Math.random()) {
@@ -303,7 +303,7 @@ function starForge(id, message = "") {
   const active = id ?? book.target ?? ids.find(i => !s.lv[i]) ?? 0;
   const offer = forgeOffer(active), dust = book.dust || 0;
   const roster = ids.map(i => `<button onclick="starForge(${i})" aria-pressed="${i===active}"
-      aria-label="${heroes[i].name}, ${s.lv[i] ? 'recruited' : 'missing'}${book.target === i ? ', on wishlist' : ''}">
+      aria-label="${portraitLabel(i)}, ${s.lv[i] ? 'recruited' : 'missing'}${book.target === i ? ', on wishlist' : ''}">
       ${face(i)}${s.lv[i] ? "" : icon("lock")}${book.target === i ? '<span class="goalStar" aria-hidden="true">★</span>' : ""}</button>`).join("");
   const action = offer ? `
     <small>${offer.rank ? "Cosmetic only · Replaces "+(finishes[offer.rank-1].name || "original") :
@@ -325,6 +325,12 @@ function starForge(id, message = "") {
     ${offer ? `<button class="btn forgeGoal" aria-pressed="${book.target === active}" onclick="toggleForgeGoal(${active})">
       ${book.target === active ? "★ Remove from wishlist" : "☆ Save to wishlist"} · ${heroes[active].name}</button>` : ""}
     <strong role="status">${message}</strong>
+    <details class="finishGallery"><summary>Preview finishes</summary>
+      <div>${finishes.slice(1).map((_, index) => {
+        const rank = index + 1;
+        return `<figure>${face(active, "", rank)}<figcaption>${finishLabel(rank)}</figcaption></figure>`;
+      }).join("")}</div>
+    </details>
     </section>`, "forge", () => starForge(active));
 }
 function craftStar(id, rank) {
@@ -417,7 +423,7 @@ function cardFront(card) {
   const {id, tier, awakened, bonus, result} = card;
   const rarity = awakened ? deadlyTier : summonTiers[tier];
   return `<span class="cardFront" data-tier="${awakened ? 3 : tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
-    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", 0)}${finishLabel(card.finish)}
+    <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", card.finish || 0)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
 function revealTime(card) {

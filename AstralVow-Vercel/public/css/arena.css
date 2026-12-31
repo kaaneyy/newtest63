@@ -486,3 +486,12 @@
 .planningField {
   container-type: size;
 }
+
+/* Keep the team stripe and HP bar separate from the rarity rim. */
+.likeness.arenaPortrait {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.likeness.arenaPortrait.rim1 { outline-color: #66bdff }
+.likeness.arenaPortrait.rim2 { outline-color: #ffcf60 }
+.likeness.arenaPortrait.rim3 { outline-color: #c7adff }

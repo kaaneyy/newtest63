@@ -51,6 +51,8 @@ Start Unranked at League level 0. Three wins earn Iron IV. Iron through Diamond 
 
 Every deployed fighter must meet the next tier’s minimums on the promoting win. Otherwise LP stops at 99. Train or swap the listed fighters and win again. Entering a new tier grants two shared runes and three bonus marks. League opponents start up to two levels below your deployed average and can exceed it by one from Platinum onward. Quick Duel matches that average with a rating adjustment of at most one level for the opposing captain. All modes cap each opposing fighter at the deployed average rounded down plus one. The tournament uses deployed event levels, with the round limit taking precedence if lower. Reserves never raise the cap.
 
+League rivals use the mastery rank in the table for their current tier. Master and Grandmaster rivals have one keepsake each. Astral rivals have two. Your own upgrades do not increase those bonuses. Inspect the rival lineup to see their training.
+
 Wins earn 3, 4 or 5 marks according to difficulty, plus up to four extra marks by tier. Losses earn 2 marks. See [earnings and upgrade costs](docs/ECONOMY.md) for exact payouts and worked examples.
 
 Trade three marks for a shared rune in League or the store. You can redeem all complete sets of three in one tap. Ability mastery costs three League marks per destination rank, up to rank 5. Each rank adds 6% to her base attack, which also powers healing and spells. League and Quick Duel use your fighter’s permanent level, mastery and keepsakes.
@@ -90,6 +92,8 @@ Wins and losses count. Forfeits do not. Claim all three rewards before midnight 
 
 ### The Thirteenth Bell
 
+Open **Vault → Harbor inquiry** to browse four black-and-white photographs from the siege and its aftermath. Expand a witness portrait to read their account. The thirteen accounts span all twelve fighters. Links to personal records unlock with their permanent levels. Viewing a photograph leaves unread seals and daily reading goals unchanged.
+
 Open **Town → Castle → Vault** or enter through a fighter’s room. Each permanent recruit has four records, unlocked at levels 1, 5, 12 and 20. The final record reveals a decision from the Siege of Moonveil behind her war title. Each rivalry lists its own parchment. Reading that record reveals the reason immediately, in any order. Reading all four unlocks her oath. Older saves unlock everything earned so far. Tournament guests and temporary levels never open records. A red seal counts unread finds. Open a record to mark it read on this device.
 
 The first Castle conversation offers a clue about an ally and the second about a rival. The Vault remembers their original history. In the arena, allies begin at +5 affinity and rivals at −5. Saved pair scores take precedence. Fighting together or against each other changes those scores, which feed team chemistry and banter. Rivals sharing a team can exchange [truce lines](public/js/data/truces.js) during the opening seconds. Once friendly, they stop trading these barbs.
@@ -126,13 +130,13 @@ Tap **Summon history** to see the last 55 results. The center marker selects one
 
 Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If a guaranteed Ultra Rare single conflicts with a due Epic, the pack includes the Epic as a free extra card.
 
-Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits and formation previews show each fighter’s highest collected finish. Live arena combat stays clear of foil effects. Finishes never change combat stats.
+Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits, formation previews and lobby art show the highest collected finish with a distinct seal. Open **Star Forge → Preview finishes** to compare all six. Live arena portraits and fighter silhouettes use rarity outlines instead. White indicates Common, blue Epic, gold Ultra Rare and violet Deadly. Finishes never change combat stats.
 
 ### Reproducing balance checks
 
 Run `node scripts/simulate-summons.cjs [seed]` for 1,000 fresh saves with 100 crystal summons each. The script checks spending and guarantees and reports bonus cards separately.
 
-Run `node scripts/simulate-league.cjs [seed] [rounds per tier]` to compare Lyra and Kaia at base and Ultra rarity, then test a fresh climb using only training, mastery and battle income. Both scripts default to seed 12345. The League comparison uses 30 Tactical AI fights per tier by default, without relics or wands. Simulated time includes sequential lessons and rest.
+Run `node scripts/simulate-league.cjs [seed] [rounds per tier]` to compare Lyra and Kaia at base and Ultra rarity, then test a fresh climb using only training, mastery and battle income. Both scripts default to seed 12345. The League comparison uses 30 Tactical AI fights per tier by default, without relics or wands. Simulated time includes sequential lessons and rest. Add `--trios` after the two numbers to test every third teammate with and without keepsakes.
 
 ### Arcane Store and gifts
 

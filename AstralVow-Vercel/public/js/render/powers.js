@@ -32,6 +32,8 @@ function drawCaptainCast(shot) {
     c.rotate(-0.1 * wind + 0.13 * strike);
     c.shadowColor = color;
     c.shadowBlur = 16;
+    drawArenaRim(c, u, pose, size, cell);
+    c.shadowBlur = 0;
     c.drawImage(...cell, -size / 2, -size, size, size);
     c.restore();
   }

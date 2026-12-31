@@ -54,6 +54,11 @@ function roundMap() {
       (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
+function leaderFace(m, id, side) {
+  if (!m) return face(id);
+  const captain = m.fighters.find((u) => u.side === side && u.id === id);
+  return battleFace(captain || { id, side: side !== false });
+}
 function boardBanner(m, side) {
   const w = m ? m.war : inWar,
     club = w ? (side ? opponent() : me()) : null;
@@ -66,7 +71,7 @@ function boardBanner(m, side) {
   const roster = club ? club.board : side ? s.enemy : s.team;
   const chemistry = chemistryScore(roster);
   return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup, chemistry ${chemistry} out of 100">
- <span class="flagPortrait">${face(id)}</span>
+ <span class="flagPortrait">${leaderFace(m, id, side)}</span>
  <span class="flagBody"><span><b>${name}</b><em class="chemMark" title="Chemistry">${icon("users-round")}${chemistry}/100</em><strong id="units${+side}">${m ? "" : icon("swords") + " " + fmt(club ? clubPower(club) : power())}</strong></span>
  ${m ? `<i><i id="life${+side}"></i></i>` : `<small>${club ? club.board.length + "/" + capacity(club) : s.team.length} deployed${!side && s.streak >= 2 ? '<em class="wandReady" title="' + streakText() + '">' + icon("wand-sparkles") + " " + (s.streak >= 3 ? "Boost" : "Ready") + "</em>" : ""}</small>`}
  </span></button>`;
@@ -77,7 +82,7 @@ function battleRoster(m, side) {
     .filter((u) => u.side === side)
     .map(
       (u) =>
-        `<button id="fighterPin${u.k}" onclick="inspectArena(${u.k})" aria-label="Inspect ${side ? "rival" : "ally"} ${u.captain ? "captain " : ""}${u.h.name}">${face(u.id)}<i></i></button>`,
+        `<button id="fighterPin${u.k}" onclick="inspectArena(${u.k})" aria-label="Inspect ${side ? "rival" : "ally"} ${u.captain ? "captain " : ""}${u.h.name}, ${(u.rarity === 3 ? deadlyTier : summonTiers[u.rarity]).name}">${battleFace(u)}<i></i></button>`,
     )
     .join("")}</div>`;
 }
@@ -144,7 +149,7 @@ function showTrait(i, enemy = false, group = "trait") {
       const active = team.includes(id);
       const unit = match?.fighters.find((u) => u.id === id && u.side === enemy);
       const status = active ? "Deployed" : club?.tiers[id] ? "In reserve" : "Missing";
-      return `<div class="${active ? "deployed" : "missing"}">${face(id)}<b>${unit ? battleName(unit) : heroes[id].name}</b><small>${status}</small><small>${arenaRole(id)}</small></div>`;
+      return `<div class="${active ? "deployed" : "missing"}">${unit ? battleFace(unit) : face(id)}<b>${unit ? battleName(unit) : heroes[id].name}</b><small>${status}</small><small>${arenaRole(id)}</small></div>`;
     })
     .join("");
   const tabs = Object.entries(categories)
@@ -175,7 +180,7 @@ function lineupRows(m, side) {
       (
         u,
       ) => `<button class="unitLine ${m && u.hp <= 0 ? "fallen" : ""}" onclick="${m ? "inspectArena(" + u.k + ")" : inWar ? "inspect(" + u.id + "," + side + ")" : "profile(" + u.id + ")"}">
- ${face(u.id)}
+ ${m ? battleFace(u) : face(u.id)}
  <span><b>${u.captain ? "Captain · " : ""}${m ? battleName(u) : rarityName(u.id)}</b>${m ? `<i style="--remaining:${(100 * u.hp) / u.max}%"></i>` : `<small>${arenaRole(u.id)}${inLeague && !side ? " · " + icon("zap") + energyCount(u.id) : ""}</small>`}</span>
  <strong>${m ? (u.hp > 0 ? Math.ceil(u.hp) : "KO") : "Lv " + u.tier}</strong></button>`,
     )
@@ -201,7 +206,7 @@ function leaderboard() {
        club,
        idx,
      ) => `<button class="clanRow ${club === me() ? "ownClan" : match && club === opponent() ? "vsClan" : ""}" onclick="${club !== me() || match ? "scoutClub(" + war.clubs.indexOf(club) + ")" : "league()"}" title="${club.name} · ${club.wins} wins">
- <small>${idx + 1}</small><i>${face(club.leader)}</i><span>${club.name}</span><b>${club.wins}W</b></button>`,
+ <small>${idx + 1}</small><i>${leaderFace(match, club.leader, club === me() ? false : club === opponent() ? true : null)}</i><span>${club.name}</span><b>${club.wins}W</b></button>`,
    )
    .join("")}</div>
  <button class="railLink" onclick="${match ? "roundMap()" : "rules()"}">${icon(match ? "compass" : "circle-help")}${match ? "Schedule" : "War guide"}</button></aside>`;
@@ -324,7 +329,7 @@ function planningField() {
     const pos = `data-slot="${slot}" style="--col:${x};--row:${y};--delay:${-slot * 0.73}s"`;
     const loc = ["Back", "Middle", "Front"][Math.round(x)] + ", row " + (1 + Math.round(y));
     const grade = "Lv " + (inWar ? me().tiers[id] : s.lv[id]);
-    return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${heroes[id].name}, ${grade}, ${formationLabel(id)}, ${loc}">
+    return `<button class="pieceSlot" data-id="${id}" ${pos} title="${mood(id).name} · ${mood(id).text} · ${heroes[id].skill} · ${heroes[id].desc}" aria-label="${portraitLabel(id)}, ${grade}, ${formationLabel(id)}, ${loc}">
    <span class="miniature">${sprite(id)}</span>${id === (inWar ? me().leader : s.team[0]) ? '<i class="powCrown" title="Captain · POW!">' + icon("crown") + "</i>" : ""}
    <span class="pieceTag"><span><b>${rarityName(id)}</b><em>${grade}</em>${inWar||inLeague?relicBadge(id):""}</span><small>${formationLabel(id)}</small></span></button>`;
   }).join("");
