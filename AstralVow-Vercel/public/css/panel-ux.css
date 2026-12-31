@@ -1,0 +1,86 @@
+/* Keep the next action above long collections and avoid covering portraits. */
+#panel .leagueActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#panel .leagueActions .gold { grid-column: 1 / -1; }
+#panel .leagueGuide summary {
+  min-height: 42px;
+  padding: 10px 0;
+  border-top: 1px solid #f4ddac40;
+}
+#panel :is(.leagueActions, .mastery, .fighterActions, .roomActions) .btn,
+#panel :is(.rankVisit, .lessonBoost button, .pupilPath button, .drawHistory, .shelfTabs button) {
+  min-height: var(--ui-touch);
+}
+#panel :is(.mastery, #masteryTitle):focus {
+  outline: 2px solid var(--ui-mint);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+#panel .mastery { gap: 9px; }
+#panel .mastery .btn { min-width: 76px; }
+#panel .fighterActions {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#panel .fighterActions > :first-child { grid-column: auto; }
+#panel .covenGrid .badge {
+  position: static;
+  background: #17142e;
+  border-radius: 8px;
+  padding: 3px 7px;
+}
+#panel .covenGrid .badge:empty { display: none; }
+#panel .covenGrid .card { justify-content: flex-start; }
+#panel .covenGrid small,
+#panel .roomtile small { font-size: 12px; }
+#panel .covenGrid .origin { line-height: 1.35; }
+#panel :is(.covenGrid, .wings) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#panel .roomtile .likeness {
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Shared contrast and selection for collections, purchases and daily tasks. */
+#panel :is(.jobLetter, .jobBonus, .leagueIntro, .pupilPath, .vaultLead) {
+  background-color: #171934ed;
+  border-radius: 14px;
+}
+#panel :is(.jobLetter, .vaultLead) { padding: 12px; }
+#panel :is(.pupils, .relicShelf, .shelfTabs) button[aria-pressed="true"] {
+  background: linear-gradient(155deg, #bbffec, #6fe1d1);
+  color: #112538;
+  border-color: var(--ui-mint);
+  box-shadow: inset 0 -3px #40b4a6;
+}
+#panel :is(.pupils, .relicShelf, .shelfTabs) button:focus-visible {
+  outline-offset: -4px;
+}
+#panel :is(.storePrice, .drawButtons button, .mastery .btn):disabled {
+  opacity: 1;
+  background: #28263f;
+  color: #c6c1da;
+  border-color: #635e77;
+  box-shadow: none;
+}
+#panel .relicActions { flex-wrap: wrap; }
+#panel .relicActions button { flex: 1 1 auto; }
+#panel .relicChoice { overflow-wrap: anywhere; }
+#panel .enrollment { scroll-margin-bottom: 12px; }
+#panel .pupils { max-height: clamp(132px, 30dvh, 320px); }
+#panel .rankList li:has(.rankVisit:focus-visible) {
+  outline: 2px solid var(--ui-mint);
+  outline-offset: -2px;
+}
+@media (max-width: 480px) {
+  #panel .fighterActions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #panel .fighterActions > :last-child { grid-column: 1 / -1; }
+  #panel .roomActions { flex-wrap: wrap; }
+  #panel .roomActions .btn { flex: 1 1 auto; }
+  #panel .autoLessons, #panel .enrollment { flex-wrap: wrap; }
+  #panel .autoLessons > div:first-child,
+  #panel .enrollment > div { flex: 1 1 140px; }
+  #panel .autoLessons > .btn, #panel .enrollment > .btn { flex: 1 1 auto; }
+}
+@media (max-width: 379px) {
+  #panel :is(.covenGrid, .wings, .relicShelf) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

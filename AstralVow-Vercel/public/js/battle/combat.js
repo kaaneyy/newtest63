@@ -134,11 +134,10 @@ function cast() {
     );
 }
 function maybeForfeit() {
-  return match.war
-    ? "Forfeit · −24 rating"
-    : match.league
-      ? "Forfeit · No marks"
-      : "Forfeit · −12 rating";
+  if (match.war) return "Forfeit · −24 rating";
+  if (!match.league) return "Forfeit · −12 rating";
+  const loss = Math.min(s.league.lp, leagueStanding().tier.loss);
+  return loss ? "Forfeit · −" + loss + " LP" : "Forfeit · No marks";
 }
 function pauseBattle() {
   if (!match || match.result) return;
@@ -154,11 +153,21 @@ function pauseBattle() {
       ${fields.map((o) => `<p><b>${o.name}</b> · ${o.detail}</p>`).join("")}
       <p><b>Wand</b> · Two straight wins unlock a spell. Three boost it. Tap the prompt or press Space.</p>
       <p>Damage rises and healing drops at 30s. At 40s, the highest combined HP percentage wins. Ties go to the defenders.</p></details>
-      <div class="row">` +
+      <div class="pauseActions">` +
       btn("Sound " + (s.sound ? "on" : "off"), "sound();pauseBattle()") +
-      btn(maybeForfeit(), "finish(false,true)") +
+      btn("Forfeit…", "confirmForfeit()") +
       btn("Resume", "closePanel()", true) +
       "</div>",
+    "pause", pauseBattle,
+  );
+}
+function confirmForfeit() {
+  if (!match?.paused) return;
+  panel(
+    "Forfeit battle?",
+    `<p>This counts as a loss. You’ll earn no battle rewards.</p>
+    <div class="pauseActions">${btn("Resume battle", "closePanel()", true)}${btn(maybeForfeit(), "finish(false,true)")}</div>`,
+    "forfeit",
   );
 }
 function finish(win, quit = false) {

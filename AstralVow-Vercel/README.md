@@ -25,7 +25,7 @@ Use the top-left back arrow or Escape to retrace menus. Back during combat pause
 
 Start in **Star League**. Finish three matches to unlock Quick Duel and the Crown Tournament. Existing saves retain access. Forfeits do not count toward placements or League rewards. Relaxed, Tactical and Expert change rival stats, decision speed, targeting and draft behavior. Choose difficulty in **Settings** before entering a match. It locks during planning, combat and an entire tournament, including while the tournament is suspended.
 
-The bottom menu links to League and the Vault. League shows how many shared runes you can redeem, or placement progress when none are ready. Vault shows unread records. On desktop, tap the chemistry score above the traits on the right to inspect the team.
+Open **Menu** on the home screen for direct links to battle modes, town destinations, settings and help. The bottom bar also opens the Coven, Jobs, Vault and Rankings. Press Tab or Shift+Tab to move between dialog controls and Escape to return. The Vault badge counts unread records. On desktop, tap the chemistry score above the traits on the right to inspect the team.
 
 ### Star League
 
@@ -120,7 +120,7 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto · One by one** reveals unopened cards in order with longer reveals for rarer pulls. Browse to pause, or use **Turn them all** to finish immediately. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
+Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto · One by one** reveals unopened cards in order with longer reveals for rarer pulls. Browse to pause, or use **Turn them all** to finish immediately. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
 
 Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If that single card replaces a due Epic, the Epic remains due.
 
@@ -136,9 +136,9 @@ The five-point aptitude chart shows ratings out of 100, updated for level, mood,
 
 ### Planning
 
-Drag relics from the stash to eligible allies while combat continues. A Crown Cup has its own stash and equipment until the final ends. League gear lasts for a set of five completed matches. Any drop earned at the end of the fifth starts the next set. Forfeits do not advance the League counter.
+Tap a stash relic during battle to pause and choose a living ally. Cancel to resume without spending the item. You can also drag relics from the stash to eligible allies while combat continues. A Crown Cup has its own stash and equipment until the final ends. League gear lasts for a set of five completed matches. Any drop earned at the end of the fifth starts the next set. Forfeits do not advance the League counter.
 
-Drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
+Open **Set formation** and choose a fighter and destination. You can also drag a fighter onto any of the nine positions, or focus a fighter and use the arrow keys. Drop onto an ally to swap places. Your side faces right. In manual play new recruits fill open positions from front to back. Put ranged fighters and healers in the left column yourself. Auto arranges fighters by role in League and tournaments. Dragging a fighter in either mode turns Auto off. Quick Duel always uses manual positioning, start, field cards and wand casts. Fighters still move and attack independently. Your Auto preference survives a Quick Duel.
 
 Planning tags show both traits, role and the level used for that fight. Tap a synergy beside or below the board to see its bonuses and how many more fighters each needs. Browse by trait, rarity rank, race or role. Deployed portraits appear in color and absent fighters in grayscale. Only traits represented on the team appear. Gray entries need another matching fighter. Star boosts skill strength by 22% or 34%, Blade raises attack by 16% or 25% and Bloom increases health by 18% or 28% at two or three fighters. Vesper and Rhea leap behind the opposing line on both teams. Deploying both gives them 25% extra damage for the first three seconds.
 
@@ -199,6 +199,8 @@ Use a muted H.264 MP4 or a GIF exported to loop forever. Portrait (360 × 640) a
 From `AstralVow-Vercel/`, run `python3 -m http.server 8000 --directory public` and visit <http://localhost:8000/>. Use HTTP so the browser can load the SVG icon sheet and audio.
 
 Run `node --test tests/*.test.cjs` with Node 18 or later for combat, progression, training and draft checks.
+
+With Python Playwright and Chromium installed, run `python3 scripts/ui-smoke.py http://localhost:8000/` against the local server to check keyboard navigation and panel widths in portrait, landscape and desktop layouts.
 
 ## Project layout
 

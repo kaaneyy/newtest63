@@ -101,6 +101,12 @@ function leagueGuide() {
       <b>${tier.name}${tier.split ? " IV–I" : ""}</b><span>Lv ${tier.level} · Mastery ${tier.mastery}</span>
     </div>`).join("")}</details>`;
 }
+function showMastery(id) {
+  if (modal !== "league") leagueHub();
+  const target = $(id == null ? "masteryTitle" : "mastery" + id);
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: "center"});
+}
 function leagueHub() {
   const l = s.league;
   const promotion =
@@ -112,16 +118,17 @@ function leagueHub() {
     `<div class="leagueIntro"> ${divisionTrack()}
  ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small>${leagueGuide()}</div>
  <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
- <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
+ <div class="leagueActions">${btn(icon("swords") + " Plan match", "enterLeague()", true)}
+ ${btn(icon("target") + " Training", "training()")}${btn("Mastery", "showMastery()")}</div>
  ${sealPanel()}
- <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
+ <div class="row between"><h3 id="masteryTitle" tabindex="-1">Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
      const r = l.rank[i],
        cost = 3 * (r + 1);
-     return `<div class="mastery">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
- <button class="btn" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
+     return `<div class="mastery" id="mastery${i}" tabindex="-1">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
+ <button class="btn" aria-label="${heroes[i].name} · ${r === 5 ? "Mastery maxed" : "Upgrade mastery to " + (r + 1) + " for " + cost + " marks"}" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
    })
    .join("")}`,
     "league",
@@ -241,7 +248,7 @@ function leagueResult(win, quit, m, gold, gems) {
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}</div>
+    `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "showMastery()")}${btn("Home", "closePanel()")}</div>
      <div class="leagueSummary"><b>${detail}</b>${quit ? "" : `<span>+${gold} gold · +${gems} crystals</span>`}${divisionTrack()}</div>
      ${m.stashExpired ? "<p>League stash reset after five matches.</p>" : ""}
      ${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}

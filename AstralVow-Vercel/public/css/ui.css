@@ -1,0 +1,119 @@
+/* Shared controls over the illustrated area backgrounds. */
+:root {
+  --ui-surface: #171a35;
+  --ui-raised: #303655;
+  --ui-line: #929ed263;
+  --ui-mint: #88f6df;
+  --ui-radius: 12px;
+  --ui-touch: 44px;
+}
+:where(button, summary, input, select, textarea, a, [tabindex]):focus-visible {
+  outline: 3px solid var(--ui-mint);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px #10142b;
+}
+input, textarea { user-select: text; }
+#panel:focus { outline: none; }
+#shade {
+  padding-inline: max(env(safe-area-inset-left), 8px) max(env(safe-area-inset-right), 8px);
+  padding-block: max(env(safe-area-inset-top), 10px) max(env(safe-area-inset-bottom), 10px);
+}
+#shade #panel {
+  border-color: var(--ui-line);
+  scroll-padding-block: 78px 18px;
+  scrollbar-color: #9094bd #10142b;
+}
+#shade #panel > .stack > .row.between:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: 15px;
+  background: linear-gradient(140deg, #282c51, #151931);
+  box-shadow: 0 5px 14px #08091d66;
+}
+#panel #panelTitle {
+  margin: 0;
+  color: #fff1d5;
+  font: clamp(16px, 4vw, 21px)/1.17 heavy;
+  letter-spacing: -.015em;
+  text-align: center;
+  text-wrap: balance;
+}
+#panel .returnBtn, #panel .stack > .row:first-child > .circle {
+  background: #11162f;
+  border: 1px solid var(--ui-line);
+  color: #e3edff;
+  border-radius: 11px;
+  min-height: var(--ui-touch);
+  min-width: var(--ui-touch);
+}
+#panel :is(.btn, .mini) {
+  border-radius: var(--ui-radius);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.22;
+  max-width: 100%;
+}
+#panel .btn:not(.gold,.on,[aria-pressed=true],:disabled) {
+  background: linear-gradient(160deg, var(--ui-raised), #222644);
+  color: #f3f4ff;
+  border: 1px solid var(--ui-line);
+}
+#panel .btn.gold {
+  background: linear-gradient(165deg, #ffe5a0, #ffb352);
+  color: #301b10;
+  border-color: #ffebad;
+  box-shadow: 0 3px 0 #b86629;
+}
+#panel summary { cursor: pointer; padding-block: 9px; line-height: 1.35; }
+#panel :is(.difficulty, .traitTabs, .shelfTabs) button {
+  min-height: 40px;
+  border-radius: 9px;
+}
+#panel :is(.difficulty, .traitTabs, .shelfTabs) [aria-pressed=true],
+#panel .settingSwitch[aria-pressed=true] {
+  background: linear-gradient(155deg, #bbffec, #6fe1d1);
+  color: #112538;
+}
+#panel .settingSwitch { min-width: 68px; }
+#panel .settingsGroup, #panel .helpTopic {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid var(--ui-line);
+  border-radius: 16px;
+  background: #11152beb;
+}
+#panel .settingsGroup .item { background: transparent; border: 0; padding: 0; }
+#panel .settingsGroup h3, #panel .helpTopic summary { color: var(--gold); font: 16px heavy; margin: 0; }
+#panel .helpTopic { display: block; padding-block: 5px; }
+#panel .helpTopic p { line-height: 1.48; margin: 8px 0 12px; }
+#panel .settingsGroup .btn { min-height: 44px; }
+#panel .settingsGroup .resetSave { color: #ffc8ce; border-color: #ca8598; }
+#panel .renameForm input { font-size: 16px; min-width: 0; }
+#panel .guideCard .later { min-height: 44px; color: #eef1ff; }
+#panel .guideHero > div { min-width: 0; overflow-wrap: anywhere; }
+#panel .guideHero h2 { text-align: left; }
+#game #toast { z-index: 40; overflow-wrap: anywhere; pointer-events: none; }
+@media (max-width: 600px) {
+  #shade { padding-inline: env(safe-area-inset-left) env(safe-area-inset-right); padding-bottom: 0; }
+  #shade #panel { padding-inline: 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  #panel > .stack > .row:first-child:has(h2:last-child)::after { width: 44px; }
+}
+@media (max-height: 460px) {
+  #shade #panel > .stack > .row.between:first-child { position: static; }
+  #shade #panel { scroll-padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #game, #game *, #game *::before, #game *::after {
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

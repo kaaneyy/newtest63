@@ -192,7 +192,7 @@ function lessonSlot(index) {
     ${face(job.id)}<div class="lessonInfo"><b>${heroes[job.id].name} · Lv ${job.target - 1} → ${job.target}</b>
     <progress aria-label="${heroes[job.id].name} training" max="1"></progress>
     <div><span class="lessonXP"></span><time></time></div></div>
-    <div class="lessonBoost"><button onclick="boostLesson(${job.id})"></button><small class="runeStock"></small></div></article>`;
+    <div class="lessonBoost"><button aria-label="Spend 1 rune to add 10% XP for ${heroes[job.id].name}" onclick="boostLesson(${job.id})"></button><small class="runeStock"></small></div></article>`;
   const locked = index >= groundLevel();
   return `<div class="lesson ${locked ? 'locked' : 'open'}">${icon(locked ? 'lock' : 'target')}
     ${locked ? 'All heroes Lv ' + groundMilestones[index] : 'Open spot'}</div>`;
@@ -215,7 +215,7 @@ function pupilPath(id, mastery) {
     <button onclick="visit(${id})">${icon("heart")} ${s.friends[id].memory != null ? "Story ready" : "Bond " + s.friends[id].value} · Visit ${heroes[id].name} ${icon("chevron-right")}</button>
   </section>`;
 }
-function showPractice() {
+function showPractice(fromPicker = false) {
   const room = $("trainingRoom");
   if (!room || modal !== "training") return;
   const id = pupil, level = s.lv[id], mastery = trainingMastery(id);
@@ -236,12 +236,12 @@ function showPractice() {
     <small>Lowest levels first. Each lesson spends gold. No automatic renewal.</small></div>
     ${ground.autoUntil > now()
       ? `<div><time id="autoClock"></time><small>${nextPupil() !== undefined ? "Waiting for gold" : "Active"}</small></div>`
-      : `<button class="btn" onclick="buyAutoTraining()" ${canBuyTraining(now()) ? "" : "disabled"}>${autoTrainingPrice} crystals</button>`}</div>
+      : `<button class="btn" aria-label="Buy an hour of auto training for ${autoTrainingPrice} crystals" onclick="buyAutoTraining()" ${canBuyTraining(now()) ? "" : "disabled"}>${autoTrainingPrice} crystals</button>`}</div>
     <div class="lessonList">${[0,1,2].map(lessonSlot).join('')}</div>
     ${ground.report ? '<small class="lessonReport">✓ Last lesson · ' + ground.report + '</small>' : ''}
     <div class="groundRank"><b>Choose a hero</b><span>${fmt(s.gold)} gold</span></div>
     <div class="pupils">${owned.map(i =>
-      `<button onclick="pupil=${i};showPractice()" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
+      `<button onclick="pupil=${i};showPractice(true)" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
     <div class="enrollment"><div><b>${heroes[id].name} · Lv ${level}${level < 40 ? ' → ' + (level+1) : ''}</b>
     <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + ' · ' + fmt(cost) + ' gold')}</small></div>
     <button class="btn gold" ${canTrain(id) && s.gold >= cost ? '' : 'disabled'} onclick="beginLesson(${id})">${action}</button></div>
@@ -251,5 +251,9 @@ function showPractice() {
   const rail = room.querySelector(".pupils");
   const selected = rail.querySelector('[aria-pressed="true"]');
   rail.scrollTop = selected.offsetTop - (rail.clientHeight - selected.offsetHeight) / 2;
+  if (fromPicker) {
+    selected.focus({preventScroll:true});
+    room.querySelector(".enrollment").scrollIntoView({block:"nearest"});
+  }
   lessonClocks(now());
 }

@@ -89,15 +89,18 @@ function townMap() {
 function guide() {
   panel(
     "How to play",
-    `<p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Recruit fighters through summons or crystal packs.</p>
-    <p><b>Formation</b> · Drag melee fighters forward and ranged fighters back. Auto builds League teams and drafts.</p>
-    <p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
+    `<details class="helpTopic" open><summary>Getting started</summary><p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Recruit fighters through summons or crystal packs.</p>
+    <p><b>Formation</b> · Open Set formation to choose a fighter and a space, or drag fighters on the board. Put melee fighters in front and ranged fighters behind them. Auto builds League teams and drafts.</p>
+    <p><b>Promotion</b> · Earn 100 LP to advance. Check League tiers &amp; requirements before training. Every deployed fighter must qualify for the next tier.</p></details>
+    <details class="helpTopic"><summary>Combat &amp; controls</summary><p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
     <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
     <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
-    <p><b>Training</b> · Pay gold for offline lessons. Each rune adds 10% of a level during training. Reach levels 10 and 20 with every recruited hero to unlock more slots. Tournament levels start at 1.</p>
+    <p><b>Relics</b> · Tap a stash item to pause and choose a fighter, or drag it onto an ally during battle.</p>
+    <p><b>Keyboard</b> · Use Tab to move, Enter to select and Escape to go back or pause.</p></details>
+    <details class="helpTopic"><summary>Training &amp; rewards</summary><p><b>Training</b> · Pay gold for offline lessons. Each rune adds 10% of a level during training. Reach levels 10 and 20 with every recruited hero to unlock more slots. Tournament levels start at 1.</p>
     <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
-    <p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
-    <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p>`,
+    </details><details class="helpTopic"><summary>Tournaments &amp; recovery</summary><p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
+    <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p></details>`,
   );
 }
 
@@ -146,14 +149,14 @@ function landing() {
         <div class="eyebrow">${teamName()} · Reign ${(s.reign||0)+1}</div>
         <h1>Star League</h1>
         <strong>${icon("shield")} ${division} · ${fmt(l.marks)} marks</strong>
-        <small>${stage}</small>
+        <small id="modeStatus">${stage}</small>
       </div>
       <div id="pipDesk">${globalThis.pipLink?.() || ""}</div>
     </div>
     <div class="modeRail" role="group" aria-label="Battle modes">
       <button onclick="leagueHub()">${icon("shield")} League${division}</button>
-      <button onclick="tournamentGate()">${icon("trophy")} Tournament${entryDots()}${lock}</button>
-      <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()">${icon("swords")}${lock}</button>
+      <button onclick="tournamentGate()" aria-describedby="modeStatus">${icon("trophy")} Tournament${entryDots()}${lock}</button>
+      <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()" ${l.qualified ? "" : 'aria-describedby="modeStatus"'}>${icon("swords")}Quick Duel${lock}</button>
     </div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
   const jobs = dailyBadge();
@@ -163,6 +166,7 @@ function landing() {
     ["Jobs", "openDaily()", 4, "jobsBadge"],
     ["Vault", "openVault()", 1, "vaultBadgeNav"],
     ["Rankings", "ranks()", 5],
+    ...($("game").classList.contains("home") ? [["Menu", "moreMenu()", 3]] : []),
   ]
     .map(
       ([name, action, art, badge]) =>
@@ -188,17 +192,37 @@ function render() {
   landing();
   controls();
 }
+// A text path to destinations otherwise reached through artwork and icons.
 function moreMenu() {
-  panel(
-    "Moonveil",
-    '<div class="grid">' +
-      ["Town", "Store", "Training", "Rankings", "Quick duel", "Settings"]
-        .map((n, i) =>
-          btn(n, ["go(true)", "market()", "training()", "ranks()", "openDuel()", "settings()"][i]),
-        )
-        .join("") +
-      "</div>",
-  );
+  const groups = [
+    ["Battles", [
+      ["League", "shield", "leagueHub()"],
+      ["Tournament", "trophy", "tournamentGate()"],
+      ["Quick Duel", "swords", "openDuel()"],
+      ["Rankings", "chart-no-axes-column", "ranks()"],
+    ]],
+    ["Town", [
+      ["Training", "target", "training()"],
+      ["Summon", "sparkles", "summon()"],
+      ["Store", "store", "market()"],
+      ["Castle", "castle", "castle()"],
+      ["Whispers", "messages-square", "openWhispers()"],
+      ["Town map", "map-pin", "openMap()"],
+    ]],
+    ["Coven & help", [
+      ["Energy", "zap", "energyHub()"],
+      ["Royal Council", "crown", "royalCouncil()"],
+      ["How to play", "circle-help", "guide()"],
+      ["Settings", "settings", "settings()"],
+    ]],
+  ];
+  const body = groups.map(([group, links]) => {
+    const note = group === "Battles" && !s.league.qualified
+      ? `<small>${s.league.games}/3 League matches to unlock Tournament and Quick Duel</small>` : "";
+    return `<section class="shortcutGroup"><h3>${group}</h3>${note}<div>${links.map(([label, glyph, action]) =>
+      btn(icon(glyph) + label, action)).join("")}</div></section>`;
+  }).join("");
+  panel("Menu", body, "shortcuts", moreMenu);
 }
 function controls() {
   if (inWar && !match) {
@@ -215,6 +239,28 @@ function controls() {
 // Only store view constructors. Back never replays a purchase, visit or random reward.
 let pathStack = [],
   currentView = null;
+// Panels replace their contents on each visit. Remember a control by its stable
+// identifier or action so returning still works after a roster or menu redraw.
+let panelOrigin;
+function focusBookmark() {
+  const node = document.activeElement;
+  if (!node || node === document.body) return null;
+  return {node, action: node.getAttribute("onclick")};
+}
+function restoreControl(root, mark) {
+  if (!mark || !root) return false;
+  const {node, action} = mark;
+  const target = node.isConnected ? node : node.id ? $(node.id) :
+    action && [...root.querySelectorAll("[onclick]")].find(el => el.getAttribute("onclick") === action);
+  if (!target || !root.contains(target) || target.disabled || !target.getClientRects().length) return false;
+  target.focus({preventScroll:true});
+  return document.activeElement === target;
+}
+function setPanelBackground(inert) {
+  for (const child of $("game")?.children || []) {
+    if (child.id !== "shade" && child.id !== "toast") child.inert = inert;
+  }
+}
 function gameBack() {
   if (!$("shade").hidden) {
     const prev = pathStack.pop();
@@ -222,6 +268,7 @@ function gameBack() {
     currentView = null;
     prev.open();
     $("panel").scrollTop = prev.top;
+    restoreControl($("panel"), prev.focus);
     return;
   }
   if (match) return pauseBattle();
@@ -239,19 +286,25 @@ function panel(title, body, key = "", reopen = null) {
   stopVoice();
   const open = reopen || { team: () => team(), settings, league: leagueHub, summon, castle }[key];
   const id = key || title;
+  const focus = focusBookmark();
+  const refresh = currentView?.id === id;
+  if ($("shade").hidden) {
+    panelOrigin = focus;
+    setPanelBackground(true);
+  }
   if (currentView && currentView.id !== id && currentView.open && id !== "rolling") {
-    pathStack.push({ ...currentView, top: $("panel").scrollTop });
+    pathStack.push({ ...currentView, focus, top: $("panel").scrollTop });
   }
   const prior = pathStack.findIndex((v) => v.id === id);
   if (prior >= 0) pathStack.length = prior;
   currentView = { id, open };
-  const top = key === modal && ["league", "settings", "team"].includes(key) ? $("panel").scrollTop : 0;
+  const top = refresh ? $("panel").scrollTop : 0;
   $("toast").hidden = true;
   modal = key;
   if ($("shade").dataset) $("shade").dataset.area = id;
   $("shade").hidden = false;
   $("panel").innerHTML =
-    '<div class="stack"><div class="row between"><button class="returnBtn" aria-label="Go back" onclick="gameBack()">← Back</button><h2>' +
+    '<div class="stack"><div class="row between"><button class="returnBtn" aria-label="Go back" onclick="gameBack()">← Back</button><h2 id="panelTitle">' +
     title +
     "</h2>" +
     (pathStack.length
@@ -265,6 +318,7 @@ function panel(title, body, key = "", reopen = null) {
   if (fighter) sheet.style.setProperty("--fighter", moodBackground(+fighter.dataset.fighter));
   else sheet.style?.removeProperty("--fighter");
   sheet.scrollTop = top;
+  if (!refresh || !restoreControl(sheet, focus)) sheet.focus?.({preventScroll:true});
   checkEnergy();
 }
 function closePanel() {
@@ -278,35 +332,41 @@ function closePanel() {
   if (match) match.paused = false;
   modal = "";
   $("shade").hidden = true;
+  setPanelBackground(false);
+  restoreControl($("game"), panelOrigin);
+  panelOrigin = null;
   globalThis.refreshPip?.();
   if (leavingResult) globalThis.audienceDue?.();
 }
 
 function settings() {
+  const toggle = (label, on, action) =>
+    `<div class="row between item">${label}<button class="btn settingSwitch" aria-label="${label}"
+      aria-pressed="${on}" onclick="${action};settings()">${on ? "On" : "Off"}</button></div>`;
+  const canRename = !match && !inWar;
   panel(
     "Settings",
-    `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
-    <label for="teamName">Coven name</label>${s.teamName ? "" : `<small>Free · Renames cost ${fmt(renameCost)} gold</small>`}
-    <input id="teamName" autocomplete="off" maxlength="18" required placeholder="Your Coven" value="${s.teamName || ""}">
-    <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Save"}</button>
-    <small role="alert" id="nameError"></small></form>` +
-      "<small>Difficulty</small>" +
-      difficultyPicker() +
-      '<div class="row between item">Sound' +
-      btn(s.sound ? "On" : "Off", "sound();settings()") +
-      "</div>" +
-      (s.sound ? `<div class="mixLevels">${soundSliders()}</div>` : "") +
-      '<div class="row between item">Arena lighting' +
-      btn(s.lighting !== false ? "On" : "Off", "s.lighting=s.lighting===false;save();settings()") +
-      '</div><div class="row between item">Motion' +
-      btn(s.motion ? "On" : "Off", "s.motion=!s.motion;save();settings()") +
-      "</div>" +
-      '<div class="row">' +
-      (!match && !inLeague && !inWar ? btn("Tutorial", "welcome()") : "") +
-      btn(icon("book-open") + " How to play", "guide()") +
-      "</div>" +
-      (!match && !inWar ? btn("New Game+ · Royal succession", "succession()", true) : "") +
-      (!match && !inWar ? btn("New game", "confirmNewGame()") : ""),
+    `<section class="settingsGroup"><h3>Difficulty</h3>${difficultyPicker()}</section>
+    <section class="settingsGroup"><h3>Sound &amp; display</h3>
+      ${toggle("Sound", s.sound, "sound()")}
+      ${s.sound ? '<div class="mixLevels">' + soundSliders() + '</div>' : ""}
+      ${toggle("Arena lighting", s.lighting !== false, "s.lighting=s.lighting===false;save()")}
+      ${toggle("Motion", s.motion, "s.motion=!s.motion;save()")}
+    </section>
+    <div class="row">
+      ${canRename && !inLeague ? btn("Tutorial", "welcome()") : ""}
+      ${btn(icon("book-open") + " How to play", "guide()")}
+    </div>` +
+    (canRename ? `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
+      <label for="teamName">Coven name</label>
+      <input id="teamName" autocomplete="off" maxlength="18" required placeholder="Your Coven" value="${s.teamName || ""}">
+      <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Save"}</button>
+      ${s.teamName ? "" : "<small>First name free · Renames cost " + fmt(renameCost) + " gold</small>"}
+      <small role="alert" id="nameError"></small></form>
+    <section class="settingsGroup"><h3>Game progress</h3>
+      ${btn("New Game+ · Royal succession", "succession()")}
+      <button class="btn resetSave" onclick="confirmNewGame()">Erase save &amp; start over…</button>
+    </section>` : ""),
     "settings",
   );
 }
