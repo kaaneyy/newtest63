@@ -1790,3 +1790,33 @@ test("Town Arena offers League then Tournament and refreshes daily entry dots", 
   c.player.crownEntries.date = "yesterday";
   assert.match(c.entryDots(), /2 of 2 entries left today/);
 });
+
+test("Coven silhouettes link to missing recruits only and keep pending packs reachable", () => {
+  const c = fixture();
+  vm.runInContext("panel=(title,body)=>this.html=body", c);
+  c.team();
+  assert.equal((c.html.match(/onclick="starForge\(/g) || []).length, 10);
+  assert.doesNotMatch(c.html, /onclick="starForge\([01]\)"/);
+  c.unlockFighter(2);
+  c.team();
+  assert.doesNotMatch(c.html, /onclick="starForge\(2\)"/);
+  c.team(0);
+  assert.doesNotMatch(c.html, /missingFighters/);
+  c.player.pendingPack = {};
+  assert.match(c.missingFighters(), /onclick="summon\(\)".*Resume pack/s);
+});
+
+test("collection shortcuts open the Ledger picker and reflect claimed rewards", () => {
+  const c = fixture(), s = c.player;
+  vm.runInContext("panel=(title,body,key)=>{this.html=body;modal=key};refreshJobs=()=>{}", c);
+  assert.match(c.collectionMilestones(), /Recruits.*2\/3/s);
+  c.unlockFighter(2);
+  const action = c.collectionMilestones().match(/onclick="([^"]*ledgerPrize\('roster'\))"/)[1];
+  vm.runInContext(action, c);
+  assert.match(c.html, /claimMilestone\('roster',0,0\)/);
+  const gold = s.gold;
+  c.claimMilestone("roster",0,0);
+  c.claimMilestone("roster",0,0);
+  assert.equal(s.gold, gold + 400);
+  assert.match(c.collectionMilestones(), /Recruits.*3\/5/s);
+});

@@ -55,7 +55,10 @@ function uiCue(key, value = 0) {
       if (value >= 1200) playPhrase([50, 57, 62, 69], value * 0.0001, 0.46, 0.055);
       return;
     case "card":
-      playPhrase([[69], [74, 81], [78, 81, 86]][value] || [69], 0.045, 0.24, 0.068);
+      // Longer ascending bells mark rarer cards. Deadly closes on a low D.
+      playPhrase([[69], [74, 81], [78, 81, 86], [69, 74, 81, 86, 93]][value] || [69],
+        0.045 + 0.01 * value, 0.24 + 0.1 * value, 0.068);
+      if (value === 3) playPhrase([50], 0, 0.75, 0.065, 0.28);
       return;
     case "finish":
       // One motif per reveal, even when a full pack turns at once.

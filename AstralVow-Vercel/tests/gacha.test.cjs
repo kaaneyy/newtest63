@@ -298,3 +298,72 @@ test("Star Forge recruits at base rarity, respects guarantees and rejects stale 
   assert.match(restored.forgeLink(),/Zahra · Silverlined/);
   assert.equal(restored.s.finishes[6],1);
 });
+
+function partialRoster(missing) {
+  const c = fixture();
+  c.s.variants = c.units.map(hero => hero.stars - 3);
+  for (const id of missing) {
+    c.s.lv[id] = 0;
+    c.s.variants[id] = null;
+  }
+  c.unlockFighter = id => { c.s.lv[id] = 1; };
+  return c;
+}
+
+test("one spare copy per paid ten recruits within the rolled tier, settled once", () => {
+  const c = partialRoster([4, 7, 11]);
+  c.drawSummons(10, false, true);
+  const restored = fixture(c.saved);
+  const {pendingPack, summons, gems, shards} = restored.s;
+  assert.equal(gems, 98400);
+  assert.equal(pendingPack.rewards.length, 11);
+  assert.deepEqual(pendingPack.rewards.filter(r => r.protectedRecruit).map(r => r.id), [4]);
+  assert.equal(pendingPack.rewards[0].tier, 0);
+  assert.equal(pendingPack.rewards[0].fresh, true);
+  assert.equal(pendingPack.rewards[0].dust, undefined);
+  assert.equal(summons.dust, 10);
+  assert.equal(shards, 10);
+  assert.equal(summons.history.at(-1).protectedRecruit, true);
+  assert.equal(restored.drawSummons(10).length, 0);
+  assert.equal(JSON.stringify(restored.s), c.saved);
+});
+
+test("a 50 pack has five independent blocks and no protection on bonus cards", () => {
+  const c = partialRoster([0, 1, 3, 4, 5, 7, 9]);
+  vm.runInContext("rollCard=()=>({id:2,tier:1})", c);
+  const cards = [...c.drawSummons(50)];
+  assert.ok(cards[0].upgraded);
+  assert.deepEqual(cards.flatMap((r,i) => r.protectedRecruit ? [i] : []), [1,10,20,30,40]);
+  assert.deepEqual(cards.filter(r => r.protectedRecruit).map(r => r.id), [0,1,3,4,5]);
+  assert.ok(cards.slice(50).every(r => r.bonus && r.dust));
+});
+
+test("protection preserves awakening copies and waits for an eligible tier", () => {
+  const c = partialRoster([6,8]);
+  c.s.variants[0] = 2;
+  c.s.ultraCopies = Array(12).fill(0);
+  c.s.ultraCopies[0] = 3;
+  vm.runInContext("let n=0; rollCard=()=> ++n<3 ? {id:2,tier:0} : {id:0,tier:2}", c);
+  const cards = c.drawSummons(10);
+  assert.equal(cards[0].id, 2);
+  assert.equal(cards[2].id, 0);
+  assert.equal(cards[3].awakened, true);
+  assert.equal(cards[4].id, 6);
+  assert.equal(cards[4].tier, 2);
+  assert.equal(c.s.ultraCopies[0], 5);
+  assert.equal(c.s.ultraCopies[6], 1);
+  assert.equal(c.s.lv[8], 0);
+});
+
+test("small packs, free draws and bonus cards cannot consume protection", () => {
+  for (const count of [1,3,5]) {
+    const c = partialRoster([4]);
+    assert.ok(c.drawSummons(count).every(r => !r.protectedRecruit));
+    assert.equal(c.s.lv[4], 0);
+    assert.ok(c.drawSummons(1,true).every(r => !r.protectedRecruit));
+  }
+  const c = partialRoster([1]);
+  const cards = c.drawSummons(10);
+  assert.equal(cards.at(-1).tier,1);
+  assert.equal(c.s.lv[1],0);
+});

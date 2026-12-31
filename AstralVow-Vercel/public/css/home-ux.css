@@ -82,3 +82,78 @@
 .guideCard .signals b { font: 15px heavy; }
 .guideCard .signals b svg { width: 18px; }
 .jobNote summary { color: var(--gold); }
+
+/* Collection shortcuts share the Ledger's gold and mint progress accents. */
+.guideSummon, .missingFighters button, .collectionGoals > div button {
+  background: #151630db;
+  border: 1px solid #a5acf04a;
+  border-radius: 12px;
+}
+.guideSummon {
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--gold);
+}
+.guideSummon > div { flex: 1 1 145px; }
+.guideSummon > .btn { flex: auto; }
+.guideSummon .likeness { width: 54px; border-radius: 10px; }
+.guideSummon small { display: block; }
+.guideSummon b { font: 15px heavy; }
+.missingFighters h3, .collectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font: 16px heavy;
+}
+.missingFighters h3 { justify-content: space-between; }
+.missingFighters > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px),1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.missingFighters > div button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: 14px heavy;
+  padding: 6px 2px;
+}
+.missingFighters button > span {
+  width: min(80%,74px);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(#8882bf, #453d72 60%, transparent 71%);
+}
+.missingFighters .sprite { filter: brightness(0.12) saturate(0); }
+.missingFighters .lucide-lock {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--gold);
+}
+.collectionGoals .collectionTitle { min-height: 40px; width: 100%; }
+.collectionTitle svg:last-child { margin-left: auto; }
+.collectionGoals > div {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%,114px),1fr));
+}
+.collectionGoals > div button {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px;
+  padding: 7px;
+  text-align: left;
+  font: 13px heavy;
+}
+.collectionGoals strong, .collectionGoals progress { grid-column: 1/-1; }
+.collectionGoals progress { width: 100%; height: 6px; accent-color: #73f5ea; }
+.collectionGoals > div .earned { border-color: #73f5ea; background: #183237; }
+.collectionGoals .earned strong { color: #9affe3; }

@@ -35,7 +35,7 @@ function team(slot = -1) {
           );
         })
         .join("") +
-      "</div>",
+      "</div>" + (slot < 0 ? missingFighters() : ""),
     "team",
   );
 }
@@ -357,4 +357,25 @@ function useNectar(id) {
   energyHub();
   if (inWar && !war) paintWar();
   uiCue("coin");
+}
+
+// Locked fighters are collection links, never candidates for the active lineup.
+function missingFighters() {
+  if (match || inWar) return "";
+  const missing = ids.filter(i => !s.lv[i]);
+  if (!missing.length) return "";
+  const owned = ids.length - missing.length;
+  return `<section class="missingFighters">
+    <h3>To recruit <small>${owned}/${ids.length} owned</small></h3>
+    <small>${icon("sparkles")} ${s.pendingPack ? "Finish your pack to unlock Star Forge." : "Choose a fighter to view in Star Forge."}</small>
+    <div>${missing.map(i => {
+      const name = heroes[i].name;
+      const detail = s.pendingPack ? "Resume pack" : forgeOffer(i).price + " dust";
+      return `<button onclick="${s.pendingPack ? "summon()" : "starForge(" + i + ")"}"
+          aria-label="${name}, missing · ${s.pendingPack ? detail : "Star Forge · " + detail}">
+        <span aria-hidden="true">${sprite(i)}${icon("lock")}</span>
+        ${name}<small>${detail}</small>
+      </button>`;
+    }).join("")}</div>
+  </section>`;
 }

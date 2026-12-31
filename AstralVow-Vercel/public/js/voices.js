@@ -77,7 +77,8 @@ async function playVoice(id, ...lines) {
         session.caption = document.createElement("div");
         session.caption.className = "voiceSubtitle";
         session.caption.textContent = `${hero.name} · “${text}”`;
-        document.body.append(session.caption);
+        const receipt = action === "summon" && document.getElementById("packReceipt");
+        (receipt || document.body).append(session.caption);
       }
       await ended;
       session.caption?.remove();

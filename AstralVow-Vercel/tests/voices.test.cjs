@@ -209,6 +209,11 @@ test("captions only accompany playable takes and clear on end or interruption", 
     "Aurelia · “Beautifully done, ladies! Now that is how you defend a kingdom.”",
   ]);
   assert.equal(active.size, 0);
+  const receipt = [];
+  c.document.getElementById = id => id === "packReceipt" && {append: el => receipt.push(el.textContent)};
+  await c.playVoice(5, "summon");
+  assert.match(receipt[0], /^Aurelia · /);
+  assert.equal(shown.length, 1);
   c.document.body.append = (el) => {
     active.add(el);
     c.stopVoice();

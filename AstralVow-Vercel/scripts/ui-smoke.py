@@ -51,6 +51,47 @@ def check_sheets(page):
         print("Checked panels at", size)
 
 
+def check_summons(page):
+    page.set_viewport_size({"width": 360, "height": 760})
+    page.evaluate("closePanel(); welcome(1)")
+    page.locator(".practicePair button").first.click()
+    page.locator('[onclick="welcome(2)"]').click()
+    gems = page.evaluate("s.gems")
+    page.locator('button[onclick="guideSummon()"]').click()
+    assert page.locator("#guideReward").is_visible()
+    assert page.evaluate("!dailyReady() && !s.pendingPack") and page.evaluate("s.gems") == gems
+    page.evaluate("closePanel(); team()")
+    missing = page.locator(".missingFighters button").first
+    missing.click()
+    page.locator(".forgeGoal").click()
+    goal = page.evaluate("s.summons.target")
+    assert isinstance(goal, int)
+    page.reload()
+    page.evaluate("summon()")
+    assert page.evaluate("s.summons.target") == goal
+    assert page.locator(".forgeLink progress").is_visible()
+    assert page.locator("#dailyPull").is_disabled()
+    # Open one ×10 pack, reload mid-reveal, and verify no second settlement.
+    page.evaluate("s.gems = 1600; save(); summon()")
+    page.locator('.drawButtons button[onclick="pull(10)"]').click()
+    page.locator("#ripSeal").click()
+    page.locator(".flipCard").first.click()
+    page.wait_for_function("s.pendingPack.opened.length === 1")
+    before = page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]")
+    assert before[0] == 0
+    page.reload()
+    page.evaluate("summon()")
+    assert page.locator(".flipCard.turned").count() == 1
+    page.locator("#turnAll").click()
+    page.locator("#packDone").wait_for()
+    assert sum(map(int, page.locator(".packSummary b").all_text_contents())) == 11
+    assert page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]") == before
+    page.locator("#packDone").click()
+    page.locator(".collectionGoals .earned").first.click()
+    page.locator(".ledgerChoices button").first.click()
+    assert page.evaluate("Object.values(s.ledger).some(n => n > 0)")
+
+
 def check_relics(page):
     page.evaluate("closePanel(); relicInventory().bag[0] = 1; enterLeague(); start()")
     gem = page.locator('#live [data-gem="0"]:visible').first
@@ -71,6 +112,7 @@ with sync_playwright() as pw:
     page.goto(argv[1] if len(argv) > 1 else "http://127.0.0.1:8011/")
     check_keyboard(page)
     check_sheets(page)
+    check_summons(page)
     check_relics(page)
     assert not errors, errors
     browser.close()
