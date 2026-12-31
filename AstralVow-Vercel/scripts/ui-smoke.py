@@ -1,4 +1,5 @@
 """Run against a local public/ server using Python Playwright and Chromium."""
+import re
 from shutil import which
 from sys import argv
 from playwright.sync_api import sync_playwright
@@ -33,6 +34,11 @@ def check_sheets(page):
             page.evaluate(f"closePanel(); {action}()")
             panel = page.locator("#panel")
             assert panel.is_visible(), (size, action)
+            copy = panel.evaluate("""el => [el.textContent, ...Array.from(
+                el.querySelectorAll("[aria-label],[title]"),
+                node => [node.getAttribute("aria-label"), node.title].join(" ")
+            )].join(" ")""")
+            assert not re.search(r"\b(odds|chances?|probability|drop rates?)\b", copy, re.I), action
             errors = panel.evaluate("""el => {
               const {left,right} = el.getBoundingClientRect();
               return [...el.querySelectorAll("button,input,select,summary")].filter(b => {

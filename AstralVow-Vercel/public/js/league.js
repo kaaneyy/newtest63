@@ -83,20 +83,28 @@ function divisionLabel(index = s.league.division) {
   const {name, tier} = divisions[index];
   return `<span class="divisionName" data-tier="${tier.bonus}">${name}</span>`;
 }
-function divisionTrack() {
+function divisionTrack(showMarks = false) {
   const {index, lp, tier, next, gate, missing, level} = leagueStanding();
   const requirement = gate && gate.level > 1
-    ? `<small class="leagueGate">Each fighter needs Lv ${gate.level}${gate.mastery ? " · Mastery " + gate.mastery : ""}.
-       ${missing.length ? "Upgrade " + missing.map(id => heroes[id].name).join(", ") : "Team ready"}${lp === 99 ? " · Win to promote once ready" : ""}</small>` : "";
-  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisionLabel()} · League Lv ${index}</b>
-    <small>${next ? lp + " / 100 LP → " + next.name : lp + " LP · Top tier"}</small>
-    ${next ? '<progress aria-label="League points" max="100" value="' + lp + '"></progress>' : ""}
-    <small class="leagueGate">Lv ${level} rivals · Win +${tier.gain} LP · Loss −${tier.loss} LP</small>${requirement}</div>`;
+    ? `<small class="leagueGate">${icon(missing.length ? "lock" : "check")}
+       Lv ${gate.level}${gate.mastery ? " · Mastery " + gate.mastery : ""} per fighter
+       <strong>${missing.length ? "Upgrade " + missing.map(id => heroes[id].name).join(", ") : "Ready"}</strong></small>` : "";
+  return `<div class="divisionTrack">
+    <b>${icon("trophy")} ${divisionLabel()} · Lv ${index}</b>
+    <small>${icon("swords")} Lv ${level} rivals</small>
+    <div class="leagueMeter"><strong>${lp}${next ? " / 100" : ""} LP</strong>
+      ${next ? '<progress aria-label="League points" max="100" value="' + lp + '"></progress><span>→ ' + next.name + '</span>' : "Top tier"}</div>
+    ${requirement}
+    <div class="leaguePayout">
+      <span>Win <b>+${tier.gain} LP</b>${showMarks ? "<small>+" + leagueMarks(index, s.difficulty) + " marks</small>" : ""}</span>
+      <span>Loss <b>${tier.loss ? "−" + tier.loss : 0} LP</b>${showMarks ? "<small>+2 marks</small>" : ""}</span>
+    </div></div>`;
 }
 function leagueGuide() {
   const current = divisions[s.league.division].tier;
-  return `<details class="leagueGuide"><summary>League tiers &amp; requirements</summary>
-    <p>Earn 100 LP to advance. Losses and forfeits stop at 0 LP. To enter a new tier, win with every deployed fighter meeting its requirements. Otherwise LP stops at 99.</p>
+  return `<details class="leagueGuide"><summary>Tiers &amp; rewards</summary>
+    <p>100 LP → promotion. LP stops at 0 on losses or forfeits. At 99 LP, meet the next tier’s minimums with every deployed fighter and win to advance.</p>
+    <p>${icon("gift")} New tier · +2 runes · +3 marks</p>
     ${leagueTiers.map(tier => `<div${tier === current ? ' aria-current="step"' : ""}>
       <b>${tier.name}${tier.split ? " IV–I" : ""}</b><span>Lv ${tier.level} · Mastery ${tier.mastery}</span>
     </div>`).join("")}</details>`;
@@ -109,19 +117,19 @@ function showMastery(id) {
 }
 function leagueHub() {
   const l = s.league;
-  const promotion =
-    leagueStanding().next
-      ? `<p>${icon("gift")} Next tier · 2 runes + 3 bonus marks</p>`
-      : "";
+  const record = l.qualified
+    ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>`
+    : `<small class="leagueUnlock">${icon("lock")} ${l.games}/3 matches → Quick Duel &amp; Cup</small>`;
   panel(
     "Star League",
-    `<div class="leagueIntro"> ${divisionTrack()}
- ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small>${leagueGuide()}</div>
- <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
+    `<div class="leagueIntro">${divisionTrack(true)}${record}${leagueGuide()}</div>
+ <button class="energyLink matchCost" onclick="energyHub()">
+   ${icon("zap")}<span data-main-energy></span><small>1 energy · 1 stamina each</small>${icon("chevron-right")}
+ </button>
  <div class="leagueActions">${btn(icon("swords") + " Plan match", "enterLeague()", true)}
  ${btn(icon("target") + " Training", "training()")}${btn("Mastery", "showMastery()")}</div>
  ${sealPanel()}
- <div class="row between"><h3 id="masteryTitle" tabindex="-1">Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
+ <div class="row between"><h3 id="masteryTitle" tabindex="-1">Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>League &amp; Duel · +6% ATK, healing &amp; spells per rank</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
@@ -251,7 +259,7 @@ function leagueResult(win, quit, m, gold, gems) {
     `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "showMastery()")}${btn("Home", "closePanel()")}</div>
      <div class="leagueSummary"><b>${detail}</b>${quit ? "" : `<span>+${gold} gold · +${gems} crystals</span>`}${divisionTrack()}</div>
      ${m.stashExpired ? "<p>League stash reset after five matches.</p>" : ""}
-     ${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}
+     ${m.drop!=null ? relicPrize(m.drop) : ""}
      ${encounterLink()}
      <details class="leagueExtra"><summary>Rewards & relics · ${s.battleSeals || 0} seals</summary>${relicLink()}${sealPanel(m.seals)}</details>
      <details class="leagueExtra"><summary>Battle report</summary>${matchReport(m)}</details>`, "battle-result",
@@ -273,7 +281,7 @@ function crownTickets() {
   const left = crownRemaining();
   return `<div class="crownTickets"><div>${[0, 1].map((i) => '<span class="' + (i < left ? "available" : "spent") + '">' + icon("crown") + "</span>").join("")}</div>
   <b>${left ? left + " of 2 entries left today" : "Both entries used today"}</b>
-  <small>Two entries daily · Resets at midnight UTC</small></div>`;
+  <small>Resets 00:00 UTC</small></div>`;
 }
 function tournamentGate() {
   if (!s.league.qualified) return leagueHub();
@@ -282,10 +290,10 @@ function tournamentGate() {
   panel(
     "Crown Tournament",
     `<div class="leagueIntro crownIntro"><div class="crownBanner">${icon("trophy")}
- <small>GRAND EVENT · ${difficultyNames[s.difficulty]}</small><h3>Eight covens. One crown.</h3></div>
- <b>Champion’s prize</b><p>${fmt(first.gold)} gold · ${first.gems} crystals · ${first.runes} runes</p>
- <p>Bank ${crownBank} gold per win. Each loss costs 24 rating and cuts your draft budget. Three losses empty the vault.</p></div>
- <small>7 rounds · All fighters start at Lv 1 · 1 battle energy per round · No stamina</small>
+ <small>${difficultyNames[s.difficulty]} · 7 rounds</small><h3>Champion’s prize</h3></div>
+ <div class="cupPrize"><span>${coin} ${fmt(first.gold)} gold</span><span>${gem} ${first.gems} crystals</span><span>${first.runes} runes</span></div>
+ <p>Win → bank ${crownBank} gold<br>Loss → −24 rating · smaller draft budget<br>3 losses → vault emptied</p></div>
+ <small>Lv 1 start · 1 energy per round · No stamina</small>
  ${crownTickets()}${crownRemaining() ? btn("Choose captain · 1 entry", "warHome()", true) : btn("Return", "gameBack()")}`,
     "crownGate",
   );

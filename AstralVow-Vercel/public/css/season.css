@@ -370,3 +370,45 @@
   border-top: 1px solid #d5b6f035;
 }
 .leagueGuide [aria-current] { background: #73f5ea20; color: #73f5ea; }
+
+/* Standings and results share the same LP meter and payout comparison. */
+.leagueMeter, .leaguePayout, .cupPrize {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 13px/1.35 body;
+  font-variant-numeric: tabular-nums;
+}
+.leagueMeter { justify-content: space-between; color: #ffdf9a; }
+.leagueMeter strong { color: var(--ui-mint); }
+.leagueMeter progress { flex: 1; min-width: 18px; width: auto; }
+.leaguePayout > span, .cupPrize > span {
+  flex: 1;
+  background: #0c1026a8;
+  padding: 8px 5px;
+  text-align: center;
+  border-radius: 9px;
+}
+#panel .leaguePayout b { display: inline; color: #ffc0bc; }
+#panel .leaguePayout span:first-child b { color: var(--ui-mint); }
+.leagueGate strong { display: block; color: var(--gold); }
+.leagueUnlock, .divisionTrack small { font-size: 13px; }
+.leagueIntro svg.lucide:not(.lucide-trophy), #trainingRoom > small svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: middle;
+}
+.leagueUnlock svg { color: var(--gold); }
+#panel .matchCost { white-space: normal; flex-wrap: wrap; }
+.matchCost small { flex: 1; font-size: 13px; }
+.cupPrize { flex-wrap: wrap; }
+.cupPrize > span { display: flex; align-items: center; justify-content: center; gap: 4px; flex-basis: 110px; }
+@media (max-width: 450px) {
+  .leaguePayout b { white-space: nowrap; }
+  .leaguePayout > span { font-size: 13px; }
+  .leagueMeter { gap: 5px; font-size: 12px; }
+}
+.leaguePayout span small { display: block; font-size: 12px; color: #dedff4; }
+#trainingRoom .pupils button[aria-pressed=true] small { color: #152943; }
+#trainingRoom .mouseHall progress { margin-block: 2px; }

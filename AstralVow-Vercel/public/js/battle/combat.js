@@ -148,11 +148,11 @@ function pauseBattle() {
       teamName() +
       '</b> &nbsp; <b style="color:#ff914d">◆ Rivals</b></p>' +
       `<details class="fighterDetails"><summary>Battle guide</summary>
-      <p>Tap a fighter or team to inspect. Gold charges skills. Violet charges the captain’s automatic POW! once per fight.</p>
-      <p><b>Fields</b> · Tap a card or press 1–4. Two casts per fight, 5s duration, 20s cooldown.</p>
+      <p>Tap to inspect · Gold charges skills · Violet triggers captain POW! once.</p>
+      <p><b>Fields</b> · Tap or press 1–4 · 2 casts · 5s effect · 20s cooldown</p>
       ${fields.map((o) => `<p><b>${o.name}</b> · ${o.detail}</p>`).join("")}
-      <p><b>Wand</b> · Two straight wins unlock a spell. Three boost it. Tap the prompt or press Space.</p>
-      <p>Damage rises and healing drops at 30s. At 40s, the highest combined HP percentage wins. Ties go to the defenders.</p></details>
+      <p><b>Wand</b> · 2 wins in a row unlock it · 3 boost it. Tap or press Space.</p>
+      <p>30s · Damage ↑ Healing ↓<br>40s · Highest team HP % wins. Defenders win ties.</p></details>
       <div class="pauseActions">` +
       btn("Sound " + (s.sound ? "on" : "off"), "sound();pauseBattle()") +
       btn("Forfeit…", "confirmForfeit()") +
@@ -165,7 +165,7 @@ function confirmForfeit() {
   if (!match?.paused) return;
   panel(
     "Forfeit battle?",
-    `<p>This counts as a loss. You’ll earn no battle rewards.</p>
+    `<p>Counts as a loss · No battle rewards</p>
     <div class="pauseActions">${btn("Resume battle", "closePanel()", true)}${btn(maybeForfeit(), "finish(false,true)")}</div>`,
     "forfeit",
   );

@@ -239,14 +239,14 @@ function positionGuide() {
   });
   panel(
     "Formation",
-    `<p>Select a fighter, then tap a space to move or a teammate to swap.</p>
+    `<p>Pick a fighter, then tap a space or teammate to swap.</p>
     <label class="formationChoice">Fighter<select id="movingFighter">
       ${roster.map(id => `<option value="${id}">${heroes[id].name} · ${arenaRole(id)}</option>`).join("")}
     </select></label>
     <div class="formationPicker">${lanes.map(lane => `<b>${lane}</b>`).join("")}${cells.join("")}</div>
     ${autoEnabled() ? "<p>Moving a fighter turns off Auto.</p>" : ""}
-    <p>Keep ranged fighters and healers in back. Guard them against Vesper and Rhea.</p>
-    <small>On the board, tap to inspect. Drag or use arrow keys to fine-tune. Hold Shift for larger steps.</small>`,
+    <p>Keep ranged fighters and healers in back.</p>
+    <small>Board · Tap to inspect. Drag or use arrows to move. Shift + arrows for bigger steps.</small>`,
   );
 }
 function placeFighter(cell) {

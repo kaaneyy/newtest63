@@ -110,8 +110,8 @@ function showCarouselChoice() {
     : !s.lv[id]
       ? "Tournament only"
       : me().board.length < capacity(me())
-        ? "Joins lineup"
-        : "Joins reserve";
+        ? "Lineup"
+        : "Reserve";
   $("orbit-info").innerHTML = `<b>${h.name} <span>${traitLabel(id)} · ${arenaRole(id)}</span></b>
     <p><strong>${h.skill}</strong> · ${h.desc}</p>
     <small>${note} · ${tierNames[tier]} · ${passives[tier]}</small>`;

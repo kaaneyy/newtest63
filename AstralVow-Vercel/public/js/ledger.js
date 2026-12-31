@@ -35,7 +35,7 @@ function openLedger() {
   const earned = sum(goals.map(g=>g.tier));
   panel("Royal Ledger", `<section class="royalLedger">
     <div class="ledgerTitle"><b>${icon("crown")} ${earned} milestones claimed</b>
-    <small>Choose a reward at each milestone. Progress lasts until New Game+.</small></div>
+    <small>1 reward per milestone · Resets at New Game+</small></div>
     ${goals.map(g=>`<article class="${g.ready?"earned":""}">
       ${icon(g.art)}<div><b>${g.name}</b>
       <small>${g.goal ? fmt(g.value)+" / "+fmt(g.goal) : "Complete"} · ${g.tier}/${g.total} claimed</small>
@@ -56,7 +56,7 @@ function ledgerPrize(key) {
   if (modal!=="ledger" || match || inWar || !goal?.ready) return;
   const options = prizeOptions(goal.tier);
   panel("Milestone reached",`<section class="royalLedger">
-    <div class="ledgerTitle"><b>${icon(goal.art)} ${goal.name} · ${goal.goal}</b><small>Choose one reward, Your Majesty.</small></div>
+    <div class="ledgerTitle"><b>${icon(goal.art)} ${goal.name} · ${goal.goal}</b><small>Choose 1 reward</small></div>
     <div class="ledgerChoices">${options.map(([field,n,label,art],i)=>
       `<button class="btn" ${n<=0?"disabled":""} onclick="claimMilestone('${key}',${goal.tier},${i})">${art}<b>${n>0?"+"+fmt(n):"Full"}</b>${label}</button>`).join("")}</div>
     <details><summary>Or choose a gift for your coven</summary><div class="ledgerChoices">

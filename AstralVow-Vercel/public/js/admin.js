@@ -64,15 +64,13 @@
       <section><h3>Card studio</h3>
         <div class="qaStudio"><div id="qaCard" class="${s.motion ? "foilMotion" : ""}"></div><div>
         <label>Preview hero<select id="qaHero">${heroes.map(h=>`<option value="${h.id}">${h.name}</option>`).join("")}</select></label>
-        <label>Finish · natural drop rate<select id="qaFinish">${finishes.map((f,i)=>`<option value="${i}">${i ? f.name+" · "+f.weight/100+"%" : "Original"}</option>`).join("")}</select></label>
+        <label>Finish<select id="qaFinish">${finishes.map((f,i)=>`<option value="${i}">${i ? f.name : "Original"}</option>`).join("")}</select></label>
         <button data-do="voice">Play summon voice</button></div></div>
         <small>Replaces the cosmetic finish on every hero, including future recruits. Combat stats stay the same.</small>
         <button data-do="finish">Apply finish to all heroes</button>
         <button data-do="undo" hidden>Undo last finish change</button>
       </section>
-      <section><h3>Drop simulator</h3><small>Sample 10,000 pack and finish rolls. No rewards or costs.</small>
-        <button data-do="simulate">Run simulation</button><div id="qaResults" aria-live="polite"></div>
-      </section></div>`, "admin");
+</div>`, "admin");
     const root = $("qa");
     let previous;
     function summary() {
@@ -154,17 +152,6 @@
           break;
         case "voice":
           return playVoice(+$("qaHero").value, "summon");
-        case "simulate": {
-          const rates = packTypes.map(p=>p.rate);
-          const packs = packTypes.map(()=>0), foil = finishes.map(()=>0);
-          for (let i=0;i<10000;i++) {
-            packs[weightedTier(rates)]++;
-            foil[rollFinish()]++;
-          }
-          $("qaResults").innerHTML = [...packTypes,...finishes].map((item,i)=>
-            `<div>${item.name || "Original"}<b>${fmt([...packs,...foil][i])}</b></div>`).join("");
-          return;
-        }
         default: return;
       }
       if (match || inWar) save();

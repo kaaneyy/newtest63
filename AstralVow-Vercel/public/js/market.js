@@ -1,9 +1,9 @@
 const coin = '<i class="currency"></i>',
   gem = '<i class="currency crystal"></i>';
 const supplies = [
-  ["Moon Nectar", 300, "+1 stamina · Use on any fighter"],
-  ["Enhancement Rune", 900, "Add 10% level XP during training"],
-  ["Battle Charm", 1200, "+10% HP and attack next fight"],
+  ["Moon Nectar", 300, "+1 stamina"],
+  ["Enhancement Rune", 900, "+10% training XP"],
+  ["Battle Charm", 1200, "Next fight · +10% HP & ATK"],
   ["160 Crystals", 2000, "1 summon"],
 ];
 // The last three treasure-atlas slots belong to summon gems. Keep the new
@@ -193,7 +193,7 @@ function showBoutique(isGift, i = -1, sets = false) {
         .join("");
   const recipient =
     isGift && who
-      ? `<div class="recipient">${face(i)}<p><strong>${who}</strong> · “${giftVoices[i][0]}”</p>${btn("Gift bag", "room(" + i + ",0,'give')", true)}</div>`
+      ? `<div class="recipient">${face(i)}<p><strong>${who}</strong></p>${btn("Gift bag", "room(" + i + ",0,'give')", true)}</div>`
       : "";
   panel(
     "Arcane Store",
@@ -202,9 +202,9 @@ function showBoutique(isGift, i = -1, sets = false) {
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
  ${!isGift && !sets && s.nectar ? btn("Use Moon Nectar · " + s.nectar, "energyHub()") : ""}
- ${sets ? btn("Random fighter packs", "summon()") : ""}
+ ${sets ? btn(icon("star") + " Star Summon " + icon("chevron-right"), "summon()") : ""}
  <div class="shelf ${sets ? "packShelf" : isGift ? "keeps" : "stock"}">${cards}</div>
- ${sets ? "<small>Daily sets restock at midnight UTC.</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
+ ${sets ? "<small>Restock · 00:00 UTC</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
  </div>`,
     "store",
     () => showBoutique(isGift, i, sets),

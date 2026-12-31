@@ -71,9 +71,9 @@ function openRelics(i = s.team[0], selected) {
     <strong>${relicProgress()}</strong>
     ${!inWar || war.round + (2 - (war.relicMisses || 0)) <= 6 ?
       `<button class="btn" onclick="setRelicFocus(${i},${id})">${relicOwner().relicFocus===id ? "Clear target" : "Target "+item.name}</button>
-      <small>After two misses, the next drop is guaranteed. Choose its type here. An earlier random drop resets the count.</small>` : ""}
-    <small>Equip one type per fighter. Stack 1, 2 or 6 copies for levels 1, 2 or 3. Removing a relic returns every copy.</small>
-    <small>${inWar ? "Crown relics expire at the end of this tournament." : "League relics expire after five matches. Next match " + ((s.relicGames || 0)+1) + "/5."} Base drop chance 35% · No drops in the Cup final.</small>
+      <small>Target applies after two fights without a relic.</small>` : ""}
+    <small>One type per fighter · Lv 1/2/3 needs 1/2/6 copies. Remove to recover all.</small>
+    <small>${inWar ? "Expires after this Cup · No final drops." : "Stash resets after match 5 · Next " + ((s.relicGames || 0)+1) + "/5."}</small>
   </section>`, "relics", () => openRelics(i, id));
   $("panel").scrollTop = previous;
 }
@@ -142,7 +142,7 @@ function chooseRelicTarget(item) {
   });
   match.paused = true;
   panel(relics[item].name, `<p>${relics[item].description}</p>
-    <small>Battle paused · Choose a fighter to use one copy and resume.</small>
+    <small>Paused · Pick a fighter to use 1 copy and resume.</small>
     ${choices.join("")}${btn("Cancel and resume", "closePanel()")}`, "battleRelic");
 }
 function giveBattleRelic(id, item) {
@@ -318,8 +318,8 @@ function relicProgress() {
   if (owner.round === 7) return "Final round · No drops";
   const misses = owner.relicMisses || 0;
   const focus = relics[owner.relicFocus]?.name || "Relic";
-  if (owner !== s && owner.round + (2 - misses) > 6) return "35% drop chance";
-  return misses === 2 ? focus+" guaranteed next" : "Drop within "+(3-misses)+" fights"+(owner.relicFocus != null ? " · Target "+focus : "");
+  if (owner !== s && owner.round + (2 - misses) > 6) return "Cup stash · Target unavailable";
+  return (owner.relicFocus != null ? "Target · " + focus : "Relic target") + (misses === 2 ? " · Ready" : " · " + misses + "/2");
 }
 function setRelicFocus(i,id) {
   if (match || modal !== "relics" || !relics[id]) return;

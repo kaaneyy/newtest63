@@ -329,12 +329,12 @@ function energyHub() {
     "Energy",
     `<section class="energySummary">
     <div class="row between"><b>${icon("zap")} <span data-main-energy></span> battle energy</b><small data-refill="-1"></small></div>
-    <progress max="${s.mainEnergy > 20 ? 40 : 20}" value="${s.mainEnergy}"></progress>
-    <small>${s.mainEnergy ? "1 per fight" : "Out of battle energy"} · +1 every 10 min · Bank up to 40 after 2 hours away</small>
+    <progress aria-label="Battle energy" max="${s.mainEnergy > 20 ? 40 : 20}" value="${s.mainEnergy}"></progress>
+    <small>${s.mainEnergy ? "1 per fight" : "Out of battle energy"} · +1 every 10 min · 2h away → cap 40</small>
   </section>
   <h3>League stamina</h3><div class="row between"><b>Moon Nectar ×${s.nectar}</b><button class="btn" onclick="buyNectar()" ${s.gold < supplies[0][1] ? "disabled" : ""}>Buy 1 · ${coin} ${supplies[0][1]}</button></div>
-  <small>${coin} ${fmt(s.gold)} · Fighters regain 1 stamina every 20 min. Nectar restores 1 stamina.</small>
-  <div class="staminaList">${fighters.map((i) => `<div>${face(i)}<span><b>${rarityName(i)}</b><small data-refill="${i}"></small></span><strong>${energyCount(i)}</strong><button class="btn" onclick="useNectar(${i})" ${!s.nectar || s.energy[i] >= staminaCap(i) ? "disabled" : ""}>Use 1</button></div>`).join("")}</div>`,
+  <small>${coin} ${fmt(s.gold)} · +1 stamina per 20 min or 1 Nectar</small>
+  <div class="staminaList">${fighters.map((i) => `<div>${face(i)}<span><b>${rarityName(i)}</b><small data-refill="${i}"></small></span><strong>${energyCount(i)}</strong><button class="btn" aria-label="Use 1 Nectar for ${heroes[i].name}" onclick="useNectar(${i})" ${!s.nectar || s.energy[i] >= staminaCap(i) ? "disabled" : ""}>Use 1</button></div>`).join("")}</div>`,
     "energyHub",
     energyHub,
   );
