@@ -22,7 +22,7 @@ function royalGoals() {
   return goals.map(([key,art,name,value,steps,go])=>{
     const tier = s.ledger?.[key] || 0;
     const goal = steps[tier];
-    return {key, art, name, value, go, tier, goal, ready: value >= goal, total:steps.length};
+    return {key, art, name, value, go, tier, goal, earned: steps.filter(step=>value>=step).length, ready: value >= goal, total:steps.length};
   });
 }
 function ledgerLink() {
@@ -36,6 +36,7 @@ function openLedger() {
   panel("Royal Ledger", `<section class="royalLedger">
     <div class="ledgerTitle"><b>${icon("crown")} ${earned} milestones claimed</b>
     <small>1 reward per milestone · Resets at New Game+</small></div>
+    ${goals.some(g=>g.ready) ? btn("Claim all rewards", "ledgerPrize('all')", true) : ""}
     ${goals.map(g=>`<article class="${g.ready?"earned":""}">
       ${icon(g.art)}<div><b>${g.name}</b>
       <small>${g.goal ? fmt(g.value)+" / "+fmt(g.goal) : "Complete"} · ${g.tier}/${g.total} claimed</small>
@@ -51,29 +52,49 @@ function prizeOptions(tier) {
     ["nectar",2*mult,"Moon Nectar",itemArt(0)], ["mainEnergy",Math.min(40-s.mainEnergy,3*mult),"battle energy",icon("zap")],
   ];
 }
+function ledgerSelection(key) {
+  const goals = royalGoals();
+  const tiers = [];
+  for (const g of goals) {
+    if (!g.ready || (key !== "all" && key !== g.key)) continue;
+    for (let tier=g.tier; tier < (key==="all" ? g.earned : g.tier+1); tier++)
+      tiers.push({...g,tier});
+  }
+  if (!tiers.length) return {};
+  const goal = key==="all"
+    ? {ready:true, tier:tiers.length, art:"crown", name:"Milestones", goal:tiers.length}
+    : tiers[0];
+  const options = prizeOptions(0);
+  const rows = tiers.map(g=>prizeOptions(g.tier));
+  options.forEach((option,i)=>{
+    option[1] = sum(rows.map(row=>row[i][1]));
+    if (option[0]==="mainEnergy") option[1]=Math.min(option[1],40-s.mainEnergy);
+  });
+  return {goal,options,tiers};
+}
 function ledgerPrize(key) {
-  const goal = royalGoals().find(g=>g.key===key);
+  const {goal,options,tiers} = ledgerSelection(key);
   if (modal!=="ledger" || match || inWar || !goal?.ready) return;
-  const options = prizeOptions(goal.tier);
+
   panel("Milestone reached",`<section class="royalLedger">
     <div class="ledgerTitle"><b>${icon(goal.art)} ${goal.name} · ${goal.goal}</b><small>Choose 1 reward</small></div>
     <div class="ledgerChoices">${options.map(([field,n,label,art],i)=>
       `<button class="btn" ${n<=0?"disabled":""} onclick="claimMilestone('${key}',${goal.tier},${i})">${art}<b>${n>0?"+"+fmt(n):"Full"}</b>${label}</button>`).join("")}</div>
     <details><summary>Or choose a gift for your coven</summary><div class="ledgerChoices">
-    ${gifts.map(([name],i)=>`<button class="btn" onclick="claimMilestone('${key}',${goal.tier},${i+options.length})">${giftArt(i)}${name}</button>`).join("")}</div></details>
+    ${gifts.map(([name],i)=>`<button class="btn" onclick="claimMilestone('${key}',${goal.tier},${i+options.length})">${giftArt(i)}${name} ×${tiers.length}</button>`).join("")}</div></details>
     </section>`, "reward-"+key);
 }
 function claimMilestone(key,tier,index) {
   if (match || inWar || modal!=="reward-"+key || !Number.isInteger(index)) return;
-  const goal = royalGoals().find(g=>g.key===key);
+  const {goal,options,tiers} = ledgerSelection(key);
   if (!goal?.ready || goal.tier!==tier) return;
-  const options = prizeOptions(tier);
+
   const gift = index - options.length;
-  const prize = options[index] || (gifts[gift] && ["gifts",1,gifts[gift][0]]);
+  const prize = options[index] || (gifts[gift] && ["gifts",tiers.length,gifts[gift][0]]);
   if (!prize || prize[1]<=0) return;
   const [field,amount,name] = prize;
-  (s.ledger ??= {})[key]=tier+1;
-  if (field==="gifts") s.gifts[gift]++;
+  for (const g of tiers) (s.ledger ??= {})[g.key]=g.tier+1;
+  if (field==="gifts") s.gifts[gift]+=amount;
   else s[field]=(s[field] || 0)+amount;
   render();
   refreshJobs();

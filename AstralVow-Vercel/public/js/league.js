@@ -159,7 +159,7 @@ function trainAbility(id) {
   leagueHub();
 }
 function enterLeague() {
-  if (globalThis.audienceDue?.()) return;
+  if (globalThis.audienceDue?.(enterLeague)) return;
   if (match || inWar) return;
   inLeague = true;
   setLeagueRivals();

@@ -1,5 +1,5 @@
 function start() {
-  if (!inLeague && globalThis.audienceDue?.()) return;
+  if (!inLeague && globalThis.audienceDue?.(start)) return;
   if (match) return;
   if (!inLeague && !s.league.qualified) return leagueHub();
   quickReady = false;

@@ -68,7 +68,7 @@ function guideSummonCard(rewards) {
       ${rewards.map(card => `<div class="guideSummon">
         ${face(card.id, "", card.finish || 0)}
         <div><b>${rarityName(card.id, card.awakened ? 3 : card.tier)}</b>${finishLabel(card.finish)}
-        <small>${card.bonus ? "Bonus · " : ""}${card.result}${card.dust ? " · +1 dust" : ""}${card.trailDust ? " · +2 trail dust" : ""}</small></div>
+        <small>${card.bonus ? "Bonus · " : ""}${card.result}</small></div>
       </div>`).join("")}
     </div>`;
   }
@@ -76,7 +76,7 @@ function guideSummonCard(rewards) {
   return `<div class="guideSummon">
     ${icon("sparkles")}
     <div><b>Today’s free summon</b>
-      <small>${s.team.length < 3 ? "A third recruit unlocks 3v3. " : ""}Duplicates earn dust.</small></div>
+      <small>${s.team.length < 3 ? "A third recruit unlocks 3v3. " : ""}</small></div>
     <button class="btn" onclick="guideSummon()">Summon free</button>
   </div>`;
 }

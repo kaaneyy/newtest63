@@ -18,19 +18,6 @@ function fixture(saved) {
   return c;
 }
 
-test("wishlist survives browsing and reload, and clears without spending dust", () => {
-  const c = fixture();
-  c.toggleForgeGoal(0);
-  c.starForge(1);
-  assert.equal(c.s.summons.target, 0);
-  const restored = fixture(c.saved);
-  assert.match(restored.forgeLink(), /Lyra.*<progress value="4" max="6"/s);
-  restored.toggleForgeGoal(0);
-  assert.equal(restored.s.summons.target, undefined);
-  assert.equal(restored.s.summons.dust, 4);
-  assert.doesNotMatch(restored.forgeLink(), /progress/);
-});
-
 test("receipt counts each card once without paying duplicates a second time", () => {
   const c = fixture();
   const rewards = [{fresh:true}, {upgraded:true,awakened:true,dust:true}, {dust:true}, {dust:true}];

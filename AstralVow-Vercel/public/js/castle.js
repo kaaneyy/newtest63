@@ -539,13 +539,15 @@ function requestLink() {
   return `<button class="encounter callUp" onclick="readRequest()">${face(id)}<span><b>${rarityName(id)} · ${s.friends[id].absent} matches out</b><small>“Can I join your next fight?”</small></span>${icon("chevron-right")}</button>`;
 }
 // Interrupt only between battles. The request survives dismissal and reload.
-function audienceDue() {
+let afterAudience;
+function audienceDue(resume) {
   if (match || inWar || s.request == null || !s.lv[s.request] ||
       s.played < (s.audienceAfter || 0)) return false;
-  readRequest();
+  readRequest(resume);
   return true;
 }
-function readRequest() {
+function readRequest(resume) {
+  afterAudience = resume;
   const id = s.request;
   if (!s.lv[id] || match || inWar) return;
   const friend = s.friends[id];
@@ -571,7 +573,7 @@ function readRequest() {
       <p>Your Majesty, ${friend.appeals > 1 ? "I’m asking again. What must I do to earn my place?" : "why have you left me out of the fight?"}</p>
       <p class="voice">“${requests[id]}”</p>
       ${s.energy[id] ? swapOptions : btn("Restore stamina", "energyHub()")}
-      ${btn("Ask again in two matches", "closePanel()")}
+      ${btn("Ask again in two matches", "finishAudience()")}
       ${btn("Stand down for six matches", "replyRequest(" + id + ",false)")}</div>`,
     "audience",
   );
@@ -590,7 +592,15 @@ function replyRequest(id, accept, slot) {
   delete s.audienceAfter;
   s.friends[id].askAfter = s.played + 6;
   delete s.request;
-  closePanel();
   render();
+  finishAudience();
   toast(accept ? heroes[id].name + " will join your lineup" : heroes[id].name + " will wait");
+}
+
+function finishAudience() {
+  const resume = afterAudience;
+  afterAudience = null;
+  if (!resume) return gameBack();
+  closePanel();
+  resume();
 }

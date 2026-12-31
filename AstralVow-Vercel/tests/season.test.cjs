@@ -1661,7 +1661,7 @@ test("finish symbols, accessible names and previews follow each portrait without
   assert.doesNotMatch(portrait, /data-shimmer/);
   assert.match(c.sprite(0), /lucide-gem/);
   assert.doesNotMatch(vm.runInContext('face(0, "", 0)', c), /data-finish|finishSeal|Holographic/);
-  c.starForge(0);
+  c.previewFinishes(0);
   const gallery = c.html.split('class="finishGallery"')[1];
   const symbols = gallery.match(/lucide-[a-z-]+/g);
   assert.equal(new Set(symbols).size, 6);
@@ -1822,11 +1822,9 @@ test("Coven silhouettes link to missing recruits only and keep pending packs rea
   const c = fixture();
   vm.runInContext("panel=(title,body)=>this.html=body", c);
   c.team();
-  assert.equal((c.html.match(/onclick="starForge\(/g) || []).length, 10);
-  assert.doesNotMatch(c.html, /onclick="starForge\([01]\)"/);
+  assert.equal((c.missingFighters().match(/onclick="summon/g)||[]).length,10);
   c.unlockFighter(2);
-  c.team();
-  assert.doesNotMatch(c.html, /onclick="starForge\(2\)"/);
+  assert.equal((c.missingFighters().match(/onclick="summon/g)||[]).length,9);
   c.team(0);
   assert.doesNotMatch(c.html, /missingFighters/);
   c.player.pendingPack = {};
@@ -1880,4 +1878,33 @@ test("New Game+ keeps permanent sleeves and the job swap limit, resets chest and
   assert.equal(next.jobs.swapped,true);
   assert.deepEqual([...next.jobs.claimed],["session"]);
   assert.ok(!next.chests && !next.battleSeals && !next.summons?.trail);
+});
+
+test("one Ledger choice pays every unlocked tier once",()=>{
+  const c=fixture(), s=c.player;
+  vm.runInContext('modal="reward-all";openLedger=refreshJobs=()=>{}',c);
+  s.jobsCompleted=6;
+  s.crowns=1;
+  const before=s.gold;
+  const {tiers}=c.ledgerSelection("all");
+  c.claimMilestone("all",tiers.length,0);
+  c.claimMilestone("all",tiers.length,0);
+  assert.equal(s.gold,before+2800);
+  assert.equal(s.ledger.jobs,3);
+  assert.equal(s.ledger.crowns,1);
+});
+
+test("both petition replies resume the interrupted action once",()=>{
+  for(const accept of [true,false]){
+    const c=fixture(), s=c.player;
+    c.unlockFighter(2);
+    c.unlockFighter(3);
+    vm.runInContext("panel=playVoice=()=>{}",c);
+    s.request=3;
+    let runs=0;
+    assert.ok(c.audienceDue(()=>runs++));
+    c.replyRequest(3,accept,0);
+    assert.equal(runs,1);
+    assert.equal(s.team.includes(3),accept);
+  }
 });

@@ -366,12 +366,10 @@ function missingFighters() {
   const owned = ids.length - missing.length;
   return `<section class="missingFighters">
     <h3>To recruit <small>${owned}/${ids.length} owned</small></h3>
-    <small>${icon("sparkles")} ${s.pendingPack ? "Finish your pack to unlock Star Forge." : "Choose a fighter to view in Star Forge."}</small>
     <div>${missing.map(i => {
       const name = heroes[i].name;
-      const detail = s.pendingPack ? "Resume pack" : forgeOffer(i).price + " dust";
-      return `<button onclick="${s.pendingPack ? "summon()" : "starForge(" + i + ")"}"
-          aria-label="${name}, missing · ${s.pendingPack ? detail : "Star Forge · " + detail}">
+      const detail = s.pendingPack ? "Resume pack" : "Summon";
+      return `<button onclick="summon()" aria-label="${name}, missing · ${detail}">
         <span aria-hidden="true">${sprite(i)}${icon("lock")}</span>
         ${name}<small>${detail}</small>
       </button>`;

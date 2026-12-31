@@ -351,7 +351,7 @@ function closePanel() {
   restoreControl($("game"), panelOrigin);
   panelOrigin = null;
   globalThis.refreshPip?.();
-  if (leavingResult) globalThis.audienceDue?.();
+  if (leavingResult) globalThis.audienceDue?.($("game").classList.contains("home") ? leagueHub : null);
 }
 
 function toggleMotion() {

@@ -78,13 +78,9 @@ def check_summons(page):
     page.evaluate("closePanel(); team()")
     missing = page.locator(".missingFighters button").first
     missing.click()
-    page.locator(".forgeGoal").click()
-    goal = page.evaluate("s.summons.target")
-    assert isinstance(goal, int)
-    page.reload()
-    page.evaluate("summon()")
-    assert page.evaluate("s.summons.target") == goal
-    assert page.locator(".forgeLink progress").is_visible()
+    page.locator('[onclick="previewFinishes()"]').click()
+    assert page.locator(".finishGallery figure").count() == 6
+    page.keyboard.press("Escape")
     assert page.locator("#dailyPull").is_disabled()
     page.evaluate("s.gold = 1800")
     page.locator(".sleeveLink").click()
@@ -108,7 +104,6 @@ def check_summons(page):
     assert page.locator("#pauseHighlights").is_checked()
     page.locator("#turnAll").click()
     page.locator("#packDone").wait_for()
-    assert page.locator(".trailPayout").is_visible()
     page.locator(".packHighlights button").first.click()
     assert sum(map(int, page.locator(".packSummary b").all_text_contents())) == 11
     assert page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]") == before
