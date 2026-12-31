@@ -132,7 +132,7 @@ function leagueHub() {
  </button>
  <div class="leagueActions">${btn(icon("swords") + " Plan match", "enterLeague()", true)}
  ${btn(icon("target") + " Training", "training()")}${btn("Mastery", "showMastery()")}</div>
- ${sealPanel()}
+ ${chestLink()}
  <div class="row between"><h3 id="masteryTitle" tabindex="-1">Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>League &amp; Duel · +6% ATK, healing &amp; spells per rank</small>
  ${ids
    .filter((i) => s.lv[i])
@@ -265,7 +265,8 @@ function leagueResult(win, quit, m, gold, gems) {
      ${m.stashExpired ? "<p>League stash reset after five matches.</p>" : ""}
      ${m.drop!=null ? relicPrize(m.drop) : ""}
      ${encounterLink()}
-     <details class="leagueExtra"><summary>Rewards & relics · ${s.battleSeals || 0} seals</summary>${relicLink()}${sealPanel(m.seals)}</details>
+     ${chestLink(m.seals)}
+     ${relicLink()}
      <details class="leagueExtra"><summary>Battle report</summary>${matchReport(m)}</details>`, "battle-result",
   );
 }

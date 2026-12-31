@@ -15,7 +15,7 @@ New saves begin with Lyra and Kaia at Lv 1. Lyra walks first-time players throug
 
 Cycle through **Master Pip**’s home suggestions to start a lesson for the displayed gold price, exchange marks or open a free pack. Toggle battle Auto directly, or tap Pip for the Royal Council. He suggests a next action based on your roster, stamina, training spaces and rewards. Pip commands Auto in League and Crown Cup. The deployed captain retains her POW.
 
-**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Starting gold, crystals, shared runes and battle energy increase 10% per reset, capped at +50% from NG+5 onward. Runes round to the nearest whole number. Further resets remain available after completing another Cup. Pick one decree per reign for 20% shorter training or 25% extra match gold. Only reign bonuses, the coven name, preferences and daily limits carry over. All earned progress resets, including recruits, rarity upgrades, awakenings, cosmetics, summon history and guarantees, crowns, inventory and mode unlocks. Start with level 1 Lyra and Kaia at base rarity and play three League matches to unlock the Cup and Quick Duel again. Finish active training and pending packs before confirming.
+**New Game+** is available in Settings and the Royal Council after completing a Crown Cup. Each new reign adds 5% HP and attack in League and Quick Duel, up to 25%. Starting gold, crystals, shared runes and battle energy increase 10% per reset, capped at +50% from NG+5 onward. Runes round to the nearest whole number. Further resets remain available after completing another Cup. Pick one decree per reign for 20% shorter training or 25% extra match gold. Reign bonuses, the coven name, card sleeves, preferences and daily limits carry over. All earned progress resets, including recruits, rarity upgrades, awakenings, fighter finishes, summon history and guarantees, crowns, inventory and mode unlocks. Start with level 1 Lyra and Kaia at base rarity and play three League matches to unlock the Cup and Quick Duel again. Finish active training and pending packs before confirming.
 
 **Settings → New game** offers a confirmation before permanently clearing this browser’s Astral Vow save, including any suspended tournament and preferences. Cancel to keep playing.
 
@@ -75,12 +75,12 @@ Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals acr
 
 - **Summon → Star Forge** awards one stardust per duplicate, including bonus draws. Pick a missing recruit or a cosmetic upgrade to track. Crafting spends dust without affecting pack guarantees.
 - **Training** awards a personal rune for each new title and a shared rune at levels 25, 30, 35 and 40 reached through lessons. Peak bond of 40 and 65 guarantees access to the first and second keepsake stories.
-- **Battle Seals** come from completed matches in any mode. Earn one per match plus one for changing captain. Exchange five for 250 gold, 24 crystals or a rune.
+- **Battle Seals** come from completed matches in any mode. Earn one per match plus one for changing captain. Open the chest in Jobs, League or a match report. Five seals buy a choice of 250 gold, 24 crystals or one shared rune. Every third chest is gilded and doubles the selected reward. Seals are spent only on selection. Unspent seals remain until New Game+.
 - **Relics** drop at a base rate of 35%. After two misses the next eligible battle guarantees a drop. Choose a target in Relics. League and Cup track misses separately. Cup finals do not drop relics.
 
 ### Daily jobs
 
-Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a letter with one objective from each group. The rotation has 64 combinations. Progress counts before opening the board, including rereading a Vault record or using today’s free summon. Existing boards retain their original objectives and claims until the next reset.
+Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a letter with one objective from each group. The rotation has 64 combinations. Progress counts before opening the board, including rereading a Vault record or using today’s free summon. Once per UTC day, expand **Swap one job** and choose a replacement in the same reward group. Completed and claimed jobs stay protected. The swap limit carries through New Game+.
 
 | Reward | Possible objectives |
 | --- | --- |
@@ -126,7 +126,9 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto reveal** reveals unopened cards in order with longer reveals for rarer pulls. Browse to pause, or use **Reveal all** to finish immediately and focus the best unopened card. The receipt counts recruits, upgrades and duplicates once each. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
+**Star trail** awards two stardust for every twelve cards, including free and bonus cards. Progress carries between packs. This starts with your first draw after the update. The receipt shows the trail bonus separately and the opened counter includes it in total dust.
+
+Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto reveal** reveals unopened cards in order with longer reveals for rarer pulls. Enable **Pause auto on highlights** to stop on a recruit, upgrade, awakening, Ultra Rare or Holographic-or-higher finish. Browse to pause, or use **Reveal all** to finish immediately and focus the best unopened card. The receipt counts recruits, upgrades and duplicates once each. Tap a highlight to revisit that card. The strip also includes the highest rarity and best finish. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
 
 Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If a guaranteed Ultra Rare single conflicts with a due Epic, the pack includes the Epic as a free extra card.
 
@@ -139,6 +141,8 @@ Run `node scripts/simulate-summons.cjs [seed]` for 1,000 fresh saves with 100 cr
 Run `node scripts/simulate-league.cjs [seed] [rounds per tier]` to compare Lyra and Kaia at base and Ultra rarity, then test a fresh climb using only training, mastery and battle income. Both scripts default to seed 12345. The League comparison uses 30 Tactical AI fights per tier by default, without relics or wands. Simulated time includes sequential lessons and rest. Add `--trios` after the two numbers to test every third teammate with and without keepsakes.
 
 ### Arcane Store and gifts
+
+Open **Summon → Card sleeves** or **Store → Sets → Card sleeves** to preview designs. Moonveil is free. Buy and equip Lantern Row for 1,800 gold, Emberwing for 4,200 or Sun Court for 7,200. Changing owned sleeves is free. Sleeves affect the backs of unopened cards and survive New Game+.
 
 The **Sets** tab sells First Light once per save. Forge Cache, Siege Reliquary, Starfall, Moonlit Garden and Lantern Row restock at midnight UTC. Each costs 15–20% less than buying its contents individually. Moon Nectar costs 300 gold per dose and stays in inventory until used. All currency is earned in game. Daily resets use the device clock and local save.
 

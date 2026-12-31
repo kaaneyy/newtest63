@@ -1867,3 +1867,17 @@ test("Harbor inquiry covers every fighter and preserves private parchment locks"
   }
   assert.equal(seen.size, 12);
 });
+
+test("New Game+ keeps permanent sleeves and the job swap limit, resets chest and trail progress", () => {
+  const c = fixture(), s = c.player;
+  s.sleeves = {owned:["harbor"], active:"harbor"};
+  s.jobs = {date:77, keys:["archive","session","battle"], claimed:["session"], swapped:true};
+  s.chests = {claimed:2};
+  s.battleSeals = 4;
+  s.summons = {trail:11};
+  const next = c.successor("trade");
+  assert.deepEqual(next.sleeves, s.sleeves);
+  assert.equal(next.jobs.swapped,true);
+  assert.deepEqual([...next.jobs.claimed],["session"]);
+  assert.ok(!next.chests && !next.battleSeals && !next.summons?.trail);
+});

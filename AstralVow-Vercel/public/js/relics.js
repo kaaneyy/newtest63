@@ -159,11 +159,14 @@ function awardBattleSeals(m, quit) {
   s.sealCaptain = captain.id;
   s.battleSeals = (s.battleSeals || 0) + m.seals;
 }
-function exchangeSeals(index, balance) {
+function exchangeSeals(index, balance, expectedClaimed = s.chests?.claimed ?? 0) {
+  const claimed = s.chests?.claimed ?? 0;
+  if (expectedClaimed !== claimed) return false;
   const prize = sealPrizes[index];
   if (match || !Number.isInteger(index) || !prize || !Number.isSafeInteger(balance) || s.battleSeals !== balance || balance < sealCost) return false;
   s.battleSeals -= sealCost;
-  s[prize.key] += prize.amount;
+  (s.chests ??= {}).claimed = claimed + 1;
+  s[prize.key] += prize.amount * ((claimed + 1) % 3 === 0 ? 2 : 1);
   save();
   return true;
 }

@@ -1,0 +1,109 @@
+.sleeveLink {
+  display:flex; align-items:center; gap:8px; padding:6px 10px;
+  width:100%; min-height:48px; color:#ffe6a7; font:15px heavy;
+  background:var(--ui-surface); border:1px solid var(--ui-line); border-radius:12px;
+}
+#panel .sleeveLink small { margin-left:auto; color:#d3ceec }
+.sleeveLink > svg { width:18px; flex:none }
+.sleeveLink .sleeveSample { width:22px; flex:none }
+.sleeveLink .cardBack { border:1px solid; border-radius:3px }
+.sleeveSample { display:block; position:relative; container-type:inline-size; aspect-ratio:.63 }
+.sleeveSample .cardBack { pointer-events:none }
+#panel:has(.sleeveShop) { width:min(100%,530px) }
+.sleeveShop { display:grid; gap:14px }
+.sleeveShowcase {
+  display:grid; grid-template-columns: min(39%, 17dvh, 150px) 1fr;
+  gap:clamp(10px,3vw,24px); align-items:center; text-align:center;
+  padding:clamp(8px,3vw,20px);
+  background:radial-gradient(circle at 17% 45%, #7a61a982, transparent 55%),var(--ui-surface);
+  border:1px solid var(--ui-line); border-radius:16px;
+}
+#panel .sleeveShowcase h3 { margin:8px 0 14px; font-size:clamp(17px,4vw,23px); color:#ffe3a5 }
+#panel .sleeveShop small { display:flex; align-items:center; justify-content:center; gap:4px; font:13px heavy }
+.sleeveShop .currency { width:15px; height:15px; flex:none; vertical-align:middle }
+.sleeveShowcase .btn { display:inline-block; padding:9px; font:14px heavy; min-height:44px }
+.sleeveShowcase .btn:disabled { background:#252441; border-color:#666184; color:#dfdcef; opacity:1; box-shadow:none }
+.sleeveShowcase .btn + small { margin-top:7px }
+.sleeveChoices { container-type:inline-size; display:grid; gap:6px; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.sleeveChoices button {
+  display:grid; grid-template-rows:auto 1fr auto; gap:6px; align-items:center;
+  padding:7px 3px; border:1px solid var(--ui-line); border-radius:10px;
+  color:white; font:clamp(10px,4cqw,14px)/1.15 heavy; background:var(--ui-surface);
+  overflow-wrap:anywhere;
+}
+.sleeveChoices button > b { font:clamp(10px,3.85cqw,14px)/1.15 body; letter-spacing:-.025em; overflow-wrap:normal }
+.sleeveChoices .sleeveSample { width:min(86%,10dvh); margin:auto }
+.sleeveChoices button[aria-pressed=true] { border-color:#ffde8b; background:#574055; color:#ffe7ac }
+#panel .sleeveChoices small { font-size:clamp(10px,4cqw,13px); color:#ffe7ac }
+@media(min-width:510px) and (max-height:460px) {
+  .sleeveShop { grid-template-columns: 42% 1fr; gap:8px }
+  .sleeveShowcase { padding:6px; gap:6px; grid-template-columns:32% minmax(0,1fr) }
+  #panel .sleeveShowcase h3 { font-size:16px }
+  .sleeveShowcase .btn { font-size:12px; padding:6px }
+  .sleeveChoices { gap:4px }
+  .sleeveChoices .sleeveSample { width:min(80%,17dvh) }
+}
+
+/* A single illustration per design, reused even in the largest packs. */
+.cardBack[data-sleeve] {
+  border-color:var(--trim); color:var(--trim);
+  background:var(--sleeveFill);
+}
+.cardBack[data-sleeve]::before {
+  content:""; inset:0; padding:0; border:none; border-radius:0;
+  background:var(--scene) center/100% 100% no-repeat;
+}
+.cardBack[data-sleeve]::after {
+  content:""; position:absolute; inset:3% 5%;
+  border:1px solid; opacity:.7;
+  clip-path:polygon(0 0,42% 0,42% 7%,58% 7%,58% 0,100% 0,100% 100%,58% 100%,58% 93%,42% 93%,42% 100%,0 100%);
+}
+.cardBack[data-sleeve] b {
+  display:grid; place-content:center; position:absolute; bottom:9%; height:18%; width:40%;
+  border-radius:50%; background:#100e25ed; color:#fff4d6; border:1px solid var(--trim);
+  font:15cqw/1 royal; box-shadow:0 0 12px #120b2180;
+}
+.cardBack[data-sleeve=harbor] {
+  --trim:#a6f9ff;
+  --sleeveFill:linear-gradient(#081c4d,#188eaa 48%,#f6ba83 56%,#0f6790 62%,#08172e 94%);
+  --scene:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'>\
+    <path fill='%23b7ffff' d='M50 1l3 5-3 5-3-5zm0 148l3 5-3 5-3-5zM15 23l2 5 5 2-5 1-2 5-1-5-5-1 5-2zm60-7 1 3 3 1-3 1-1 3-1-3-3-1 3-1zM32 12l1 2-1 2-1-2z'/>\
+    <circle cx='51' cy='59' r='34' fill='none' stroke='%23b0f5ff' opacity='.65'/>\
+    <circle cx='51' cy='59' r='30' fill='%23ffdfa4'/>\
+    <path fill='%23fff7ce' d='M50 56 0 50v20zm6 0 44-3v12z'/>\
+    <path fill='%230d2343' d='M0 88 13 76 28 84 42 80 46 60 42 58h20l-4 2 4 17 14 7 11-13 13 8v14H0zm46-31v-7h-4l9-7 1-8 1 8 9 7h-4v7h-2v-6h-8v6z'/>\
+    <path fill='%23fff3b4' d='M51 64h2v4h-2zm-1 9h2v4h-2zm-1 9h2v5h-2zM28 95h43l-26 3h18l-18 4 16 1-13 3-7-1 5-2-13-3 8-2z'/>\
+    <path stroke='%2379dbf5' fill='none' d='M0 98h20m-5 5h12m55-7h20m-44 14h23m-64 5h18m-12 24 11 6h32l11-6'/>\
+    <path stroke='%23113255' fill='none' d='M62 40q5-3 8 0 2-5 8-4M32 56q3-2 5 0 2-4 5-3'/>\
+  </svg>");
+}
+.cardBack[data-sleeve=phoenix] {
+  --trim:#ffd593;
+  --sleeveFill:radial-gradient(ellipse at center 41%,#fb8541,#b32b3c 40%,#4d122d 68%,#230b25);
+  --scene:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'>\
+    <g fill='none' stroke='%23ffb44b'><path d='M50 4 93 65 50 151 7 65zM50 21 97 69 50 116 3 69z'/><circle cx='50' cy='68' r='36'/></g>\
+    <circle fill='%23ffdc8f' cx='50' cy='61' r='23'/>\
+    <g id='wing' stroke='%23ffbf60' stroke-linejoin='round'>\
+    <path fill='%2385102e' d='M50 74Q15 46 10 13q-4 20 11 42L9 44q2 16 19 28l-15-6q7 13 22 16l-12 1q9 9 22 5l5 9z'/>\
+    <path fill='%23fc6435' d='M50 79Q28 65 17 39q6 24 22 34L21 61l15 17-10-3 19 11z'/>\
+    <path fill='%23fff3aa' d='M38 87Q13 100 24 121q-1-16 16-27l-5 13 12-19zM22 19l2 7 3 1-3 2-2 5-1-6-3-1 3-2z'/>\
+    </g><use href='%23wing' transform='translate(100) scale(-1 1)'/>\
+    <path fill='%23af1a30' stroke='%23fff2ae' stroke-width='1.7' d='M50 114Q48 95 41 80C38 69 57 57 45 49l-6-10 10 8 4-9 2 10 10 5-10 2C46 70 73 68 50 114Z'/>\
+    <path fill='%23ffdc69' d='M51 69 56 80 50 95 45 81zM50 0l4 7-4 8-4-8zm0 147 3 6-3 6-3-6z'/>\
+  </svg>");
+}
+.cardBack[data-sleeve=eclipse] {
+  --trim:#fff0a7;
+  --sleeveFill:radial-gradient(circle at center 42%,#fffdca 0 20%,#ffb02e 24%,#b2632b 31%,#412645 39%,#17172b 58%,#080819);
+  --scene:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 160' preserveAspectRatio='none'>\
+    <g fill='none' stroke='%23ffd86b'>\
+      <path d='M50 2 94 66 50 150 6 66zM0 32l30-31m40 0 30 31M0 128l30 31m40 0 30-31M50 2v111M8 67h84'/>\
+      <circle cx='50' cy='67' r='39'/><circle cx='50' cy='67' r='36' stroke-width='2' stroke-dasharray='1 3'/>\
+      <path id='ray' fill='%23ffeeac' d='M50 12 54 51h-8zm0 110 4-39h-8z'/>\
+      <use href='%23ray' transform='rotate(45 50 67)'/><use href='%23ray' transform='rotate(-45 50 67)'/>\
+      <circle cx='50' cy='67' r='23' fill='%23fff6c7'/><circle cx='47' cy='65' r='21' fill='%23171331'/>\
+      <path fill='%23ffd971' d='M50 52l3 12 10 3-10 2-3 12-3-12-10-2 10-3zM50 0l4 7-4 7-4-7zm0 146 4 7-4 7-4-7zM15 30l3 5-3 5-3-5zm70 0 3 5-3 5-3-5z'/>\
+      <path d='M10 12h23m34 0h23m-80 136h23m34 0h23M25 26l-9 20m59-20 9 20M13 98l7 18m67-18-7 18'/>\
+    </g>\
+  </svg>");
+}

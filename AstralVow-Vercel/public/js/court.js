@@ -18,10 +18,13 @@ function successor(decree) {
     league: {games:0, wins:0, marks:0, qualified:false},
   };
   for (const key of ["teamName","sound","motion","lighting","musicVolume","fxVolume",
-    "voiceVolume","difficulty","speed","lastFreeDay","storeStock","crownEntries"])
+    "voiceVolume","sleeves","difficulty","speed","lastFreeDay","storeStock","crownEntries"])
     if (key in s) next[key] = s[key];
   // Keep today's payout receipts without carrying any unfinished tasks forward.
-  if (s.jobs) next.jobs = freshJobs(s.jobs.date, s.jobs.keys, s.jobs.claimed);
+  if (s.jobs) {
+    next.jobs = freshJobs(s.jobs.date, s.jobs.keys, s.jobs.claimed);
+    if (s.jobs.swapped) next.jobs.swapped = true;
+  }
   return next;
 }
 function succession(choice) {
@@ -36,8 +39,8 @@ function succession(choice) {
     <small>${fmt(resources.gold)} gold · ${fmt(resources.gems)} crystals · ${resources.shards} runes · ${resources.mainEnergy} energy</small>
     <small>+10% per reset up to NG+5. Runes round to the nearest whole rune.</small>
     ${s.decree ? "<small>Active · "+decrees[s.decree][0]+"</small>" : ""}</div>
-    <p><b>Keep</b> · Reign bonuses, your coven name and settings. Daily limits still apply.</p>
-    <p><b>Lose</b> · All recruited heroes, rarity upgrades, awakenings, cosmetics, summon guarantees and history. All other earned progress resets, including crowns, mode unlocks, ranks, bonds, stories, training and inventory.</p>
+    <p><b>Keep</b> · Reign bonuses, your coven name, card sleeves and settings. Daily limits still apply.</p>
+    <p><b>Lose</b> · All recruited heroes, rarity upgrades, awakenings, fighter finishes, summon guarantees and history. All other earned progress resets, including crowns, mode unlocks, ranks, bonds, stories, training and inventory.</p>
     <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity. 3 League matches unlock the Cup and Quick Duel.</p>
     ${blocked ? "<strong>"+blocked+"</strong>" : selected ?
       `<strong>${decrees[choice].join(" · ")}</strong>

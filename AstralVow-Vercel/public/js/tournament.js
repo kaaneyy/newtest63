@@ -683,7 +683,7 @@ function league() {
       "Wins · Margin · Chemistry",
     ) +
       (!match && !war.complete ? relicLink() : "") +
-      (!match ? sealPanel() : "") +
+      (!match ? chestLink() : "") +
       "<small>Tiebreaks use HP margin, then power.</small>" +
       (war.results.length ? "<h3>Last round</h3><p>" + war.results.join("<br>") + "</p>" : "") +
       (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
@@ -720,7 +720,7 @@ function avatar(id, t = 1) {
   );
 }
 function lastWarReport() {
-  panel("Last battle", "<p>" + war.summary + "</p>" + sealPanel() + matchReport(war.lastReport));
+  panel("Last battle", "<p>" + war.summary + "</p>" + chestLink() + matchReport(war.lastReport));
 }
 function captainGrid() {
   const picks = ids

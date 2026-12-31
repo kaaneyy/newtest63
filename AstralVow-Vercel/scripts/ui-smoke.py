@@ -86,10 +86,18 @@ def check_summons(page):
     assert page.evaluate("s.summons.target") == goal
     assert page.locator(".forgeLink progress").is_visible()
     assert page.locator("#dailyPull").is_disabled()
+    page.evaluate("s.gold = 1800")
+    page.locator(".sleeveLink").click()
+    page.locator(".sleeveChoices button").nth(1).click()
+    page.locator(".sleeveShowcase button").click()
+    assert page.evaluate("s.gold === 0 && s.sleeves.active === 'harbor'")
+    page.keyboard.press("Escape")
     # Open one ×10 pack, reload mid-reveal, and verify no second settlement.
     page.evaluate("s.gems = 1600; save(); summon()")
     page.locator('.drawButtons button[onclick="pull(10)"]').click()
     page.locator("#ripSeal").click()
+    assert page.locator('[data-sleeve="harbor"].cardBack').count() == 11
+    page.locator("#pauseHighlights").check()
     page.locator(".flipCard").first.click()
     page.wait_for_function("s.pendingPack.opened.length === 1")
     before = page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]")
@@ -97,14 +105,34 @@ def check_summons(page):
     page.reload()
     page.evaluate("summon()")
     assert page.locator(".flipCard.turned").count() == 1
+    assert page.locator("#pauseHighlights").is_checked()
     page.locator("#turnAll").click()
     page.locator("#packDone").wait_for()
+    assert page.locator(".trailPayout").is_visible()
+    page.locator(".packHighlights button").first.click()
     assert sum(map(int, page.locator(".packSummary b").all_text_contents())) == 11
     assert page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]") == before
     page.locator("#packDone").click()
     page.locator(".collectionGoals .earned").first.click()
     page.locator(".ledgerChoices button").first.click()
     assert page.evaluate("Object.values(s.ledger).some(n => n > 0)")
+
+
+def check_rewards(page):
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.evaluate("closePanel(); s.battleSeals = 15; openDaily()")
+    start = page.evaluate("s.gems")
+    for n in range(3):
+        page.locator(".battleChest summary").click()
+        assert page.locator("#panel").evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert page.locator(".battleChest.gilded").count() == int(n == 2)
+        page.locator(".chestChoices button").nth(1).click()
+    assert page.evaluate("s.gems") == start + 96
+    page.locator(".swapChoices summary").click()
+    page.locator(".swapChoices button").first.click()
+    page.reload()
+    assert page.evaluate("s.jobs.swapped && !s.battleSeals && s.chests.claimed === 3")
+    page.set_viewport_size({"width": 360, "height": 760})
 
 
 def check_relics(page):
@@ -129,6 +157,7 @@ with sync_playwright() as pw:
     check_sheets(page)
     check_archive(page)
     check_summons(page)
+    check_rewards(page)
     check_relics(page)
     assert not errors, errors
     browser.close()

@@ -228,6 +228,12 @@ function drawSummons(count, free = false, animate = false) {
       book.dust = (book.dust || 0) + 1;
       reward.dust = true;
     }
+    // Daily, purchased and bonus cards all advance the same saved track.
+    book.trail = ((book.trail || 0) + 1) % trailLength;
+    if (!book.trail) {
+      reward.trailDust = 2;
+      book.dust = (book.dust || 0) + reward.trailDust;
+    }
     if (index >= count) reward.bonus = true;
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
@@ -255,12 +261,12 @@ function summonHistory() {
     history.length
       ? `<small>${history.length} draws · Newest first</small>
     <div class="drawList">${history
-      .map(({ id, result, free, pack, bonus, awakened, finish, tier = baseTier(id) }) => {
+      .map(({ id, result, free, pack, bonus, awakened, finish, trailDust, tier = baseTier(id) }) => {
         // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}${trailDust ? " · +"+trailDust+" ✦ trail" : ""}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -278,6 +284,13 @@ function forgeOffer(id) {
 }
 function forgeMeter(dust, offer) {
   return `<progress value="${Math.min(dust,offer.price)}" max="${offer.price}" aria-label="Stardust saved"></progress>`;
+}
+const trailLength = 12;
+function starTrail() {
+  const progress = summonLedger().trail || 0;
+  return `<div class="starTrail"><span>Star trail · ${progress}/${trailLength}</span>
+    <progress value="${progress}" max="${trailLength}" aria-label="Cards toward bonus stardust"></progress>
+    <span>+2 ✦ dust</span></div>`;
 }
 function forgeLink() {
   const { dust = 0, target } = summonLedger();
@@ -365,6 +378,8 @@ function summon() {
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
  ${forgeLink()}
+ ${starTrail()}
+ ${globalThis.sleeveLink?.() || ""}
  ${globalThis.collectionMilestones?.() || ""}
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
@@ -430,7 +445,10 @@ function revealTime(card) {
   return [440, 800, 1260, 1570][card.awakened ? 3 : card.tier] + 85 * (card.finish || 0);
 }
 function openedCount(pack) {
-  const dust = pack.opened.filter(i => pack.rewards[i].dust).length;
+  const dust = pack.opened.reduce((total, i) => {
+    const card = pack.rewards[i];
+    return total + Number(!!card.dust) + (card.trailDust || 0);
+  }, 0);
   return pack.opened.length + " / " + pack.rewards.length + " opened" +
     (dust ? " · +"+dust+" ✦" : "");
 }
@@ -441,8 +459,34 @@ function packSummary(rewards) {
     else if (card.upgraded || card.awakened || card.result?.startsWith("Daily level")) totals.upgrades++;
     else totals.duplicates++;
   }
-  return `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
+  const bonus = rewards.reduce((n, card) => n + (card.trailDust || 0), 0);
+  return (bonus ? `<div class="trailPayout">Star trail · +${bonus} ✦ dust</div>` : "") + `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
     `<span><b>${count}</b>${count === 1 ? label.slice(0,-1) : label}</span>`).join("")}</div>`;
+}
+// Only stop auto for information the turned card itself has revealed.
+function highlightLabel(card) {
+  if (card.awakened) return "Deadly";
+  if (card.fresh) return "New";
+  if (card.upgraded || card.result?.startsWith("Daily level")) return "Upgrade";
+  if (card.finish >= 3) return finishes[card.finish].name;
+  return card.tier === 2 ? "Ultra" : "";
+}
+function packHighlights(cards, selected) {
+  if (cards.length < 2) return "";
+  // Keep the top rarity and strongest finish reachable even on all-repeat packs.
+  const top = bestReward(cards);
+  const foil = cards.reduce((a, b) => (b.finish || 0) > (a.finish || 0) ? b : a);
+  const items = cards.map((card, i) => {
+    const label = highlightLabel(card) || (card === foil && foil.finish ? finishes[foil.finish].name :
+      card === top ? "Top card" : "");
+    if (!label) return "";
+    const rarity = card.awakened ? deadlyTier : summonTiers[card.tier];
+    return `<button data-jump="${i}" aria-current="${selected === i}" style="--foil:${rarity.color}"
+      aria-label="Card ${i + 1}, ${heroes[card.id].name}, ${label}">
+      ${face(card.id, "", card.finish || 0)}
+      <span><b>${label}</b>#${i + 1} · ${heroes[card.id].name}</span></button>`;
+  }).join("");
+  return `<div class="packHighlights" role="group" aria-label="Pack highlights">${items}</div>`;
 }
 function showCards(pack) {
   const total = pack.rewards.length;
@@ -453,7 +497,7 @@ function showCards(pack) {
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
       return `<div class="sleeve"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
-        <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button></div>`;
+        ${sleeveBack(i)}${opened ? cardFront(card) : ""}</button></div>`;
     }).join("")}</div>
     <div class="coverNav" ${total === 1 ? "hidden" : ""}><button aria-label="Previous card">‹</button>
     <div><b id="coverHint" aria-live="polite"></b><input aria-label="Browse cards" type="range" min="1" max="${total}" ${total===1?'hidden':''}></div>
@@ -461,6 +505,9 @@ function showCards(pack) {
     <div class="coverActions"><button class="btn" id="autoTurn" aria-pressed="false" ${total === 1 ? "hidden" : ""}>Auto reveal</button>
     <button class="btn gold" id="turnAll">${total === 1 ? "Reveal card" : "Reveal all"}</button>
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
+    <label class="pauseHighlights" ${total === 1 ? "hidden" : ""}>
+      <input id="pauseHighlights" type="checkbox" ${s.summons?.pauseHighlights ? "checked" : ""}>
+      Pause auto on highlights</label>
     <div id="packReceipt"></div>
     </section>`, "packCards");
   const grid = $("panel").querySelector(".packGrid");
@@ -468,6 +515,18 @@ function showCards(pack) {
   const [prev, next] = $("panel").querySelectorAll(".coverNav button");
   const slider = $("panel").querySelector(".coverNav input");
   const auto = $("autoTurn");
+  const pause = $("pauseHighlights"), receipt = $("packReceipt");
+  pause.onchange = () => {
+    summonLedger().pauseHighlights = pause.checked;
+    save();
+  };
+  receipt.onclick = e => {
+    const jump = e.target.closest("button[data-jump]");
+    if (!jump) return;
+    browse(+jump.dataset.jump);
+    sleeves[current].firstElementChild.focus({preventScroll:true});
+    grid.scrollIntoView({block:"nearest"});
+  };
   let current = pack.rewards.findIndex((_, i) => !pack.opened.includes(i));
   let timer, running = false, readyAt = 0;
   const live = () => grid.isConnected && modal === "packCards" && !$("shade").hidden;
@@ -485,6 +544,9 @@ function showCards(pack) {
     prev.disabled = current === 0;
     next.disabled = current === total - 1;
     slider.value = current + 1;
+    receipt.dataset.selected = current;
+    for (const item of receipt.querySelectorAll("[data-jump]"))
+      item.setAttribute("aria-current", +item.dataset.jump === current);
     $("coverHint").textContent = (current + 1) + " / " + total +
       (pack.opened.includes(current) ? " · Tap to replay" : " · Tap to reveal");
   }
@@ -507,6 +569,7 @@ function showCards(pack) {
     if (pack.opened.length === total) {
       stop();
       auto.hidden = true;
+      pause.parentElement.hidden = true;
     }
   }
   function advance() {
@@ -524,6 +587,12 @@ function showCards(pack) {
       return;
     }
     flip();
+    if (running && pause.checked && highlightLabel(pack.rewards[index])) {
+      stop();
+      auto.textContent = "Resume auto";
+      $("coverHint").textContent = (index + 1) + " / " + total + " · Highlight";
+      return;
+    }
     if (running) {
       readyAt += 640;
       timer = setTimeout(advance, Math.max(0, readyAt - performance.now()));
@@ -539,6 +608,7 @@ function showCards(pack) {
   $("turnAll").onclick = () => {
     stop();
     auto.hidden = true;
+    pause.parentElement.hidden = true;
     const spotlight = turnAllCards();
     if (spotlight) position(pack.rewards.indexOf(spotlight));
   };
@@ -655,7 +725,8 @@ function revealCards(entries, bulk = false) {
     const done = $("packDone");
     setTimeout(() => {
       if (!done.isConnected || modal !== "packCards" || $("shade").hidden) return;
-      $("packReceipt").innerHTML = packSummary(pack.rewards);
+      const receipt = $("packReceipt");
+      receipt.innerHTML = packSummary(pack.rewards) + packHighlights(pack.rewards, +receipt.dataset?.selected);
       done.hidden = false;
       if (document.activeElement === document.body || document.activeElement?.hidden) done.focus?.();
       // A final hand flip can already have played the winning motif.

@@ -235,7 +235,7 @@ function settleBattle(win, quit) {
       (s.streak ? `<strong>${s.streak} in a row · ${streakText()}</strong>` : "") +
       `<p>${m.t.toFixed(1)}s · ${win ? "+25" : "−12"} rating</p>` +
       (quit ? "" : `<div class="row item">${coin}+${gold} &nbsp; ${gem}+${gems}</div>`) +
-      sealPanel(m.seals) +
+      chestLink(m.seals) +
       encounterLink() +
       matchReport(m) +
       '<div class="row">' +

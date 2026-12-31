@@ -202,6 +202,7 @@ function showBoutique(isGift, i = -1, sets = false) {
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
  ${!isGift && !sets && s.nectar ? btn("Use Moon Nectar · " + s.nectar, "energyHub()") : ""}
+ ${sets ? globalThis.sleeveLink?.() || "" : ""}
  ${sets ? btn(icon("star") + " Star Summon " + icon("chevron-right"), "summon()") : ""}
  <div class="shelf ${sets ? "packShelf" : isGift ? "keeps" : "stock"}">${cards}</div>
  ${sets ? "<small>Restock · 00:00 UTC</small>" : isGift ? "" : `<div class="row between"><small>${s.league.marks} marks</small>${exchangeButton()}</div>`}
