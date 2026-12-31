@@ -813,7 +813,7 @@ function scoutWar() {
 }
 function newWar() {
   if (!war?.complete || match) return;
-  if (!crownRemaining()) return panel("Crown Tournament", crownTickets(), "crownLimit");
+  if (!crownRemaining()) return pipCupLimit();
   war = null;
   warSave();
   leaveWar();
@@ -994,6 +994,7 @@ function draftRecord(id, from, cost, before, previousStats) {
   };
 }
 function tickAuto(dt) {
+  if ($("pipStop")) return;
   if (match || document.hidden || !$("shade").hidden) return;
   if (inWar && war?.carousel) return tickCarousel(dt);
   if (!autoEnabled() || draggingFormation) return;
@@ -1181,4 +1182,5 @@ function roundOver(win, quit, m, margin, gold, gems) {
     uiCue("podium");
     if (s.motion) burst(innerWidth * 0.5, innerHeight * 0.27, "#ffd070", 28);
   } else uiCue(quit ? "leave" : win ? "victory" : "defeat");
+  if (war.complete || !win) globalThis.pipRound?.();
 }

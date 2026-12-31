@@ -130,6 +130,24 @@ def check_rewards(page):
     page.set_viewport_size({"width": 360, "height": 760})
 
 
+def check_pip(page):
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.evaluate("closePanel(); enterLeague(); start(); finish(true)")
+    page.wait_for_function("!!match", timeout=15000)
+    page.evaluate("finish(false)")
+    page.mouse.click(1, 1)
+    page.keyboard.press("Escape")
+    assert page.locator("#pipStop button").count() == 2
+    page.locator("#pipStop button").last.click()
+    page.evaluate("""s.league.division=divisions.findIndex(d=>d.name==="Iron I");
+                     s.league.lp=99; enterLeague(); start(); finish(true)""")
+    assert page.locator("#pipTitle").inner_text() == "Promotion blocked"
+    page.locator("#pipStop button").first.click()
+    assert page.evaluate("s.ground.lessons.length") == 1
+    page.evaluate("closePanel(); s.crownEntries={date:summonDay(),used:2}; tournamentGate()")
+    assert "No more tournaments" in page.locator("#pipNote").inner_text()
+
+
 def check_relics(page):
     page.evaluate("closePanel(); relicInventory().bag[0] = 1; enterLeague(); start()")
     gem = page.locator('#live [data-gem="0"]:visible').first
@@ -154,5 +172,8 @@ with sync_playwright() as pw:
     check_summons(page)
     check_rewards(page)
     check_relics(page)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    check_pip(page)
     assert not errors, errors
     browser.close()

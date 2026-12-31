@@ -33,6 +33,7 @@ document.addEventListener(
   true,
 );
 function tapFeedback(e) {
+  if ($("pipStop")) return;
   let b = e.target.closest("button");
   if (b?.closest("#commands, #spell, .formationGrid")) return;
   if (e.target.closest("input,textarea") || b?.disabled) return;
@@ -96,6 +97,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && match && !match.paused) pauseBattle();
 });
 document.addEventListener("keydown", (e) => {
+  if ($("pipStop")) return;
   if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "Escape") {
     if (!e.repeat) gameBack();
