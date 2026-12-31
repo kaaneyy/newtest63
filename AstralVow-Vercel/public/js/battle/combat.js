@@ -244,4 +244,5 @@ function settleBattle(win, quit) {
       btn("Rematch", "start()", true) +
       "</div></div>", "battle-result",
   );
+  if (!quit) globalThis.pipBattle?.(win, false);
 }

@@ -254,6 +254,8 @@ function rewardLeague(win, difficulty, quit = false) {
   return details;
 }
 function leagueResult(win, quit, m, gold, gems) {
+  const before = leagueStanding();
+  const blocked = win && before.missing.length && before.lp + before.tier.gain >= 100 ? before : null;
   const detail = rewardLeague(win, m.difficulty, quit);
   if (!quit) prepareEncounter();
   $("game").classList.remove("fighting");
@@ -269,6 +271,7 @@ function leagueResult(win, quit, m, gold, gems) {
      ${relicLink()}
      <details class="leagueExtra"><summary>Battle report</summary>${matchReport(m)}</details>`, "battle-result",
   );
+  if (!quit) globalThis.pipBattle?.(win, true, blocked);
 }
 function openDuel() {
   if (!s.league.qualified) return leagueHub();
@@ -289,6 +292,7 @@ function crownTickets() {
   <small>Resets 00:00 UTC</small></div>`;
 }
 function tournamentGate() {
+  if (s.league.qualified && (!war || war.complete) && !crownRemaining()) return pipCupLimit(!!war);
   if (!s.league.qualified) return leagueHub();
   if (war) return warHome();
   const first = crownPrize(0, s.difficulty);
