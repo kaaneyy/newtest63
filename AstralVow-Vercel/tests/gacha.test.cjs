@@ -266,37 +266,7 @@ test("duplicates award dust once at settlement, even across a pending pack reloa
   assert.equal(next.s.summons.dust,11);
   assert.equal(next.s.pendingPack.rewards.filter(r=>r.dust).length,11);
   next.drawSummons(1);
-  next.modal = "forge";
-  next.craftStar(0,1);
-  assert.equal(next.s.summons.dust,11);
-});
-
-test("Star Forge recruits at base rarity, respects guarantees and rejects stale purchases", () => {
-  const c = fixture(), s = c.s;
-  c.render = c.playVoice = c.uiCue = () => {};
-  c.unlockFighter = id => { s.lv[id]=1; s.variants[id]=c.units[id].stars-3; };
-  c.modal = "forge";
-  s.energy = Array(12).fill(1);
-  s.lv[6] = 0;
-  s.ultraCopies = Array(12).fill(0);
-  s.summons = {epic:35, ultra:70, history:[], dust:59};
-  c.craftStar(6,0);
-  assert.equal(s.lv[6],0);
-  s.summons.dust = 66;
-  c.craftStar(6,0);
-  c.craftStar(6,0);
-  assert.equal(s.lv[6],1);
-  assert.equal(s.variants[6],2);
-  assert.equal(s.ultraCopies[6],1);
-  assert.equal(s.summons.dust,6);
-  c.craftStar(6,6);
-  assert.equal(s.summons.dust,6);
-  c.craftStar(6,1);
-  assert.equal(s.finishes[6],1);
-  assert.deepEqual(s.summons,{epic:35,ultra:70,history:[],dust:0,target:6});
-  const restored = fixture(c.saved);
-  assert.match(restored.forgeLink(),/Zahra · Silverlined/);
-  assert.equal(restored.s.finishes[6],1);
+  assert.equal(next.craftStar, undefined);
 });
 
 function partialRoster(missing) {
@@ -379,7 +349,6 @@ test("Star trail counts free and bonus cards once across pack boundaries and rel
   assert.equal(book.trail,0);
   assert.equal(book.dust,dust+11+2);
   assert.equal(c.s.pendingPack.rewards[10].trailDust,2);
-  assert.match(c.packSummary(c.s.pendingPack.rewards),/Star trail · \+2/);
   assert.equal(c.drawSummons(50).length,0);
   assert.equal(book.dust,dust+13);
   delete c.s.pendingPack;

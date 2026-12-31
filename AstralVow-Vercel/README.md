@@ -71,9 +71,8 @@ League uses rested recruits. Tournament Auto keeps your captain and ignores stam
 
 ### Royal Ledger and progression
 
-Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals across the collection, Vault, Whispers, gifts, keepsakes, lessons, mastery, rating, Cups and daily jobs. Choose gold, crystals, runes, charms, nectar, energy or a specific gift at each milestone. Progress lasts until New Game+. Each Whispers perspective counts its furthest scene, including after replay.
+Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals across the collection, Vault, Whispers, gifts, keepsakes, lessons, mastery, rating, Cups and daily jobs. Choose gold, crystals, runes, charms, nectar, energy or a specific gift at each milestone. Claim all rewards combines all ready tiers into one choice. Progress lasts until New Game+. Each Whispers perspective counts its furthest scene, including after replay.
 
-- **Summon → Star Forge** awards one stardust per duplicate, including bonus draws. Pick a missing recruit or a cosmetic upgrade to track. Crafting spends dust without affecting pack guarantees.
 - **Training** awards a personal rune for each new title and a shared rune at levels 25, 30, 35 and 40 reached through lessons. Peak bond of 40 and 65 guarantees access to the first and second keepsake stories.
 - **Battle Seals** come from completed matches in any mode. Earn one per match plus one for changing captain. Open the chest in Jobs, League or a match report. Five seals buy a choice of 250 gold, 24 crystals or one shared rune. Every third chest is gilded and doubles the selected reward. Seals are spent only on selection. Unspent seals remain until New Game+.
 - **Relics** drop at a base rate of 35%. After two misses the next eligible battle guarantees a drop. Choose a target in Relics. League and Cup track misses separately. Cup finals do not drop relics.
@@ -110,7 +109,7 @@ Raise all recruited heroes to Lv 10 for a second slot and Lv 20 for a third. Lat
 
 ### Star Summon
 
-After formation, the guide offers the day's free summon and shows the result inline. This uses the same once-per-UTC-day claim as **Summon**. In **Coven**, tap a missing fighter to open Star Forge. Save one wishlist target to track its stardust cost without changing draws. Collection goals link to the Royal Ledger reward choices.
+After formation, the guide offers the day's free summon and shows the result inline. This uses the same once-per-UTC-day claim as **Summon**. In **Coven**, tap a missing fighter to open Summon. Collection goals link to the Royal Ledger reward choices.
 
 **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. In each block of ten paid cards within a pack, the first spare duplicate with a missing fighter in the same rarity pool becomes a recruit. This preserves rarity upgrades and progress toward Deadly. Bonus cards do not use protection.
 
@@ -126,13 +125,12 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-**Star trail** awards two stardust for every twelve cards, including free and bonus cards. Progress carries between packs. This starts with your first draw after the update. The receipt shows the trail bonus separately and the opened counter includes it in total dust.
 
 Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto reveal** reveals unopened cards in order with longer reveals for rarer pulls. Enable **Pause auto on highlights** to stop on a recruit, upgrade, awakening, Ultra Rare or Holographic-or-higher finish. Browse to pause, or use **Reveal all** to finish immediately and focus the best unopened card. The receipt counts recruits, upgrades and duplicates once each. Tap a highlight to revisit that card. The strip also includes the highest rarity and best finish. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
 
 Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If a guaranteed Ultra Rare single conflicts with a due Epic, the pack includes the Epic as a free extra card.
 
-Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits, formation previews and lobby art show the highest collected finish with a distinct seal. Open **Star Forge → Preview finishes** to compare all six. Live arena portraits and fighter silhouettes use rarity outlines instead. White indicates Common, blue Epic, gold Ultra Rare and violet Deadly. Finishes never change combat stats.
+Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits, formation previews and lobby art show the highest collected finish with a distinct seal. Open **Summon → Preview finishes** to compare all six. Live arena portraits and fighter silhouettes use rarity outlines instead. White indicates Common, blue Epic, gold Ultra Rare and violet Deadly. Finishes never change combat stats.
 
 ### Reproducing balance checks
 

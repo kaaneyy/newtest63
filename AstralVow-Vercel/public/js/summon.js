@@ -180,7 +180,7 @@ function summonReward(id, free, tier = baseTier(id)) {
   const finish = rollFinish();
   const collection = (s.finishes ??= {});
   if (finish > (collection[id] || 0)) collection[id] = finish;
-  if (s.summons?.target === id && !forgeOffer(id)) delete s.summons.target;
+
   return { id, tier, finish, result, upgraded, awakened, fresh: !level };
 }
 // A useful repeat (variant upgrade or Deadly progress) always stays with its fighter.
@@ -266,7 +266,7 @@ function summonHistory() {
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}${trailDust ? " · +"+trailDust+" ✦ trail" : ""}</strong></button>`;
+        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -274,95 +274,19 @@ function summonHistory() {
     summonHistory,
   );
 }
-// Duplicate currency is settled with the draw, never with a reveal or a replay.
-function forgeOffer(id) {
-  if (!Number.isInteger(id) || !heroes[id]) return null;
-  if (!s.lv[id]) return { rank: 0, price: [12,24,60][baseTier(id)], label: "Recruit" };
-  const rank = (s.finishes?.[id] || 0) + 1;
-  if (!finishes[rank]) return null;
-  return { rank, price: [6,12,30,50,120,500][rank-1], label: finishes[rank].name };
-}
-function forgeMeter(dust, offer) {
-  return `<progress value="${Math.min(dust,offer.price)}" max="${offer.price}" aria-label="Stardust saved"></progress>`;
-}
 const trailLength = 12;
-function starTrail() {
-  const progress = summonLedger().trail || 0;
-  return `<div class="starTrail"><span>Star trail · ${progress}/${trailLength}</span>
-    <progress value="${progress}" max="${trailLength}" aria-label="Cards toward bonus stardust"></progress>
-    <span>+2 ✦ dust</span></div>`;
-}
-function forgeLink() {
-  const { dust = 0, target } = summonLedger();
-  const offer = forgeOffer(target);
-  const caption = offer ? heroes[target].name+" · "+offer.label : "Recruit or customize";
-  return `<button class="forgeLink" onclick="starForge()">
-    <span><b>✦ Star Forge</b><small>${offer ? "★ " : ""}${caption}</small>
-      ${offer ? forgeMeter(dust, offer) : ""}</span>
-    <strong>${fmt(dust)}${offer ? " / "+offer.price : ""} dust ${icon("chevron-right")}</strong></button>`;
-}
-// Browsing portraits must not replace a saved goal or affect the draw.
-function toggleForgeGoal(id) {
-  if (modal !== "forge" || match || inWar || s.pendingPack || !forgeOffer(id)) return;
-  const book = summonLedger();
-  if (book.target === id) delete book.target;
-  else book.target = id;
-  save();
-  starForge(id, book.target === id ? heroes[id].name + " saved to wishlist" : "Wishlist cleared");
-}
-function starForge(id, message = "") {
-  if (match || inWar || s.pendingPack) return;
-  const book = summonLedger();
-  const active = id ?? book.target ?? ids.find(i => !s.lv[i]) ?? 0;
-  const offer = forgeOffer(active), dust = book.dust || 0;
-  const roster = ids.map(i => `<button onclick="starForge(${i})" aria-pressed="${i===active}"
-      aria-label="${portraitLabel(i)}, ${s.lv[i] ? 'recruited' : 'missing'}${book.target === i ? ', on wishlist' : ''}">
-      ${face(i)}${s.lv[i] ? "" : icon("lock")}${book.target === i ? '<span class="goalStar" aria-hidden="true">★</span>' : ""}</button>`).join("");
-  const action = offer ? `
-    <small>${offer.rank ? "Cosmetic only · Replaces "+(finishes[offer.rank-1].name || "original") :
-      "Join at Lv 1 · "+summonTiers[baseTier(active)].name}</small>
-    ${forgeMeter(dust, offer)}
-    <small>${dust < offer.price ? (offer.price-dust)+" dust to go" : "Ready to forge"}</small>
-    <button class="btn gold" onclick="craftStar(${active},${offer.rank})" ${dust < offer.price ? "disabled" : ""}>
-      ${offer.rank ? "Apply " : ""}${offer.label} · ${offer.price} dust</button>` : "<b>Highest finish reached</b>";
-  panel("Star Forge", `<section class="starForge">
-    <div class="forgeSummary">
-      <b>✦ ${fmt(dust)} dust</b>
-      <small>+1 per duplicate</small>
-      <b>${s.lv.filter(Boolean).length}/${ids.length} recruited</b>
-    </div>
+function previewFinishes(active = 0) {
+  if (match || inWar || !heroes[active]) return;
+  const roster = ids.map(i => `<button onclick="previewFinishes(${i})" aria-pressed="${i===active}" aria-label="${heroes[i].name}">${face(i)}</button>`).join("");
+  panel("Preview finishes", `<section class="starForge">
     <div class="forgeRoster">${roster}</div>
-    <article>${face(active,"",offer?.rank ?? 6)}
-      <div><h3>${heroes[active].name}</h3>${action}</div>
-    </article>
-    ${offer ? `<button class="btn forgeGoal" aria-pressed="${book.target === active}" onclick="toggleForgeGoal(${active})">
-      ${book.target === active ? "★ Remove from wishlist" : "☆ Save to wishlist"} · ${heroes[active].name}</button>` : ""}
-    <strong role="status">${message}</strong>
-    <details class="finishGallery"><summary>Preview finishes</summary>
+    <h3>${heroes[active].name}</h3>
+    <section class="finishGallery">
       <div>${finishes.slice(1).map((_, index) => {
         const rank = index + 1;
         return `<figure>${face(active, "", rank)}<figcaption>${finishLabel(rank)}</figcaption></figure>`;
       }).join("")}</div>
-    </details>
-    </section>`, "forge", () => starForge(active));
-}
-function craftStar(id, rank) {
-  if (modal !== "forge" || match || inWar || s.pendingPack) return;
-  const offer = forgeOffer(id), book = summonLedger();
-  if (!offer || rank !== offer.rank || !(book.dust >= offer.price)) return;
-  if (rank === 0) {
-    unlockFighter(id);
-    if (baseTier(id) === 2) s.ultraCopies[id] = 1;
-    clampStamina(id);
-  } else (s.finishes ??= {})[id] = rank;
-  book.dust -= offer.price;
-  book.target ??= id;
-  if (book.target === id && !forgeOffer(id)) delete book.target;
-  save();
-  render();
-  starForge(id, heroes[id].name + (rank ? " · "+offer.label+" applied" : " joined your coven"));
-  if (rank) uiCue("finish",rank);
-  else playVoice(id,"summon");
+    </section></section>`, "previewFinishes", () => previewFinishes(active));
 }
 function summon() {
   if (s.pendingPack) return showPack();
@@ -377,8 +301,7 @@ function summon() {
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
- ${forgeLink()}
- ${starTrail()}
+ ${btn("Preview finishes", "previewFinishes()")}
  ${globalThis.sleeveLink?.() || ""}
  ${globalThis.collectionMilestones?.() || ""}
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
@@ -445,12 +368,7 @@ function revealTime(card) {
   return [440, 800, 1260, 1570][card.awakened ? 3 : card.tier] + 85 * (card.finish || 0);
 }
 function openedCount(pack) {
-  const dust = pack.opened.reduce((total, i) => {
-    const card = pack.rewards[i];
-    return total + Number(!!card.dust) + (card.trailDust || 0);
-  }, 0);
-  return pack.opened.length + " / " + pack.rewards.length + " opened" +
-    (dust ? " · +"+dust+" ✦" : "");
+  return pack.opened.length + " / " + pack.rewards.length + " opened";
 }
 function packSummary(rewards) {
   const totals = { recruits: 0, upgrades: 0, duplicates: 0 };
@@ -459,8 +377,7 @@ function packSummary(rewards) {
     else if (card.upgraded || card.awakened || card.result?.startsWith("Daily level")) totals.upgrades++;
     else totals.duplicates++;
   }
-  const bonus = rewards.reduce((n, card) => n + (card.trailDust || 0), 0);
-  return (bonus ? `<div class="trailPayout">Star trail · +${bonus} ✦ dust</div>` : "") + `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
+  return `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
     `<span><b>${count}</b>${count === 1 ? label.slice(0,-1) : label}</span>`).join("")}</div>`;
 }
 // Only stop auto for information the turned card itself has revealed.
