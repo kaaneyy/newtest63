@@ -1650,6 +1650,30 @@ test("permanent finishes cover castle portraits, room media and formation pieces
   assert.doesNotMatch(c.html, /Dark Magic/);
 });
 
+test("finish symbols, accessible names and previews follow each portrait without changing the save", () => {
+  const c = fixture(), s = c.player;
+  vm.runInContext('panel=(title,body)=>this.html=body;s.finishes={0:3};s.motion=false', c);
+  s.summons = {dust:12};
+  const before = JSON.stringify(s);
+  const portrait = vm.runInContext("face(0)", c);
+  assert.match(portrait, /aria-label="Lyra, Holographic finish"/);
+  assert.match(portrait, /class="finishSeal".*lucide-gem/);
+  assert.doesNotMatch(portrait, /data-shimmer/);
+  assert.match(c.sprite(0), /lucide-gem/);
+  assert.doesNotMatch(vm.runInContext('face(0, "", 0)', c), /data-finish|finishSeal|Holographic/);
+  c.starForge(0);
+  const gallery = c.html.split('class="finishGallery"')[1];
+  const symbols = gallery.match(/lucide-[a-z-]+/g);
+  assert.equal(new Set(symbols).size, 6);
+  assert.equal((gallery.match(/class="finishLabel"/g) || []).length, 6);
+  assert.equal(JSON.stringify(s), before);
+  const changes = [];
+  c.document.querySelectorAll = () => [{toggleAttribute: (...args) => changes.push(args)}];
+  c.toggleMotion();
+  c.toggleMotion();
+  assert.deepEqual(changes, [["data-shimmer", true], ["data-shimmer", false]]);
+});
+
 test("succession requires a Cup, protects training and resets all earned progress", () => {
   const c=fixture(true), s=c.player;
   s.team=[0,1,2];
@@ -1768,6 +1792,9 @@ test("home keeps the division beside saved Cup progress and offers priced traini
   c.pipTrain(id, price);
   assert.equal(s.gold, gold - price);
   assert.equal(s.ground.lessons[0].id, id);
+  s.finishes = {0:2};
+  c.landing();
+  assert.match(elements.atrium.innerHTML, /class="heroArt"[^>]*Lyra, Silverlined finish[^>]*data-finish="2"/);
 });
 
 test("Town Arena offers League then Tournament and refreshes daily entry dots", () => {
@@ -1819,4 +1846,24 @@ test("collection shortcuts open the Ledger picker and reflect claimed rewards", 
   c.claimMilestone("roster",0,0);
   assert.equal(s.gold, gold + 400);
   assert.match(c.collectionMilestones(), /Recruits.*3\/5/s);
+});
+
+test("Harbor inquiry covers every fighter and preserves private parchment locks", () => {
+  const c = fixture();
+  const plates = vm.runInContext("panel=(title,body)=>this.html=body;harborPlates", c);
+  const seen = new Set();
+  for (const [index, plate] of plates.entries()) {
+    for (const [id, k] of plate.witnesses) {
+      seen.add(id);
+      c.player.lv[id] = [1, 5, 12, 20][k] - 1;
+      c.openPlate(index);
+      assert.ok(!c.html.includes(`vaultRead(${id},${k})`));
+      c.player.lv[id] = 20;
+      c.openPlate(index);
+      assert.ok(c.html.includes(`vaultRead(${id},${k})`));
+      c.vaultRead(id, k);
+      assert.ok(c.html.includes(`openPlate(${index})`));
+    }
+  }
+  assert.equal(seen.size, 12);
 });

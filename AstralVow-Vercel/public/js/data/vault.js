@@ -458,3 +458,57 @@ const vaultLore = [
     ],
   },
 ];
+
+// Public prints from the harbor inquiry. Each witness points to a private
+// parchment (zero-based) which retains its own level and read requirements.
+const harborPlates = [
+  {
+    image: "forge",
+    title: "The fourth knock",
+    date: "Siege · First snow",
+    alt: "Kaia strikes the ice over the forge door as Yuki reaches for her. Hands press against the glass.",
+    caption: "Recovered from a biscuit tin in the guild cellar. Three dents in the lid line up with the heads of the door bolts.",
+    witnesses: [
+      [1, 2, "Three knocks meant a smith was still on her feet. I waited for the fourth before I swung. That was my teacher’s signal for ‘mind your eyes’. Even half dead, she was teaching me."],
+      [4, 3, "I kept my palm flat against the door. When the hammer came through, the first warm thing I felt was a woman’s breath. The second was her spit."],
+      [2, 1, "We used the same knocks in the ward. On the third, you lifted the cup. On the fourth, you tipped it. For months afterwards the smiths couldn’t drink alone."],
+    ],
+  },
+  {
+    image: "lens",
+    title: "Midnight sun",
+    date: "Siege · Last night",
+    alt: "Rhea whips a chain through the lighthouse lens as Zahra shields her face above the burning reef.",
+    caption: "The lighthouse clock reads midnight. The clerk filed this under daylight exposures. Salt ate the corners of the negative.",
+    witnesses: [
+      [6, 3, "I gave the inquiry the time to the second. They wanted to know how long it took me to see the reef burning. I could see it in the brass of the eyepiece the whole time."],
+      [8, 3, "Zahra held out her hand after the glass fell. I thought she wanted help up. She was catching the little moths that kept flying into the empty frame."],
+      [10, 0, "My wife found a sliver in the hem of her coat. She set it into our kitchen window. At noon a little sun crosses the table and stops at the empty chair."],
+    ],
+  },
+  {
+    image: "gate",
+    title: "The captain’s challenge",
+    date: "After the siege · First thaw",
+    alt: "Kaia and Aurelia cross swords under the raised portcullis of the sea gate.",
+    caption: "The city sold this print as a victory duel. On the back, in a fishmonger’s hand, someone has written ‘Eleven witnesses, twelve keys’.",
+    witnesses: [
+      [5, 1, "Under harbor law, a challenger could demand to see the captain’s key. Kaia called me out in front of the entire market. I drew steel. She asked me to turn out my pockets."],
+      [1, 1, "She parried twice and let me cut the cord at her belt. The key fell through the grating. Eleven women stepped forward with copies. I wish you could see her face in the next picture."],
+      [9, 1, "I delivered eleven summonses for unlawful entry. By the time I’d flown back, the captain had crossed out ‘accused’ and written ‘night watch’. I had to fly the circuit again."],
+    ],
+  },
+  {
+    image: "row",
+    title: "A light in the schoolhouse",
+    date: "First fog watch · Midnight",
+    alt: "Lyra lifts a lantern from a rowboat while rescue crews follow her past the drowned rooftops of Lantern Row.",
+    caption: "Taken from the schoolhouse roof. The pilot wrote the names of the rescued on the mount. One name appears in two different hands.",
+    witnesses: [
+      [0, 2, "My wife read the slate twice. The same girl, once under her mother’s name and once under the name she’d chosen at sea. We were still arguing over which to keep when she took the pencil."],
+      [3, 2, "The girl gave us a tune instead. Four notes, the last a little flat. My old prompter used to sing it when the children had to put away their slates."],
+      [7, 2, "I sang those notes at the quay the next morning. A woman selling onions dropped her scales and sang the second part. By supper we had enough of the old class for a photograph."],
+      [11, 2, "She drew a line between the names and put a boat on it. I asked which shore was home. She pointed to the boat. She’s on the watch with us now."],
+    ],
+  },
+];

@@ -16,6 +16,14 @@ function heroFinish(i, rank = s.finishes?.[i]) {
   if (!name) return "";
   return ` data-finish="${rank}" title="${name}"${s.motion ? " data-shimmer" : ""}`;
 }
+function portraitLabel(i, rank = s.finishes?.[i]) {
+  const name = rank && finishes[rank]?.name;
+  return heroes[i].name + (name ? ", " + name + " finish" : "");
+}
+function finishSeal(rank) {
+  const glyph = rank && finishes[rank]?.glyph;
+  return glyph ? `<span class="finishSeal" aria-hidden="true">${icon(glyph)}</span>` : "";
+}
 function sprite(i) {
   return (
     '<span class="sprite ' +
@@ -24,7 +32,7 @@ function sprite(i) {
     (i % 3) * 50 +
     "% " +
     (i > 2 && i < 6 ? 100 : 0) +
-    '%"></span>'
+    '%" role="img" aria-label="' + portraitLabel(i) + '">' + finishSeal(s.finishes?.[i]) + "</span>"
   );
 }
 const btn = (label, fn, gold = false) =>

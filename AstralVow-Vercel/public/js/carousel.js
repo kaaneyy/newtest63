@@ -143,7 +143,7 @@ function paintCarousel() {
     .map((o, i) => {
       const t = merged(me(), o);
       return `<button class="orbit-card" style="--pos-index:${i};--tier:${tints[t]}"
-      aria-label="${heroes[o.id].name}, ${raceTraits(o.id)}, level ${t}">
+      aria-label="${portraitLabel(o.id)}, ${raceTraits(o.id)}, level ${t}">
       ${face(o.id)}<b>${heroes[o.id].name}</b><small>${me().tiers[o.id] ? "↑ " : ""}Lv ${t}</small>
     </button>`;
     })

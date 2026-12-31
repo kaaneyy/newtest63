@@ -14,8 +14,14 @@ function battleRarity(u, random = Math.random) {
   }
   return best;
 }
+function battleTier(u) {
+  return u.rarity ?? (u.side ? baseTier(u.id) : (s.variants[u.id] ?? baseTier(u.id)));
+}
 function battleName(u) {
-  return rarityName(u.id, u.rarity ?? (u.side ? baseTier(u.id) : (s.variants[u.id] ?? baseTier(u.id))));
+  return rarityName(u.id, battleTier(u));
+}
+function battleFace(u) {
+  return face(u.id, "arenaPortrait rim" + battleTier(u), 0);
 }
 function launchScene() {
   let m = match;
@@ -281,11 +287,11 @@ function onArenaEvent(m, e) {
   if (type === "ko") {
     playNotice(m, icon("swords") + " " + label + " <span>defeated</span> " + battleName(to), c, 1.5, 4);
   } else if (type === "start" && e.volley) {
-    playNotice(m, face(from.id) + " " + label + " <span>" + name + "</span> ×" + e.volley, c, 1.12, 3);
+    playNotice(m, battleFace(from) + " " + label + " <span>" + name + "</span> ×" + e.volley, c, 1.12, 3);
   } else if (type === "start" && special) {
     playNotice(
       m,
-      face(from.id) +
+      battleFace(from) +
         " " +
         label +
         " <span>" +
@@ -328,6 +334,7 @@ function inspectArena(k) {
         (u.captain ? "Captain · " : "") +
         arenaRole(u.id),
       `${Math.ceil(u.hp)} / ${u.max} HP`,
+      battleFace(u),
     ) +
       fighterSkills(
         u.id,
@@ -354,7 +361,7 @@ function matchReport(m) {
    .sort((a, b) => b.damage + b.healing - (a.damage + a.healing))
    .map(
      (u) => `
- <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${face(u.id)}<div><b>${battleName(u)}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
+ <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${m === match ? battleFace(u) : face(u.id)}<div><b>${battleName(u)}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
  <i style="width:${(100 * (u.damage || 0)) / peak}%"></i><i style="width:${(100 * (u.healing || 0)) / peak}%"></i></div>
  <div>${Math.round(u.damage || 0)} ${icon("sword")}<small>${Math.round(u.healing || 0)} ${icon("heart")}</small></div></div>`,
    )

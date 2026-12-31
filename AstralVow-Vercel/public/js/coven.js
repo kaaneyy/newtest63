@@ -52,8 +52,8 @@ function replace(i) {
   chime([660, 990]);
 }
 // Shared character header for the Coven, draft and live inspection.
-function fighterHeader(i, level, label, statsLine) {
-  return `<div class="fighterHeader" data-fighter="${i}">${face(i)}<div>
+function fighterHeader(i, level, label, statsLine, portrait = face(i)) {
+  return `<div class="fighterHeader" data-fighter="${i}">${portrait}<div>
  <div class="warTitle">${vaultLore[i].warTitle}</div>
  <strong>Lv ${level} · ${label}</strong>
  <p>${raceTraits(i)}</p>
@@ -77,7 +77,7 @@ function profile(i, enemy = -1) {
   const statsLine = `<span>${icon("heart")}${st.hp}</span><span>${icon("sword")}${st.atk}</span><span>${icon("swords")}${fmt(st.power)}</span>${own ? `<span>${icon("zap")}${energyCount(i)}</span>` : ""}`;
   const info = own
     ? `<small>${mood(i).name} · ${mood(i).text} · Mastery ${s.league.rank[i]}/5</small>`
-    : "";
+    : inLeague ? `<small>${rivalTrainingLabel()}</small>` : "";
   const bonus = h.volley ? `<small>${h.volley} · 3 targets max · twice per fight</small>` : "";
   const skill = fighterSkills(
     i,
@@ -180,8 +180,7 @@ function chooseReserve(slot, id) {
 function currentAptitudes(i, level = s.lv[i], own = true, event = false) {
   const spirit = own && s.lv[i] ? mood(i) : { attack: 1, hp: 1, name: "Steady" };
   const base = event ? Math.max(0, level - 1) * 9 : level;
-  const mastery = own && !event ? s.league.rank[i] : 0;
-  const relics = own && !event ? heirlooms(i) : 0;
+  const { mastery, keepsakes } = event ? { mastery: 0, keepsakes: 0 } : fighterTraining(i, own, inLeague);
   const bonuses = [
     spirit.attack,
     spirit.attack,
@@ -191,7 +190,7 @@ function currentAptitudes(i, level = s.lv[i], own = true, event = false) {
     1,
   ];
   const scores = aptitudes[i].map((v, k) =>
-    Math.min(100, Math.round((5 * v + base + mastery + relics * 2) * bonuses[k])),
+    Math.min(100, Math.round((5 * v + base + mastery + keepsakes * 2) * bonuses[k])),
   );
   return { scores, spirit };
 }

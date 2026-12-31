@@ -184,9 +184,34 @@ function bakeCostume(f, pose) {
   costumes.set(key, info);
   return info;
 }
+// Build a solid rim from the pose's alpha. Raw atlas cells and lit sprites
+// have different padding. Cache them separately and share across both teams.
+const arenaRims = new Map();
+function drawArenaRim(c, u, pose, size, source, lit = false) {
+  const key = [u.id, pose, u.rarity, lit].join("-");
+  let rim = arenaRims.get(key);
+  const n = 112, pad = 3;
+  if (!rim) {
+    rim = surface(n + pad * 2);
+    const ctx = rim.getContext("2d");
+    const radius = 2.2;
+    for (let step = 0; step < 8; step++) {
+      const angle = step * Math.PI / 4;
+      ctx.drawImage(...source, pad + radius * Math.cos(angle), pad + radius * Math.sin(angle), n, n);
+    }
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = (u.rarity === 3 ? deadlyTier : summonTiers[u.rarity]).color;
+    ctx.fillRect(0, 0, rim.width, rim.height);
+    if (arenaRims.size >= 96) arenaRims.delete(arenaRims.keys().next().value);
+    arenaRims.set(key, rim);
+  }
+  const bleed = size * pad / n;
+  c.drawImage(rim, -size / 2 - bleed, -size - bleed, size + 2 * bleed, size + 2 * bleed);
+}
 function drawSprite(c, f, pose, x, y, z, ang = 0, alpha = 1) {
   let info = s.lighting === false && pose !== "leap" ? null : costume(f, pose),
-    args = sheetCell(f, !info && pose === "leap" ? "wind" : pose);
+    frame = !info && pose === "leap" ? "wind" : pose,
+    args = info ? [info.cv] : sheetCell(f, frame);
   if (!args) return;
   c.save();
   c.globalAlpha *= alpha;
@@ -200,8 +225,10 @@ function drawSprite(c, f, pose, x, y, z, ang = 0, alpha = 1) {
     c.globalAlpha *= bright ? 0.61 : 0.35;
     c.drawImage(info.bloom, -z * 0.625, -z * 1.125, z * 1.25, z * 1.25);
     c.restore();
-    c.drawImage(info.cv, -z / 2, -z, z, z);
-  } else c.drawImage(...args, -z / 2, -z, z, z);
+  }
+  // Leave motion trails soft and outline only the current pose.
+  if (alpha === 1) drawArenaRim(c, f, frame, z, args, !!info);
+  c.drawImage(...args, -z / 2, -z, z, z);
   c.restore();
 }
 function ground(c, u, pose, x, y, z, t, on, active) {

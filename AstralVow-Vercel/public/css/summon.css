@@ -916,7 +916,7 @@ span.rarity3::after {
 /* A surface treatment over the existing portrait and rarity border. */
 [data-finish="1"] {--ink:#ffce9b;--film:repeating-linear-gradient(130deg,#ffc28430 0 1px,transparent 1px 5px)}
 [data-finish="2"] {--ink:#e4f1ff;--film:linear-gradient(120deg,#cdd9ff66,transparent 28% 63%,#f4ffff66);--edge:double}
-[data-finish="3"] {--ink:#99fff7;--film:linear-gradient(125deg,#44fff765,#ff67ed52,#fff69e59,#8c71ff59,#44fff765)}
+[data-finish="3"] {--ink:#99fff7;--film:linear-gradient(120deg,#09ffde9c,#c89fff66 33%,#ffabe12e 49%,#f9f97e80 74%,#5effeeaa)}
 [data-finish="4"] {--ink:#ffdb61;--film:linear-gradient(115deg,#ffac00a6,transparent 36%,#ffeb8555 50%,transparent 62%,#ffac00a6);--edge:double}
 [data-finish="5"] {--ink:#e2a1ff;--film:repeating-radial-gradient(ellipse at top left,#a339ff55,transparent 14%,#2c004d77 26%),linear-gradient(35deg,#bd2aff88,transparent 43%)}
 [data-finish="6"] {--ink:#fff6bd;--film:radial-gradient(circle,#fffc 1px,transparent 2px) 0 0/23px 29px,repeating-conic-gradient(from 12deg at 50% 34%,#ffdb6888,transparent 9deg,#fff7 12deg,transparent 18deg);--edge:double}
@@ -970,8 +970,8 @@ span.rarity3::after {
 :where(.likeness,.sprite)[data-finish] {position:relative}
 :is(.likeness,.roomMedia,.sprite)[data-finish]::after {
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:var(--film);border:2px var(--edge,solid) var(--ink);
-  box-shadow:inset 0 0 10px var(--ink);
+  background:var(--film);border:3px var(--edge,solid) var(--ink);
+  box-shadow:inset 0 0 0 1px #0b0b1fa8,inset 0 0 14px var(--ink);
   mask-image:radial-gradient(ellipse,#0004 20%,#0009 57%,black 74%);
 }
 .roomMedia[data-finish]::after {z-index:2}
@@ -982,7 +982,7 @@ span.rarity3::after {
 .sprite:is(.recruit9,.recruit10,.recruit11)[data-finish]::after {
   mask:url("../assets/characters/coast.webp") var(--column) 50%/303% 303% no-repeat;
 }
-#live .likeness[data-finish]::after {content:none}
+#live :is(.likeness,.sprite)[data-finish]::after {content:none}
 
 .forgeLink,.starForge article {
   display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;
@@ -1086,4 +1086,67 @@ span.rarity3::after {
   width: 100%;
   max-width: none;
   margin-top: 6px;
+}
+
+/* Each finish has a stable symbol as well as its animated material. */
+:is(.likeness,.sprite,.roomMedia) > .finishSeal {
+  position:absolute;
+  z-index:3;
+  top:6%;
+  left:6%;
+  display:grid;
+  place-items:center;
+  width:clamp(13px,31%,27px);
+  aspect-ratio:1;
+  border:1px solid var(--ink);
+  border-radius:50%;
+  color:var(--ink);
+  background:radial-gradient(circle at 50% 0, color-mix(in srgb,var(--ink) 38%,#0f0c26),#100d25 80%);
+  box-shadow:0 1px 3px #07071cbb;
+  pointer-events:none;
+}
+:is(.likeness,.sprite,.roomMedia) > .finishSeal svg {
+  position:static;
+  width:76%;
+  height:76%;
+  padding:0;
+  background:none;
+  color:inherit;
+  stroke-width:2.5;
+}
+.forgeRoster .likeness .finishSeal {top:auto;bottom:4%}
+.roomMedia > .finishSeal {top:10px;left:10px}
+#live .finishSeal, .missingFighters .finishSeal {display:none}
+.sprite[data-finish] {filter:drop-shadow(0 0 2px var(--ink)) drop-shadow(0 3px 2px #17092485)}
+/* Align with the cropped portrait’s anchor on room tiles and draft offers. */
+.faceSlot .likeness .finishSeal {top:42%;transform:translateY(-50%)}
+.handCard .likeness .finishSeal {top:40%;left:2%}
+.covenGrid .portrait,.cardFront .likeness {position:relative;z-index:1}
+.finishGallery {border-top:1px solid var(--ui-line)}
+.finishGallery summary {cursor:pointer;min-height:var(--ui-touch);padding:12px;color:var(--gold);font:14px heavy}
+.finishGallery > div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px}
+@media(max-width:340px) {
+  .finishGallery > div {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.finishGallery figure {margin:0}
+.finishGallery .likeness {max-width:112px;margin:auto}
+
+/* The lobby illustration depicts Lyra. Keep her eyes clear of the foil. */
+.heroArt[data-finish]::before {
+  content:"";position:absolute;inset:0;
+  background:var(--film);
+  mask-image:radial-gradient(ellipse at 72% 35%,transparent 9%,#0008 55%,#000d);
+  pointer-events:none;
+}
+.heroArt .finishLabel {
+  display:block;position:absolute;top:calc(var(--head) + 10px);left:var(--edge);
+  color:var(--ink);font:12px heavy;letter-spacing:.02em;
+  background:#100d25dd;border:1px solid currentColor;padding:5px 9px;border-radius:10px;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .heroArt[data-shimmer]::before {animation:var(--gleam) infinite}
+}
+
+@media(orientation:landscape) and (max-height:330px) {
+  .heroArt .finishLabel {display:none}
 }

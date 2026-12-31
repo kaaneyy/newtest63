@@ -51,6 +51,21 @@ def check_sheets(page):
         print("Checked panels at", size)
 
 
+def check_archive(page):
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.evaluate("closePanel(); openVault()")
+    before = page.evaluate("s.friends.map(f => f.readVault)")
+    page.locator(".plateAlbum button").first.click()
+    for index in range(4):
+        page.locator(".plateView nav button").nth(index).click()
+        page.locator(".plateView figure img").evaluate("img => img.decode()")
+        assert page.locator("#panel").evaluate("el => el.scrollWidth <= el.clientWidth")
+        assert page.locator(".plateView details").count() >= 3
+    page.keyboard.press("Escape")
+    assert page.locator(".plateAlbum").is_visible()
+    assert page.evaluate("s.friends.map(f => f.readVault)") == before
+
+
 def check_summons(page):
     page.set_viewport_size({"width": 360, "height": 760})
     page.evaluate("closePanel(); welcome(1)")
@@ -112,6 +127,7 @@ with sync_playwright() as pw:
     page.goto(argv[1] if len(argv) > 1 else "http://127.0.0.1:8011/")
     check_keyboard(page)
     check_sheets(page)
+    check_archive(page)
     check_summons(page)
     check_relics(page)
     assert not errors, errors

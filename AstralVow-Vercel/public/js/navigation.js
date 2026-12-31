@@ -156,7 +156,9 @@ function landing() {
     : l.qualified ? "Crown Cup · " + crownRemaining() + "/2 entries left"
     : l.games + "/3 matches to unlock all modes";
   const lock = l.qualified ? "" : icon("lock");
-  $("atrium").innerHTML = `<div class="heroArt"></div>
+  $("atrium").innerHTML = `<div class="heroArt" role="img" aria-label="${portraitLabel(0)}"${heroFinish(0)}>
+      ${finishLabel(s.finishes?.[0], heroes[0].name)}
+    </div>
     <div class="homeBrief">
       <div class="homeStanding">
         <div class="eyebrow">${teamName()} · Reign ${(s.reign||0)+1}</div>
@@ -352,6 +354,14 @@ function closePanel() {
   if (leavingResult) globalThis.audienceDue?.();
 }
 
+function toggleMotion() {
+  s.motion = !s.motion;
+  // The lobby and formation can remain mounted underneath Settings.
+  for (const art of document.querySelectorAll(":is(.heroArt,.likeness,.sprite,.roomMedia)[data-finish]"))
+    art.toggleAttribute("data-shimmer", s.motion);
+  save();
+}
+
 function settings() {
   const toggle = (label, on, action) =>
     `<div class="row between item">${label}<button class="btn settingSwitch" aria-label="${label}"
@@ -364,7 +374,7 @@ function settings() {
       ${toggle("Sound", s.sound, "sound()")}
       ${s.sound ? '<div class="mixLevels">' + soundSliders() + '</div>' : ""}
       ${toggle("Arena lighting", s.lighting !== false, "s.lighting=s.lighting===false;save()")}
-      ${toggle("Motion", s.motion, "s.motion=!s.motion;save()")}
+      ${toggle("Motion", s.motion, "toggleMotion()")}
     </section>
     <div class="row">
       ${canRename && !inLeague ? btn(icon("play") + " Tutorial", "welcome()") : ""}

@@ -41,7 +41,7 @@ function shopHTML() {
               : "";
       const title = `${hero.name} · ${tierNames[tier]} · ${raceTraits(id)} · ${arenaRole(id)} · ${hero.skill} · ${hero.desc}`;
       return `<button class="offer handCard ${state}" style="--tone:${tints[tier]}" title="${title}"
-      aria-label="${hero.name} · ${trait} · ${arenaRole(id)} · ${status} Level ${tier}${offer ? " · " + cost + " coins" : ""}"
+      aria-label="${portraitLabel(id)} · ${trait} · ${arenaRole(id)} · ${status} Level ${tier}${offer ? " · " + cost + " coins" : ""}"
       onclick="buyWar(${j})" ${offer && !atRoundCap(c, id) ? "" : "disabled"}>
       ${deckFace(id)}
       <span class="deckRank">Lv ${offer && owned && !atRoundCap(c, id) ? owned + " → " : ""}${tier}</span>

@@ -137,17 +137,26 @@ const bots = [
   "Silverwing",
   "Ember Court",
 ];
+// Rivals train for the tier they occupy. Player upgrades never raise their bonuses.
+function fighterTraining(i, own, league) {
+  if (own) return { mastery: s.league.rank[i], keepsakes: heirlooms(i) };
+  if (!league) return { mastery: 0, keepsakes: 0 };
+  const { mastery, keepsakes } = divisions[s.league.division].tier;
+  return { mastery, keepsakes };
+}
 const stats = (i, l = s.lv[i], own = true, league = inLeague) => {
+  const { mastery, keepsakes } = fighterTraining(i, own, league);
   let h = heroes[i],
     variant = own && league ? 1 + variantBonus(i) / 100 : 1,
-    factor = own ? (1 + 0.03 * heirlooms(i)) * (1 + 0.05 * reignSteps(s.reign)) : 1,
+    factor = (1 + 0.03 * keepsakes) * (own ? 1 + 0.05 * reignSteps(s.reign) : 1),
     hp = Math.round(h.hp * (1 + l * 0.065) * factor * (own ? mood(i).hp : 1)),
     atk = Math.round(
       h.atk *
         variant *
         (1 + l * 0.07) *
         factor *
-        (own ? (1 + 0.06 * s.league.rank[i]) * mood(i).attack : 1),
+        (1 + 0.06 * mastery) *
+        (own ? mood(i).attack : 1),
     );
   return { hp, atk, power: hp * 8 + atk * 53 + l * 40 };
 };
