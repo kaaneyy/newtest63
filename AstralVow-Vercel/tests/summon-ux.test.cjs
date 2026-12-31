@@ -70,3 +70,30 @@ test("bulk reveal centers the best unopened card after resuming a partial pack",
   c.setTimeout = c.tone = () => {};
   assert.equal(c.turnAllCards(), rewards[2]);
 });
+
+test("auto stops for visible highlights and passes ordinary repeats", () => {
+  const c = fixture();
+  assert.equal(c.highlightLabel({tier:1, finish:2, dust:true}), "");
+  assert.equal(c.highlightLabel({tier:1, fresh:true}), "New");
+  assert.equal(c.highlightLabel({tier:1, upgraded:true}), "Upgrade");
+  assert.equal(c.highlightLabel({tier:2, upgraded:true, awakened:true}), "Deadly");
+  assert.equal(c.highlightLabel({tier:2}), "Ultra");
+  assert.equal(c.highlightLabel({tier:0, finish:3}), "Holographic");
+});
+
+test("receipt shortcuts use absolute card positions and keep the best foil and rarity", () => {
+  const c = fixture();
+  const cards = Array.from({length:55}, () => ({id:2, tier:0}));
+  cards[0].fresh = true;
+  cards[6].finish = 2;
+  cards[12] = {id:2, tier:1, upgraded:true};
+  cards[54] = {id:1, tier:2};
+  const before = JSON.stringify(cards);
+  const html = c.packHighlights(cards, 54);
+  assert.deepEqual([...html.matchAll(/data-jump="(\d+)"/g)].map(m => +m[1]), [0,6,12,54]);
+  assert.match(html, /Silverlined/);
+  assert.match(html, /data-jump="54" aria-current="true"/);
+  assert.equal(JSON.stringify(cards), before);
+  assert.equal(c.packHighlights([cards[0]], 0), "");
+  assert.match(c.packHighlights([{id:0, tier:1}, cards[1]], 0), /Top card/);
+});

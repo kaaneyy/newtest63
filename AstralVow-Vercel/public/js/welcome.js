@@ -68,7 +68,7 @@ function guideSummonCard(rewards) {
       ${rewards.map(card => `<div class="guideSummon">
         ${face(card.id, "", card.finish || 0)}
         <div><b>${rarityName(card.id, card.awakened ? 3 : card.tier)}</b>${finishLabel(card.finish)}
-        <small>${card.bonus ? "Bonus · " : ""}${card.result}${card.dust ? " · +1 dust" : ""}</small></div>
+        <small>${card.bonus ? "Bonus · " : ""}${card.result}${card.dust ? " · +1 dust" : ""}${card.trailDust ? " · +2 trail dust" : ""}</small></div>
       </div>`).join("")}
     </div>`;
   }

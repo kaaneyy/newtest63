@@ -189,7 +189,8 @@ function recordDaily(event, data) {
 }
 
 function dailyBadge() {
-  const milestones = globalThis.royalGoals?.().filter(g=>g.ready).length || 0;
+  const milestones = (globalThis.royalGoals?.().filter(g=>g.ready).length || 0)
+    + (globalThis.chestProgress?.().ready || 0);
   const board = jobBoard();
   if (board.claimed.length === dailyPools.length && !milestones) return "";
   const done = activeJobs(board).filter((job) => jobCount(board, job) >= job.goal).length;
@@ -259,6 +260,43 @@ function jobRow(board, job) {
   </article>`;
 }
 
+// A choice of jobs, never another reward slot. Recheck completion at click time
+// because a lesson can finish while the player has this section open.
+function jobAlternatives(board) {
+  if (board.swapped) return [];
+  return activeJobs(board).flatMap((job, slot) => {
+    if (jobCount(board, job) >= job.goal) return [];
+    const options = dailyPools[slot].jobs.filter(other =>
+      other.key !== job.key && (slot !== 1 || other.task !== job.task));
+    return [{ job, slot, options }];
+  });
+}
+function swapChoices(board) {
+  const groups = jobAlternatives(board);
+  if (!groups.length) return "";
+  const title = job => job.task.replace("{name}", heroes[board.author].name);
+  return `<details class="swapChoices"><summary>Swap one job · Free</summary>
+    ${groups.map(({job, slot, options}) => `<fieldset>
+      <legend>Replace “${title(job)}”</legend>
+      ${options.filter((j, i) => options.findIndex(o => o.task === j.task) === i)
+        .map(j => `<button class="btn" onclick="swapJob(${board.date},${slot},'${j.key}')">
+          ${icon(j.icon)}${title(j)}</button>`).join("")}</fieldset>`).join("")}
+    </details>`;
+}
+function swapJob(date, slot, key) {
+  if (modal !== "jobs" || match || inWar) return;
+  const board = jobBoard();
+  if (board.date !== date || summonDay() !== date) return openDaily();
+  const group = jobAlternatives(board).find(g => g.slot === slot);
+  if (!group?.options.some(j => j.key === key)) return;
+  board.keys[slot] = key;
+  board.swapped = true;
+  save();
+  openDaily();
+  $("panel").scrollTop = 0;
+  toast("Job swapped · Reward unchanged");
+}
+
 function openDaily() {
   if (match || inWar) return;
   const board = jobBoard();
@@ -270,6 +308,7 @@ function openDaily() {
     "Daily jobs",
     `<section class="jobBoard">
     ${globalThis.ledgerLink?.() || ""}
+    ${globalThis.chestLink?.() || ""}
     ${activeJobs(board)
       .map((job) => jobRow(board, job))
       .join("")}
@@ -277,6 +316,7 @@ function openDaily() {
       <small>${icon("timer")} Reset in <span id="jobsClock" data-date="${board.date}"></span></small></div>
       <strong>${count}/${dailyPools.length}</strong>
     </div>
+    ${swapChoices(board)}
     <details class="jobNote"><summary>${icon("messages-square")} ${heroes[author].name}’s letter</summary>
     <div class="jobLetter">${face(author)}<p>“${done ? closing : intro}”</p></div></details></section>`,
     "jobs",

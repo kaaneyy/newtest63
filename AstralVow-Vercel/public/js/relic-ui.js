@@ -288,31 +288,6 @@ function drawRelicTag(c,id,width) {
   c.restore();
 }
 
-function sealPanel(earned = 0) {
-  const balance = s.battleSeals || 0;
-  const available = balance >= sealCost;
-  const note = earned === 2 ? "+2 · Captain swap" : earned ? "+1 · Match complete" : "All battle modes";
-  const tip = s.sealCaptain == null ? "Finish a match for 1 seal." :
-    "Earn 1 per match. Field a different captain than "+heroes[s.sealCaptain].name+" for +1.";
-  return `<section class="battleSeals" aria-live="polite">
-    <div><b>Battle seals · ${balance}</b><span>${note}</span></div>
-    <progress max="${sealCost}" value="${Math.min(balance,sealCost)}" aria-label="Progress toward a prize"></progress>
-    <small>${tip}</small>
-    <small>${available ? "Spend 5 seals on one reward" : (sealCost-balance)+" more to choose a reward"}</small>
-    <div>${sealPrizes.map((p,i)=>`<button ${available ? "" : "disabled"} onclick="claimSeals(this,${i},${balance})">${p.label}</button>`).join("")}</div>
-  </section>`;
-}
-function claimSeals(button,index,balance) {
-  if (!button.isConnected || !exchangeSeals(index,balance)) return;
-  if (modal === "league") leagueHub();
-  else {
-    const summary = button.closest(".leagueExtra")?.querySelector("summary");
-    if (summary) summary.textContent = "Rewards & relics · " + s.battleSeals + " seals";
-    button.closest(".battleSeals").outerHTML = sealPanel();
-  }
-  toast("+"+sealPrizes[index].label+" · Battle seals");
-  chime([523,659,784]);
-}
 function relicProgress() {
   const owner = relicOwner();
   if (owner.round === 7) return "Final round · No drops";

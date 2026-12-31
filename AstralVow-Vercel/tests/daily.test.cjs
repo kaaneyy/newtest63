@@ -179,3 +179,39 @@ test("overlapping lessons count only today's minutes and keep credit after compl
   c.now = () => c.day + 1000;
   assert.equal(c.jobCount(c.jobBoard(),c.activeJobs(c.s.jobs)[1]),0);
 });
+
+test("a free job swap keeps the reward slot and survives reload until reset", () => {
+  let c = fixture();
+  c.openDaily();
+  c.swapJob(0,0,"field");
+  assert.equal(c.s.jobs.swapped,undefined);
+  c.recordDaily("visit",0);
+  c.swapJob(0,0,"witness");
+  assert.equal(c.s.jobs.keys[0],"witness");
+  c = fixture(c.saved);
+  c.openDaily();
+  assert.doesNotMatch(c.html,/Swap one job/);
+  c.swapJob(0,2,"field");
+  assert.equal(c.s.jobs.keys[2],"battle");
+  c.recordDaily("read",0);
+  c.claimJob("witness",0);
+  c.claimJob("visit",0);
+  assert.equal(c.s.gold,500);
+  c.date++;
+  c.openDaily();
+  c.swapJob(0,0,"visit");
+  assert.equal(c.s.jobs.swapped,undefined);
+  assert.match(c.html,/Swap one job/);
+});
+
+test("ready and paid jobs are protected from swapping", () => {
+  const c = fixture();
+  c.openDaily();
+  c.recordDaily("battle");
+  c.recordDaily("battle");
+  c.swapJob(0,2,"league");
+  c.claimJob("battle",0);
+  c.swapJob(0,2,"field");
+  assert.equal(c.s.jobs.swapped,undefined);
+  assert.equal(c.s.gems,50);
+});

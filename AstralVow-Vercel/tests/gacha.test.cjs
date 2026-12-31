@@ -367,3 +367,24 @@ test("small packs, free draws and bonus cards cannot consume protection", () => 
   assert.equal(cards.at(-1).tier,1);
   assert.equal(c.s.lv[1],0);
 });
+
+test("Star trail counts free and bonus cards once across pack boundaries and reloads", () => {
+  let c = fixture();
+  c.drawSummons(1,true);
+  assert.equal(c.s.summons.trail,1);
+  const dust = c.s.summons.dust;
+  c.drawSummons(10,false,true);
+  c = fixture(c.saved);
+  const book = c.s.summons;
+  assert.equal(book.trail,0);
+  assert.equal(book.dust,dust+11+2);
+  assert.equal(c.s.pendingPack.rewards[10].trailDust,2);
+  assert.match(c.packSummary(c.s.pendingPack.rewards),/Star trail · \+2/);
+  assert.equal(c.drawSummons(50).length,0);
+  assert.equal(book.dust,dust+13);
+  delete c.s.pendingPack;
+  const rewards = c.drawSummons(50);
+  assert.equal(book.trail,7);
+  assert.equal(rewards.filter(r=>r.trailDust).length,4);
+  assert.equal(book.dust,dust+13+55+8);
+});
