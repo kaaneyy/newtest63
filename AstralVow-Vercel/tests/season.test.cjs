@@ -332,13 +332,13 @@ test("two Lv 1 starters, matched rivals and no permanent unlock on promotion", (
     c.rewardLeague(true, 1);
     c.setLeagueRivals();
     const { index, level } = c.leagueStanding();
-    assert.equal(index, Math.floor((i + 1) / 3));
+    assert.equal(index, [0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3][i]);
     assert.equal(s.lv.filter(Boolean).length, 2);
     assert.equal(s.enemy.length, s.team.length);
     assert.equal(s.team.length, 2);
     assert.ok(s.levels.every((l) => l === level && l >= prev));
     assert.equal(level, 1);
-    assert.equal(s.shards, 2 + index * 2);
+    assert.equal(s.shards, i < 2 ? 2 : 4);
     prev = level;
   }
 });
@@ -493,6 +493,7 @@ test("a nine-fighter save gains three locked slots without losing progress", () 
   assert.equal(s.friends[8].value, 51);
   assert.equal(s.friends[11].value, 30);
   assert.equal(s.league.marks, 17);
+  assert.equal(s.league.division, 9); // Legacy Silver becomes Silver IV.
 });
 test("League Auto maximizes chemistry-adjusted power and fills every possible slot with rested fighters", () => {
   const c = fixture(),
@@ -711,13 +712,8 @@ test("rivals pace the deployed team and veterans keep their levels", () => {
   assert.deepEqual([...s.lv.filter(Boolean)], [1, 1]);
   s.lv[0] = s.lv[1] = 3;
   s.lv[9] = 40;
-  for (const [games, level] of [
-    [0, 1],
-    [6, 2],
-    [12, 3],
-    [240, 3],
-  ]) {
-    s.league.games = games;
+  for (const [division, level] of [[0, 1], [1, 2], [5, 3], [17, 4]]) {
+    s.league.division = division;
     c.setLeagueRivals();
     assert.deepEqual([...s.levels], [level, level]);
   }
@@ -1761,9 +1757,9 @@ test("home keeps the division beside saved Cup progress and offers priced traini
   c.document.getElementById = id => elements[id] ??= { classList: { contains: name => name === "home" } };
   vm.runInContext("refreshLandmarks=refreshProgressBadges=()=>{}", c);
   c.landing();
-  assert.match(elements.atrium.innerHTML, /Bronze.*0\/3 matches/s);
+  assert.match(elements.atrium.innerHTML, /Unranked.*0\/3 matches/s);
   assert.match(elements.atrium.innerHTML, /leagueHub\(\).*tournamentGate\(\).*aria-label="Quick Duel"/s);
-  Object.assign(s.league, { qualified:true, games:10, wins:6 });
+  Object.assign(s.league, { qualified:true, games:10, wins:6, division:13 });
   vm.runInContext("war={round:4,complete:false}", c);
   c.landing();
   assert.match(elements.atrium.innerHTML, /Gold.*Crown Cup · Round 4\/7/s);
@@ -1782,7 +1778,7 @@ test("Town Arena offers League then Tournament and refreshes daily entry dots", 
   assert.match(elements.town.innerHTML, /onclick="arenaHub\(\)"/);
   c.arenaHub();
   assert.match(elements.menu, /leagueHub\(\).*tournamentGate\(\)" disabled/s);
-  Object.assign(c.player.league, { qualified:true, games:10, wins:6 });
+  Object.assign(c.player.league, { qualified:true, games:10, wins:6, division:13 });
   for (const used of [0,1,2]) {
     c.player.crownEntries = { date:vm.runInContext("summonDay()", c), used };
     c.arenaHub();

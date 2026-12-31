@@ -60,7 +60,7 @@ function boardBanner(m, side) {
   if (!m && side && w && war.draftLog?.length)
     return `<button class="positionHelp draftHistory" onclick="draftHistory()">${icon("sparkles")} Auto log · ${war.draftLog.length}</button>`;
   if (!m && side)
-    return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Drag to position"}</span></button>`;
+    return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Set formation"}</span></button>`;
   const name = club ? club.name : side ? bots[s.bot] : teamName();
   const id = club ? club.leader : (side ? s.enemy : s.team)[0];
   const roster = club ? club.board : side ? s.enemy : s.team;
@@ -84,7 +84,7 @@ function battleRoster(m, side) {
 function arenaHeader(m) {
   const w = m ? m.war : inWar;
   return `<div class="arenaHeader ${w ? "leagueMode" : "quickMode"}">
- <button class="boardIcon arenaBack" aria-label="Go back" onclick="gameBack()">←</button>
+ <button class="boardIcon arenaBack" aria-label="${m ? "Pause battle" : "Go back"}" onclick="gameBack()">←</button>
  ${boardBanner(m, false)}
  <div class="stageHub">
  <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : inLeague ? "League" : "Quick Duel"}</b>
@@ -94,7 +94,7 @@ function arenaHeader(m) {
  ${m ? '<div class="timeRail"><i id="battleTime"></i></div>' : ""}
  </div>
  ${boardBanner(m, true)}
- <button class="boardIcon" aria-label="${w ? "Standings" : "Duel information"}" onclick="${w ? "league()" : m ? "pauseBattle()" : "positionGuide()"}">${icon(w ? "trophy" : "circle-help")}</button>
+ <button class="boardIcon" aria-label="${w ? "Standings" : m ? "Pause and battle guide" : "Set formation"}" onclick="${w ? "league()" : m ? "pauseBattle()" : "positionGuide()"}">${icon(w ? "trophy" : "circle-help")}</button>
  ${m ? battleRoster(m, false) + battleRoster(m, true) : ""}
  </div>`;
 }
@@ -223,13 +223,39 @@ function scoutClub(j) {
       (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }
+// A tap-only alternative to dragging, using the same swap and save rules.
 function positionGuide() {
+  const roster = planTeam();
+  const slots = autoEnabled() ? autoFormation(roster) : manualSlots();
+  const lanes = ["Back", "Middle", "Front"];
+  const cells = Array.from({length: 9}, (_, i) => {
+    const x = i % 3, y = Math.floor(i / 3);
+    const occupant = roster.find(id => {
+      const point = formationPoint(slots, slots[id]);
+      return Math.hypot(point.x - x, point.y - y) < .55;
+    });
+    const label = occupant == null ? "Move here" : heroes[occupant].name;
+    return `<button type="button" aria-label="${lanes[x]}, row ${y + 1}, ${label}" onclick="placeFighter(${i})">${label}</button>`;
+  });
   panel(
     "Formation",
-    `<p>Drag freely or use arrow keys to fine-tune. Hold Shift for larger steps. Drop on a teammate to swap. Tap to inspect.</p>
- <p>Keep ranged fighters and healers in back. Guard them against Vesper and Rhea.</p>
- ${inWar || inLeague ? "<p>Moving a fighter saves your formation and turns off Auto.</p>" : ""}`,
+    `<p>Select a fighter, then tap a space to move or a teammate to swap.</p>
+    <label class="formationChoice">Fighter<select id="movingFighter">
+      ${roster.map(id => `<option value="${id}">${heroes[id].name} · ${arenaRole(id)}</option>`).join("")}
+    </select></label>
+    <div class="formationPicker">${lanes.map(lane => `<b>${lane}</b>`).join("")}${cells.join("")}</div>
+    ${autoEnabled() ? "<p>Moving a fighter turns off Auto.</p>" : ""}
+    <p>Keep ranged fighters and healers in back. Guard them against Vesper and Rhea.</p>
+    <small>On the board, tap to inspect. Drag or use arrow keys to fine-tune. Hold Shift for larger steps.</small>`,
   );
+}
+function placeFighter(cell) {
+  const id = Number($("movingFighter").value);
+  const roster = planTeam();
+  const slots = autoEnabled() ? autoFormation(roster) : manualSlots();
+  closePanel();
+  movePiece(slots[id], {x: cell % 3, y: Math.floor(cell / 3)});
+  document.querySelector('.pieceSlot[data-id="' + id + '"]')?.focus();
 }
 function boardRail() {
   const team = planTeam();
@@ -329,7 +355,7 @@ function refreshPlanSwitch() {
   button.setAttribute("aria-pressed", s.auto);
   button.querySelector(".switch").classList.toggle("on", s.auto);
   const label = field.closest(".arenaFrame").querySelector(".positionHelp:not(.draftHistory) span");
-  if (label) label.textContent = s.auto ? "Auto formation" : "Drag to position";
+  if (label) label.textContent = s.auto ? "Auto formation" : "Set formation";
   field.querySelector(".draftNotice")?.remove();
   delete field.dataset.coached;
   field.querySelectorAll(".autoJoined").forEach((piece) => piece.classList.remove("autoJoined"));

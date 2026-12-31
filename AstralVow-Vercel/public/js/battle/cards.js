@@ -76,7 +76,7 @@ function combatDeck() {
     <div class="matchTools">
       <div class="deckSide deckLeft">
         <button aria-label="Pause" onclick="pauseBattle()">${icon("pause")}<span>Pause</span></button>
-        <button aria-label="Playback speed" id="pace" onclick="pace()">${s.speed}×</button>
+        <button aria-label="Playback speed · ${s.speed}×" id="pace" onclick="pace()">${s.speed}×</button>
         <button aria-label="Battle report" onclick="openReport()">${icon("chart-no-axes-column")}<span>Stats</span></button>
       </div>
       <div class="deckSide deckRight">
@@ -162,6 +162,7 @@ function autoOrders(m) {
 }
 function pace() {
   s.speed = s.speed === 1 ? 1.5 : s.speed === 1.5 ? 2 : s.speed === 2 ? 0.75 : 1;
+  $("pace").setAttribute("aria-label", "Playback speed · " + s.speed + "×");
   $("pace").textContent = s.speed + "×";
   save();
 }

@@ -37,48 +37,98 @@ function selectDifficulty(j) {
   landing();
   settings();
 }
-const divisions = ["Bronze", "Silver", "Gold", "Platinum", "Astral"];
-// Do not let high-level reserves set the opposition for a developing team.
+// name, minimum level and mastery for each deployed fighter, win LP, loss LP, bonus marks, rival offset, subdivisions
+const leagueTiers = [
+  ["Unranked", 1, 0, 34, 0, 0, -2],
+  ["Iron", 1, 0, 32, 8, 0, -1, true],
+  ["Bronze", 3, 0, 30, 10, 0, 0, true],
+  ["Silver", 6, 1, 28, 12, 1, 0, true],
+  ["Gold", 10, 2, 26, 14, 2, 0, true],
+  ["Platinum", 15, 2, 24, 16, 3, 1, true],
+  ["Emerald", 20, 3, 23, 17, 3, 1, true],
+  ["Diamond", 25, 4, 22, 18, 4, 1, true],
+  ["Master", 30, 4, 21, 19, 4, 1],
+  ["Grandmaster", 35, 5, 20, 20, 4, 1],
+  ["Astral", 40, 5, 20, 20, 4, 1],
+].map(([name, level, mastery, gain, loss, bonus, offset, split]) =>
+  ({name, level, mastery, gain, loss, bonus, offset, split}));
+const divisions = leagueTiers.flatMap(tier => {
+  const parts = tier.split ? [" IV", " III", " II", " I"] : [""];
+  return parts.map(part => ({name: tier.name + part, tier}));
+});
+
+// Preserve earned legacy tiers without replaying their promotion rewards.
+function legacyDivision(l) {
+  if (!l.games) return 0;
+  const tier = ["Bronze", "Silver", "Gold", "Platinum", "Astral"][Math.min(4, Math.floor((l.games + 2 * l.wins) / 9))];
+  return divisions.findIndex(d => d.tier.name === tier);
+}
+s.league.division ??= legacyDivision(s.league);
+s.league.lp ??= 0;
+
 function teamLevel() {
   return Math.max(1, Math.round(sum(s.team.map((id) => s.lv[id])) / s.team.length));
 }
 function leagueStanding() {
-  const l = s.league,
-    points = l.games + 2 * l.wins;
-  const index = Math.min(divisions.length - 1, Math.floor(points / 9));
+  const {division: index, lp} = s.league;
+  const {tier} = divisions[index], next = divisions[index + 1];
+  const gate = next && next.tier !== tier ? next.tier : null;
+  const missing = gate ? s.team.filter(id => s.lv[id] < gate.level || s.league.rank[id] < gate.mastery) : [];
   const average = teamLevel();
-  const level = Math.max(1, average - 2, Math.min(average, 1 + Math.floor(points / 6)));
-  return { index, points, level };
+  const level = Math.min(40, rivalCeiling(s.team, s.lv),
+    Math.max(tier.level, average + tier.offset));
+  return {index, lp, tier, next, gate, missing, level};
 }
-function divisionLabel(index = leagueStanding().index) {
-  return `<span class="divisionName" data-tier="${index}">${divisions[index]}</span>`;
+function divisionLabel(index = s.league.division) {
+  const {name, tier} = divisions[index];
+  return `<span class="divisionName" data-tier="${tier.bonus}">${name}</span>`;
 }
 function divisionTrack() {
-  const { index, points, level } = leagueStanding();
-  const last = index === divisions.length - 1;
-  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisionLabel(index)} · Lv ${level} rivals</b><small>${last ? points + " points" : (points % 9) + " / 9 to " + divisions[index + 1]}</small><progress max="9" value="${last ? 9 : points % 9}"></progress></div>`;
+  const {index, lp, tier, next, gate, missing, level} = leagueStanding();
+  const requirement = gate && gate.level > 1
+    ? `<small class="leagueGate">Each fighter needs Lv ${gate.level}${gate.mastery ? " · Mastery " + gate.mastery : ""}.
+       ${missing.length ? "Upgrade " + missing.map(id => heroes[id].name).join(", ") : "Team ready"}${lp === 99 ? " · Win to promote once ready" : ""}</small>` : "";
+  return `<div class="divisionTrack"><b>${icon("trophy")} ${divisionLabel()} · League Lv ${index}</b>
+    <small>${next ? lp + " / 100 LP → " + next.name : lp + " LP · Top tier"}</small>
+    ${next ? '<progress aria-label="League points" max="100" value="' + lp + '"></progress>' : ""}
+    <small class="leagueGate">Lv ${level} rivals · Win +${tier.gain} LP · Loss −${tier.loss} LP</small>${requirement}</div>`;
+}
+function leagueGuide() {
+  const current = divisions[s.league.division].tier;
+  return `<details class="leagueGuide"><summary>League tiers &amp; requirements</summary>
+    <p>Earn 100 LP to advance. Losses and forfeits stop at 0 LP. To enter a new tier, win with every deployed fighter meeting its requirements. Otherwise LP stops at 99.</p>
+    ${leagueTiers.map(tier => `<div${tier === current ? ' aria-current="step"' : ""}>
+      <b>${tier.name}${tier.split ? " IV–I" : ""}</b><span>Lv ${tier.level} · Mastery ${tier.mastery}</span>
+    </div>`).join("")}</details>`;
+}
+function showMastery(id) {
+  if (modal !== "league") leagueHub();
+  const target = $(id == null ? "masteryTitle" : "mastery" + id);
+  target.focus({preventScroll: true});
+  target.scrollIntoView({block: "center"});
 }
 function leagueHub() {
   const l = s.league;
   const promotion =
-    leagueStanding().index < divisions.length - 1
-      ? `<p>${icon("gift")} Next promotion · 2 runes + 3 bonus marks</p>`
+    leagueStanding().next
+      ? `<p>${icon("gift")} Next tier · 2 runes + 3 bonus marks</p>`
       : "";
   panel(
     "Star League",
     `<div class="leagueIntro"> ${divisionTrack()}
- ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small></div>
+ ${l.qualified ? `<small>${l.wins} wins · ${l.games - l.wins} losses</small>` : `<p>${l.games}/3 matches to unlock Quick Duel and Crown Tournament</p>`}${promotion}<small>Win +${leagueMarks(leagueStanding().index, s.difficulty)} marks · Loss +2</small>${leagueGuide()}</div>
  <small>1 battle energy + 1 stamina per fighter</small>${energyLink()}
- <div class="leagueActions">${btn(icon("target") + " Training", "training()")}${btn(icon("swords") + " Plan match", "enterLeague()", true)}</div>
+ <div class="leagueActions">${btn(icon("swords") + " Plan match", "enterLeague()", true)}
+ ${btn(icon("target") + " Training", "training()")}${btn("Mastery", "showMastery()")}</div>
  ${sealPanel()}
- <div class="row between"><h3>Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
+ <div class="row between"><h3 id="masteryTitle" tabindex="-1">Mastery</h3><b>${s.shards} runes · ${l.marks} marks</b></div>${relicLink()}${exchangeButton()}<small>+6% attack, healing and spell power per rank in League and Quick Duel.</small>
  ${ids
    .filter((i) => s.lv[i])
    .map((i) => {
      const r = l.rank[i],
        cost = 3 * (r + 1);
-     return `<div class="mastery">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
- <button class="btn" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
+     return `<div class="mastery" id="mastery${i}" tabindex="-1">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
+ <button class="btn" aria-label="${heroes[i].name} · ${r === 5 ? "Mastery maxed" : "Upgrade mastery to " + (r + 1) + " for " + cost + " marks"}" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
    })
    .join("")}`,
     "league",
@@ -156,23 +206,35 @@ function fightReward(matchInfo, win, quit) {
     : { gold: Math.round(bonus * gold), gems };
 }
 function leagueMarks(division, difficulty) {
-  return 3 + difficulty + division;
+  return 3 + difficulty + divisions[division].tier.bonus;
 }
-function rewardLeague(win, difficulty) {
+function rewardLeague(win, difficulty, quit = false) {
   const l = s.league;
-  const previous = leagueStanding().index;
-  const marks = win ? leagueMarks(previous, difficulty) : 2;
+  const {index, tier, next, gate, missing, lp} = leagueStanding();
+  if (quit || !win) l.lp = Math.max(0, lp - tier.loss);
+  if (quit) return "No placement credit · −" + (lp - l.lp) + " LP";
+
+  const marks = win ? leagueMarks(index, difficulty) : 2;
   l.games++;
   l.wins += Number(win);
   l.marks += marks;
   let details = "+" + marks + " marks";
-  const promoted = leagueStanding().index;
-  if (promoted > previous) {
-    s.shards += 2;
-    details += " · Promoted to " + divisions[promoted] + " · +2 runes";
-    l.marks += 3;
-    details += " · +3 bonus marks";
-  }
+  if (win) {
+    l.lp += tier.gain;
+    if (next && l.lp >= 100 && missing.length) {
+      l.lp = 99;
+      details += " · Promotion blocked at 99 LP";
+    } else if (next && l.lp >= 100) {
+      l.lp -= 100;
+      l.division++;
+      details += " · Promoted to " + next.name;
+      if (gate) {
+        s.shards += 2;
+        l.marks += 3;
+        details += " · +2 runes · +3 bonus marks";
+      }
+    } else details += " · +" + tier.gain + " LP";
+  } else details += " · −" + (lp - l.lp) + " LP";
   if (!l.qualified && l.games >= 3) {
     l.qualified = true;
     details += " · Tournament & Quick Duel unlocked";
@@ -180,13 +242,13 @@ function rewardLeague(win, difficulty) {
   return details;
 }
 function leagueResult(win, quit, m, gold, gems) {
-  const detail = quit ? "No placement credit" : rewardLeague(win, m.difficulty);
+  const detail = rewardLeague(win, m.difficulty, quit);
   if (!quit) prepareEncounter();
   $("game").classList.remove("fighting");
   homePage();
   panel(
     quit ? "League forfeit" : win ? "League victory" : "League defeat",
-    `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "leagueHub()")}${btn("Home", "closePanel()")}</div>
+    `<div class="leagueNext">${btn("Next match", "enterLeague()", true)}${btn("Mastery", "showMastery()")}${btn("Home", "closePanel()")}</div>
      <div class="leagueSummary"><b>${detail}</b>${quit ? "" : `<span>+${gold} gold · +${gems} crystals</span>`}${divisionTrack()}</div>
      ${m.stashExpired ? "<p>League stash reset after five matches.</p>" : ""}
      ${m.drop!=null ? (m.guaranteedRelic ? "Guaranteed · " : "") + relicPrize(m.drop) : ""}

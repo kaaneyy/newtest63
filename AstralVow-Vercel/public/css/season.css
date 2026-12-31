@@ -351,3 +351,22 @@
 .divisionTrack progress::-webkit-progress-value {
   background: linear-gradient(90deg, #65aaff, #8fffe1);
 }
+.divisionTrack .leagueGate {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
+@media (max-width: 520px) {
+  .divisionTrack { grid-template-columns: minmax(0, 1fr); }
+}
+.leagueGuide summary { cursor: pointer; color: #ffdf9a; }
+.leagueGuide p { padding: 8px 0; }
+.leagueGuide div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px;
+  font-size: 13px;
+  border-top: 1px solid #d5b6f035;
+}
+.leagueGuide [aria-current] { background: #73f5ea20; color: #73f5ea; }

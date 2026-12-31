@@ -167,15 +167,29 @@ function power(r = false, team = r ? s.enemy : s.team, league = inLeague) {
       (r || !s.boost ? 1 : 1.1),
   );
 }
+// Round down so the resource bar never advertises more than the player owns.
+const compactAmount = new Intl.NumberFormat("en-US", {
+  notation: "compact", maximumSignificantDigits: 3, roundingMode: "trunc",
+});
+function showBalance(id, label, amount) {
+  const target = $(id), exact = fmt(amount);
+  target.textContent = amount >= 100000 ? compactAmount.format(amount) : exact;
+  const button = target.parentElement;
+  if (button) {
+    button.title = label + " · " + exact;
+    button.setAttribute("aria-label", button.title);
+  }
+}
 function save() {
   if (resettingSave) return;
   globalThis.refreshProgressBadges?.();
   $("streak").innerHTML = icon("flame") + s.streak;
   $("streak").title = streakText();
-  $("coins").textContent = fmt(s.gold);
-  $("gems").textContent = fmt(s.gems);
+  showBalance("coins", "Gold market", s.gold);
+  showBalance("gems", "Crystal market", s.gems);
   updateEnergyUI();
   $("audio").innerHTML = icon(s.sound ? "volume-2" : "volume-x");
+  $("audio").setAttribute?.("aria-pressed", String(s.sound));
   try {
     localStorage.setItem("astral-vow-1", JSON.stringify(s));
   } catch {}
@@ -224,7 +238,10 @@ function energyCount(id) {
 }
 function updateEnergyUI() {
   const main = s.mainEnergy + "/" + (s.mainEnergy > 20 ? 40 : 20);
-  document.querySelectorAll("[data-main-energy]").forEach((el) => (el.textContent = main));
+  document.querySelectorAll("[data-main-energy]").forEach((el) => {
+    el.textContent = main;
+    el.closest?.("#energyPill")?.setAttribute("aria-label", "Battle energy " + main + " and fighter stamina");
+  });
   document.querySelectorAll("[data-stamina]").forEach((el) => {
     const id = +el.dataset.stamina;
     el.textContent = s.energy[id] + "/" + staminaCap(id);

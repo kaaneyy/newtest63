@@ -5,7 +5,8 @@ function team(slot = -1) {
     (slot < 0 ? chemistrySummary(s.team) : "") +
       energyLink() +
       (slot < 0 ? relicLink() : "") +
-      `<div class="grid covenGrid${s.motion ? " foilMotion" : ""}">` +
+      `${slot < 0 ? btn("Formation", "duelPlan()", true) : ""}
+      <div class="grid covenGrid${s.motion ? " foilMotion" : ""}">` +
       [...s.team, ...ids.filter((i) => !s.team.includes(i))]
         .filter((i) => s.lv[i])
         .map((i) => {
@@ -34,8 +35,7 @@ function team(slot = -1) {
           );
         })
         .join("") +
-      "</div>" +
-      (slot < 0 ? btn("Formation", "duelPlan()", true) : ""),
+      "</div>",
     "team",
   );
 }
@@ -89,7 +89,7 @@ function profile(i, enemy = -1) {
   const shortScreen = typeof matchMedia === "function" && matchMedia("(max-height: 710px)").matches;
   const details = `<details class="fighterDetails"><summary>About ${h.name}</summary><p class="voice">“${journals[i].hello}”</p><p>${h.bio}</p>${own && heirlooms(i) ? `<p>${heirlooms(i)}/2 keepsakes · +${heirlooms(i) * 3}% HP & attack</p>` : ""}${profileNotes(i)}</details>`;
   const actions = own
-    ? `<div class="fighterActions">${btn("Visit", "visit(" + i + ")")}${btn(lessonFor(i) ? "Training" : "Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Coven", "team()")}</div>`
+    ? `<div class="fighterActions">${btn("Visit", "visit(" + i + ")")}${btn(lessonFor(i) ? "Training" : "Train", "training(" + i + ")")}${j >= 0 ? btn("Swap", "team(" + j + ")") : btn("Deploy", "deploy(" + i + ")")}${btn("Mastery", "showMastery(" + i + ")")}${btn("Coven", "team()")}</div>`
     : btn("Formation advice", "duelPlan()");
   panel(
     (own ? rarityName(i) : h.name) + " · " + arenaRole(i),
@@ -108,12 +108,12 @@ function profile(i, enemy = -1) {
         ? btn("Restore stamina · " + s.nectar + " Nectar", "energyHub()")
         : "") +
       (own ? relicLink(i) : "") +
+      actions +
       skill +
       (shortScreen
         ? `<details class="fighterDetails"><summary>Aptitudes</summary>${chart}</details>`
         : chart) +
-      details +
-      actions,
+      details,
     "profile",
     () => profile(i, enemy),
   );

@@ -1,0 +1,62 @@
+/* Keep map hit targets aligned with the visible landmarks. */
+#town .landmark::before { content: none; }
+#town .landmark::after { pointer-events: none; }
+#town .landmark { text-shadow: none; }
+#town .landmark sup { text-shadow: none; }
+#town .landmark:focus-visible { z-index: 2; }
+#game.home header .pill { min-height: 36px; gap: 4px; }
+#game.home header .circle, #game.home header .logo { min-width: 36px; min-height: 36px; }
+#game.home header .circle { height: 36px; width: 36px; }
+#game.home #energyPill svg { display: inline-block; }
+#game.home #location { position: static; translate: none; }
+#game.home #nav button { flex: 1 1 0; max-width: 220px; min-width: 0; }
+#game.home #nav button:focus-visible { outline-offset: -4px; }
+#game.home .modeRail .lucide-lock {
+  width: 21px;
+  height: 21px;
+  padding: 3px;
+  right: 3px;
+  top: 3px;
+}
+.modeRail button:last-child { gap: 3px; padding: 6px 0; }
+.modeRail .divisionName { max-width: 100%; overflow-wrap: anywhere; }
+.homeStanding strong { flex-wrap: wrap; }
+.homeStanding .eyebrow { text-shadow: 0 1px 5px #07071b, 0 1px 3px #07071b; }
+.shortcutGroup { display: grid; gap: 8px; }
+.shortcutGroup h3 { font: 16px heavy; color: var(--gold); }
+.shortcutGroup > div { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+.shortcutGroup .btn { justify-content: flex-start; min-width: 0; min-height: 44px; padding: 6px 10px; white-space: normal; text-align: left; }
+.shortcutGroup .btn svg { color: var(--gold); width: 19px; height: 19px; }
+@media (max-width: 760px) {
+  #game.home #nav button { padding-inline: 0; font-size: clamp(10px, 3vw, 14px); }
+  #game.home header .pill { font-size: 12px; }
+  #game.home #energyPill svg { background: transparent; padding: 0; width: 14px; }
+  #game.home header .logo { font-size: 0; }
+  #game.home header .logo svg { display: block; width: 27px; height: 27px; }
+  #town .landmark, #town .landmark.royal { font-size: clamp(13px, 3.6vw, 16px); min-height: 42px; }
+  .modeRail .divisionName { padding-inline: 4px; }
+  .shortcutGroup .btn { padding-inline: 6px; font-size: 13px; gap: 5px; }
+}
+@media (max-width: 440px) {
+  #game.home header { padding-inline: 5px; gap: 3px; }
+  #game.home header .pill { gap: 2px; }
+  #game.home header .pill .currency { flex: none; width: 15px; height: 15px; }
+  #game.home header .pill .currency::after { font-size: 9px; }
+  #game.home #mapBack { padding-inline: 5px; font-size: 12px; }
+  #game.home header .pill span { overflow-wrap: anywhere; }
+  #game.home header .pill { line-height: 1; }
+  .homeStanding strong { justify-content: center; font-size: 14px; }
+  #pipDesk { grid-template-columns: clamp(44px,14vw,62px) minmax(0,1fr) 36px; gap: 5px; }
+  .pipNext { width: 36px; }
+}
+@media (max-height: 430px) {
+  #game.home #atrium { --base: calc(var(--foot) + 6px); }
+  .modeRail button:last-child { flex-direction: row; font-size: 12px; gap: 5px; }
+  .modeRail button:last-child > svg:first-child { width: 17px; }
+  #game.home .modeRail .lucide-lock { top: -4px; right: -2px; width: 16px; height: 16px; }
+}
+@media (max-width: 370px) {
+  #game.home header .pill { font-size: 11px; letter-spacing: 0; }
+  #game.home #mapBack { min-width: 36px; font-size: 0; gap: 0; }
+  #game.home #mapBack::before { content: "←"; font-size: 19px; }
+}

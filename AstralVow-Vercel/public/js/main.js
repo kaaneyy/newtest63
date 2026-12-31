@@ -37,6 +37,7 @@ function tapFeedback(e) {
   if (b?.closest("#commands, #spell, .formationGrid")) return;
   if (e.target.closest("input,textarea") || b?.disabled) return;
   uiPress(b);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (b && s.motion && !b.matches(".flipCard")) {
     b.animate(
       [{ transform: "scale(.93)" }, { transform: "scale(1.04)" }, { transform: "scale(1)" }],
@@ -93,10 +94,28 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden && match && !match.paused) pauseBattle();
 });
 document.addEventListener("keydown", (e) => {
-  if (match && !e.repeat && /^[1-4]$/.test(e.key)) order(+e.key - 1);
+  if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === "Escape") {
-    gameBack();
+    if (!e.repeat) gameBack();
+    return;
   }
+  if (!$("shade").hidden) {
+    if (e.key === "Tab") {
+      const panel = $("panel");
+      const stops = [...panel.querySelectorAll("button,input,select,textarea,a[href],summary,[tabindex]")]
+        .filter(el => el.tabIndex >= 0 && !el.matches(":disabled") && !el.closest("[inert]") &&
+          el.getClientRects().length && getComputedStyle(el).visibility === "visible");
+      const first = stops[0], last = stops.at(-1);
+      if (!first || (e.shiftKey ? [first,panel].includes(document.activeElement) : document.activeElement === last)) {
+        e.preventDefault();
+        ((e.shiftKey ? last : first) || panel).focus();
+      }
+    }
+    return;
+  }
+  if (e.target.closest?.("input,textarea,select,[contenteditable]")) return;
+  if (match && !e.repeat && /^[1-4]$/.test(e.key)) order(+e.key - 1);
+  if (e.target.closest?.("button,summary,a")) return;
   if (e.code === "Space" && match && match.prompt) {
     e.preventDefault();
     cast();

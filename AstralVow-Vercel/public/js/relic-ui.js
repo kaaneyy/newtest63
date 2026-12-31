@@ -132,6 +132,24 @@ function applyArenaRelic(id,item) {
   toast(heroes[id].name+" · "+relics[item].name+" Lv "+relicLevel(id,item));
   return true;
 }
+// Pause for a keyboard or tap selection. Dragging still works in real time.
+function chooseRelicTarget(item) {
+  if (!match || match.paused || match.result || match.powScene || match.trackRelic || !relicOwned(item)) return;
+  const choices = match.fighters.filter(f => !f.side && f.hp > 0).map(f => {
+    const reason = dropReason(f.id, item);
+    return `<button class="btn" ${reason ? "disabled" : ""} onclick="giveBattleRelic(${f.id},${item})">
+      ${heroes[f.id].name} · ${reason || (relicCount(f.id, item) ? "Add copy" : "Equip")}</button>`;
+  });
+  match.paused = true;
+  panel(relics[item].name, `<p>${relics[item].description}</p>
+    <small>Battle paused · Choose a fighter to use one copy and resume.</small>
+    ${choices.join("")}${btn("Cancel and resume", "closePanel()")}`, "battleRelic");
+}
+function giveBattleRelic(id, item) {
+  if (!match?.paused || modal !== "battleRelic") return;
+  closePanel();
+  if (!applyArenaRelic(id, item)) toast("Relic unavailable");
+}
 function bindArenaStash(frame) {
   if(!frame) return;
   for(const tray of frame.querySelectorAll(".arenaStash")) {
@@ -166,7 +184,7 @@ function bindArenaStash(frame) {
       if(!target) {
         if(Math.hypot(e.clientX-startX,e.clientY-startY)>8) toast("Drop onto an allied fighter");
         else if(!m) openRelics(planTeam()[0],item);
-        else toast(relics[item].name+" · "+relics[item].description);
+        else chooseRelicTarget(item);
       } else if(target.reason) toast(target.reason);
       else applyArenaRelic(target.id,item);
     }
@@ -224,7 +242,9 @@ function bindArenaStash(frame) {
     tray.onpointercancel=tray.onlostpointercapture=release;
     tray.onclick=e=>{
       const b=e.target.closest("[data-gem]");
-      if(!e.detail && b && !match) openRelics(planTeam()[0],+b.dataset.gem);
+      if (e.detail || !b || b.disabled) return;
+      if (match) chooseRelicTarget(+b.dataset.gem);
+      else openRelics(planTeam()[0],+b.dataset.gem);
     };
   }
 }

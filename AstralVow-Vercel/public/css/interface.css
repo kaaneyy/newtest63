@@ -167,7 +167,7 @@ h3 {
   background: linear-gradient(155deg, #262b48, #101326 70%);
   box-shadow: 0 16px 70px #050720a6;
 }
-#panel .row.between:first-child {
+#panel > .stack > .row.between:first-child {
   position: sticky;
   top: -2px;
   z-index: 3;
@@ -572,7 +572,7 @@ h3 {
   #panel .btn {
     min-height: 44px;
   }
-  #panel .row.between:first-child {
+  #panel > .stack > .row.between:first-child {
     top: 0;
     background: #232841;
     border-radius: 12px;

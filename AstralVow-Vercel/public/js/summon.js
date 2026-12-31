@@ -346,7 +346,7 @@ function showPack() {
     <button id="ripSeal" aria-label="Tear open pack" aria-describedby="ripHint">
       ${wrapper(pack)}<span class="tearLine">✂</span>
     </button>
-    <span id="ripHint">Swipe or drag across the wrapper to tear it open</span></section>`, "opening");
+    <span id="ripHint">Tap the pack or swipe across it to open</span></section>`, "opening");
   const seal = $("ripSeal");
   let origin;
   function tear() {
@@ -374,7 +374,7 @@ function showPack() {
     origin = null;
     if (!pack.torn) seal.style.removeProperty("--rip");
   };
-  seal.onclick = e => { if (!e.detail) tear(); }; // Keyboard and assistive activation.
+  seal.onclick = tear;
 }
 
 function cardFront(card) {
@@ -404,7 +404,7 @@ function showCards(pack) {
         <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button></div>`;
     }).join("")}</div>
     <div class="coverNav"><button aria-label="Previous card">‹</button>
-    <div><b id="coverHint"></b><input aria-label="Browse cards" type="range" min="1" max="${total}" ${total===1?'hidden':''}></div>
+    <div><b id="coverHint" aria-live="polite"></b><input aria-label="Browse cards" type="range" min="1" max="${total}" ${total===1?'hidden':''}></div>
     <button aria-label="Next card">›</button></div>
     <div class="coverActions"><button class="btn" id="autoTurn">Auto · One by one</button>
     <button class="btn gold" id="turnAll">Turn them all</button>

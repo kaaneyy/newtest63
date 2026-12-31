@@ -33,6 +33,10 @@
     <link rel="stylesheet" href="css/training.css" />
     <link rel="stylesheet" href="css/areas.css" />
     <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/ui.css" />
+    <link rel="stylesheet" href="css/home-ux.css" />
+    <link rel="stylesheet" href="css/combat-ux.css" />
+    <link rel="stylesheet" href="css/panel-ux.css" />
     <script defer src="vendor/three.min.js"></script>
     <script defer src="js/core.js"></script>
     <script defer src="js/data/characters.js"></script>
@@ -84,11 +88,11 @@
       <section id="war"></section>
       <section id="live"></section>
       <section id="atrium"></section>
-      <main id="town"></main>
+      <main id="town" aria-label="Town destinations"></main>
       <div id="world"></div>
       <header>
         <button id="mapBack" onclick="gameBack()" aria-label="Go back">← Back</button>
-        <button class="logo" onclick="if($('game').classList.contains('map'))homePage();else guide()">
+        <button class="logo" aria-label="How to play" title="How to play" onclick="if($('game').classList.contains('map'))homePage();else guide()">
           <svg viewBox="0 0 64 64">
             <defs>
               <linearGradient id="g" x2="0" y2="1">
@@ -131,11 +135,11 @@
         <path fill="white" d="M40 8 31 32 40 39Z" />
       </svg>
       <div class="actions" id="actions"></div>
-      <footer id="nav"></footer>
+      <footer id="nav" role="navigation" aria-label="Main"></footer>
       <div id="shade" hidden onclick="if(event.target===this)closePanel()">
-        <section role="dialog" aria-modal="true" id="panel"></section>
+        <section role="dialog" aria-modal="true" aria-labelledby="panelTitle" tabindex="-1" id="panel"></section>
       </div>
-      <div id="toast" hidden></div>
+      <div id="toast" role="status" aria-atomic="true" hidden></div>
     </div>
     <noscript>Enable JavaScript to play Astral Vow.</noscript>
   </body>

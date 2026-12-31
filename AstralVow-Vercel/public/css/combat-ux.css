@@ -1,0 +1,69 @@
+/* Keep manual placement reachable by touch, switch control and keyboard. */
+.formationChoice {
+  display: grid;
+  gap: 6px;
+  color: #ffdf9a;
+}
+.formationChoice select,
+.formationPicker button {
+  min-height: var(--ui-touch);
+  border: 1px solid #9d8fc1;
+  border-radius: var(--ui-radius);
+  color: #fff2db;
+  background: var(--ui-raised);
+  font: 15px heavy;
+  padding: 6px;
+  min-width: 0;
+}
+.formationPicker {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  color: #ffdf9a;
+}
+.formationPicker button {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.formationPicker button:is(:hover, :focus-visible) {
+  color: var(--ui-mint);
+  border-color: currentColor;
+  background: #183550;
+}
+.pauseActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pauseActions .btn {
+  flex: 1 1 auto;
+  min-height: var(--ui-touch);
+  white-space: normal;
+}
+#panel .pauseActions .btn[onclick*="finish"]:enabled {
+  border-color: #ffad99;
+  color: #ffcebe;
+}
+
+/* The primary action and Auto state stay consistent across all modes. */
+#war .deckSide #roundStart {
+  background: linear-gradient(165deg, #ffe5a0, #ffb352);
+  color: #301b10;
+  border-color: #ffebad;
+  box-shadow: inset 0 -2px #b86629;
+}
+#game :is(.deckSide, .actions) #auto[aria-pressed="true"] {
+  border-color: var(--ui-mint);
+  color: var(--ui-mint);
+  background: #17374a;
+}
+#game :is(.deckSide, .actions) #auto .switch.on {
+  background-color: #16867f;
+  border-color: var(--ui-mint);
+}
+#game .arenaHeader button:focus-visible,
+#game .commandDeck button:focus-visible {
+  outline: 3px solid var(--ui-mint);
+  outline-offset: -3px;
+}
