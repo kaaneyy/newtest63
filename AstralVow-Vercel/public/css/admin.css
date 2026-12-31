@@ -19,7 +19,4 @@
 .qaStudio>div:last-child {display:grid;gap:9px}
 #qaCard {position:relative;width:min(37%,140px);container-type:inline-size;aspect-ratio:.63}
 #qaCard .cardFront {transform:none}
-#qaResults {display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px}
-#qaResults div {display:flex;justify-content:space-between;color:#cedaf5;font-size:13px}
-#qaResults b {color:#ffda96}
 @media(max-width:460px){#qa section{padding:9px}#qa button,#qa input,#qa select{font-size:12px}#qa .qaSummary{font-size:13px}}

@@ -4,9 +4,9 @@ function welcome(step = 0) {
   const named = !!s.teamName;
   const steps = ["Your coven", "Formation", "Battle signals"];
   const intro = [
-    "I’m Lyra, your star mage. You lead our coven.",
+    "I’m Lyra. You lead our coven.",
     "Kaia guards the front. I cast from the back.",
-    "We’re blue. We fight while you cast fields.",
+    "We’re blue. You cast fields.",
   ];
   const title = step === 0 && named ? "Welcome back, " + teamName() + "!" : intro[step];
   let content;
@@ -17,18 +17,18 @@ function welcome(step = 0) {
    <label for="covenName">Name your coven</label>
    <input id="covenName" autocomplete="off" required maxlength="18" placeholder="Silver Horizon">
    <button class="btn gold">Continue</button>
-   <small>Free · Renames cost ${fmt(renameCost)} gold</small><small role="alert" id="nameError"></small></form>
+   <small>Free · Renames ${fmt(renameCost)} gold</small><small role="alert" id="nameError"></small></form>
    <button class="later" onclick="welcome(1)">Name later</button>`;
   } else if (step === 1) {
     content = `<div class="practicePair"></div><p id="lessonHint" role="status"></p>${btn("Next", "welcome(2)", true)}`;
   } else {
-    content = `<div class="signals"><div><b>Gold</b>Spell charge</div><div><b>Violet</b>Captain POW! · Once per team</div><div><b>Cards</b>2 casts · 5s effect · 20s cooldown</div></div>
-  ${s.league.qualified ? "" : "<p>Play 3 League matches to unlock all modes.</p>"}
-  ${btn("Play League", "closePanel();enterLeague()", true)}${btn("Visit Town", "openMap()")}`;
+    content = `<div class="signals"><div><b>${icon("star")} Gold</b>Spell charge</div><div><b>${icon("zap")} Violet</b>Captain POW! · 1 per team</div><div><b>${icon("wand-sparkles")} Cards</b>2 casts · 5s effect · 20s cooldown</div></div>
+  ${s.league.qualified ? "" : "<p>3 League matches unlock all modes.</p>"}
+  ${btn(icon("shield") + " Play League", "closePanel();enterLeague()", true)}${btn(icon("map-pin") + " Visit Town", "openMap()")}`;
   }
   panel(
     "Field guide",
-    `<section class="guideCard"><div class="guideHero">${face(0)}<div><small>LYRA · ${step + 1}/3</small><h2>${steps[step]}</h2></div></div><p>${title}</p>${content}
+    `<section class="guideCard"><progress class="guideProgress" aria-label="Tutorial step" value="${step + 1}" max="3"></progress><div class="guideHero">${face(0)}<div><small>LYRA · ${step + 1}/3</small><h2>${steps[step]}</h2></div></div><p>${title}</p>${content}
 </section>`,
     "guide" + step,
     () => welcome(step),
@@ -55,7 +55,7 @@ function tryPositions(correct) {
     )
     .join("");
   $("lessonHint").textContent = correct
-    ? "Perfect! In battle prep, drag us or use Auto."
-    : "Tap a portrait to swap us.";
+    ? "Correct! Drag or use Auto in battle prep."
+    : "Tap either portrait to swap.";
   if (correct) chime([523, 659, 784]);
 }

@@ -87,21 +87,34 @@ function townMap() {
     .join("");
 }
 function guide() {
-  panel(
-    "How to play",
-    `<details class="helpTopic" open><summary>Getting started</summary><p><b>League</b> · Play three matches to unlock Quick Duel and tournaments. Recruit fighters through summons or crystal packs.</p>
-    <p><b>Formation</b> · Open Set formation to choose a fighter and a space, or drag fighters on the board. Put melee fighters in front and ranged fighters behind them. Auto builds League teams and drafts.</p>
-    <p><b>Promotion</b> · Earn 100 LP to advance. Check League tiers &amp; requirements before training. Every deployed fighter must qualify for the next tier.</p></details>
-    <details class="helpTopic"><summary>Combat &amp; controls</summary><p><b>War bonds</b> · Each allied pair gives +6 chemistry and +4% team attack. Rival pairs subtract the same amount. Opposing effects cancel, capped at two pairs.</p>
-    <p><b>Spells</b> · Gold charges a spell. Violet charges the captain’s POW! through damage and healing, once per team.</p>
-    <p><b>Fields</b> · Tap a card or press 1–4. Two casts per team, 5s duration, 20s cooldown.</p>
-    <p><b>Relics</b> · Tap a stash item to pause and choose a fighter, or drag it onto an ally during battle.</p>
-    <p><b>Keyboard</b> · Use Tab to move, Enter to select and Escape to go back or pause.</p></details>
-    <details class="helpTopic"><summary>Training &amp; rewards</summary><p><b>Training</b> · Pay gold for offline lessons. Each rune adds 10% of a level during training. Reach levels 10 and 20 with every recruited hero to unlock more slots. Tournament levels start at 1.</p>
-    <p><b>Jobs</b> · Claim daily rewards before midnight UTC. Find the Vault in the Castle for discoveries at levels 1, 5, 12 and 20.</p>
-    </details><details class="helpTopic"><summary>Tournaments &amp; recovery</summary><p><b>Crown Tournament</b> · Two entries per day, refreshed at midnight UTC. Pick a captain to enter. Resume free.</p>
-    <p><b>Recovery</b> · Each fight uses 1 battle energy. Only League costs 1 stamina per fighter. Tap the lightning bolt to check recovery or use Moon Nectar.</p></details>`,
-  );
+  const topics = [
+    ["Getting started", [
+      ["shield", "League", "3 matches unlock Quick Duel and tournaments. Summon or open crystal packs to recruit."],
+      ["users-round", "Formation", "Melee in front, ranged behind. Drag or use Set formation. Auto builds League teams and drafts."],
+      ["arrow-up", "Promotion", "100 LP per division. Check each fighter’s level and mastery in League before a new tier."],
+    ]],
+    ["Combat &amp; controls", [
+      ["heart", "Bonds", "Allies +6 chemistry / +4% attack per pair. Rivals subtract the same. Pairs cancel, max 2."],
+      ["star", "Gold", "Spell charge."],
+      ["zap", "Violet", "Damage and healing charge captain POW! Once per team."],
+      ["wand-sparkles", "Fields", "Tap or press 1–4. Two casts per team · 5s effect · 20s cooldown."],
+      ["gem", "Relics", "Tap to pause and choose an ally, or drag onto one."],
+      ["circle-help", "Keyboard", "<kbd>Tab</kbd> Move · <kbd>Enter</kbd> Select · <kbd>Esc</kbd> Back or pause"],
+    ]],
+    ["Training &amp; rewards", [
+      ["target", "Training", "Gold buys offline lessons. Each rune adds 10% of a level. All recruits at Lv 10 and 20 unlock extra slots."],
+      ["gift", "Daily jobs", "Claim before midnight UTC."],
+      ["book-open", "Vault", "Records unlock at Lv 1, 5, 12 and 20."],
+    ]],
+    ["Tournaments &amp; recovery", [
+      ["trophy", "Crown Cup", "2 entries daily · resets at midnight UTC. Pick a captain to enter at Lv 1. Resume free."],
+      ["zap", "Recovery", "1 energy per fight. League also costs 1 stamina per fighter. Tap the bolt for timers and Moon Nectar."],
+    ]],
+  ];
+  panel("How to play", topics.map(([title, tips], index) =>
+    `<details class="helpTopic" ${index === 0 ? "open" : ""}><summary>${title}</summary>
+    ${tips.map(([glyph, label, tip]) => `<p class="tipLine">${icon(glyph)}<span><b>${label}</b> ${tip}</span></p>`).join("")}
+    </details>`).join(""));
 }
 
 function homePage() {
@@ -154,7 +167,7 @@ function landing() {
       <div id="pipDesk">${globalThis.pipLink?.() || ""}</div>
     </div>
     <div class="modeRail" role="group" aria-label="Battle modes">
-      <button onclick="leagueHub()">${icon("shield")} League${division}</button>
+      <button onclick="leagueHub()">${icon("shield")} League<span class="leagueLP">${l.lp} LP</span></button>
       <button onclick="tournamentGate()" aria-describedby="modeStatus">${icon("trophy")} Tournament${entryDots()}${lock}</button>
       <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()" ${l.qualified ? "" : 'aria-describedby="modeStatus"'}>${icon("swords")}Quick Duel${lock}</button>
     </div>`;
@@ -218,7 +231,7 @@ function moreMenu() {
   ];
   const body = groups.map(([group, links]) => {
     const note = group === "Battles" && !s.league.qualified
-      ? `<small>${s.league.games}/3 League matches to unlock Tournament and Quick Duel</small>` : "";
+      ? `<small>${s.league.games}/3 League matches unlock Tournament and Quick Duel</small>` : "";
     return `<section class="shortcutGroup"><h3>${group}</h3>${note}<div>${links.map(([label, glyph, action]) =>
       btn(icon(glyph) + label, action)).join("")}</div></section>`;
   }).join("");
@@ -354,18 +367,18 @@ function settings() {
       ${toggle("Motion", s.motion, "s.motion=!s.motion;save()")}
     </section>
     <div class="row">
-      ${canRename && !inLeague ? btn("Tutorial", "welcome()") : ""}
+      ${canRename && !inLeague ? btn(icon("play") + " Tutorial", "welcome()") : ""}
       ${btn(icon("book-open") + " How to play", "guide()")}
     </div>` +
     (canRename ? `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
       <label for="teamName">Coven name</label>
       <input id="teamName" autocomplete="off" maxlength="18" required placeholder="Your Coven" value="${s.teamName || ""}">
       <button type="submit" class="btn gold">${s.teamName ? "Rename · " + fmt(renameCost) + " gold" : "Save"}</button>
-      ${s.teamName ? "" : "<small>First name free · Renames cost " + fmt(renameCost) + " gold</small>"}
+      ${s.teamName ? "" : "<small>First name free · Renames " + fmt(renameCost) + " gold</small>"}
       <small role="alert" id="nameError"></small></form>
     <section class="settingsGroup"><h3>Game progress</h3>
-      ${btn("New Game+ · Royal succession", "succession()")}
-      <button class="btn resetSave" onclick="confirmNewGame()">Erase save &amp; start over…</button>
+      ${btn("New Game+", "succession()")}
+      <button class="btn resetSave" onclick="confirmNewGame()">Erase save…</button>
     </section>` : ""),
     "settings",
   );

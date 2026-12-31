@@ -1004,3 +1004,19 @@ span.rarity3::after {
 .starForge progress {width:100%;height:10px;accent-color:#ffda72}
 .starForge .btn {font:14px heavy;padding:9px}
 @media(max-width:400px){.forgeRoster{grid-template-columns:repeat(4,minmax(0,1fr))}.starForge article{padding:9px}}
+
+/* Pair the balance with its source, keeping the roster count separate. */
+.forgeSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+  padding: 9px 12px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  color: var(--gold);
+  font: 14px heavy;
+}
+.forgeSummary small { color: #e4e9ff; font: 13px body; }
+.forgeSummary b:last-child { margin-left: auto; color: var(--ui-mint); }

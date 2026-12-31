@@ -34,7 +34,7 @@ const dailyPools = [
     go: "leagueHub()",
     jobs: [
       { key: "battle", task: "Finish 2 matches", goal: 2, icon: "swords" },
-      { key: "field", task: "Use a field card and finish the match", goal: 1, icon: "wand-sparkles" },
+      { key: "field", task: "Cast a field and finish the match", goal: 1, icon: "wand-sparkles" },
       { key: "impact", task: "Deal or heal 120 HP in matches", goal: 120, icon: "heart" },
       { key: "league", task: "Finish a League match", goal: 1, icon: "trophy" },
     ],
@@ -270,14 +270,15 @@ function openDaily() {
     "Daily jobs",
     `<section class="jobBoard">
     ${globalThis.ledgerLink?.() || ""}
-    <div class="jobLetter">${face(author)}<div><strong>${heroes[author].name}</strong><p>“${done ? closing : intro}”</p></div></div>
     ${activeJobs(board)
       .map((job) => jobRow(board, job))
       .join("")}
-    <div class="jobBonus">${itemArt(1)}<div><strong>${done ? "Shared rune earned" : "Claim all for 1 shared rune"}</strong>
-      <small>New jobs in <span id="jobsClock" data-date="${board.date}"></span></small></div>
+    <div class="jobBonus">${itemArt(1)}<div><strong>${done ? "Shared rune earned" : "Claim all → 1 shared rune"}</strong>
+      <small>${icon("timer")} Reset in <span id="jobsClock" data-date="${board.date}"></span></small></div>
       <strong>${count}/${dailyPools.length}</strong>
-    </div></section>`,
+    </div>
+    <details class="jobNote"><summary>${icon("messages-square")} ${heroes[author].name}’s letter</summary>
+    <div class="jobLetter">${face(author)}<p>“${done ? closing : intro}”</p></div></details></section>`,
     "jobs",
     openDaily,
   );

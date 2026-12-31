@@ -228,12 +228,12 @@ function showPractice(fromPicker = false) {
     : 'Train · ' + fmt(cost) + ' gold';
   room.innerHTML = `<div class="mouseHall">
     <img src="assets/ui/master-pip.svg" alt="Mouse trainer with a bamboo staff">
-    <div><small>MASTER PIP</small>
-    <strong>${goal ? ready + ' of ' + owned.length + ' at Lv ' + goal : 'All slots open'}</strong>
-    <span>${goal ? 'All heroes at Lv ' + goal + ' unlock slot ' + (tier + 1) + '.' : 'Three heroes can train together.'}</span></div></div>
-    <div class="groundRank"><b>${icon('swords')} Grounds Lv ${tier}</b><span>${ground.lessons.length} / ${tier} in training</span></div>
-    <div class="autoLessons"><div><b>Auto training · 1 hour</b>
-    <small>Lowest levels first. Each lesson spends gold. No automatic renewal.</small></div>
+    <div><small>GROUNDS LV ${tier}</small>
+    <strong>${goal ? 'Slot ' + (tier + 1) : 'All slots open'}</strong>
+    ${goal ? `<progress aria-label="Heroes at level ${goal}" value="${ready}" max="${owned.length}"></progress>
+    <span>${ready}/${owned.length} heroes at Lv ${goal}</span>` : ""}</div></div>
+    <div class="autoLessons"><div><b>Auto · 1 hour</b>
+    <small>Trains lowest first · Gold per lesson · No renewal</small></div>
     ${ground.autoUntil > now()
       ? `<div><time id="autoClock"></time><small>${nextPupil() !== undefined ? "Waiting for gold" : "Active"}</small></div>`
       : `<button class="btn" aria-label="Buy an hour of auto training for ${autoTrainingPrice} crystals" onclick="buyAutoTraining()" ${canBuyTraining(now()) ? "" : "disabled"}>${autoTrainingPrice} crystals</button>`}</div>
@@ -243,9 +243,9 @@ function showPractice(fromPicker = false) {
     <div class="pupils">${owned.map(i =>
       `<button onclick="pupil=${i};showPractice(true)" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
     <div class="enrollment"><div><b>${heroes[id].name} · Lv ${level}${level < 40 ? ' → ' + (level+1) : ''}</b>
-    <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + ' · ' + fmt(cost) + ' gold')}</small></div>
+    <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + (s.gold < cost ? ' · ' + fmt(cost) + ' gold' : ''))}</small></div>
     <button class="btn gold" ${canTrain(id) && s.gold >= cost ? '' : 'disabled'} onclick="beginLesson(${id})">${action}</button></div>
-    <small>Training continues offline. Each rune skips 10% of the full lesson. The timer finishes the level.</small>
+    <small>${icon("timer")} Offline training · 1 rune → +10% XP</small>
     ${pupilPath(id, mastery)}
     ${ground.praise ? '<small class="lessonPraise">' + ground.praise + '</small>' : ''}`;
   const rail = room.querySelector(".pupils");

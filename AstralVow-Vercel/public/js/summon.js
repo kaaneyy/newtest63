@@ -15,7 +15,7 @@ function rarityName(id, tier = s.variants[id] ?? baseTier(id)) {
 function deadlyHint(id) {
   if (s.variants[id] === 3) return "";
   const count = s.ultraCopies[id];
-  return `<details class="deadlyHint"><summary><span>☾ Deadly</span> ${count}/${deadlyCopies} Ultra Rare</summary><p>Draw ${heroes[id].name} as Ultra Rare five times to awaken Deadly. +20% League ATK over Common.</p></details>`;
+  return `<details class="deadlyHint"><summary><span>☾ Deadly</span> ${count}/${deadlyCopies} Ultra Rare</summary><p>Collect ${deadlyCopies} Ultra Rare copies of ${heroes[id].name} · +20% League ATK over Common.</p></details>`;
 }
 const summonDay = () => Math.floor(now() / day);
 function dailyReady() {
@@ -233,7 +233,7 @@ function summonHistory() {
   panel(
     "Summon history",
     history.length
-      ? `<small>Last ${history.length} draws · Newest first</small>
+      ? `<small>${history.length} draws · Newest first</small>
     <div class="drawList">${history
       .map(({ id, result, free, pack, bonus, awakened, finish, tier = baseTier(id) }) => {
         // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
@@ -259,7 +259,7 @@ function forgeOffer(id) {
 function forgeLink() {
   const { dust = 0, target } = summonLedger();
   const offer = forgeOffer(target);
-  const caption = offer ? heroes[target].name+" · "+offer.label : "Choose a fighter or finish";
+  const caption = offer ? heroes[target].name+" · "+offer.label : "Recruit or customize";
   return `<button class="forgeLink" onclick="starForge()">
     <span><b>✦ Star Forge</b><small>${caption}</small></span>
     <strong>${fmt(dust)}${offer ? " / "+offer.price : ""} dust ${icon("chevron-right")}</strong></button>`;
@@ -283,14 +283,16 @@ function starForge(id, message = "") {
     <button class="btn gold" onclick="craftStar(${active},${offer.rank})" ${dust < offer.price ? "disabled" : ""}>
       ${offer.rank ? "Apply " : ""}${offer.label} · ${offer.price} dust</button>` : "<b>Highest finish reached</b>";
   panel("Star Forge", `<section class="starForge">
-    <b>✦ ${fmt(dust)} stardust · ${s.lv.filter(Boolean).length}/${ids.length} recruited</b>
-    <small>Every duplicate adds 1 dust. Pick a goal to track in Summon.</small>
+    <div class="forgeSummary">
+      <b>✦ ${fmt(dust)} dust</b>
+      <small>+1 per duplicate</small>
+      <b>${s.lv.filter(Boolean).length}/${ids.length} recruited</b>
+    </div>
     <div class="forgeRoster">${roster}</div>
     <article>${face(active,"",offer?.rank ?? 6)}
       <div><h3>${heroes[active].name}</h3>${action}</div>
     </article>
     <strong role="status">${message}</strong>
-    <small>Forging leaves your pack guarantees unchanged.</small>
     </section>`, "forge", () => starForge());
 }
 function craftStar(id, rank) {
@@ -346,7 +348,7 @@ function showPack() {
     <button id="ripSeal" aria-label="Tear open pack" aria-describedby="ripHint">
       ${wrapper(pack)}<span class="tearLine">✂</span>
     </button>
-    <span id="ripHint">Tap the pack or swipe across it to open</span></section>`, "opening");
+    <span id="ripHint">Tap or swipe to open</span></section>`, "opening");
   const seal = $("ripSeal");
   let origin;
   function tear() {
@@ -403,11 +405,11 @@ function showCards(pack) {
       return `<div class="sleeve"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
         <span class="cardBack">${icon("moon")}<b>${i+1}</b></span>${opened ? cardFront(card) : ""}</button></div>`;
     }).join("")}</div>
-    <div class="coverNav"><button aria-label="Previous card">‹</button>
+    <div class="coverNav" ${total === 1 ? "hidden" : ""}><button aria-label="Previous card">‹</button>
     <div><b id="coverHint" aria-live="polite"></b><input aria-label="Browse cards" type="range" min="1" max="${total}" ${total===1?'hidden':''}></div>
     <button aria-label="Next card">›</button></div>
-    <div class="coverActions"><button class="btn" id="autoTurn">Auto · One by one</button>
-    <button class="btn gold" id="turnAll">Turn them all</button>
+    <div class="coverActions"><button class="btn" id="autoTurn" aria-pressed="false" ${total === 1 ? "hidden" : ""}>Auto reveal</button>
+    <button class="btn gold" id="turnAll">${total === 1 ? "Reveal card" : "Reveal all"}</button>
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
     </section>`, "packCards");
   const grid = $("panel").querySelector(".packGrid");
@@ -438,7 +440,7 @@ function showCards(pack) {
   function stop() {
     clearTimeout(timer);
     running = false;
-    auto.textContent = "Auto · One by one";
+    auto.textContent = "Auto reveal";
     auto.setAttribute("aria-pressed", "false");
   }
   function browse(index) {

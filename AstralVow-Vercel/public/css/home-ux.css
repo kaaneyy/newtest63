@@ -60,3 +60,25 @@
   #game.home #mapBack { min-width: 36px; font-size: 0; gap: 0; }
   #game.home #mapBack::before { content: "←"; font-size: 19px; }
 }
+
+/* Separate the player's rank from progress toward the next division. */
+.modeRail .leagueLP {
+  font: clamp(11px,1.1vw,15px) heavy;
+  background: #231733;
+  color: #ffe9ae;
+  border-radius: 1em;
+  padding: 1px 9px;
+}
+#panel .tipLine {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+}
+#panel .tipLine svg { color: var(--gold); width: 20px; margin-top: 2px; }
+#panel .tipLine b { font: 1em heavy; color: var(--gold); margin-right: 4px; }
+.tipLine kbd { background: #15122c; padding: 2px 4px; border: 1px solid #8883a2; border-radius: 4px; }
+.guideProgress { width: 100%; height: 6px; accent-color: #73f5ea; }
+.guideCard .signals div { grid-template-columns: 90px 1fr; }
+.guideCard .signals b { font: 15px heavy; }
+.guideCard .signals b svg { width: 18px; }
+.jobNote summary { color: var(--gold); }

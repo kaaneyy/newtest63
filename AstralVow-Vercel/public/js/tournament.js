@@ -6,7 +6,7 @@ const passives = [
   "Base form",
   "+18% stats",
   "Opening barrier",
-  "+18% crit chance",
+  "Enhanced crits",
   "Drain 20% on hit",
 ];
 const shuffle = (a) => {
@@ -695,17 +695,17 @@ function league() {
 function rules() {
   panel(
     "Tournament guide",
-    `<p><b>7 rounds</b> · Win +38 rating and bank ${crownBank} gold. Lose 24 rating per defeat. Three losses empty the vault.</p>
- <p><b>Draft</b> · Each duplicate adds one level. Get a free pick after rounds 3 and 6. Auto handles drafts and spells.</p>
- <p><b>Team</b> · Each round costs 1 battle energy · No stamina. Only your captain casts POW!</p>
+    `<p><b>7 rounds</b> · Win +38 rating · Bank ${crownBank} gold<br>Loss −24 rating · 3 losses empty the vault.</p>
+ <p><b>Draft</b> · Duplicate +1 Lv · Free picks after rounds 3 & 6. Auto drafts and casts.</p>
+ <p><b>Team</b> · 1 energy per round · No stamina · Captain-only POW!</p>
  <details class="fighterDetails"><summary>Level caps and upgrades</summary>
  <p>Round caps · ${roundCaps.slice(1).join(" → ")}</p>
- <p>Upgrades cost the new level in coins and add 18% of base stats. Higher levels make duplicates rarer.</p>
- <p>Lv 3 barrier · Lv 4 critical chance · Lv 5 life drain</p>
- <p>Mood and battle charms carry over. Training, mastery and keepsakes stay out of the tournament.</p></details>
+ <p>Upgrade · Pay the new level in coins for +18% base stats.</p>
+ <p>Lv 3 barrier · Lv 4 enhanced crits · Lv 5 life drain</p>
+ <p>Keep mood and charms. No training, mastery or keepsakes.</p></details>
  <details class="fighterDetails"><summary>Formation and slots</summary>
- <p>Wins 1, 2 and 4 add slots. Rounds 3, 5 and 7 guarantee at least 3, 4 and 5 slots respectively.</p>
- <p>Drag fighters to move. Tap a trait for bonuses.</p></details>`,
+ <p>+1 slot on wins 1, 2 & 4.<br>Minimum slots · R3 → 3 · R5 → 4 · R7 → 5</p>
+ <p>Drag to move · Tap traits for bonuses</p></details>`,
   );
 }
 function avatar(id, t = 1) {
@@ -733,7 +733,7 @@ function captainGrid() {
     })
     .join("");
   return `<div class="war-roster"><h2>Choose your captain</h2>
- <p>${difficultyNames[s.difficulty]} · Pick a captain to spend 1 entry · ${crownRemaining()}/2 left today</p>
+ <p>${difficultyNames[s.difficulty]} · Captain pick costs 1 entry · ${crownRemaining()}/2 left today</p>
  <div class="war-grid">${picks}</div></div>`;
 }
 function paintWar() {
@@ -789,7 +789,7 @@ function reserve() {
             )
             .join("") +
           "</div>"
-      : "<p>New recruits join reserves when the board is full.</p>",
+      : "<p>Full board? Recruits join reserves.</p>",
   );
 }
 function scoutWar() {
@@ -859,7 +859,7 @@ function autoLineup(allowError = true) {
     const name = heroes[s.promised].name;
     panel(
       "Auto · Tough matchup",
-      `<p>Likely defeat with ${name}. Swap teams?</p>
+      `<p>Switch from ${name} to a stronger team?</p>
       <div class="item"><b>${teamChange(s.team, stronger).swaps.join(" · ")}</b><br>
       <small>Team power ${fmt(power())} → ${fmt(power(false, stronger))}</small></div>` +
         btn("Keep " + name + "’s lineup", "closePanel()", true) +
@@ -1144,7 +1144,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
     other.name +
     (quit ? "" : ` · +${gold} gold · +${gems} crystals`);
   if (m.seals) war.summary += " · +" + (m.seals === 2 ? "2 seals (captain swap)" : "1 seal");
-  if (m.drop != null) war.summary += (m.guaranteedRelic ? " · Guaranteed +1 " : " · +1 ") + relics[m.drop].name;
+  if (m.drop != null) war.summary += " · +1 " + relics[m.drop].name;
   if (war.round === 7) {
     war.complete = true;
     s.cupCleared = true;
@@ -1176,7 +1176,7 @@ function roundOver(win, quit, m, margin, gold, gems) {
   if (!win && losses === 3) toast("Third loss · Prize vault shattered");
   else if (m.drop != null) toast("+1 " + relics[m.drop].name + " · Relics");
   else if (!war.complete && !war.carousel)
-    toast(war.note + (war.relicMisses >= 2 && war.round < 7 ? " · Relic guaranteed next round" : ""));
+    toast(war.note);
   if (war.complete && war.finalRank < 3) {
     uiCue("podium");
     if (s.motion) burst(innerWidth * 0.5, innerHeight * 0.27, "#ffd070", 28);

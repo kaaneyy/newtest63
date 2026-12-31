@@ -1,13 +1,13 @@
 // One completed Cup per succession. A new charter replaces the previous one.
 const decrees = {
-  academy: ["Royal Academy", "Training takes 20% less time"],
-  trade: ["Crown Treasury", "Earn 25% more gold from match payouts"],
+  academy: ["Royal Academy", "−20% training time"],
+  trade: ["Crown Treasury", "+25% match gold"],
 };
 function successionBlock() {
-  if (!s.cupCleared && !war?.complete) return "Complete a Crown Cup this reign to unlock succession.";
+  if (!s.cupCleared && !war?.complete) return "Finish a Crown Cup this reign to unlock.";
   if (war && !war.complete) return "Finish the current tournament first.";
   if (s.pendingPack) return "Finish opening your summon pack first.";
-  if (s.ground.lessons.length || s.ground.autoUntil > now()) return "Wait for training and Auto Training to finish first.";
+  if (s.ground.lessons.length || s.ground.autoUntil > now()) return "Wait for training and Auto Training to finish.";
   return "";
 }
 function successor(decree) {
@@ -38,12 +38,12 @@ function succession(choice) {
     ${s.decree ? "<small>Active · "+decrees[s.decree][0]+"</small>" : ""}</div>
     <p><b>Keep</b> · Reign bonuses, your coven name and settings. Daily limits still apply.</p>
     <p><b>Lose</b> · All recruited heroes, rarity upgrades, awakenings, cosmetics, summon guarantees and history. All other earned progress resets, including crowns, mode unlocks, ranks, bonds, stories, training and inventory.</p>
-    <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity. Play three League matches to unlock the Cup and Quick Duel.</p>
+    <p><b>Start again</b> · Lv 1 Lyra and Kaia at base rarity. 3 League matches unlock the Cup and Quick Duel.</p>
     ${blocked ? "<strong>"+blocked+"</strong>" : selected ?
       `<strong>${decrees[choice].join(" · ")}</strong>
       <p>This permanently replaces your current save and decree.</p>
       ${btn("Keep playing","closePanel()")}${btn("Reset & begin reign "+(rank+2),"beginReign('"+choice+"')",true)}` :
-      "<b>Choose one decree for your next reign</b>"+Object.entries(decrees).map(([key,[title,detail]])=>
+      "<b>Choose a decree</b>"+Object.entries(decrees).map(([key,[title,detail]])=>
         `<button class="btn" onclick="succession('${key}')"><b>${title}</b><small>${detail}</small></button>`).join("")}
     </section>`, selected ? "confirm-"+choice : "succession", () => succession(choice));
 }
@@ -68,22 +68,22 @@ function pipTips() {
   const id = nextPupil();
   if (id != null && s.gold >= tuition(id)) {
     const price = tuition(id);
-    tips.push([heroes[id].name+" can train to Lv "+(s.lv[id]+1)+" while we fight.",
+    tips.push([heroes[id].name+" → Lv "+(s.lv[id]+1),
       "Train · "+fmt(price)+" gold", "pipTrain("+id+","+price+")"]);
   }
   const story = ids.find(i=>s.lv[i] && s.friends[i].memory != null);
   if (story != null) tips.push([heroes[story].name+" wants to talk.", "Visit "+heroes[story].name, "visit("+story+")"]);
-  if (s.pendingPack) tips.push(["You have an unfinished pack.", "Resume pack", "summon()"]);
-  else if (dailyReady()) tips.push(["Your free pack is ready.", "Free summon", "summon();pull(1,true)"]);
-  if (s.league.marks >= 3) tips.push(["Trade 3 marks for a shared rune.", "Trade 3 marks", "exchangeRune()"]);
-  if (!s.mainEnergy || s.team.some(i=>!s.energy[i])) tips.push(["The guard needs rest before battle.", "Check stamina", "energyHub()"]);
-  if (relics.some((_,i)=>relicOwned(i))) tips.push(["Your League stash holds unused relics.", "Equip relics", "openRelics()"]);
-  if (war && !war.complete) tips.push(["Round "+war.round+" awaits your orders.", "Resume Cup", "warHome()"]);
+  if (s.pendingPack) tips.push(["Pack in progress.", "Resume pack", "summon()"]);
+  else if (dailyReady()) tips.push(["Free pack ready.", "Free summon", "summon();pull(1,true)"]);
+  if (s.league.marks >= 3) tips.push(["3 marks → 1 shared rune", "Trade 3 marks", "exchangeRune()"]);
+  if (!s.mainEnergy || s.team.some(i=>!s.energy[i])) tips.push(["Rest before battle.", "Check stamina", "energyHub()"]);
+  if (relics.some((_,i)=>relicOwned(i))) tips.push(["Unused League relics.", "Equip relics", "openRelics()"]);
+  if (war && !war.complete) tips.push(["Round "+war.round+" ready.", "Resume Cup", "warHome()"]);
   if (s.ground.lessons.length) {
     const job = s.ground.lessons.reduce((a,b)=>a.end<b.end?a:b);
     tips.push([heroes[job.id].name+" finishes training in "+lessonDuration(job.end-now())+".", "Training", "training("+job.id+")"]);
   }
-  tips.push([s.auto ? "I’ll command your next League match." : "Your League team awaits orders.", "Plan match", "enterLeague()"]);
+  tips.push([s.auto ? "I’ll command your next League match." : "League team ready.", "Plan match", "enterLeague()"]);
   return tips;
 }
 function pipTrain(id, price) {
@@ -126,10 +126,10 @@ function royalCouncil() {
   if (match || inWar) return;
   const [tip,action,route]=pipTips()[0];
   panel("Royal Council", `<section class="dynasty">${pipPortrait}
-    <h3>Master Pip · Royal adviser</h3><p>Your Majesty, here’s my report.</p><p>${tip}</p>${btn(action,"closePanel();"+route,true)}
+    <h3>Master Pip</h3><p>${tip}</p>${btn(action,"closePanel();"+route,true)}
     ${ledgerLink()}
     <p>${advice(s.rotation?.win === false)}</p>
-    ${btn("Review my lineup", "team()")}
-    <p>Give me command with Auto and I’ll handle recruitment, formations and field spells. Your captain keeps her POW. You can take back command at any time.</p>
-    ${btn("New Game+ · Royal succession","succession()")}</section>`, "council", royalCouncil);
+    ${btn("Review lineup", "team()")}
+    <p><b>Auto</b> · Recruitment, formation and fields. You control POW! Turn Auto off anytime.</p>
+    ${btn("New Game+","succession()")}</section>`, "council", royalCouncil);
 }

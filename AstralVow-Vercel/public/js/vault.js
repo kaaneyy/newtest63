@@ -70,7 +70,7 @@ function vaultShelf(i) {
     `<div class="vaultByline">${face(i)}<span>${rarityName(i)} · Lv ${s.lv[i]}<small>${lore.warTitle}</small></span></div>
     <blockquote class="warOath">${uncovered ? `“${lore.oath}”` : `${icon("lock")} Read all four parchments to uncover her oath · ${readCount}/4`}</blockquote>
     <div class="vaultBindings">${records}</div>
-    <div class="vaultTies"><small>War bonds · Allies grant +4% team ATK, rivals cost 4%. Affinity changes as you fight.</small>${ties}</div>`,
+    <div class="vaultTies"><small>Team ATK · Ally +4% · Rival −4%</small>${ties}</div>`,
     "vaultShelf",
     () => vaultShelf(i),
   );
