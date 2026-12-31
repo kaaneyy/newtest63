@@ -81,3 +81,19 @@ function claimMilestone(key,tier,index) {
   chime([392,494,587,784]);
   toast("+"+fmt(amount)+" "+name);
 }
+
+// These are projections of Royal Ledger goals. Claims use its existing picker.
+function collectionMilestones() {
+  const labels = { roster: "Recruits", rare: "Ultra Rare+", awaken: "Deadly", foil: "Finishes" };
+  const goals = royalGoals().filter(g => Object.hasOwn(labels, g.key));
+  return `<section class="collectionGoals" aria-label="Collection milestones">
+    <button class="collectionTitle" onclick="openLedger()">${icon("crown")} Collection goals ${icon("chevron-right")}</button>
+    <div>${goals.map(g => {
+      const status = !g.goal ? "Complete" : g.ready ? "Choose reward" : g.value + "/" + g.goal;
+      const action = g.ready ? "openLedger();ledgerPrize('" + g.key + "')" : "openLedger()";
+      return `<button onclick="${action}" class="${g.ready ? "earned" : ""}" aria-label="${g.name} · ${status}">
+        ${icon(g.art)}<span>${labels[g.key]}</span><strong>${status}</strong>
+        <progress aria-label="${g.name}" value="${g.goal ? Math.min(g.value, g.goal) : 1}" max="${g.goal || 1}"></progress>
+      </button>`;
+    }).join("")}</div></section>`;
+}

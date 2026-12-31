@@ -1020,3 +1020,70 @@ span.rarity3::after {
 }
 .forgeSummary small { color: #e4e9ff; font: 13px body; }
 .forgeSummary b:last-child { margin-left: auto; color: var(--ui-mint); }
+
+.forgeLink > span { min-width: 0; flex: 1; text-align: left; }
+.forgeLink progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  margin-top: 4px;
+  accent-color: var(--ui-mint);
+}
+.forgeRoster .goalStar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--gold);
+  background: var(--ui-surface);
+  padding: 1px 4px;
+  border-radius: 7px;
+}
+.starForge article > div { min-width: 0; }
+#panel .forgeGoal[aria-pressed=true] { color: var(--ui-mint); border-color: currentColor; }
+#panel .forgeGoal, #panel .starForge article .btn { min-height: var(--ui-touch); }
+.packSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--ui-surface);
+  padding: 8px 0;
+  margin-top: 6px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  font: 13px body;
+  color: #e5e5ff;
+}
+.packSummary span + span { border-left: 1px solid var(--ui-line); }
+.packSummary b { display: block; color: var(--ui-mint); font: 18px heavy; }
+@media (prefers-reduced-motion: no-preference) {
+  .flipMotion .sleeve.burst::after,
+  .flipMotion .burst .flipCard.turned { animation-delay: var(--burstDelay); }
+  .revealSparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--light);
+  }
+  .revealSparks i {
+    position: absolute;
+    inset: 49% 48%;
+    opacity: 0;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    border-radius: 50%;
+    animation: sparkTrail 680ms ease-out calc(var(--burstDelay) + var(--burstTime) * .46);
+  }
+  @keyframes sparkTrail {
+    from { transform: rotate(var(--angle)) translateY(-1200%) scale(.2); }
+    35% { opacity: 1; }
+    to { transform: rotate(var(--angle)) translateY(calc(var(--reach) * -50)) scale(.15); opacity: 0; }
+  }
+}
+
+/* Keep the fighter’s line clear of pack navigation on small screens. */
+#packReceipt .voiceSubtitle {
+  position: static;
+  transform: none;
+  width: 100%;
+  max-width: none;
+  margin-top: 6px;
+}

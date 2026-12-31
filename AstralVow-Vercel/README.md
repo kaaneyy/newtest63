@@ -106,7 +106,9 @@ Raise all recruited heroes to Lv 10 for a second slot and Lv 20 for a third. Lat
 
 ### Star Summon
 
-Claim one free summon per UTC day. **Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. Repeats are possible.
+After formation, the guide offers the day's free summon and shows the result inline. This uses the same once-per-UTC-day claim as **Summon**. In **Coven**, tap a missing fighter to open Star Forge. Save one wishlist target to track its stardust cost without changing draws. Collection goals link to the Royal Ledger reward choices.
+
+**Summon** and **Store → Sets → Random fighter packs** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. In each block of ten paid cards within a pack, the first spare duplicate with a missing fighter in the same rarity pool becomes a recruit. This preserves rarity upgrades and progress toward Deadly. Bonus cards do not use protection.
 
 Random draws can be Common, Epic (+5% League attack) or Ultra Rare (+10% League attack). A new fighter joins at Lv 1. A higher variant replaces the old one, keeping level and mastery. Outside the Deadly awakening, equal or lower cards pay one shared rune, except that a daily duplicate of an idle fighter below Lv 40 gives a free level. Quick Duel and Crown ignore variants for stats. In battle, names show collection rarity and guests use their base rarity. Rival name colors simulate a separate collection for each fight without changing damage. Each fighter can drop at her original rarity or higher. Owned fighters below that minimum are raised to it when a save loads.
 
@@ -120,11 +122,17 @@ The fifth Ultra Rare for the same fighter awakens **Deadly** automatically, incl
 
 All draws and pack cards share two saved counters. Epic is guaranteed within 40 cards and Ultra Rare within 200. Only an exact match resets each counter, including duplicates. If both guarantees would fall on the same card, Epic arrives one draw early.
 
-Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto · One by one** reveals unopened cards in order with longer reveals for rarer pulls. Browse to pause, or use **Turn them all** to finish immediately. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
+Tap **Summon history** to see the last 55 results. The center marker selects one pack per purchase or daily draw. Tap the pack or drag across the seam. Swipe, use the arrows or scrub through the covers, then tap the center card to turn it. **Auto reveal** reveals unopened cards in order with longer reveals for rarer pulls. Browse to pause, or use **Reveal all** to finish immediately and focus the best unopened card. The receipt counts recruits, upgrades and duplicates once each. Results save before the roll, and reopening Summon resumes unfinished packs. Tap a revealed card to replay its finish sound. The highest-rarity fighter plays their finish sound and summon line at the end. Ties favor the higher finish, then the earlier draw. Ordinary cards use a rarity chime.
 
-Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If that single card replaces a due Epic, the Epic remains due.
+Ember, Moonveil and Eclipse packs can all draw every fighter rarity. Multi-card packs always mix at least two rarities. Eclipse guarantees an Ultra Rare even at ×1. If a guaranteed Ultra Rare single conflicts with a due Epic, the pack includes the Epic as a free extra card.
 
 Cards independently roll a cosmetic finish. In ascending order these are Handetched, Silverlined, Holographic, Golden, Dark Magic and Godlike. Each draw keeps its own finish in history. Portraits, room visits and formation previews show each fighter’s highest collected finish. Live arena combat stays clear of foil effects. Finishes never change combat stats.
+
+### Reproducing balance checks
+
+Run `node scripts/simulate-summons.cjs [seed]` for 1,000 fresh saves with 100 crystal summons each. The script checks spending and guarantees and reports bonus cards separately.
+
+Run `node scripts/simulate-league.cjs [seed] [rounds per tier]` to compare Lyra and Kaia at base and Ultra rarity, then test a fresh climb using only training, mastery and battle income. Both scripts default to seed 12345. The League comparison uses 30 Tactical AI fights per tier by default, without relics or wands. Simulated time includes sequential lessons and rest.
 
 ### Arcane Store and gifts
 

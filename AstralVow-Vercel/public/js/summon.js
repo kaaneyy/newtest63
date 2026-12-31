@@ -180,7 +180,15 @@ function summonReward(id, free, tier = baseTier(id)) {
   const finish = rollFinish();
   const collection = (s.finishes ??= {});
   if (finish > (collection[id] || 0)) collection[id] = finish;
+  if (s.summons?.target === id && !forgeOffer(id)) delete s.summons.target;
   return { id, tier, finish, result, upgraded, awakened, fresh: !level };
+}
+// A useful repeat (variant upgrade or Deadly progress) always stays with its fighter.
+// Replace only a spare copy, and only inside the tier that was already rolled.
+function missingRecruit(id, tier) {
+  if (!s.lv[id] || tier > s.variants[id] || (tier === 2 && s.variants[id] < 3)) return;
+  const missing = summonPools[tier].filter(other => !s.lv[other]);
+  if (missing.length) return pick(missing);
 }
 function drawSummons(count, free = false, animate = false) {
   if (match || inWar || s.pendingPack || !drawSizes.includes(count)) return [];
@@ -195,15 +203,27 @@ function drawSummons(count, free = false, animate = false) {
   const book = summonLedger();
   const spin = spinStrip(count);
   const pack = spin.cards[spin.landing].tier;
-  // Let a due Epic land first in multi-card packs. A single Ultra keeps Epic due.
-  const ultraSlot = pack !== 2 ? -1 : count > 1 && summonRates(pack)[1] === 100 ? 1 : 0;
-  const total = count + packBonus(count);
+  // Multi-card Eclipse packs can deliver the Epic first. On a forced Ultra
+  // single, the next roll is a due Epic, so include it at no extra cost.
+  const rates = summonRates(pack);
+  const ultraSlot = pack !== 2 ? -1 : count > 1 && rates[1] === 100 ? 1 : 0;
+  const epicBonus = count === 1 && (ultraSlot === 0 || rates[2] === 100)
+    && (rates[1] === 100 || book.epic >= epicLimit - 1);
+  const total = count + packBonus(count) + Number(epicBonus);
   const rewards = [];
+  let protectionAvailable = false;
   for (let index = 0; index < total; index++) {
+    // Each full block of ten has its own slot. Bonus cards are outside the blocks.
+    if (index % 10 === 0) protectionAvailable = index + 10 <= count;
     const exclude = index === total - 1 && rewards.every(r => r.tier === rewards[0].tier)
       ? rewards[0]?.tier : undefined;
     const { id, tier } = rollCard(pack, index === ultraSlot, exclude);
-    const reward = summonReward(id, free, tier);
+    const recruit = protectionAvailable ? missingRecruit(id, tier) : undefined;
+    const reward = summonReward(recruit ?? id, free, tier);
+    if (recruit !== undefined) {
+      protectionAvailable = false;
+      reward.protectedRecruit = true;
+    }
     if (!reward.fresh) {
       book.dust = (book.dust || 0) + 1;
       reward.dust = true;
@@ -256,30 +276,40 @@ function forgeOffer(id) {
   if (!finishes[rank]) return null;
   return { rank, price: [6,12,30,50,120,500][rank-1], label: finishes[rank].name };
 }
+function forgeMeter(dust, offer) {
+  return `<progress value="${Math.min(dust,offer.price)}" max="${offer.price}" aria-label="Stardust saved"></progress>`;
+}
 function forgeLink() {
   const { dust = 0, target } = summonLedger();
   const offer = forgeOffer(target);
   const caption = offer ? heroes[target].name+" · "+offer.label : "Recruit or customize";
   return `<button class="forgeLink" onclick="starForge()">
-    <span><b>✦ Star Forge</b><small>${caption}</small></span>
+    <span><b>✦ Star Forge</b><small>${offer ? "★ " : ""}${caption}</small>
+      ${offer ? forgeMeter(dust, offer) : ""}</span>
     <strong>${fmt(dust)}${offer ? " / "+offer.price : ""} dust ${icon("chevron-right")}</strong></button>`;
+}
+// Browsing portraits must not replace a saved goal or affect the draw.
+function toggleForgeGoal(id) {
+  if (modal !== "forge" || match || inWar || s.pendingPack || !forgeOffer(id)) return;
+  const book = summonLedger();
+  if (book.target === id) delete book.target;
+  else book.target = id;
+  save();
+  starForge(id, book.target === id ? heroes[id].name + " saved to wishlist" : "Wishlist cleared");
 }
 function starForge(id, message = "") {
   if (match || inWar || s.pendingPack) return;
   const book = summonLedger();
-  if (Number.isInteger(id) && heroes[id] && id !== book.target) {
-    book.target = id;
-    save();
-  }
-  const active = book.target ?? ids.find(i => !s.lv[i]) ?? 0;
+  const active = id ?? book.target ?? ids.find(i => !s.lv[i]) ?? 0;
   const offer = forgeOffer(active), dust = book.dust || 0;
   const roster = ids.map(i => `<button onclick="starForge(${i})" aria-pressed="${i===active}"
-      aria-label="${heroes[i].name}, ${s.lv[i] ? 'recruited' : 'missing'}">
-      ${face(i)}${s.lv[i] ? "" : icon("lock")}</button>`).join("");
+      aria-label="${heroes[i].name}, ${s.lv[i] ? 'recruited' : 'missing'}${book.target === i ? ', on wishlist' : ''}">
+      ${face(i)}${s.lv[i] ? "" : icon("lock")}${book.target === i ? '<span class="goalStar" aria-hidden="true">★</span>' : ""}</button>`).join("");
   const action = offer ? `
     <small>${offer.rank ? "Cosmetic only · Replaces "+(finishes[offer.rank-1].name || "original") :
       "Join at Lv 1 · "+summonTiers[baseTier(active)].name}</small>
-    <progress value="${Math.min(dust,offer.price)}" max="${offer.price}" aria-label="Stardust saved"></progress>
+    ${forgeMeter(dust, offer)}
+    <small>${dust < offer.price ? (offer.price-dust)+" dust to go" : "Ready to forge"}</small>
     <button class="btn gold" onclick="craftStar(${active},${offer.rank})" ${dust < offer.price ? "disabled" : ""}>
       ${offer.rank ? "Apply " : ""}${offer.label} · ${offer.price} dust</button>` : "<b>Highest finish reached</b>";
   panel("Star Forge", `<section class="starForge">
@@ -292,8 +322,10 @@ function starForge(id, message = "") {
     <article>${face(active,"",offer?.rank ?? 6)}
       <div><h3>${heroes[active].name}</h3>${action}</div>
     </article>
+    ${offer ? `<button class="btn forgeGoal" aria-pressed="${book.target === active}" onclick="toggleForgeGoal(${active})">
+      ${book.target === active ? "★ Remove from wishlist" : "☆ Save to wishlist"} · ${heroes[active].name}</button>` : ""}
     <strong role="status">${message}</strong>
-    </section>`, "forge", () => starForge());
+    </section>`, "forge", () => starForge(active));
 }
 function craftStar(id, rank) {
   if (modal !== "forge" || match || inWar || s.pendingPack) return;
@@ -305,7 +337,8 @@ function craftStar(id, rank) {
     clampStamina(id);
   } else (s.finishes ??= {})[id] = rank;
   book.dust -= offer.price;
-  book.target = id;
+  book.target ??= id;
+  if (book.target === id && !forgeOffer(id)) delete book.target;
   save();
   render();
   starForge(id, heroes[id].name + (rank ? " · "+offer.label+" applied" : " joined your coven"));
@@ -326,6 +359,7 @@ function summon() {
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
  ${forgeLink()}
+ ${globalThis.collectionMilestones?.() || ""}
  <button class="drawHistory" onclick="summonHistory()">Summon history ${icon("chevron-right")}</button>
  </div>
  </div>`,
@@ -382,7 +416,7 @@ function showPack() {
 function cardFront(card) {
   const {id, tier, awakened, bonus, result} = card;
   const rarity = awakened ? deadlyTier : summonTiers[tier];
-  return `<span class="cardFront" data-tier="${tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
+  return `<span class="cardFront" data-tier="${awakened ? 3 : tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
     <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", 0)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
@@ -393,6 +427,16 @@ function openedCount(pack) {
   const dust = pack.opened.filter(i => pack.rewards[i].dust).length;
   return pack.opened.length + " / " + pack.rewards.length + " opened" +
     (dust ? " · +"+dust+" ✦" : "");
+}
+function packSummary(rewards) {
+  const totals = { recruits: 0, upgrades: 0, duplicates: 0 };
+  for (const card of rewards) {
+    if (card.fresh) totals.recruits++;
+    else if (card.upgraded || card.awakened || card.result?.startsWith("Daily level")) totals.upgrades++;
+    else totals.duplicates++;
+  }
+  return `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
+    `<span><b>${count}</b>${count === 1 ? label.slice(0,-1) : label}</span>`).join("")}</div>`;
 }
 function showCards(pack) {
   const total = pack.rewards.length;
@@ -411,6 +455,7 @@ function showCards(pack) {
     <div class="coverActions"><button class="btn" id="autoTurn" aria-pressed="false" ${total === 1 ? "hidden" : ""}>Auto reveal</button>
     <button class="btn gold" id="turnAll">${total === 1 ? "Reveal card" : "Reveal all"}</button>
     <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
+    <div id="packReceipt"></div>
     </section>`, "packCards");
   const grid = $("panel").querySelector(".packGrid");
   const sleeves = [...grid.children];
@@ -488,8 +533,8 @@ function showCards(pack) {
   $("turnAll").onclick = () => {
     stop();
     auto.hidden = true;
-    turnAllCards();
-    position(pack.rewards.indexOf(bestReward(pack.rewards)));
+    const spotlight = turnAllCards();
+    if (spotlight) position(pack.rewards.indexOf(spotlight));
   };
   prev.onclick = () => browse(current - 1);
   next.onclick = () => browse(current + 1);
@@ -532,7 +577,7 @@ function bestReward(cards) {
 }
 function playCardSound(card) {
   if (card.finish) uiCue("finish", card.finish);
-  else uiCue("card", card.tier);
+  else uiCue("card", card.awakened ? 3 : card.tier);
 }
 function turnCard(button, index) {
   if (modal !== "packCards") return;
@@ -544,7 +589,22 @@ function turnCard(button, index) {
   revealCards([[button, index]]);
 }
 function turnAllCards() {
-  revealCards(Array.from(document.querySelectorAll("#panel .packGrid .flipCard"), (button, i) => [button, i]), true);
+  return revealCards(Array.from(document.querySelectorAll("#panel .packGrid .flipCard"), (button, i) => [button, i]), true);
+}
+// Only animate one spotlight per reveal, even in a 55-card pack.
+function lightReveal(sleeve, card, ms, delay) {
+  const rarity = card.awakened ? 3 : card.tier;
+  const sparks = [0, 6, 12, 18][rarity];
+  sleeve.style.setProperty("--light", card.awakened ? deadlyTier.color : summonTiers[rarity].color);
+  sleeve.style.setProperty("--burstTime", ms + "ms");
+  sleeve.style.setProperty("--burstDelay", delay + "ms");
+  sleeve.classList.add("burst");
+  if (rarity >= 2) sleeve.classList.add("radiant");
+  if (sparks) {
+    const rays = Array.from({length: sparks}, (_, i) =>
+      `<i style="--angle:${360*i/sparks}deg;--reach:${i%2 ? 87 : 106}%"></i>`);
+    sleeve.insertAdjacentHTML("beforeend", `<span aria-hidden="true" class="revealSparks">${rays.join("")}</span>`);
+  }
 }
 function revealCards(entries, bulk = false) {
   const pack = s.pendingPack;
@@ -554,6 +614,7 @@ function revealCards(entries, bulk = false) {
   const motion = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stagger = motion ? Math.min(65, 600 / hidden.length) : 0;
   const manual = bulk ? null : pack.rewards[hidden[0][1]];
+  const spotlight = manual || bestReward(hidden.map(([, i]) => pack.rewards[i]));
   let duration = 0;
   // Commit the whole batch together. Only the visual flips are staggered.
   hidden.forEach(([button, i], n) => {
@@ -562,16 +623,12 @@ function revealCards(entries, bulk = false) {
     button.removeAttribute("aria-label");
     if (motion) {
       const ms = bulk ? 420 : revealTime(card);
-      duration = Math.max(duration, ms + n * stagger);
-      button.style.setProperty("--flipDelay", n * stagger + "ms");
+      // Let the carousel center the winner before its reveal begins.
+      const delay = bulk && card === spotlight ? Math.max(360, n * stagger) : n * stagger;
+      duration = Math.max(duration, ms + delay);
+      button.style.setProperty("--flipDelay", delay + "ms");
       button.style.setProperty("--turnTime", ms + "ms");
-      if (!bulk && (card.tier || card.finish)) {
-        const sleeve = button.parentElement;
-        sleeve.style.setProperty("--light", card.awakened ? deadlyTier.color : summonTiers[card.tier].color);
-        sleeve.style.setProperty("--burstTime", ms + "ms");
-        sleeve.classList.add("burst");
-        if (ms >= 1200) sleeve.classList.add("radiant");
-      }
+      if (card === spotlight) lightReveal(button.parentElement, card, ms, delay);
     }
     button.insertAdjacentHTML("beforeend", cardFront(card));
     button.classList.add("turned");
@@ -592,7 +649,9 @@ function revealCards(entries, bulk = false) {
     const done = $("packDone");
     setTimeout(() => {
       if (!done.isConnected || modal !== "packCards" || $("shade").hidden) return;
+      $("packReceipt").innerHTML = packSummary(pack.rewards);
       done.hidden = false;
+      if (document.activeElement === document.body || document.activeElement?.hidden) done.focus?.();
       // A final hand flip can already have played the winning motif.
       if (!manual || best.finish !== manual.finish || (!best.finish && best.tier !== manual.tier))
         playCardSound(best);
@@ -600,4 +659,5 @@ function revealCards(entries, bulk = false) {
     }, duration || (manual && s.sound ? 320 : 0));
   }
   save();
+  return spotlight;
 }
