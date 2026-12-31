@@ -172,7 +172,7 @@ with sync_playwright() as pw:
     check_summons(page)
     check_rewards(page)
     check_relics(page)
-    page.evaluate("localStorage.clear()")
+    page.evaluate("localStorage.removeItem('astral-vow-1')")
     page.reload()
     check_pip(page)
     assert not errors, errors
