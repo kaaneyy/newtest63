@@ -13,7 +13,7 @@
 .honorBook article>span {font:13px heavy;color:#bcdfe7}
 .honorBook article b,.honorToast b {display:block;font:16px/1.25 heavy}
 #panel .honorBook article small,.honorToast small {display:block;margin:3px 0;color:#dad4ed;font:14px/1.25 body}
-.honorBook article em {color:#ffe0a3;font:italic 15px/1.3 Georgia,serif}
+.honorBook article em,.honorToast em {color:#ffe0a3;font:italic 15px/1.3 Georgia,serif}
 .honorBook progress {width:100%;height:8px;accent-color:#86ecd4}
 .honorBook .secretHonor {background:#171629;border-style:dashed}
 .honorBook article>svg,.honorToast>svg {
@@ -28,8 +28,9 @@
   width:min(335px,calc(100vw - 20px));box-sizing:border-box;pointer-events:none;
   border-radius:4px;border-width:2px;box-shadow:0 4px 12px #0c091880;
 }
+.honorToast span {display:block;margin:4px 0;color:#eeeafc;font:14px/1.3 body}
 .honorToast small {color:#ffdc73;font:13px heavy}
 @media (prefers-reduced-motion:no-preference) {
-  .honorToast.arrive {animation:honorIn 3.1s ease both}
-  @keyframes honorIn {0%,100%{transform:translateX(110%)} 10%,90%{transform:translateX(0)}}
+  .honorToast.arrive {animation:honorIn var(--honorDuration) ease both}
+  @keyframes honorIn {0%,100%{transform:translateX(110%)} 5%,95%{transform:translateX(0)}}
 }

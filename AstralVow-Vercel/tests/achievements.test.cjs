@@ -92,3 +92,28 @@ test("battle secrets check survival, difficulty, POW and level boundaries",()=>{
   c.battleHonors(m,true);
   assert.ok(earned.resignation && earned.clinic && earned.upset && earned.duel && earned.closeCall);
 });
+
+test("queued achievements show the task and joke and chime only on display",()=>{
+  const c=book(), notes=[], tones=[];
+  c.document.addEventListener=()=>{};
+  c.run(readFileSync(join(__dirname,"../public/js/earcons.js"),"utf8"));
+  c.run("ac={}; s.sound=true");
+  c.tone=(hz)=>tones.push(hz);
+  c.document.getElementById=()=>null;
+  c.document.createElement=()=>({setAttribute(){},style:{setProperty(){}}});
+  c.document.body={append:note=>notes.push(note.innerHTML)};
+  c.document.hidden=true;
+  c.checkHonors({solo:true,mirror:true});
+  c.announceHonor();
+  assert.equal(tones.length,0);
+  assert.equal(notes.length,0);
+  c.document.hidden=false;
+  c.announceHonor();
+  assert.match(notes[0],/Group Project.*Win with one fighter left standing.*Everyone got the same grade/);
+  const count=tones.length;
+  assert.ok(count>0);
+  c.player.sound=false;
+  c.announceHonor();
+  assert.match(notes[1],/I Can Explain.*Beat a team with the same captain/);
+  assert.equal(tones.length,count);
+});

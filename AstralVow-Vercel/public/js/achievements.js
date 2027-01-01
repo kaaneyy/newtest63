@@ -65,13 +65,13 @@ let showingHonor = false;
 function checkHonors(events = {}) {
   const firstLoad = !s.honors;
   const earned = s.honors ??= {};
-  for (const [key,art,title,,,goal,read] of honors) {
+  for (const [key,art,title,task,joke,goal,read] of honors) {
     if (earned[key]) continue;
     if (key==="gold" && s.pendingPack) continue;
     const value = read ? read() : events[key];
     if (goal ? !(value >= goal) : !value) continue;
     earned[key] = true;
-    if (!firstLoad) honorQueue.push({title,art});
+    if (!firstLoad) honorQueue.push({title,art,task,joke});
   }
   if (honorQueue.length && !showingHonor) {
     showingHonor = true;
@@ -82,13 +82,16 @@ function announceHonor() {
   if (!honorQueue.length) { showingHonor = false; return; }
   if (document.hidden || match || $("pipStop") || s.pendingPack || modal==="packCards")
     return setTimeout(announceHonor, 750);
-  const {title,art} = honorQueue.shift();
+  const {title,art,task,joke} = honorQueue.shift();
   const note = document.createElement("div");
   note.className = "honorToast" + (s.motion ? " arrive" : "");
   note.setAttribute("role","status");
-  note.innerHTML = `${icon(art)}<div><small>Achievement unlocked!</small><b>${title}</b></div>`;
+  const duration = 5500;
+  note.style.setProperty("--honorDuration", duration + "ms");
+  note.innerHTML = `${icon(art)}<div><small>Achievement unlocked!</small><b>${title}</b><span>${task}</span><em>${joke}</em></div>`;
   document.body.append(note);
-  setTimeout(()=>{ note.remove(); announceHonor(); }, 3100);
+  uiCue("achievement");
+  setTimeout(()=>{ note.remove(); announceHonor(); }, duration);
 }
 
 function openAchievements(filter="All") {

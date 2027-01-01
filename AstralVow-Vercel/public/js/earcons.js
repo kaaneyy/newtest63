@@ -40,6 +40,10 @@ function uiPress(b) {
 function uiCue(key, value = 0) {
   if (!ac || !s.sound) return;
   switch (key) {
+    case "achievement":
+      playPhrase([69, 74, 78, 81], 0.095, 0.45, 0.075);
+      playPhrase([74, 78, 86], 0.015, 0.85, 0.058, 0.47);
+      return;
     case "reel":
       // Gate against the audio clock so early reel frames cannot stack ticks.
       if (ac.currentTime - lastReelTick < 0.033) return;
