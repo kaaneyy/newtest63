@@ -53,7 +53,7 @@ function succession(choice) {
 function beginReign(choice) {
   if (match || inWar || !Object.hasOwn(decrees,choice) || modal !== "confirm-"+choice || successionBlock()) return;
   try {
-    localStorage.setItem("astral-vow-1", JSON.stringify(successor(choice)));
+    localStorage.setItem(storyKey, JSON.stringify(successor(choice)));
   } catch {
     return toast("Could not save the new reign. Check device storage.");
   }

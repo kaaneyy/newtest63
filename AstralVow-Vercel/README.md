@@ -4,6 +4,12 @@ Moonveil Arena is a browser game with animated 2D battles, a seven-round tournam
 
 [Voice recording status and next takes](docs/VOICE_STATUS.md) · [Three proposed fight designs](docs/FIGHT_CONCEPTS.md)
 
+## Offline story and optional multiplayer
+
+**Menu → Story** starts Lantern Row, a four-chapter solo campaign with free retries. On an enabled game host, **Menu → Cloud save** links a private story to an account. The online League and eight-player Cup use server-run battles, independent of solo progression.
+
+[Read the multiplayer server guide](docs/MULTIPLAYER.md) for local testing, hosting, backups and scaling. Multiplayer stays disabled on a static deployment.
+
 ## Deploy on Vercel
 
 1. Import the GitHub repository in Vercel. Set **Root Directory** to `AstralVow-Vercel` and choose **Other** as the framework.

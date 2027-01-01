@@ -66,9 +66,9 @@ function boardBanner(m, side) {
     return `<button class="positionHelp draftHistory" onclick="draftHistory()">${icon("sparkles")} Auto log · ${war.draftLog.length}</button>`;
   if (!m && side)
     return `<button class="positionHelp" onclick="positionGuide()">${icon("compass")} <span>${autoEnabled() ? "Auto formation" : "Set formation"}</span></button>`;
-  const name = club ? club.name : side ? bots[s.bot] : teamName();
-  const id = club ? club.leader : (side ? s.enemy : s.team)[0];
-  const roster = club ? club.board : side ? s.enemy : s.team;
+  const name = club ? club.name : side ? m?.chapter?.rival ?? bots[s.bot] : teamName();
+  const roster = club ? club.board : side ? m?.storyFoes ?? s.enemy : s.team;
+  const id = club ? club.leader : roster[0];
   const chemistry = chemistryScore(roster);
   return `<button class="teamFlag ${side ? "foe" : ""}" onclick="openLineup(${side})" aria-label="View ${name} lineup, chemistry ${chemistry} out of 100">
  <span class="flagPortrait">${leaderFace(m, id, side)}</span>
@@ -92,7 +92,7 @@ function arenaHeader(m) {
  <button class="boardIcon arenaBack" aria-label="${m ? "Pause battle" : "Go back"}" onclick="gameBack()">←</button>
  ${boardBanner(m, false)}
  <div class="stageHub">
- <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : inLeague ? "League" : "Quick Duel"}</b>
+ <div class="stageHeadline"><b>${w ? "Round " + war.round + " / 7" : inLeague ? "League" : m?.chapter ? "Story" : "Quick Duel"}</b>
  <small id="modeLabel">${m ? "Combat" : difficultyNames[w ? (war.difficulty ?? 1) : s.difficulty]}</small>
  ${m ? '<b id="secondsLeft"></b><span id="rosterCount"></span>' : ""}</div>
  ${w ? stageTrack() : ""}
@@ -121,7 +121,7 @@ function synergyRows(team, enemy = false) {
 function showTrait(i, enemy = false, group = "trait") {
   if (match) match.paused = true;
   const club = inWar ? (enemy ? opponent() : me()) : null;
-  const team = club ? club.board : enemy ? s.enemy : s.team;
+  const team = club ? club.board : enemy ? match?.storyFoes ?? s.enemy : s.team;
   const categories = {
     trait: { label: "Trait", values: (id) => heroes[id].traits },
     rank: { label: "Variant", values: (id) => (s.lv[id] ? [tierOf(id).name] : []) },
@@ -190,11 +190,12 @@ function openLineup(side) {
   if (match) match.paused = true;
   const w = inWar;
   const club = w ? (side ? opponent() : me()) : null;
+  const roster = club ? club.board : side ? match?.storyFoes ?? s.enemy : s.team;
   panel(
-    club ? club.name : side ? bots[s.bot] : teamName(),
-    chemistrySummary(club ? club.board : side ? s.enemy : s.team) +
+    club ? club.name : side ? match?.chapter?.rival ?? bots[s.bot] : teamName(),
+    chemistrySummary(roster) +
       (!match && !side ? energyLink() : "") +
-      `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(club ? club.board : side ? s.enemy : s.team, side)}</div>` +
+      `<div class="boardDrawer ${side ? "foe" : ""}">${lineupRows(match, side)}${synergyRows(roster, side)}</div>` +
       (match ? btn("Resume", "closePanel()", true) : ""),
   );
 }

@@ -1,22 +1,8 @@
-function start() {
-  if (!inLeague && globalThis.audienceDue?.(start)) return;
-  if (match) return;
-  if (!inLeague && !s.league.qualified) return leagueHub();
-  quickReady = false;
-  delay = 0;
-  $("game").classList.remove("home");
-  checkEnergy();
-  if (!s.mainEnergy) return energyHub();
-  if (inLeague && s.auto && leaguePlanKey !== leagueRosterKey()) planTrio();
-  else syncRivalLevels();
-  if (inLeague && s.team.some((i) => !s.energy[i])) return energySwap();
-  closePanel();
-  if (!payForBattle(s.team)) return;
-  let boost = s.boost > 0;
+function duelFighters(enemy, levels, boost) {
   const count = s.team.length,
-    rivals = s.enemy.slice(0, count);
-  let fighters = [...s.team, ...rivals].map((id, k) => {
-    let { hp, atk } = stats(id, k < count ? s.lv[id] : s.levels[k - count], k < count);
+    rivals = enemy.slice(0, count);
+  return [...s.team, ...rivals].map((id, k) => {
+    let { hp, atk } = stats(id, k < count ? s.lv[id] : levels[k - count], k < count);
     if (k >= count) {
       const scale = rivalScale[s.difficulty];
       hp = Math.round(hp * scale);
@@ -37,10 +23,28 @@ function start() {
       hp,
       max: hp,
       atk,
-      level: k < count ? s.lv[id] : s.levels[k - count],
+      level: k < count ? s.lv[id] : levels[k - count],
       skill: traitMultiplier(team, 0),
     };
   });
+}
+
+function start() {
+  if (!inLeague && globalThis.audienceDue?.(start)) return;
+  if (match) return;
+  if (!inLeague && !s.league.qualified) return leagueHub();
+  quickReady = false;
+  delay = 0;
+  $("game").classList.remove("home");
+  checkEnergy();
+  if (!s.mainEnergy) return energyHub();
+  if (inLeague && s.auto && leaguePlanKey !== leagueRosterKey()) planTrio();
+  else syncRivalLevels();
+  if (inLeague && s.team.some((i) => !s.energy[i])) return energySwap();
+  closePanel();
+  if (!payForBattle(s.team)) return;
+  let boost = s.boost > 0;
+  const fighters = duelFighters(s.enemy, s.levels, boost);
   match = {
     fighters,
     war: false,
@@ -135,6 +139,7 @@ function cast() {
     );
 }
 function maybeForfeit() {
+  if (match.chapter) return "Leave chapter";
   if (match.war) return "Forfeit · −24 rating";
   if (!match.league) return "Forfeit · −12 rating";
   const loss = Math.min(s.league.lp, leagueStanding().tier.loss);
@@ -166,7 +171,7 @@ function confirmForfeit() {
   if (!match?.paused) return;
   panel(
     "Forfeit battle?",
-    `<p>Counts as a loss · No battle rewards</p>
+    `<p>${match.chapter ? "Return to the story without completing this battle." : "Counts as a loss · No battle rewards"}</p>
     <div class="pauseActions">${btn("Resume battle", "closePanel()", true)}${btn(maybeForfeit(), "finish(false,true)")}</div>`,
     "forfeit",
   );
@@ -184,6 +189,7 @@ function settleBattle(win, quit) {
   match = null;
   $("live").innerHTML = "";
   delay = 0;
+  if (m.chapter) return settleChapter(m, quit);
   let party = m.fighters.filter((f) => !f.side).map((f) => f.id);
   if (!quit)
     chemistry(

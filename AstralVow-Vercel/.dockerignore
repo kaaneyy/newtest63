@@ -1,0 +1,10 @@
+**
+!public/
+!public/**
+!scripts/
+!scripts/offline-worker.cjs
+!scripts/room-media.cjs
+!server/
+!server/*.cjs
+!server/package*.json
+!server/schema.sql

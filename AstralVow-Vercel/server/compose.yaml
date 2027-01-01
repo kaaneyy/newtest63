@@ -1,0 +1,60 @@
+name: astral-vow
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: astral
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD}
+      APP_PASSWORD: ${DB_APP_PASSWORD:?Set DB_APP_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./schema.sql:/schema.sql:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d astral"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+  game:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    environment:
+      MULTIPLAYER_ENABLED: ${MULTIPLAYER_ENABLED:-false}
+      PUBLIC_ORIGIN: https://${GAME_DOMAIN:?Set GAME_DOMAIN}
+      TRUST_PROXY: "true"
+      WORKERS: ${WORKERS:-2}
+      DATABASE_URL: postgresql://astral_app:${DB_APP_PASSWORD}@db:5432/astral
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      GAME_DOMAIN: ${GAME_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    depends_on:
+      game:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  postgres:
+  certificates:
+  caddy_config:
