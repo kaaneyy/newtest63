@@ -74,8 +74,9 @@ const finishes = [
   { name: "Dark Magic", glyph: "moon", weight: 20 },
   { name: "Godlike", glyph: "sparkles", weight: 1 },
 ];
-function rollFinish() {
-  let ticket = Math.floor(Math.random() * 10000);
+function rollFinish(guaranteed = false) {
+  const start = guaranteed ? finishes[0].weight : 0;
+  let ticket = start + Math.floor(Math.random() * (10000 - start));
   return finishes.findIndex(f => (ticket -= f.weight) < 0);
 }
 function finishLabel(rank, hero = "") {
@@ -109,11 +110,12 @@ function spinStrip(count) {
   const cards = Array.from({length: 40}, () => ({ count, tier: weightedTier(packTypes.map(p => p.rate)) }));
   return { cards, start: 5, landing: 33 };
 }
-function wrapper({ count, tier }) {
-  return `<div class="foil" style="--foil:${packTypes[tier].foil};--angle:${drawSizes.indexOf(count)*18}deg">
-    <i></i><strong>${packTypes[tier].name}</strong>
-    <div class="seal">${icon(seals[drawSizes.indexOf(count)])}</div>
-    <em>×${count}</em><small>ASTRAL VOW</small></div>`;
+function wrapper({ count, tier, tiers }) {
+  const size = drawSizes.indexOf(tiers ? 5 : count);
+  return `<div class="foil" style="--foil:${packTypes[tier].foil};--angle:${size*18}deg">
+    <i></i><strong>${tiers ? "Bundle" : packTypes[tier].name}</strong>
+    <div class="seal">${icon(seals[size])}</div>
+    <em>×${tiers ? tiers.length : count}</em><small>${tiers ? "5-CARD PACKS" : "ASTRAL VOW"}</small></div>`;
 }
 function reelMarkup(cards, position) {
   return `<div class="reelWindow" aria-hidden="true"><div class="reelStrip" style="--offset:${-position - 0.5}">${cards.map(card =>
@@ -149,7 +151,7 @@ function spinSummon(spin) {
 function stopSummon() {
   if (modal === "rolling" && s.pendingPack) showPack();
 }
-function summonReward(id, free, tier = baseTier(id)) {
+function summonReward(id, free, tier = baseTier(id), finished = false) {
   if (!Number.isInteger(tier) || !summonTiers[tier] || tier < baseTier(id))
     throw new RangeError("Invalid draw tier");
   const level = s.lv[id];
@@ -174,7 +176,7 @@ function summonReward(id, free, tier = baseTier(id)) {
   if (progress && !awakened) result += " · Deadly " + copies[id] + "/" + deadlyCopies;
   s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
   if (s.energy) clampStamina(id);
-  const finish = rollFinish();
+  const finish = rollFinish(finished);
   const collection = (s.finishes ??= {});
   if (finish > (collection[id] || 0)) collection[id] = finish;
 
@@ -187,19 +189,28 @@ function missingRecruit(id, tier) {
   const missing = summonPools[tier].filter(other => !s.lv[other]);
   if (missing.length) return pick(missing);
 }
-function drawSummons(count, free = false, animate = false) {
+const finishMultiplier = 10;
+const summonPrice = (count, finished) => drawPrice * count * (finished ? finishMultiplier : 1);
+function drawSummons(count, free = false, animate = false, finished = false) {
   if (match || inWar || s.pendingPack || !drawSizes.includes(count)) return [];
   if (free) {
-    if (count !== 1 || !dailyReady()) return [];
+    if (finished || count !== 1 || !dailyReady()) return [];
     s.lastFreeDay = summonDay();
   } else {
-    const price = drawPrice * count;
+    const price = summonPrice(count, finished);
     if (s.gems < price) return [];
     s.gems -= price;
   }
-  const book = summonLedger();
   const spin = spinStrip(count);
   const pack = spin.cards[spin.landing].tier;
+  const rewards = settlePack(count, pack, free, finished);
+  if (animate) s.pendingPack = { count, tier: pack, rewards, torn: false, opened: [] };
+  save();
+  return animate ? spin : rewards;
+}
+
+function settlePack(count, pack, free = false, finished = false) {
+  const book = summonLedger();
   // Multi-card Eclipse packs can deliver the Epic first. On a forced Ultra
   // single, the next roll is a due Epic, so include it at no extra cost.
   const rates = summonRates(pack);
@@ -216,7 +227,7 @@ function drawSummons(count, free = false, animate = false) {
       ? rewards[0]?.tier : undefined;
     const { id, tier } = rollCard(pack, index === ultraSlot, exclude);
     const recruit = protectionAvailable ? missingRecruit(id, tier) : undefined;
-    const reward = summonReward(recruit ?? id, free, tier);
+    const reward = summonReward(recruit ?? id, free, tier, finished);
     if (recruit !== undefined) {
       protectionAvailable = false;
       reward.protectedRecruit = true;
@@ -228,9 +239,7 @@ function drawSummons(count, free = false, animate = false) {
     rewards.push(reward);
   }
   book.history.splice(55);
-  if (animate) s.pendingPack = { count, tier: pack, rewards, torn: false, opened: [] };
-  save();
-  return animate ? spin : rewards;
+  return rewards;
 }
 function gateDial() {
   const ring = Array.from(
@@ -275,7 +284,7 @@ function previewFinishes(active = s.team[0]) {
       }).join("")}</div>
     </section></section>`, "previewFinishes", () => previewFinishes(active));
 }
-function summon() {
+function summon(finished = false) {
   if (s.pendingPack) return showPack();
   panel(
     "Star Summon",
@@ -287,7 +296,15 @@ function summon() {
  <div class="summonActions">
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
- <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map((n) => `<button aria-label="Summon ${n + packBonus(n)} for ${drawPrice * n} crystals" onclick="pull(${n})" ${s.gems < n * drawPrice ? "disabled" : ""}><b>Pack ×${n}${packBonus(n) ? ` <em class="bonusCards">+${packBonus(n)}</em>` : ""}</b> <span>${gem}${fmt(drawPrice * n)}</span></button>`).join("")}</div>
+ <button class="finishMode" aria-pressed="${finished}" onclick="summon(${!finished})">${icon("sparkles")} Finish on every card <span>${finishMultiplier}× price</span><b>${finished?"On":"Off"}</b></button>
+ <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map(n => {
+   const price = summonPrice(n, finished);
+   const bonus = packBonus(n);
+   return `<button aria-label="Summon ${n+bonus} for ${price} crystals" onclick="pull(${n}${finished ? ",false,true" : ""})" ${s.gems < price ? "disabled" : ""}>
+     <b>Pack ×${n}${bonus ? ` <em class="bonusCards">+${bonus}</em>` : ""}</b>
+     <span>${gem}${fmt(price)}</span></button>`;
+ }).join("")}</div>
+ ${packDealsLink()}
  ${btn("Preview finishes", "previewFinishes()")}
  ${globalThis.sleeveLink?.() || ""}
  ${globalThis.collectionMilestones?.() || ""}
@@ -297,9 +314,9 @@ function summon() {
     "summon",
   );
 }
-function pull(count, free = false) {
+function pull(count, free = false, finished = false) {
   if (modal !== "summon") return;
-  const spin = drawSummons(count, free, true);
+  const spin = drawSummons(count, free, true, finished);
   if (!spin.cards) return toast(free ? "Daily gift already claimed" : "Not enough crystals");
   render();
   spinSummon(spin);
@@ -309,11 +326,15 @@ function showPack() {
   const pack = s.pendingPack;
   if (pack.torn) return showCards(pack);
   panel("Open pack", `<section class="opening" style="--foil:${packTypes[pack.tier].foil}">
-    <b>${packTypes[pack.tier].name} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
+    <b>${pack.bundle || packTypes[pack.tier].name} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
     <button id="ripSeal" aria-label="Tear open pack" aria-describedby="ripHint">
       ${wrapper(pack)}<span class="tearLine">✂</span>
     </button>
-    <span id="ripHint">Tap or swipe to open</span></section>`, "opening");
+    ${pack.tiers ? `<div class="dealReceipt">${packTypes.map((p,i)=> {
+      const n = pack.tiers.filter(t=>t===i).length;
+      return n ? `<b style="color:${p.foil}">${p.name} ×${n}</b>` : "";
+    }).join("")}</div>` : ""}
+    <span id="ripHint">Tap or swipe to open${pack.tiers?.length>1?" all":""}</span></section>`, "opening");
   const seal = $("ripSeal");
   let origin;
   function tear() {
@@ -437,7 +458,7 @@ function showCards(pack) {
   const total = pack.rewards.length;
   const moving = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   panel("Your cards", `<section class="packTable ${moving ? 'flipMotion' : ''}">
-    <div class="packMeter"><b>${packTypes[pack.tier].name} ×${pack.count}</b>
+    <div class="packMeter"><b>${pack.bundle || packTypes[pack.tier].name} ×${pack.count}</b>
     <span id="cardCount" role="status">${openedCount(pack)}</span></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);

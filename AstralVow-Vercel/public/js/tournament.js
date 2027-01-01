@@ -688,7 +688,7 @@ function league() {
       (!match ? chestLink() : "") +
       "<small>Tiebreaks use HP margin, then power.</small>" +
       (war.results.length ? "<h3>Last round</h3><p>" + war.results.join("<br>") + "</p>" : "") +
-      (war.lastReport ? btn("Last battle", "lastWarReport()") : "") +
+      (war.summary ? btn("Last battle", "lastWarSummary()") : "") +
       (war.complete || match || war.carousel ? "" : btn("Formation advice", "scoutWar()")) +
       (match ? btn("Resume", "closePanel()", true) : ""),
     "standings", league,
@@ -721,8 +721,8 @@ function avatar(id, t = 1) {
     "</span>"
   );
 }
-function lastWarReport() {
-  panel("Last battle", "<p>" + war.summary + "</p>" + chestLink() + matchReport(war.lastReport));
+function lastWarSummary() {
+  panel("Last battle", "<p>" + war.summary + "</p>" + chestLink());
 }
 function captainGrid() {
   const picks = ids
@@ -758,7 +758,7 @@ function paintWar() {
    <p>${me().wins} wins · +${fmt(war.prize)} gold bonus</p>
    <small>${war.summary}</small><strong class="vaultSummary">${crownStatus()} · +${war.crystals || 0} crystals · +${war.runes || 0} runes</strong>
    <div class="war-table">${tableHTML()}</div>
-   <div class="row">${war.lastReport ? btn("Last battle", "lastWarReport()") : btn("Home", "leaveWar()")}${btn(crownRemaining() ? "Enter again · " + crownRemaining() + " left" : "Daily limit reached", "newWar()", true)}</div></div>`;
+   <div class="row">${war.summary ? btn("Last battle", "lastWarSummary()") : btn("Home", "leaveWar()")}${btn(crownRemaining() ? "Enter again · " + crownRemaining() + " left" : "Daily limit reached", "newWar()", true)}</div></div>`;
     return;
   }
   if (war.carousel) return paintCarousel();
@@ -1120,16 +1120,6 @@ function roundOver(win, quit, m, margin, gold, gems) {
   const losses = Object.values(war.history).filter((h) => !h.win).length;
   war.vault = losses >= 3 ? 0 : (war.vault || 0) + (win ? crownBank : 0);
   war.results = [];
-  war.lastReport = {
-    fighters: m.fighters.map(({ id, side, damage, healing, powUsed, rarity }) => ({
-      id,
-      rarity,
-      side,
-      damage,
-      healing,
-      powUsed,
-    })),
-  };
   resultOf(c, other, quit ? -100 : (win ? 1 : -1) * Math.max(1, Math.abs(margin)));
   for (let j = 1; j <= 3; j++) {
     let a = war.clubs[1 + ((war.round - 1 + j) % 7)],

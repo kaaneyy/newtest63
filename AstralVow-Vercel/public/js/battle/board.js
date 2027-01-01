@@ -282,7 +282,7 @@ function arenaFrame(m) {
     : planningField();
   return `<div class="arenaFrame">${arenaHeader(m)}<div class="boardBody">${inWar ? leaderboard() : ""}${stage}${boardRail()}
   ${inWar && !m ? `<button class="vaultBadge" onclick="rules()">${icon("trophy")}${crownStatus()}</button>` : ""}
-  ${inWar && war.lastReport && !m ? `<button class="lastRound" onclick="lastWarReport()" title="${war.note}">${icon("chart-no-axes-column")} Last battle</button>` : ""}</div>${inWar||inLeague?arenaStash(inWar?"bottom":"league"):""}</div>`;
+  ${inWar && war.summary && !m ? `<button class="lastRound" onclick="lastWarSummary()" title="${war.note}">${icon("book-open")} Last battle</button>` : ""}</div>${inWar||inLeague?arenaStash(inWar?"bottom":"league"):""}</div>`;
 }
 function inspectBoardAt(e) {
   if (!match || match.paused || e.target.closest("button")) return;

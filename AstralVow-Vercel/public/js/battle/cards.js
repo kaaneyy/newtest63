@@ -77,7 +77,6 @@ function combatDeck() {
       <div class="deckSide deckLeft">
         <button aria-label="Pause" onclick="pauseBattle()">${icon("pause")}<span>Pause</span></button>
         <button aria-label="Playback speed · ${s.speed}×" id="pace" onclick="pace()">${s.speed}×</button>
-        <button aria-label="Battle report" onclick="openReport()">${icon("chart-no-axes-column")}<span>Stats</span></button>
       </div>
       <div class="deckSide deckRight">
         <div id="commentary"></div>

@@ -28,6 +28,7 @@ const source = [
   "coven",
   "market",
   "summon",
+  "bundles",
   "daily",
   "ledger",
   "court",

@@ -268,8 +268,7 @@ function leagueResult(win, quit, m, gold, gems) {
      ${m.drop!=null ? relicPrize(m.drop) : ""}
      ${encounterLink()}
      ${chestLink(m.seals)}
-     ${relicLink()}
-     <details class="leagueExtra"><summary>Battle report</summary>${matchReport(m)}</details>`, "battle-result",
+     ${relicLink()}`, "battle-result",
   );
   if (!quit) globalThis.pipBattle?.(win, true, blocked);
 }
