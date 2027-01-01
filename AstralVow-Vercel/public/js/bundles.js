@@ -60,12 +60,15 @@ function buyPackDeal(id) {
   s.nectar += deal.nectar;
   s.shards += deal.runes;
   s.boost += deal.charms;
-  // Each five-card pack settles independently. Persist one combined reveal.
+  // Roll all random slots independently, including when an earlier pack was Eclipse.
   const tiers = Array.from({length:deal.packs}, (_,i) =>
     deal.eclipse && i===deal.packs-1 ? 2 : weightedTier(packTypes.map(p=>p.rate)));
-  const rewards = tiers.flatMap(tier=>settlePack(5, tier));
-  s.pendingPack = {bundle:deal.name, tiers, tier:Math.max(...tiers),
-    count:rewards.length, rewards, torn:false, opened:[]};
+  const packs = tiers.map((tier,i)=>({
+    tier, count:5, rewards:settlePack(5,tier), torn:false, opened:[],
+    position:i+1, total:deal.packs,
+  }));
+  s.pendingPack = packs.shift();
+  s.pendingPack.remaining = packs;
   save();
   render();
   showPack();

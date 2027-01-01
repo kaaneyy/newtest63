@@ -26,7 +26,9 @@ test("deals discount pack and supply prices, deliver once and resume after reloa
     assert.deepEqual({...s},before);
     s.gems++;
     c.buyPackDeal(d.id);
-    const {tiers,rewards}=s.pendingPack;
+    const packs=[s.pendingPack,...s.pendingPack.remaining];
+    const tiers=packs.map(p=>p.tier), rewards=packs.flatMap(p=>p.rewards);
+    assert.ok(packs.every((p,j)=>p.count===5 && p.rewards.length===5 && p.position===j+1 && p.total===d.packs));
     assert.equal(tiers.length,d.packs);
     assert.equal(rewards.length,d.packs*5);
     assert.equal(s.gems,rewards.filter(r=>r.crystal).length);
@@ -75,4 +77,38 @@ test("deal previews show the purchased pack count, Eclipse and exact bonuses",()
     for(const [name,n] of Object.entries({Gold:d.gold,Nectar:d.nectar,Runes:d.runes,Charms:d.charms}))
       assert.equal(html.includes("<b>"+c.run("fmt("+n+")")+"</b><small>"+name+"</small>"),n>0);
   }
+});
+
+test("Vault has nine independent rolls and a final Eclipse, advancing without re-granting",()=>{
+  const c=shop();
+  c.player.gems=10000;
+  c.run(`const original=weightedTier, rolls=[0,.8,.999,0,0,.8,0,.999,.8];
+    weightedTier=rates=>rates[0]===79 ? original(rates,rolls.shift()) : original(rates)`);
+  c.buyPackDeal("eclipse");
+  assert.equal(c.run("rolls.length"),0);
+  const loaded=shop(c.saved), s=loaded.player;
+  const balance=s.gems;
+  for(const tier of [0,1,2,0,0,1,0,2,1,2]){
+    const pack=s.pendingPack;
+    assert.equal(pack.tier,tier);
+    assert.equal(pack.torn,false);
+    assert.equal(pack.rewards.length,5);
+    loaded.completePack(pack);
+  }
+  assert.equal(s.pendingPack,undefined);
+  assert.equal(s.gems,balance);
+  assert.equal(s.summons.history.length,50);
+});
+
+test("a better finish on a duplicate retains the crystal and gets its own reveal",()=>{
+  const c=shop();
+  c.run("rollFinish=()=>1");
+  const gems=c.player.gems;
+  const cards=[1,2,3].map(()=>c.summonReward(0,false,1));
+  assert.match(cards[0].result,/Duplicate.*Finish upgraded/);
+  assert.doesNotMatch(cards[1].result,/Finish upgraded/);
+  assert.equal(c.quickRepeat(cards[0]),false);
+  assert.equal(c.highlightLabel(cards[0]),"Finish upgraded");
+  assert.equal(c.revealGroups(cards).length,2);
+  assert.equal(c.player.gems,gems+3);
 });
