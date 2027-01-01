@@ -7,7 +7,7 @@ const game = fixture(seed);
 const price = game.run("drawPrice");
 const { epicLimit, ultraLimit } = game.run("({epicLimit, ultraLimit})");
 const result = {seed, paid: 0, bonus: 0, common: 0, epic: 0, ultra: 0, recruits: 0,
-  trailDust: 0, protected: 0, awakenings: 0, completeRosters: 0, crystals: 0};
+  duplicateCrystals: 0, protected: 0, awakenings: 0, completeRosters: 0, crystals: 0};
 const types = ["common", "epic", "ultra"];
 const reset = game.run(`
   const snapshot = JSON.stringify(s);
@@ -15,12 +15,12 @@ const reset = game.run(`
 `);
 for (let i = 0; i < 1000; i++) {
   const s = reset();
-  let epicGap = 0, ultraGap = 0, draws = 0, duplicates = 0;
+  let epicGap = 0, ultraGap = 0, duplicates = 0;
   s.gems = 100 * price;
   for (const size of [1, 3, 5, 10, 50, 10, 10, 10, 1]) {
     const before = s.gems;
     const cards = game.drawSummons(size);
-    assert.equal(before - s.gems, size * price);
+    assert.equal(before - s.gems, size * price - cards.filter(c=>c.crystal).length);
     result.crystals += before - s.gems;
     const protectedBlocks = new Set();
     for (const [index, card] of cards.entries()) {
@@ -31,10 +31,7 @@ for (let i = 0; i < 1000; i++) {
       result[card.bonus ? "bonus" : "paid"]++;
       if (card.awakened) result.awakenings++;
       if (card.fresh) result.recruits++;
-      else duplicates++;
-      draws++;
-      assert.equal(card.trailDust || 0, draws % 12 === 0 ? 2 : 0);
-      result.trailDust += card.trailDust || 0;
+      else if (!card.upgraded) duplicates++;
       if (card.protectedRecruit) {
         assert.ok(!card.bonus && card.fresh);
         const block = Math.floor(index / 10);
@@ -44,8 +41,8 @@ for (let i = 0; i < 1000; i++) {
       }
     }
   }
-  assert.equal(s.summons.dust, duplicates + 2 * Math.floor(draws / 12));
-  assert.equal(s.summons.trail, draws % 12);
+  assert.equal(s.gems, duplicates);
+  result.duplicateCrystals += duplicates;
   if (s.lv.every(Boolean)) result.completeRosters++;
 }
 assert.equal(result.paid, 100000);

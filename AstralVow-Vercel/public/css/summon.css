@@ -1215,3 +1215,59 @@ span.rarity3::after {
 }
 .starTrail progress { flex: 1; min-width: 0; height: 9px; accent-color: #ffce79; }
 .trailPayout { color: #ffda88; font: 14px heavy; text-align: center; padding-bottom: 5px; }
+
+.stacked .cardBack, .stacked .crystalStack {
+  box-shadow: 4px 4px 0 #342555,5px 5px 0 #c1adff,9px 9px 0 #201637,10px 10px 0 #7867b4,0 15px 18px #07052199;
+}
+.cardFront.crystalStack {
+  --foil:#9ff6ff;
+  background:radial-gradient(ellipse at 50% 42%,#384a80,#151329 74%);
+  font: 10cqw heavy;
+  text-align:center;
+}
+.crystalStack strong {color:#ffe299}
+.stackFaces {width:88%;display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw}
+.stackFaces > span {position:relative;display:grid;place-items:center}
+.stackFaces > span:only-child {grid-column:1/-1;width:70%;margin:auto}
+.crystalStack .stackFaces .likeness {width:100%}
+.stackFaces em {position:absolute;right:-2px;bottom:0;background:#17102f;border:1px solid #9ed2ef;border-radius:6px;color:white;padding:1px 3px;font:7cqw heavy}
+@media(prefers-reduced-motion:no-preference) {
+  .flipMotion .enchanted .flipCard.turned {
+    transition:none;
+    animation:starTurn calc(var(--turnTime) - 500ms) cubic-bezier(.42,.03,.25,1) var(--flipDelay) both,
+      starFloat 500ms ease-in-out calc(var(--flipDelay) + var(--turnTime) - 500ms) forwards;
+  }
+  @keyframes starTurn {
+    from {transform:rotateY(0) scale(1)}
+    38% {transform:translateY(-3%) rotateY(350deg) scale(.84)}
+    78% {transform:translateY(-4%) rotateY(725deg) scale(.93)}
+    to {transform:translateY(-4%) rotateY(900deg) scale(1.04)}
+  }
+  @keyframes starFloat {
+    from {transform:translateY(-4%) rotateY(900deg) scale(1.04)}
+    44% {transform:translateY(-6%) rotateY(900deg) scale(1.06)}
+    to {transform:rotateY(900deg)}
+  }
+  .enchanted .cardFront {
+    animation:starlitEdge 820ms ease-out calc(var(--turnTime) + var(--flipDelay) - 600ms);
+  }
+  @keyframes starlitEdge {
+    25% {border-color:white;box-shadow:inset 0 0 22px var(--light),0 0 22px var(--light)}
+  }
+  .fairySky {
+    position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:80;
+    background:radial-gradient(ellipse at center,transparent 42%,color-mix(in srgb,var(--aura) 45%,transparent));
+    animation:skyBloom 1400ms ease-out var(--wait) both;
+  }
+  .fairySky i {
+    position:absolute;font:var(--size) Georgia,serif;color:white;
+    text-shadow:0 0 4px var(--aura),0 0 14px var(--aura),0 0 24px var(--aura);
+    animation:fairyDust 950ms ease-out calc(var(--wait) + var(--lag)) both;
+  }
+  @keyframes skyBloom {0%,100%{opacity:0}28%,50%{opacity:1}}
+  @keyframes fairyDust {
+    from {transform:translate(-10px,8vh) scale(0)}
+    38% {transform:translate(10px,0) scale(1.15) rotate(45deg)}
+    to {transform:translate(-8px,-14vh) scale(0) rotate(125deg)}
+  }
+}
