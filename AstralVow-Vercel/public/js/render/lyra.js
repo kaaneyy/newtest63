@@ -1,0 +1,107 @@
+// A shared mesh with a separate skeleton and animation clock for each Lyra.
+const lyraModel = (() => {
+  const pool = [];
+  let asset, loading, used = 0;
+  function load() {
+    if (!loading) {
+      loading = new AstralGLTF.GLTFLoader().loadAsync("assets/characters/lyra/lyra.glb")
+        .then(gltf => {
+          const material = new THREE.MeshToonMaterial({vertexColors:true, side:THREE.DoubleSide});
+          gltf.scene.traverse(part => {
+            if (!part.isMesh) return;
+            part.material.dispose();
+            part.material = material;
+            part.frustumCulled = false;
+          });
+          asset = gltf;
+          if (match?.paused && match.in3D) drawScene();
+        })
+        .catch(error => {
+          console.warn("Lyra model unavailable, using standard rig", error);
+        });
+    }
+    return loading;
+  }
+
+  function create(scene) {
+    const model = AstralGLTF.clone(asset.scene);
+    scene.add(model);
+    const mixer = new THREE.AnimationMixer(model);
+    const actions = {};
+    for (const clip of asset.animations) {
+      const action = mixer.clipAction(clip);
+      action.setLoop(THREE.LoopOnce,1);
+      action.clampWhenFinished = true;
+      actions[clip.name] = action;
+    }
+    return {
+      model, mixer, actions,
+      head:model.getObjectByName("Head"), hat:model.getObjectByName("Hat"),
+      restHead:new THREE.Quaternion(), restHat:new THREE.Quaternion(),
+    };
+  }
+
+  function begin() {
+    used = 0;
+    for (const actor of pool) actor.model.visible = false;
+  }
+
+  function pose(scene, m, d, x, z, lift, wind, out) {
+    if (!asset) { load(); return false; }
+    const actor = pool[used] ??= create(scene);
+    used++;
+    const {model,mixer,actions} = actor;
+    const {u} = d;
+    const captain = !!m.closeup;
+    const t = m.visualTime;
+    let name = "Idle", progress = 0;
+    if (captain) {
+      name = "Nova";
+      progress = t;
+    } else if (u.ko != null) {
+      name = "Fall";
+      progress = 1-d.fade;
+    } else if (m.powScene?.u === u && !m.pendingPower) {
+      name = "Nova";
+      progress = 0.54+0.46*clamp(m.powScene.elapsed*2);
+    } else if (!u.heal && t-u.reaction < 0.23) {
+      name = "Hurt";
+      progress = clamp((t-u.reaction)/0.23);
+    } else if (u.action) {
+      name = u.action.special ? "Nova" : "Cast";
+      progress = wind*0.54 + out*0.46;
+    } else if (s.motion && u.frozenUntil <= t) {
+      name = d.walking ? "Run" : "Idle";
+      progress = (t/actions[name].getClip().duration + u.k*0.17)%1;
+    }
+    const action = actions[name];
+    if (actor.current) {
+      actor.head.quaternion.copy(actor.restHead);
+      actor.hat.quaternion.copy(actor.restHat);
+    }
+    if (actor.current !== action) {
+      actor.current?.stop();
+      actor.current = action;
+      action.reset().play();
+      action.paused = true;
+    }
+    action.time = progress*action.getClip().duration;
+    mixer.update(0);
+    actor.restHead.copy(actor.head.quaternion);
+    actor.restHat.copy(actor.hat.quaternion);
+    // Look up under the brim when seen from the steep arena camera.
+    if (!captain && name !== "Fall") {
+      const pitch = Math.asin(m.camera.sin);
+      actor.head.rotateX(-pitch*0.4);
+      actor.hat.rotateX(-pitch*0.27);
+    }
+    const scale = m.actorSize*(captain ? 0.48 : 0.51);
+    model.visible = true;
+    model.position.set(x,m.actorSize*(0.02+lift),z);
+    model.rotation.y = captain ? -0.25-0.19*t : d.yaw;
+    model.scale.setScalar(scale);
+    return true;
+  }
+
+  return { load, begin, pose };
+})();

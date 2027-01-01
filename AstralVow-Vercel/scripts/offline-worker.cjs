@@ -18,7 +18,7 @@ module.exports = function offlineWorker() {
   // and animated GIFs. Room visits can fall back to their still images.
   for (const path of readdirSync(join(root, "assets"), {recursive:true})) {
     const file = path.replaceAll("\\", "/");
-    if (/^(archive|characters|fonts|scenes|ui)\/[\w./-]+\.(webp|jpg|svg|woff2)$/.test(file))
+    if (/^(archive|characters|fonts|scenes|ui)\/[\w./-]+\.(webp|jpg|svg|woff2|glb)$/.test(file))
       files.add("/assets/" + file);
   }
   const paths = Array.from(files).sort();
