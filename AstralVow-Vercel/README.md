@@ -146,6 +146,8 @@ Cards independently roll a cosmetic finish. In ascending order these are Handetc
 
 ### Reproducing balance checks
 
+Run `node scripts/simulate-arena.cjs [rounds] [team size] [seed]` to compare base kits in mirrored Tactical matches. Team sizes 1–5 are supported. The report includes team win rates, first signature cast starts, damage and healing per second alive, and timeouts. It includes traits but excludes chemistry, upgrades, gear and manual orders.
+
 Run `node scripts/simulate-summons.cjs [seed]` for 1,000 fresh saves with 100 crystal summons each. The script checks spending and guarantees and reports bonus cards separately.
 
 Run `node scripts/simulate-league.cjs [seed] [rounds per tier]` to compare Lyra and Kaia at base and Ultra rarity, then test a fresh climb using only training, mastery and battle income. Both scripts default to seed 12345. The League comparison uses 30 Tactical AI fights per tier by default, without relics or wands. Simulated time includes sequential lessons and rest. Add `--trios` after the two numbers to test every third teammate with and without keepsakes.
@@ -214,7 +216,9 @@ Use a card or press **1–4** to activate a five-second field. All four cards sh
 
 After two consecutive wins, tap the timed wand prompt or press **Space** once during the next fight. Three wins empower it. Pause with **Escape** or tap a portrait to inspect a fighter.
 
-At 30 seconds, damage rises and healing falls. At 40 seconds, the greater sum of surviving HP fractions wins. Ties favor the defending team.
+Above three targets, Heart Pulse and Dawn Guard give less healing and shielding per ally. Solar Flare spreads its three-target damage across the larger group, and Daybreak splits its secondary damage.
+
+At 30 seconds, healing falls and attack damage begins rising at an accelerating rate. At 40 seconds, the greater sum of surviving HP fractions wins. Ties favor the defending team.
 
 ## Castle animations
 
