@@ -83,7 +83,7 @@ Playing a fighter resets her missed matches and requests. After every five unans
 
 ### Achievements
 
-Open **Menu → Achievements** or **Jobs → Achievements** for ten tracked goals and eight secret achievements. Earned titles survive New Game+. They grant bragging rights only.
+Open **Menu → Achievements** or **Jobs → Achievements** for 20 tracked goals and 16 secret achievements. Earned titles survive New Game+. They grant bragging rights only.
 
 ### Daily jobs
 

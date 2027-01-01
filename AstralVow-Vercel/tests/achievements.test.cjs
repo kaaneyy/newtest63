@@ -55,3 +55,40 @@ test("new finishes cannot spoil a pending reveal",()=>{
   c.checkHonors();
   assert.ok(c.player.honors.gold);
 });
+
+test("expanded board tracks milestones and keeps new secrets out of progress views",()=>{
+  const c=book();
+  c.player.friends[0].value=80;
+  c.player.friends[1].records=[3,3];
+  c.player.league.rank[0]=5;
+  c.checkHonors();
+  c.openAchievements();
+  assert.equal(c.run("honors.length"),36);
+  assert.match(c.html,/1\/3/);
+  assert.match(c.html,/2\/6/);
+  assert.ok(c.player.honors.master);
+  assert.doesNotMatch(c.html,/Seating Chart|Acting Captain/);
+  c.player.pairs.ab=-9;
+  c.checkHonors();
+  assert.ok(c.player.honors.feud);
+});
+
+test("battle secrets check survival, difficulty, POW and level boundaries",()=>{
+  const c=book();
+  const fighters=[0,1,2,3,4,5].map(id=>({id,side:id>=3,captain:id%3===0,
+    hp:2,max:100,level:5,healing:100,powUsed:id===0}));
+  const m={fighters,difficulty:2};
+  c.battleHonors(m,false);
+  const earned=c.player.honors;
+  assert.ok(!earned.intact && !earned.expert);
+  c.battleHonors(m,true);
+  assert.ok(earned.intact && earned.expert);
+  assert.ok(!earned.clinic && !earned.upset && !earned.duel && !earned.closeCall);
+  fighters[0].hp=0;
+  fighters[1].hp=1;
+  fighters[1].healing++;
+  fighters[3].powUsed=true;
+  fighters[3].level++;
+  c.battleHonors(m,true);
+  assert.ok(earned.resignation && earned.clinic && earned.upset && earned.duel && earned.closeCall);
+});
