@@ -31,7 +31,7 @@ function refreshLandmarks() {
       : visits
         ? visits + (visits === 1 ? " VISIT" : " VISITS")
         : "",
-    war && !war.complete
+    globalThis.onlineArena ? "ONLINE · SOLO" : war && !war.complete
       ? "ROUND " + war.round
       : war?.complete
         ? "RESULTS"
@@ -88,7 +88,12 @@ function townMap() {
 }
 function guide() {
   const topics = [
-    ["Getting started", [
+    ...(globalThis.onlineArena ? [["Online", [
+      ["shield", "League", "Pick three fighters. The first is captain. Servers match similar LP and team power."],
+      ["trophy", "Cup", "Face seven players in seven rounds. Everyone enters at level 1."],
+      ["book-open", "Story", "Play solo on this device. Link your story in Menu → Cloud save."],
+    ]]] : []),
+    [globalThis.onlineArena ? "Solo practice" : "Getting started", [
       ["shield", "League", "3 matches unlock Quick Duel and tournaments. Summon or open crystal packs to recruit."],
       ["users-round", "Formation", "Melee in front, ranged behind. Drag or use Set formation. Auto builds League teams and drafts."],
       ["arrow-up", "Promotion", "100 LP per division. Check each fighter’s level and mastery in League before a new tier."],
@@ -139,6 +144,7 @@ function entryDots() {
   return `<span class="entryDots" role="img" aria-label="${left} of ${crownLimit} entries left today">${Array.from({length:crownLimit},(_,i)=>`<i class="${i<left?"available":"spent"}"></i>`).join("")}</span>`;
 }
 function arenaHub() {
+  if (globalThis.onlineArena) return onlineArena.hub();
   const l = s.league, left = crownRemaining();
   const status = !l.qualified ? `Unlock after 3 League matches · ${l.games}/3`
     : war?.complete ? "View results" : war ? "Resume round " + war.round + "/7"
@@ -149,9 +155,10 @@ function arenaHub() {
     </div>`, "arena", arenaHub);
 }
 function landing() {
+  const online = globalThis.onlineArena;
   refreshLandmarks();
   const l = s.league, division = divisionLabel();
-  const stage = war?.complete ? "Crown Cup · Finished #" + (war.finalRank + 1)
+  const stage = online ? "Online matches · Separate story progress" : war?.complete ? "Crown Cup · Finished #" + (war.finalRank + 1)
     : war ? "Crown Cup · Round " + war.round + "/7" + (war.carousel ? " · Carousel" : "")
     : l.qualified ? "Crown Cup · " + crownRemaining() + "/2 entries left"
     : l.games + "/3 matches to unlock all modes";
@@ -163,15 +170,15 @@ function landing() {
       <div class="homeStanding">
         <div class="eyebrow">${teamName()} · Reign ${(s.reign||0)+1}</div>
         <h1>Star League</h1>
-        <strong>${icon("shield")} ${division} · ${fmt(l.marks)} marks</strong>
+        <strong>${icon("shield")} ${online ? "Story · " : ""}${division} · ${fmt(l.marks)} marks</strong>
         <small id="modeStatus">${stage}</small>
       </div>
       <div id="pipDesk">${globalThis.pipLink?.() || ""}</div>
     </div>
     <div class="modeRail" role="group" aria-label="Battle modes">
-      <button onclick="leagueHub()">${icon("shield")} League<span class="leagueLP">${l.lp} LP</span></button>
+      ${online ? online.homeButtons() : `<button onclick="leagueHub()">${icon("shield")} League<span class="leagueLP">${l.lp} LP</span></button>
       <button onclick="tournamentGate()" aria-describedby="modeStatus">${icon("trophy")} Tournament${entryDots()}${lock}</button>
-      <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()" ${l.qualified ? "" : 'aria-describedby="modeStatus"'}>${icon("swords")}Quick Duel${lock}</button>
+      <button title="Quick Duel" aria-label="Quick Duel" onclick="openDuel()" ${l.qualified ? "" : 'aria-describedby="modeStatus"'}>${icon("swords")}Quick Duel${lock}</button>`}
     </div>`;
   let showHome = !$("game").classList.contains("home") || $("game").classList.contains("map");
   const jobs = dailyBadge();
@@ -210,13 +217,19 @@ function render() {
 // A text path to destinations otherwise reached through artwork and icons.
 function moreMenu() {
   const groups = [
-    ["Battles", [
+    ...(globalThis.onlineArena ? [["Online", [
+      ["League", "shield", "onlineArena.open('league')"],
+      ["Tournament", "trophy", "onlineArena.open('cup')"],
+      ["Cloud save", "book-open", "onlineArena.open('story')"],
+    ]]] : []),
+    [globalThis.onlineArena ? "Solo practice" : "Battles", [
       ["League", "shield", "leagueHub()"],
       ["Tournament", "trophy", "tournamentGate()"],
       ["Quick Duel", "swords", "openDuel()"],
       ["Rankings", "chart-no-axes-column", "ranks()"],
     ]],
     ["Town", [
+      ["Story", "book-open", "openCampaign()"],
       ["Training", "target", "training()"],
       ["Summon", "sparkles", "summon()"],
       ["Store", "store", "market()"],
@@ -407,7 +420,8 @@ function confirmNewGame() {
 function startNewGame() {
   if (match || inWar || modal !== "new-game") return;
   try {
-    localStorage.removeItem("astral-vow-1");
+    localStorage.removeItem(storyKey);
+    if (storyLink) sessionStorage.removeItem("astral-link");
   } catch {
     return toast("Could not clear this save. Check browser storage permissions.");
   }

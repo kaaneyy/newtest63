@@ -1,0 +1,33 @@
+#panel:has(.netLobby) {width:min(100%,620px)}
+.netLobby,.netLogin,.netLogin label,.netStory {display:grid;gap:10px;min-width:0}
+.netLobby {text-align:center;color:#f6f1ff}
+.netLobby small {font:14px/1.4 body;color:#d5d1e9}
+.netLobby>button:not(.btn),.netLogin input,.netTeam button,.netStory {
+  color:inherit;background:#14132d;border:1px solid #847bab88;border-radius:12px;padding:10px;
+}
+.netLobby>button:not(.btn),.netHead,.netLogin>div,.netLinks {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.netHead {color:#ffda90;overflow-wrap:anywhere}
+.netLogin label {text-align:left;color:#f7dba3}
+.netLogin input {width:100%;font:16px body;color:white}
+.netLogin button,.netLinks button {flex:1}
+.netTeam {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.netTeam button {display:grid;place-items:center;gap:4px;padding:6px 0;position:relative;font:13px heavy}
+.netTeam button[aria-pressed=true] {border-color:#ffcf79;background:#433445}
+.netTeam button b {position:absolute;right:2px;top:2px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffdc90;color:#271a32}
+.netLobby .likeness {width:clamp(34px,11vw,60px);border-radius:50%;aspect-ratio:1}
+.netLobby #netError {color:#ffc29e}
+.netLobby #netError:empty {display:none}
+#netStage {
+  position:relative;margin:8px 0;aspect-ratio:5/3;isolation:isolate;overflow:hidden;
+  border-radius:16px;background:linear-gradient(#10182f60,#10122f70),url(../assets/scenes/battle.webp) center/cover;
+}
+.netUnit {position:absolute;transform:translate(-50%,-50%);color:#68eaff;display:grid;gap:3px}
+.netUnit.rival {color:#ffa384}
+.netUnit .likeness {width:clamp(28px,9vw,48px);border:2px solid;box-shadow:0 3px 7px #0007}
+.netUnit i {height:5px;border-radius:4px;background:linear-gradient(to right,currentColor var(--hp),#130e20 var(--hp))}
+.netRanks {text-align:left;padding-left:32px;margin:0;font:15px body}
+.netRanks li {padding:5px;border-bottom:1px solid #a19ed336;overflow-wrap:anywhere}
+.netRanks span {float:right}
+.netRanks [aria-current] {color:#ffdc90;font-family:heavy}

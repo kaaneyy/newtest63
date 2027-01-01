@@ -23,8 +23,8 @@ function welcome(step = 0, rewards = []) {
     content = `<div class="practicePair"></div><p id="lessonHint" role="status"></p>${btn("Next", "welcome(2)", true)}`;
   } else {
     content = `${guideSummonCard(rewards)}<div class="signals"><div><b>${icon("star")} Gold</b>Spell charge</div><div><b>${icon("zap")} Violet</b>Captain POW! · 1 per team</div><div><b>${icon("wand-sparkles")} Cards</b>2 casts · 5s effect · 20s cooldown</div></div>
-  ${s.league.qualified ? "" : "<p>3 League matches unlock all modes.</p>"}
-  ${btn(icon("shield") + " Play League", "closePanel();enterLeague()", true)}${btn(icon("map-pin") + " Visit Town", "openMap()")}`;
+  ${globalThis.onlineArena ? "<p>Solo battles are separate from online League and Cups.</p>" : s.league.qualified ? "" : "<p>3 League matches unlock all modes.</p>"}
+  ${globalThis.onlineArena ? btn(icon("book-open") + " Play story", "openCampaign()", true) : btn(icon("shield") + " Play League", "closePanel();enterLeague()", true)}${btn(icon("map-pin") + " Visit Town", "openMap()")}`;
   }
   panel(
     "Field guide",

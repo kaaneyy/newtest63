@@ -1,0 +1,11 @@
+{$GAME_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=2592000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+	}
+	reverse_proxy game:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

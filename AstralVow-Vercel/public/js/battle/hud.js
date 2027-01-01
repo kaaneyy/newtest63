@@ -84,7 +84,7 @@ function launchScene() {
             : "Crown · Round " + war.round
         : m.league
           ? "League"
-          : "Quick Duel"),
+          : m.chapter?.title ?? "Quick Duel"),
     "#ffe1a0",
     1.55,
     2,

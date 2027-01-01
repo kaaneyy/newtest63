@@ -25,8 +25,24 @@ let s = initial,
   ac,
   modal = "",
   swap = -1;
+// Explicitly linked stories have a separate slot. Never load a linked save
+// into the guest slot or automatically attach a guest save to a new account.
+let storyKey = "astral-vow-1";
+let storyLink = null;
 try {
-  s = JSON.parse(localStorage.getItem("astral-vow-1")) || initial;
+  if (globalThis.ASTRAL_ONLINE === true) {
+    const link = JSON.parse(sessionStorage.getItem("astral-link"));
+    if (link?.id && Number.isInteger(link.revision)) {
+      const key = storyKey + ":" + link.id;
+      if (localStorage.getItem(key)) {
+        storyLink = link;
+        storyKey = key;
+      }
+    }
+  }
+} catch {}
+try {
+  s = JSON.parse(localStorage.getItem(storyKey)) || initial;
 } catch {}
 const day = 86400000,
   now = () => Date.now();
@@ -201,7 +217,8 @@ function save() {
   $("audio").innerHTML = icon(s.sound ? "volume-2" : "volume-x");
   $("audio").setAttribute?.("aria-pressed", String(s.sound));
   try {
-    localStorage.setItem("astral-vow-1", JSON.stringify(s));
+    localStorage.setItem(storyKey, JSON.stringify(s));
+    if (storyLink) globalThis.onlineArena?.saved();
   } catch {}
 }
 // mainClock is the last credited tick. Fighter clocks are the next due tick.
