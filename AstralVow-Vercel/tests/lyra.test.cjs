@@ -1,0 +1,43 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
+const THREE = require("../public/vendor/three.min.js");
+const read = path => readFileSync(join(__dirname,"../public",path));
+const gltf = Function("globalThis",read("vendor/gltf.min.js")+"\nreturn AstralGLTF;")({ THREE });
+
+test("the shipped Lyra model has one skinned draw and six independent combat clips", async () => {
+  const bytes = read("assets/characters/lyra/lyra.glb");
+  const buffer = bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
+  const asset = await new gltf.GLTFLoader().parseAsync(buffer, "");
+  assert.deepEqual(asset.animations.map(a=>a.name).sort(),["Cast","Fall","Hurt","Idle","Nova","Run"]);
+  const meshes = [];
+  asset.scene.traverse(node => { if (node.isMesh) meshes.push(node); });
+  assert.equal(meshes.length,1);
+  assert.ok(meshes[0].isSkinnedMesh && meshes[0].geometry.attributes.color);
+
+  let loads = 0;
+  const model = Function("THREE","AstralGLTF","s","match","clamp",
+    read("js/render/lyra.js")+"\nreturn lyraModel;")(THREE,{
+      ...gltf, GLTFLoader:class {async loadAsync(){loads++; return asset;}}
+    },{motion:true},null,x=>Math.max(0,Math.min(1,x)));
+  const scene = new THREE.Scene();
+  const m = {visualTime:0.6,camera:{sin:0.6}};
+  m.actorSize = 120;
+  const d = {u:{k:1,frozenUntil:0},yaw:0,fade:1};
+  const pose = actor => model.pose(scene,m,actor,0,0,0,1,0);
+  assert.equal(pose(d),false);
+  await model.load();
+  model.begin();
+  assert.ok(pose(d));
+  assert.ok(pose({...d,u:{...d.u,action:{special:true}}}));
+  assert.equal(loads,1);
+  const [a,b] = scene.children;
+  const hand = a.getObjectByName("HandR");
+  assert.notDeepEqual(hand.quaternion.toArray(),b.getObjectByName("HandR").quaternion.toArray());
+  const head = a.getObjectByName("Head").quaternion.clone();
+  model.begin();
+  pose(d);
+  assert.ok(!b.visible);
+  assert.deepEqual(head.toArray(),a.getObjectByName("Head").quaternion.toArray());
+});
