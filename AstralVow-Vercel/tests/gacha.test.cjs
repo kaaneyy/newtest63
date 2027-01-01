@@ -72,7 +72,7 @@ test("only the drawn variant resets its counter, including duplicate pack cards"
   book.ultra = 199;
   c.drawSummons(3);
   assert.deepEqual([book.epic, book.ultra], [3, 2]);
-  assert.deepEqual([...c.summonRates()], [75, 22, 3]);
+  assert.deepEqual([...c.summonRates()], [77.7, 22, 0.3]);
 });
 
 test("rejected pulls cannot advance guarantees, spend balances or rewrite history", () => {
@@ -349,4 +349,21 @@ test("duplicate stacks keep exact totals and separate rare discoveries", () => {
   assert.match(c.packSummary(pages),/\+4 crystals/);
   assert.ok(c.revealTime(pages[0]) < 200);
   assert.ok(c.revealTime(pages[1]) > 1400);
+});
+
+test("random Ultra rates are one tenth even when a pack requires a different last tier",()=>{
+  const c=fixture();
+  const original=[[75,22,3],[51,37,12],[30,45,25]];
+  for(const [pack,weights] of original.entries()){
+    for(const exclude of [undefined,0,1,2]){
+      const rates=c.summonRates(pack,exclude);
+      const expected=exclude===2 ? 0 : weights[2]*10/(100-(weights[exclude]||0));
+      assert.ok(Math.abs(rates[2]-expected)<1e-10);
+      if(exclude!==undefined) assert.equal(rates[exclude],0);
+      assert.ok(Math.abs(rates.reduce((a,b)=>a+b)-100)<1e-10);
+      if(expected) assert.equal(c.weightedTier(rates,1-expected/100+1e-7),2);
+      assert.notEqual(c.weightedTier(rates,1-expected/100-1e-7),2);
+    }
+  }
+  assert.deepEqual(Array.from(vm.runInContext("summonTiers",c),t=>t.rate),[74.5,25,0.5]);
 });

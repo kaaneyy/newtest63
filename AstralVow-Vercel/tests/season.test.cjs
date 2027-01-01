@@ -1207,7 +1207,7 @@ test("original rarity floors apply to every reel, with five matching Ultras need
     [...pools[2]],
     Array.from(c.units, (h) => h.id),
   );
-  assert.deepEqual([...c.summonRates()], [75, 22, 3]);
+  assert.deepEqual([...c.summonRates()], [77.7, 22, 0.3]);
   for (const id of [6, 8, 10]) {
     for (const tier of [0, 1]) assert.throws(() => c.summonReward(id, false, tier), /Invalid draw tier/);
     assert.equal(c.player.lv[id], 0);
