@@ -178,9 +178,12 @@ function summonReward(id, free, tier = baseTier(id), finished = false) {
   if (s.energy) clampStamina(id);
   const finish = rollFinish(finished);
   const collection = (s.finishes ??= {});
-  if (finish > (collection[id] || 0)) collection[id] = finish;
+  const betterFinish = finish > (collection[id] || 0);
+  const finishUpgraded = !!level && betterFinish;
+  if (betterFinish) collection[id] = finish;
+  if (finishUpgraded) result += " · Finish upgraded";
 
-  return { id, tier, finish, result, upgraded, awakened, fresh: !level, crystal: !!level && !upgraded };
+  return { id, tier, finish, finishUpgraded, result, upgraded, awakened, fresh: !level, crystal: !!level && !upgraded };
 }
 // A useful repeat (variant upgrade or Deadly progress) always stays with its fighter.
 // Replace only a spare copy, and only inside the tier that was already rolled.
@@ -322,11 +325,26 @@ function pull(count, free = false, finished = false) {
   spinSummon(spin);
 }
 
+function packTitle(pack) {
+  const progress = pack.total > 1 ? `${pack.position}/${pack.total} · ` : "";
+  return progress + (pack.bundle || packTypes[pack.tier].name);
+}
+
+function completePack(pack) {
+  const remaining = pack.remaining;
+  if (remaining?.length) {
+    const next = remaining.shift();
+    s.pendingPack = { ...next, remaining };
+  } else {
+    delete s.pendingPack;
+  }
+}
+
 function showPack() {
   const pack = s.pendingPack;
   if (pack.torn) return showCards(pack);
   panel("Open pack", `<section class="opening" style="--foil:${packTypes[pack.tier].foil}">
-    <b>${pack.bundle || packTypes[pack.tier].name} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
+    <b>${packTitle(pack)} · ${pack.rewards.length} card${pack.rewards.length === 1 ? "" : "s"}</b>
     <button id="ripSeal" aria-label="Tear open pack" aria-describedby="ripHint">
       ${wrapper(pack)}<span class="tearLine">✂</span>
     </button>
@@ -369,7 +387,7 @@ function showPack() {
 function revealGroups(cards) {
   const repeats = [], common = [], singles = [];
   for (const card of cards) {
-    if (card.tier >= 2 || card.finish >= 2 || card.upgraded) singles.push(card);
+    if (card.tier >= 2 || card.finish >= 2 || card.upgraded || card.finishUpgraded) singles.push(card);
     else if (card.crystal) repeats.push(card);
     else if (card.fresh && !card.tier) common.push(card);
     else singles.push(card);
@@ -392,14 +410,14 @@ function cardFront(card) {
   const rarity = awakened ? deadlyTier : summonTiers[tier];
   return `<span class="cardFront" data-tier="${awakened ? 3 : tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
     <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", card.finish || 0)}${finishLabel(card.finish)}
-    <b>${heroes[id].name}</b><small>${result}</small></span>`;
+    <b>${heroes[id].name}</b><small${card.finishUpgraded ? ' class="finishGain"' : ""}>${result}</small></span>`;
 }
 function magicRank(card) {
   if (card.stack) return 0;
   return Math.max(card.awakened ? 3 : card.tier, card.finish >= 5 ? 3 : card.finish >= 3 ? 2 : card.finish >= 2 ? 1 : 0);
 }
 function quickRepeat(card) {
-  return !!card.crystal && card.tier < 2 && (card.finish || 0) < 2;
+  return !!card.crystal && !card.finishUpgraded && card.tier < 2 && (card.finish || 0) < 2;
 }
 function revealTime(card) {
   if (quickRepeat(card)) return 175;
@@ -428,6 +446,7 @@ function highlightLabel(card) {
   if (card.awakened) return "Deadly";
   if (card.fresh) return "New";
   if (card.upgraded || card.result?.startsWith("Daily level")) return "Upgrade";
+  if (card.finishUpgraded) return "Finish upgraded";
   if (card.finish >= 3) return finishes[card.finish].name;
   return card.tier === 2 ? "Ultra" : "";
 }
@@ -458,7 +477,7 @@ function showCards(pack) {
   const total = pack.rewards.length;
   const moving = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   panel("Your cards", `<section class="packTable ${moving ? 'flipMotion' : ''}">
-    <div class="packMeter"><b>${pack.bundle || packTypes[pack.tier].name} ×${pack.count}</b>
+    <div class="packMeter"><b>${packTitle(pack)} ×${pack.count}</b>
     <span id="cardCount" role="status">${openedCount(pack)}</span></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
@@ -470,7 +489,7 @@ function showCards(pack) {
     <button aria-label="Next card">›</button></div>
     <div class="coverActions"><button class="btn" id="autoTurn" aria-pressed="false" ${total === 1 ? "hidden" : ""}>Auto reveal</button>
     <button class="btn gold" id="turnAll">${total === 1 ? "Reveal card" : "Reveal all"}</button>
-    <button class="btn gold" id="packDone" hidden onclick="summon()">Done</button></div>
+    <button class="btn gold" id="packDone" hidden onclick="summon()">${pack.remaining?.length ? "Next pack" : "Done"}</button></div>
     <label class="pauseHighlights" ${total === 1 ? "hidden" : ""}>
       <input id="pauseHighlights" type="checkbox" ${s.summons?.pauseHighlights ? "checked" : ""}>
       Pause auto on highlights</label>
@@ -700,7 +719,7 @@ function revealCards(entries, bulk = false) {
   } else if (manual) playCardSound(manual);
   else uiCue("reel", 0.8);
   if (pack.opened.length === pack.rewards.length) {
-    delete s.pendingPack;
+    completePack(pack);
     $("turnAll").hidden = true;
     const best = bestReward(pack.rewards);
     const done = $("packDone");

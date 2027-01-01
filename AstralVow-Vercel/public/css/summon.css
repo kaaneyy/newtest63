@@ -1314,3 +1314,5 @@ span.rarity3::after {
 .dealLoot small {font:12px heavy;color:#dcd4f5}
 .dealShelf s {opacity:.75; font-size:.85em}
 .dealReceipt {justify-content:center; flex-wrap:wrap; gap:12px}
+
+#panel .cardFront small.finishGain {font-size:7cqw; text-wrap:balance; color:#ffebac}
