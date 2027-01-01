@@ -11,14 +11,11 @@ function drawFields(c, m) {
     function zone(x0, y0, x1, y1, paint) {
       const [x, y] = projectWorld(m, side ? 100 - x0 : x0, y0);
       const [end, b] = projectWorld(m, side ? 100 - x1 : x1, y1);
-      const [right, top] = projectWorld(m, side ? 100 - x1 : x1, y0);
-      const w = m.overhead ? Math.hypot(right - x, top - y) : Math.abs(end - x),
-        h = m.overhead ? Math.hypot(end - right, b - top) : b - y;
+      const w = Math.abs(end - x),
+        h = b - y;
       c.save();
       c.translate((x + end) / 2, (y + b) / 2);
-      if (!w || !h) { c.restore(); return; }
-      if (m.overhead) c.transform((right-x)/w, (top-y)/w, (end-right)/h, (b-top)/h, 0, 0);
-      else c.scale(side ? -1 : 1, 1);
+      c.scale(side ? -1 : 1, 1);
       c.globalAlpha = alpha;
       c.lineJoin = c.lineCap = "round";
       const teamColor = side ? sunTeam : iceTeam;

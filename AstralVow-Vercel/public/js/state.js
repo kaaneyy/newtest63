@@ -45,6 +45,7 @@ try {
 try {
   s = JSON.parse(localStorage.getItem(storyKey)) || initial;
 } catch {}
+if (s.arenaView === "overhead") s.arenaView = "3d";
 const day = 86400000,
   now = () => Date.now();
 s.streak ??= 0;

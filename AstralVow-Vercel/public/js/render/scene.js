@@ -53,20 +53,21 @@ function sizeScene() {
     bottom: floorEnd,
   };
   m.lastDraw = null;
-  m.overhead = s.arenaView === "overhead";
-  if (m.overhead) {
-    m.actorSize *= m.portrait ? 0.86 : 0.77;
-    m.floorGeometry.top = m.hudEdge + m.actorSize + 30;
-    m.floorGeometry.bottom = h - Math.max(38, h * 0.115);
-    m.floorGeometry.top = Math.min(m.floorGeometry.top, m.floorGeometry.bottom - 48);
-    m.camera = overheadCamera(m);
-    m.flourish = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    paintObservatory($("gardenArt"), m, ratio);
-  } else paintGardenLayer(canvas, w, h, ratio, m.portrait);
+  m.in3D = s.arenaView === "3d" && arena3D.mount(m, ratio);
+  if (m.in3D) {
+    m.actorSize *= m.portrait ? 0.85 : 0.79;
+    const g = m.floorGeometry;
+    g.bottom = h - Math.max(40, h * 0.12);
+    g.top = Math.min(m.hudEdge + m.actorSize + 28, g.bottom - 48);
+    m.camera = battleCamera(m);
+  } else {
+    if (typeof arena3D !== "undefined") arena3D.detach();
+    paintGardenLayer(canvas, w, h, ratio, m.portrait);
+  }
   m.hasSky = !!pictures.battle.naturalWidth;
 }
 function projectWorld(m, x, y) {
-  if (m.overhead) return overheadPoint(m, x, y);
+  if (m.in3D) return battlePoint(m, x, y);
   const g = m.floorGeometry;
   const depth = (y - 9) / 42;
   const edge = g.x - depth * m.w * 0.04;
@@ -83,8 +84,8 @@ function actorsForFrame(m, dt) {
     const blend = clamp(m.acc / arenaTick);
     const [x, y] = projectWorld(m, mix(u.prevX, u.x, blend), mix(u.prevY, u.y, blend));
     const d = m.actors.get(u.k) || { u, x, y };
-    d.z = m.overhead
-      ? m.actorSize * (0.9 + 0.2 * clamp(y / m.h))
+    d.z = m.in3D
+      ? m.actorSize * (groundScale(m.camera, y))
       : m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
     // Carry a little of the previous solution through the next frame. This
     // prevents adjacent fighters from exchanging places on tiny movements.
@@ -139,9 +140,11 @@ function actorsForFrame(m, dt) {
         }
       }
     for (const d of alive) {
-      if (m.overhead) constrainFeet(m.camera, d);
-      d.tx = Math.max(minX, Math.min(maxX, d.tx));
       d.ty = Math.max(minY, Math.min(maxY, d.ty));
+      const inset = m.in3D
+        ? Math.max(0, (maxX-minX - m.camera.width * groundScale(m.camera,d.ty))/2 - d.z*0.16)
+        : 0;
+      d.tx = Math.max(minX+inset, Math.min(maxX-inset, d.tx));
     }
   }
   // Keep the solver's displacement separate from the displayed position.
@@ -195,9 +198,11 @@ function drawScene() {
 
   c.save();
   c.clearRect(0, 0, w, h);
-  if (m.overhead) drawBeacons(c, m, s.motion && m.flourish ? t : 0);
-  else drawGardenLights(c, w, h, s.motion ? t : 0, m.portrait);
-  drawFields(c, m);
+  if (m.in3D) arena3D.draw(m, all);
+  else {
+    drawGardenLights(c, w, h, s.motion ? t : 0, m.portrait);
+    drawFields(c, m);
+  }
   if (m.light && s.lighting !== false) {
     const { x, y, t: start, side, strength } = m.light;
     const energy = clamp(1 - (t - start) / 0.37) ** 2;
@@ -215,14 +220,11 @@ function drawScene() {
   }
   if (strength) c.translate(Math.sin(98 * t) * strength * 2, Math.cos(t * 130) * strength * 1.25);
 
-  for (const d of all) shadowAndTell(c, m, d);
+  if (!m.in3D) for (const d of all) shadowAndTell(c, m, d);
   for (const d of all) telegraphAction(c, m, d);
-  for (const d of all) {
-    paintActor(c, m, d);
-    if (m.overhead && s.motion && m.flourish) attackFlourish(c, m, d);
-  }
+  if (!m.in3D) for (const d of all) paintActor(c, m, d);
   if (m.powScene && !m.pendingPower) drawCaptainImpact(c, m);
-  for (const shot of m.shots) spellFlight(c, m, shot);
+  if (!m.in3D) for (const shot of m.shots) spellFlight(c, m, shot);
   for (const v of m.visuals) contactFx(c, m, v);
   m.textBounds = [];
   for (const d of all) if (d.u.hp > 0) arenaPlate(c, m, d);
