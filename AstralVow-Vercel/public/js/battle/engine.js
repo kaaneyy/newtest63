@@ -2,18 +2,18 @@
 // Live matches and tournament simulations run the same 60 Hz combat loop.
 const arenaKit = [
   // Role, normal attack, reach, recovery cycle, seconds to charge a signature spell.
-  ["Mage", "Starbolt", 53, 1.76, 7.2],
-  ["Duelist", "Slash", 17, 1.32, 6.4],
-  ["Healer", "Wildlight", 47, 1.5, 5.9],
-  ["Reaper", "Reap", 17, 1.49, 6.8],
-  ["Frost mage", "Ice lance", 50, 1.56, 6.6],
+  ["Mage", "Starbolt", 53, 1.72, 7],
+  ["Duelist", "Slash", 17, 1.46, 7],
+  ["Healer", "Wildlight", 47, 1.4, 5.6],
+  ["Reaper", "Reap", 17, 1.56, 7],
+  ["Frost mage", "Ice lance", 50, 1.54, 6.4],
   ["Guardian", "Bash", 17, 1.53, 7.1],
-  ["Artillery", "Sun spear", 61, 1.93, 7.8],
-  ["Healer", "Serenade", 46, 1.61, 7.6],
-  ["Hunter", "Fang", 17, 1.58, 7.1],
-  ["Ranger", "Storm arrow", 57, 1.62, 7],
-  ["Guardian", "Hammerfall", 17, 1.73, 6.2],
-  ["Healer", "Pearl spray", 45, 1.59, 6.6],
+  ["Artillery", "Sun spear", 61, 1.96, 7.9],
+  ["Healer", "Serenade", 46, 1.48, 6.4],
+  ["Hunter", "Fang", 17, 1.68, 7.45],
+  ["Ranger", "Storm arrow", 57, 1.6, 6.8],
+  ["Guardian", "Hammerfall", 17, 1.65, 6.2],
+  ["Healer", "Pearl spray", 45, 1.49, 6.1],
 ];
 function arenaRole(id) {
   return assassin(id) ? "Assassin" : arenaKit[id][0];
@@ -442,20 +442,22 @@ function arenaFreeze(m, from, to, seconds, a) {
 function arenaContact(m, u, v, a) {
   if (!v.hp) return;
   const power = u.atk * (a.special ? u.skill || 1 : 1);
+  // Taper team support and cap Solar Flare’s total damage above three targets.
+  const spread = a.targets?.length > 3 ? Math.sqrt(3 / a.targets.length) : 1;
   if (a.kind === "shield") {
-    arenaShield(m, u, v, power * (0.68 + 1.12 / a.targets.length), a);
+    arenaShield(m, u, v, power * (0.68 + 1.12 / a.targets.length) * spread, a);
     return;
   }
   if (a.kind === "heal") {
     if (a.special && u.id === 11) v.frozenUntil = 0;
-    arenaHeal(m, u, v, power * (a.special ? (u.id === 7 ? 1.45 : 2.25) : u.id === 2 ? 1.1 : 0.9), a);
+    arenaHeal(m, u, v, power * (a.special ? (u.id === 7 ? 1.45 * spread : 2.25) : u.id === 2 ? 1.1 : 0.9), a);
     return;
   }
   const crit = m.random() < (u.tier >= 4 ? 0.28 : 0.1);
   const frenzy = Math.max(0, m.t - m.limit + 10);
   let damage = power * 0.63 * (0.92 + m.random() * 0.16) * (crit ? 1.48 : 1);
   if (a.special) {
-    if (u.id === 0 || u.id === 6) damage *= (u.id === 0 ? 2.26 : 2.42) / Math.sqrt(a.targets.length);
+    if (u.id === 0 || u.id === 6) damage *= (u.id === 0 ? 2.26 : 2.42 * spread) / Math.sqrt(a.targets.length);
     else damage *= [0, 3, 1, 1.22, 1.64, 1, 0, 1, 3, 2.55, 1, 1][u.id];
   }
   if (a.volley && v !== a.target) damage *= 0.62;
@@ -466,7 +468,8 @@ function arenaContact(m, u, v, a) {
   if (u.pairedAssassin && m.t < 3) damage *= 1.25;
   if (v.id === 5) damage *= 0.87;
 
-  damage *= 1 + frenzy * 0.19;
+  // Ramp late pressure gradually so sustain teams can still contest the first 30s.
+  damage *= 1 + frenzy * (0.19 + 0.025 * frenzy);
   const dealt = arenaDamage(m, u, v, damage, a, crit);
   if (a.special && u.id === 4) arenaFreeze(m, u, v, 1.6, a);
   if (u.tier === 5 || (u.id === 3 && a.special))
@@ -637,9 +640,12 @@ function releasePower(m) {
         arenaShield(m, u, v, (power * 1.65) / Math.sqrt(allies.length), a);
       });
       break;
-    case 6:
-      foes.sort((a, b) => b.hp - a.hp).forEach((v, j) => hit(v, j ? 0.36 : 1.5));
+    case 6: {
+      // Split the scorch budget across secondary targets on large boards.
+      const scorch = 0.72 / Math.max(2, foes.length - 1);
+      foes.sort((a, b) => b.hp - a.hp).forEach((v, j) => hit(v, j ? scorch : 1.5));
       break;
+    }
     case 7:
       allies.forEach((v) => {
         v.frozenUntil = 0;

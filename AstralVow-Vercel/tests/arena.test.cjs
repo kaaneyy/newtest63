@@ -16,12 +16,13 @@ const {
   arenaTick,
   arenaFormation,
   arenaDamage,
+  arenaContact,
   arenaHeal,
   chooseTactic,
   resolvePower,
 } = vm.runInNewContext(
   source +
-    "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation, arenaDamage, arenaHeal, chooseTactic, resolvePower})",
+    "\n;({heroes, initArena, arenaStep, arenaWand, arenaOrder, arenaTick, arenaFormation, arenaDamage, arenaContact, arenaHeal, chooseTactic, resolvePower})",
 );
 function arena(a, b, seed = 15, formation = null) {
   const fighters = [a, b].flatMap((team, i) =>
@@ -412,4 +413,54 @@ test("POW ends by ten seconds even if the voice never resolves", () => {
   assert.equal(stops,1);
   advance(m,.5);
   assert.equal(m.pendingPower,null);
+});
+
+test("full-team heals and shields keep trio strength and taper on larger boards", () => {
+  function amount(kind, count) {
+    const team = [kind === "heal" ? 7 : 5, 0, 1, 3, 9].slice(0, count);
+    const m = arena(team, [4]);
+    const targets = m.fighters.filter(u => !u.side);
+    const [caster, ally] = targets;
+    caster.atk = 40;
+    ally.hp = 1;
+    ally.shield = 0;
+    arenaContact(m, caster, ally, { special: true, kind, targets });
+    return kind === "heal" ? ally.hp - 1 : ally.shield;
+  }
+  assert.equal(amount("heal", 3), 58);
+  assert.equal(amount("shield", 3), 42);
+  for (const kind of ["heal", "shield"]) {
+    assert.ok(amount(kind, 3) > amount(kind, 4));
+    assert.ok(amount(kind, 4) > amount(kind, 5));
+  }
+});
+
+test("late damage accelerates only in the last ten seconds", () => {
+  function damage(t) {
+    const m = arena([0], [1]);
+    m.random = () => 0.5;
+    m.t = t;
+    const [caster, target] = m.fighters;
+    arenaContact(m, caster, target, { kind: "bolt", targets: [target] });
+    return caster.damage;
+  }
+  assert.equal(damage(0), damage(30));
+  assert.ok(damage(34) > damage(30));
+  assert.ok(damage(38) - damage(34) > damage(34) - damage(30));
+});
+
+test("Solar Flare spreads its three-target damage across wider teams", () => {
+  function total(count) {
+    const m = arena([6], [0, 1, 2, 4, 7].slice(0, count));
+    m.random = () => 0.5;
+    const [caster, ...targets] = m.fighters;
+    caster.atk = 80;
+    for (const target of targets) {
+      target.shield = 0;
+      arenaContact(m, caster, target, { special: true, kind: "bolt", targets });
+    }
+    return caster.damage;
+  }
+  assert.ok(total(3) > total(2));
+  assert.ok(Math.abs(total(5) - total(3)) <= 4);
 });
