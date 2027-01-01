@@ -308,6 +308,7 @@ function openDaily() {
     "Daily jobs",
     `<section class="jobBoard">
     ${globalThis.ledgerLink?.() || ""}
+    ${globalThis.openAchievements ? btn(icon("trophy")+" Achievements","openAchievements()") : ""}
     ${globalThis.chestLink?.() || ""}
     ${activeJobs(board)
       .map((job) => jobRow(board, job))
