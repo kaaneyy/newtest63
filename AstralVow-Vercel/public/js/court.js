@@ -17,7 +17,7 @@ function successor(decree) {
     // Returning saves normally skip placements. A new reign must earn them.
     league: {games:0, wins:0, marks:0, qualified:false},
   };
-  for (const key of ["teamName","sound","motion","lighting","musicVolume","fxVolume",
+  for (const key of ["teamName","sound","motion","lighting","arenaView","musicVolume","fxVolume",
     "voiceVolume","honors","sleeves","difficulty","speed","lastFreeDay","storeStock","crownEntries"])
     if (key in s) next[key] = s[key];
   // Keep today's payout receipts without carrying any unfinished tasks forward.

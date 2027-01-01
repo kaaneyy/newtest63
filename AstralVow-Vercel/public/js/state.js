@@ -16,6 +16,7 @@ const freshState = (rank = 0) => ({
   auto: false,
   sound: true,
   motion: true,
+  arenaView: "classic",
   boost: 0,
 });
 const initial = freshState();

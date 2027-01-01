@@ -376,6 +376,17 @@ function toggleMotion() {
   save();
 }
 
+function setArenaView(view) {
+  s.arenaView = view === "overhead" ? view : "classic";
+  save();
+  if (match?.ctx) {
+    sizeScene();
+    drawScene();
+  }
+  settings();
+  $("arena-" + s.arenaView)?.focus();
+}
+
 function settings() {
   const toggle = (label, on, action) =>
     `<div class="row between item">${label}<button class="btn settingSwitch" aria-label="${label}"
@@ -384,6 +395,15 @@ function settings() {
   panel(
     "Settings",
     `<section class="settingsGroup"><h3>Difficulty</h3>${difficultyPicker()}</section>
+    <section class="settingsGroup"><h3>Arena view</h3>
+      <div class="row" role="group" aria-label="Arena view">
+        ${["classic", "overhead"].map(view => {
+          const selected = (s.arenaView === "overhead") === (view === "overhead");
+          return `<button id="arena-${view}" class="btn${selected ? " gold" : ""}" aria-pressed="${selected}"
+            onclick="setArenaView('${view}')">${view === "classic" ? "Classic" : "2.5D overhead"}</button>`;
+        }).join("")}
+      </div>
+    </section>
     <section class="settingsGroup"><h3>Sound &amp; display</h3>
       ${toggle("Sound", s.sound, "sound()")}
       ${s.sound ? '<div class="mixLevels">' + soundSliders() + '</div>' : ""}
