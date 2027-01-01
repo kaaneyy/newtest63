@@ -173,7 +173,9 @@ function confirmForfeit() {
 }
 function finish(win, quit = false) {
   const leader = match.fighters.find((u) => !u.side && u.captain)?.id;
+  const finished = match;
   settleBattle(win, quit);
+  if (finished.departed?.length) globalThis.pipDeparture?.(finished.departed);
   if (!quit) playVoice(leader, win ? "captain-win" : "captain-loss");
 }
 function settleBattle(win, quit) {
@@ -196,7 +198,7 @@ function settleBattle(win, quit) {
   }
   s.streak = win ? s.streak + 1 : 0;
   ageBonds();
-  if (!quit) recordParticipation(party);
+  if (!quit) m.departed = recordParticipation(party);
   if (!quit) globalThis.recordDaily?.("battle", m);
   const { gold, gems } = fightReward(m, win, quit);
   if (!m.war && !quit) {

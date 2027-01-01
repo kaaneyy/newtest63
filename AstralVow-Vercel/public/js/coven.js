@@ -12,7 +12,7 @@ function team(slot = -1) {
         .map((i) => {
           const j = s.team.indexOf(i);
           return (
-            '<button class="card ' +
+            '<button ' + awayLock(i) + ' class="card ' +
             (j >= 0 ? "selected" : "") +
             '" onclick="' +
             (slot >= 0 ? "replace(" + i + ")" : "profile(" + i + ")") +
@@ -40,6 +40,7 @@ function team(slot = -1) {
   );
 }
 function replace(i) {
+  if (isAway(i)) return;
   if (!s.lv[i]) return toast("Summon her or open a fighter pack");
   if (inLeague && !s.energy[i]) return energyHub();
   if (swap < 0 || swap >= s.team.length) return;
@@ -68,7 +69,7 @@ function fighterSkills(i, extra = "", powLabel = "", preview = false) {
  ${powLabel ? `<section><b>POW! · ${powers[i][0]}</b><p>${powers[i][1]}</p><small>${powLabel}</small></section>` : ""}</div>`;
 }
 function profile(i, enemy = -1) {
-  if (enemy < 0 && !s.lv[i]) return;
+  if (enemy < 0 && (!s.lv[i] || isAway(i))) return;
   const h = heroes[i],
     own = enemy < 0,
     l = own ? s.lv[i] : s.levels[enemy],
@@ -119,6 +120,7 @@ function profile(i, enemy = -1) {
   );
 }
 function deploy(i) {
+  if (isAway(i)) return;
   panel(
     "Replace a fighter",
     '<div class="stack">' +
@@ -131,7 +133,7 @@ function deploy(i) {
 // Preserve the outgoing fighter's exact cell when a rested reserve joins.
 function substitute(slot, id) {
   const old = s.team[slot];
-  if (old == null || !s.lv[id] || (inLeague && !s.energy[id]) || s.team.includes(id)) return false;
+  if (old == null || isAway(id) || !s.lv[id] || (inLeague && !s.energy[id]) || s.team.includes(id)) return false;
   if (s.formation?.[old] != null) {
     s.formation[id] = s.formation[old];
     delete s.formation[old];
@@ -151,7 +153,7 @@ function energySwap() {
     return;
   }
   const old = roster[slot];
-  const reserves = ids.filter((id) => s.lv[id] && !roster.includes(id) && rested(id));
+  const reserves = ids.filter((id) => s.lv[id] && !isAway(id) && !roster.includes(id) && rested(id));
   const canSwap = reserves.length > 0;
   panel(
     heroes[old].name + " needs rest",
@@ -229,7 +231,7 @@ function advice(afterFight = false) {
   let low = s.team.slice().sort((a, b) => s.lv[a] - s.lv[b])[0],
     bench = ids.find(
       (i) =>
-        s.lv[i] &&
+        s.lv[i] && !isAway(i) &&
         !s.team.includes(i) &&
         stats(i).power > stats(low).power &&
         (!inLeague || s.energy[i]),
@@ -333,7 +335,7 @@ function energyHub() {
   </section>
   <h3>League stamina</h3><div class="row between"><b>Moon Nectar ×${s.nectar}</b><button class="btn" onclick="buyNectar()" ${s.gold < supplies[0][1] ? "disabled" : ""}>Buy 1 · ${coin} ${supplies[0][1]}</button></div>
   <small>${coin} ${fmt(s.gold)} · +1 stamina per 20 min or 1 Nectar</small>
-  <div class="staminaList">${fighters.map((i) => `<div>${face(i)}<span><b>${rarityName(i)}</b><small data-refill="${i}"></small></span><strong>${energyCount(i)}</strong><button class="btn" aria-label="Use 1 Nectar for ${heroes[i].name}" onclick="useNectar(${i})" ${!s.nectar || s.energy[i] >= staminaCap(i) ? "disabled" : ""}>Use 1</button></div>`).join("")}</div>`,
+  <div class="staminaList">${fighters.map((i) => `<div ${awayLock(i)}>${face(i)}<span><b>${rarityName(i)}</b><small data-refill="${i}"></small></span><strong>${energyCount(i)}</strong><button class="btn" aria-label="Use 1 Nectar for ${heroes[i].name}" onclick="useNectar(${i})" ${isAway(i) || !s.nectar || s.energy[i] >= staminaCap(i) ? "disabled" : ""}>Use 1</button></div>`).join("")}</div>`,
     "energyHub",
     energyHub,
   );
@@ -346,7 +348,7 @@ function buyNectar() {
   uiCue("coin");
 }
 function useNectar(id) {
-  if (match || modal !== "energyHub" || !ids.includes(id) || !s.lv[id]) return;
+  if (match || modal !== "energyHub" || !ids.includes(id) || isAway(id) || !s.lv[id]) return;
   checkEnergy();
   if (!s.nectar || s.energy[id] >= staminaCap(id)) return;
   s.nectar--;

@@ -114,7 +114,7 @@ function jobBoard() {
   // Older boards keep their original three tasks, progress and payments until reset.
   board.keys ??= ["visit", "practice", "battle"];
   if (board.author == null) {
-    const recruits = s.lv.flatMap((level, id) => (level ? [id] : []));
+    const recruits = s.lv.flatMap((level, id) => (level && !globalThis.isAway?.(id) ? [id] : []));
     board.author = recruits[board.date % recruits.length];
   }
   return board;

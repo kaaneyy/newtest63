@@ -10,6 +10,12 @@ const $ = (id) => document.getElementById(id),
   sum = (a) => a.reduce((x, y) => x + y, 0);
 document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
 // Collection art follows the saved hero. Individual receipts can override it.
+function isAway(id) {
+  return (s.friends?.[id]?.away || 0) > 0;
+}
+function awayLock(id) {
+  return isAway(id) ? 'disabled data-away="true"' : "";
+}
 function heroFinish(i, rank = s.finishes?.[i]) {
   if (!rank) return "";
   const name = finishes[rank]?.name;

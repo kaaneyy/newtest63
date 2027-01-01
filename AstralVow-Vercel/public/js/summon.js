@@ -253,7 +253,7 @@ function summonHistory() {
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
         const name = legacy ? heroes[id].name : rarityName(id, awakened ? 3 : tier);
-        return `<button onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
+        return `<button ${awayLock(id)} onclick="profile(${id})" style="--tier:${legacy ? "#bdb9ce" : summonTiers[tier].color}">${face(id, "", finish || 0)}<span><small>${free ? "Daily" : bonus ? "Bonus" : pack ? "Pack" : "Crystal"} · ${label}</small>${finishLabel(finish)}<h3>${name}</h3></span><strong>${legacy && result.includes("→") ? "Previous draw" : result}</strong></button>`;
       })
       .join("")}</div>`
       : "<p>No summons recorded yet.</p>",
@@ -262,9 +262,9 @@ function summonHistory() {
   );
 }
 
-function previewFinishes(active = 0) {
-  if (match || inWar || !heroes[active]) return;
-  const roster = ids.map(i => `<button onclick="previewFinishes(${i})" aria-pressed="${i===active}" aria-label="${heroes[i].name}">${face(i)}</button>`).join("");
+function previewFinishes(active = s.team[0]) {
+  if (match || inWar || isAway(active) || !heroes[active]) return;
+  const roster = ids.map(i => `<button ${awayLock(i)} onclick="previewFinishes(${i})" aria-pressed="${i===active}" aria-label="${heroes[i].name}">${face(i)}</button>`).join("");
   panel("Preview finishes", `<section class="starForge">
     <div class="forgeRoster">${roster}</div>
     <h3>${heroes[active].name}</h3>

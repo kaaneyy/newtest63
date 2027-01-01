@@ -139,8 +139,8 @@ function leagueHub() {
    .map((i) => {
      const r = l.rank[i],
        cost = 3 * (r + 1);
-     return `<div class="mastery" id="mastery${i}" tabindex="-1">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
- <button class="btn" aria-label="${heroes[i].name} · ${r === 5 ? "Mastery maxed" : "Upgrade mastery to " + (r + 1) + " for " + cost + " marks"}" ${r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
+     return `<div class="mastery" ${awayLock(i)} id="mastery${i}" tabindex="-1">${face(i)}<div><b>${rarityName(i)} · +${6 * r}%</b><small>${tierOf(i).name} · ${heroes[i].skill} · ${r}/5${s.friends[i].runes ? " · " + s.friends[i].runes + " personal" : ""}</small></div>
+ <button class="btn" aria-label="${heroes[i].name} · ${r === 5 ? "Mastery maxed" : "Upgrade mastery to " + (r + 1) + " for " + cost + " marks"}" ${isAway(i) || r >= 5 || l.marks < cost ? "disabled" : ""} onclick="trainAbility(${i})">${r === 5 ? "Max" : cost + " marks"}</button></div>`;
    })
    .join("")}`,
     "league",
@@ -150,7 +150,7 @@ function trainAbility(id) {
   const l = s.league,
     rank = l.rank[id],
     cost = 3 * (rank + 1);
-  if (!s.lv[id] || rank >= 5 || match || inWar || l.marks < cost) return;
+  if (!s.lv[id] || isAway(id) || rank >= 5 || match || inWar || l.marks < cost) return;
   l.marks -= cost;
   l.rank[id]++;
   save();
@@ -322,7 +322,7 @@ function crownStatus() {
 
 // Evaluate every rested combination, including reserves. Keep slots on ties.
 function planTrio(allowError = s.auto) {
-  const pool = ids.filter((i) => s.lv[i] && s.energy[i] > 0);
+  const pool = ids.filter((i) => s.lv[i] && !isAway(i) && s.energy[i] > 0);
   const size = Math.min(s.team.length, pool.length);
   const promise = pool.includes(s.promised);
   const options = Array.from(lineups(pool, size), (team) => ({

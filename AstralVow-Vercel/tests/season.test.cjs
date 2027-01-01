@@ -1910,3 +1910,75 @@ test("both petition replies resume the interrupted action once",()=>{
     assert.equal(s.team.includes(3),accept);
   }
 });
+
+test("five ignored appeals roll once and two completed matches silently restore access", () => {
+  const c=fixture(), s=c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  const a=s.friends[3], play=()=>c.recordParticipation([0,1,2]);
+  a.appeals=4;
+  s.request=3;
+  vm.runInContext("Math.random=()=>0",c);
+  play();
+  assert.equal(c.isAway(3),false);
+  a.appeals++;
+  assert.deepEqual([...play()],[3]);
+  assert.equal(s.request,undefined);
+  assert.equal(c.substitute(0,3),false);
+  assert.equal(c.canTrain(3),false);
+  assert.match(c.awayLock(3),/disabled/);
+  s.friends[3]=JSON.parse(JSON.stringify(a));
+  play();
+  assert.equal(c.isAway(3),true);
+  play();
+  assert.equal(c.isAway(3),false);
+  assert.equal(s.friends[3].absent,0);
+  assert.equal(c.substitute(0,3),true);
+});
+
+test("30 missed matches or a new block of appeals rolls at 25 percent, never every match",()=>{
+  const c=fixture(), s=c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  const a=s.friends[3], play=()=>c.recordParticipation([0,1,2]);
+  a.absent=28;
+  a.appeals=5;
+  vm.runInContext("Math.random=()=>.25",c);
+  play();
+  assert.equal(c.isAway(3),false);
+  vm.runInContext("Math.random=()=>.24999",c);
+  play();
+  assert.equal(a.away,2);
+  play();play();
+  a.appeals=5;
+  vm.runInContext("Math.random=()=>.25",c);
+  play();
+  vm.runInContext("Math.random=()=>0",c);
+  play();
+  assert.equal(c.isAway(3),false);
+  a.appeals=10;
+  vm.runInContext("let rolls=[0,.9999];Math.random=()=>rolls.shift()??.99",c);
+  play();
+  assert.equal(a.away,5);
+});
+
+test("a suspended draft defers a departure and deployment cancels the check", () => {
+  const c=fixture(), s=c.player;
+  c.unlockFighter(2);
+  c.unlockFighter(3);
+  const a=s.friends[3];
+  s.war={clubs:[{board:[0],shop:[{id:3}]}]};
+  a.absent=29;
+  vm.runInContext("Math.random=()=>0",c);
+  c.recordParticipation(s.team);
+  assert.equal(c.isAway(3),false);
+  s.war=null;
+  c.recordParticipation(s.team);
+  assert.equal(c.isAway(3),true);
+  c.recordParticipation(s.team);
+  c.recordParticipation(s.team);
+  a.appeals=5;
+  c.recordParticipation([0,1,3]);
+  assert.equal(a.appeals,undefined);
+  assert.equal(a.absent,0);
+});
