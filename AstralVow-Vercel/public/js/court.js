@@ -74,7 +74,7 @@ function pipTips() {
     tips.push([heroes[id].name+" → Lv "+(s.lv[id]+1),
       "Train · "+fmt(price)+" gold", "pipTrain("+id+","+price+")"]);
   }
-  const story = ids.find(i=>s.lv[i] && s.friends[i].memory != null);
+  const story = ids.find(i=>s.lv[i] && !isAway(i) && s.friends[i].memory != null);
   if (story != null) tips.push([heroes[story].name+" wants to talk.", "Visit "+heroes[story].name, "visit("+story+")"]);
   if (s.pendingPack) tips.push(["Pack in progress.", "Resume pack", "summon()"]);
   else if (dailyReady()) tips.push(["Free pack ready.", "Free summon", "summon();pull(1,true)"]);

@@ -77,6 +77,10 @@ Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals acr
 - **Battle Seals** come from completed matches in any mode. Earn one per match plus one for changing captain. Open the chest in Jobs, League or a match report. Five seals buy a choice of 250 gold, 24 crystals or one shared rune. Every third chest is gilded and doubles the selected reward. Seals are spent only on selection. Unspent seals remain until New Game+.
 - **Relics** drop at a base rate of 35%. After two misses the next eligible battle guarantees a drop. Choose a target in Relics. League and Cup track misses separately. Cup finals do not drop relics.
 
+### Benched fighters
+
+Playing a fighter resets her missed matches and requests. After every five unanswered requests or 30 missed matches, a reserve may leave for two to five completed matches. The check waits if she is deployed or already offered in a pending Cup draft. Master Pip announces departures once. Unavailable fighters appear in gray and return silently. Forfeits do not advance either counter.
+
 ### Daily jobs
 
 Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a letter with one objective from each group. The rotation has 64 combinations. Progress counts before opening the board, including rereading a Vault record or using today’s free summon. Once per UTC day, expand **Swap one job** and choose a replacement in the same reward group. Completed and claimed jobs stay protected. The swap limit carries through New Game+.

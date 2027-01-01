@@ -91,7 +91,7 @@ async function openWhispers() {
     .filter((id) => whisperPartners(id).length)
     .map(
       (id) =>
-        `<button onclick="chooseWhisperPartner(${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b></button>`,
+        `<button ${awayLock(id)} onclick="chooseWhisperPartner(${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b></button>`,
     );
   whisperPicker(choices.length ? "Play as" : "No conversations yet", choices, "whispers", openWhispers);
 }
@@ -108,11 +108,12 @@ function whisperPicker(title, choices, key, open, color) {
   globalThis.whisperFire?.(color);
 }
 function chooseWhisperPartner(as) {
+  if (isAway(as)) return;
   const choices = whisperPartners(as).map((id) => {
     const story = whisperBook.get(pairKey(as, id));
     const offset = whisperOffset(story, as);
     const label = offset >= story.scenes.length ? "Replay" : offset ? "Resume" : "Chat";
-    return `<button onclick="startWhisper(${as},${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b><span>${label} ${icon("chevron-right")}</span></button>`;
+    return `<button ${awayLock(id)} onclick="startWhisper(${as},${id})" style="--accent:${heroes[id].color}">${face(id)}<b>${heroes[id].name}</b><span>${label} ${icon("chevron-right")}</span></button>`;
   });
   whisperPicker(
     `Chat as ${heroes[as].name}`,
@@ -236,6 +237,7 @@ function stopWhisper() {
   clearTimeout(whisperTimer);
 }
 function startWhisper(as, partner, restart = false) {
+  if (isAway(as) || isAway(partner)) return;
   const story = whisperBook.get(pairKey(as, partner));
   if (!story) return toast("No conversation yet for this pair");
   const { key, scenes } = story;

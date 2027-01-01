@@ -172,7 +172,7 @@ function warSave() {
 }
 function captain(i) {
   if (war || match) return;
-  if (!heroes[i]) return;
+  if (!heroes[i] || isAway(i)) return;
   if (!s.league.qualified || !crownRemaining()) return;
   s.crownEntries = { date: summonDay(), used: crownLimit - crownRemaining() + 1 };
   closePanel();
@@ -229,7 +229,7 @@ function atRoundCap(c, id) {
   return (c.tiers[id] || 0) >= clubLevelCap(c);
 }
 function draftPool(c) {
-  return ids.filter((id) => !atRoundCap(c, id));
+  return ids.filter((id) => !atRoundCap(c, id) && (!globalThis.isAway?.(id) || c !== me()));
 }
 function draftCard(c, id) {
   const tier = merged(c, { id });
@@ -338,7 +338,7 @@ function nextCaptain(roster, previous) {
 }
 function bestBoard(c, extra = null, planned = {}, autoPick = false) {
   const ranked = autoPick && c === me() ? [] : null;
-  let pool = ids.filter((i) => planned[i] || c.tiers[i] || extra?.id === i),
+  let pool = ids.filter((i) => (!globalThis.isAway?.(i) || c !== me()) && (planned[i] || c.tiers[i] || extra?.id === i)),
     best = -1,
     list = [];
   let cap = Math.min(capacity(c), pool.length);
@@ -578,6 +578,7 @@ function clubPower(c, board = c.board, tiers = c.tiers) {
   );
 }
 function swapWar(i, j) {
+  if (isAway(i)) return;
   let a = me().board,
     k = a.indexOf(i);
   if (k >= 0) [a[k], a[j]] = [a[j], a[k]];
@@ -596,6 +597,7 @@ function swapWar(i, j) {
   chime([440, 660]);
 }
 function inspect(i, bot = false) {
+  if (!bot && isAway(i)) return;
   let c = bot ? opponent() : me(),
     u = unitStats(c, i),
     h = heroes[i],
@@ -726,7 +728,7 @@ function captainGrid() {
   const picks = ids
     .map((i) => {
       const price = s.lv[i] ? "Select" : "Guest";
-      return `<button class="pick" onclick="captain(${i})" style="--tone:${heroes[i].color}">
+      return `<button class="pick" ${awayLock(i)} onclick="captain(${i})" style="--tone:${heroes[i].color}">
    <span class="war-photo">${face(i)}</span>
    <span class="war-label">${traitLabel(i)} · ${arenaRole(i)}</span>
    <b>${heroes[i].name}</b><strong>${price}</strong></button>`;
@@ -773,7 +775,7 @@ function reserve() {
           list
             .map(
               (i) =>
-                '<button class="card" onclick="inspect(' +
+                '<button ' + awayLock(i) + ' class="card" onclick="inspect(' +
                 i +
                 ')">' +
                 avatar(i, me().tiers[i]) +

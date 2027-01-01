@@ -100,3 +100,22 @@ function pipRound() {
     paintWar();
   });
 }
+
+// One report for the entire round, even if several reserves leave together.
+function pipDeparture(ids) {
+  const notice = document.createElement("div");
+  notice.className = "pipDeparture";
+  notice.setAttribute("role","status");
+  notice.innerHTML = pipPortrait + "<span></span>";
+  notice.lastElementChild.textContent = ids.map(id => heroes[id].name).join(", ") +
+    " left, although I tried to keep them, Your Majesty.";
+  const prompt = $("pipStop")?.querySelector("section");
+  const result = modal === "battle-result" && $("panel").querySelector(".stack");
+  if (prompt) prompt.querySelector("p").after(notice);
+  else if (result) result.firstElementChild.after(notice);
+  else {
+    notice.classList.add("floating");
+    document.body.append(notice);
+    setTimeout(() => notice.remove(), 4800);
+  }
+}

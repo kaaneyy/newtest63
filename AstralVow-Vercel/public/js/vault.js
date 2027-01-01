@@ -5,9 +5,11 @@ function vaultLevelNotice(i) {
   return vaultLevels.includes(s.lv[i]) ? " · Vault record unlocked" : "";
 }
 function vaultOpenCount(i) {
+  if (isAway(i)) return 0;
   return vaultLevels.filter((level) => s.lv[i] >= level).length;
 }
 function vaultUnread(i) {
+  if (isAway(i)) return 0;
   return vaultLevels.filter((level, k) => s.lv[i] >= level && !s.friends[i].readVault?.[k]).length;
 }
 function vaultDoor(owned) {
@@ -23,7 +25,7 @@ function openVault() {
   const shelves = owned
     .map((i) => {
       const unread = vaultUnread(i);
-      return `<button class="vaultFolio" onclick="vaultShelf(${i})" style="--ink:${heroes[i].color}">
+      return `<button class="vaultFolio" ${awayLock(i)} onclick="vaultShelf(${i})" style="--ink:${heroes[i].color}">
       ${face(i)}<span><b>${rarityName(i)}</b>
       <small>${vaultOpenCount(i)} / ${vaultLevels.length} found</small></span>
       ${unread ? `<em aria-label="${unread} unread">${unread}</em>` : icon("chevron-right")}
@@ -43,7 +45,7 @@ function openVault() {
   );
 }
 function vaultShelf(i) {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   const lore = vaultLore[i];
   const records = lore.entries
     .map((entry, k) => {

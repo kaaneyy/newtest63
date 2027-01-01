@@ -21,6 +21,7 @@ function runeTime(job) {
   return lessonTime(job.target) / 10;
 }
 function boostLesson(id) {
+  if (isAway(id)) return;
   const job = lessonFor(id);
   if (!job || match || inWar || job.end - now() <= runeTime(job) || !spendRunes(id, 1)) return false;
   job.end -= runeTime(job);
@@ -39,7 +40,7 @@ function lessonFor(id) {
   return s.ground.lessons.find(job => job.id === id);
 }
 function canTrain(id) {
-  return Number.isInteger(id) && s.lv[id] > 0 && s.lv[id] < 40 &&
+  return Number.isInteger(id) && s.lv[id] > 0 && !isAway(id) && s.lv[id] < 40 &&
     !lessonFor(id) && s.ground.lessons.length < groundLevel();
 }
 function enroll(id) {
@@ -168,13 +169,13 @@ function lessonClocks(time) {
     row.querySelector("progress").value = xp;
     row.querySelector(".lessonXP").textContent = Math.floor(xp * 100 + 1e-8) + "% XP";
     const boost = row.querySelector("button");
-    boost.disabled = remaining <= runeTime(job) || !runeCount(job.id);
+    boost.disabled = isAway(job.id) || remaining <= runeTime(job) || !runeCount(job.id);
     boost.textContent = remaining <= runeTime(job) ? "Finishing…" : "1 rune · +10% XP";
     row.querySelector(".runeStock").textContent = runeCount(job.id) + " available";
   }
 }
 function training(id = s.team[0]) {
-  if (match || inWar || !s.lv[id]) return;
+  if (match || inWar || isAway(id) || !s.lv[id]) return;
   pupil = id;
   panel("Training Grounds", '<div id="trainingRoom"></div>', "training", () => training(pupil));
   showPractice();
@@ -188,7 +189,7 @@ function beginLesson(id) {
 }
 function lessonSlot(index) {
   const job = s.ground.lessons[index];
-  if (job) return `<article class="lesson active" id="lesson${job.id}">
+  if (job) return `<article class="lesson active" ${awayLock(job.id)} id="lesson${job.id}">
     ${face(job.id)}<div class="lessonInfo"><b>${heroes[job.id].name} · Lv ${job.target - 1} → ${job.target}</b>
     <progress aria-label="${heroes[job.id].name} training" max="1"></progress>
     <div><span class="lessonXP"></span><time></time></div></div>
@@ -241,7 +242,7 @@ function showPractice(fromPicker = false) {
     ${ground.report ? '<small class="lessonReport">✓ Last lesson · ' + ground.report + '</small>' : ''}
     <div class="groundRank"><b>Choose a hero</b><span>${fmt(s.gold)} gold</span></div>
     <div class="pupils">${owned.map(i =>
-      `<button onclick="pupil=${i};showPractice(true)" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
+      `<button ${awayLock(i)} onclick="pupil=${i};showPractice(true)" aria-pressed="${id===i}">${face(i)}${heroes[i].name}<small>${lessonFor(i) ? 'Training' : 'Lv ' + s.lv[i]}</small></button>`).join('')}</div>
     <div class="enrollment"><div><b>${heroes[id].name} · Lv ${level}${level < 40 ? ' → ' + (level+1) : ''}</b>
     <small>${level >= 40 ? mastery.title : (job ? 'Already enrolled' : lessonDuration(lessonTime(level+1)) + (s.gold < cost ? ' · ' + fmt(cost) + ' gold' : ''))}</small></div>
     <button class="btn gold" ${canTrain(id) && s.gold >= cost ? '' : 'disabled'} onclick="beginLesson(${id})">${action}</button></div>

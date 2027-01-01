@@ -89,6 +89,7 @@ function equipRelic(fighterId, itemId) {
   return stackRelic(fighterId,itemId);
 }
 function stackRelic(fighterId,itemId) {
+  if (globalThis.isAway?.(fighterId)) return false;
   if (!relicUnlocked(fighterId) || relicRestriction(fighterId,itemId)) return false;
   if (!Number.isInteger(itemId) || !relics[itemId] || !relicOwned(itemId)) return false;
   const { bag, equipped } = relicInventory();
@@ -100,6 +101,7 @@ function stackRelic(fighterId,itemId) {
   return true;
 }
 function unequipRelic(fighterId, itemId) {
+  if (globalThis.isAway?.(fighterId)) return false;
   if ((typeof match !== "undefined" && match) || !relicCount(fighterId, itemId)) return false;
   const { bag, equipped } = relicInventory();
   bag[itemId] += equipped[fighterId].count;

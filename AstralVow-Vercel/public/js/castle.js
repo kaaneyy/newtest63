@@ -73,6 +73,7 @@ function roomAsset(i) {
 // Keep at most one upcoming clip warm. Don't download the whole roster.
 let pendingRoomMedia = null;
 function warmRoom(i) {
+  if (isAway(i)) return;
   const asset = roomAsset(i);
   const url = asset?.sources[0];
   if (!url || pendingRoomMedia?.url === url || navigator.connection?.saveData) return;
@@ -105,7 +106,7 @@ function castle() {
       owned
         .map(
           (i) =>
-            `<button class="card roomtile" onpointerenter="warmRoom(${i})" onpointerdown="warmRoom(${i})" onfocus="warmRoom(${i})" onclick="visit(` +
+            `<button class="card roomtile" ${awayLock(i)} onpointerenter="warmRoom(${i})" onpointerdown="warmRoom(${i})" onfocus="warmRoom(${i})" onclick="visit(` +
             i +
             ')" style="--glint:' +
             moodBackground(i) +
@@ -132,7 +133,7 @@ function castle() {
   );
 }
 function visit(i) {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   globalThis.recordDaily?.("visit", i);
   ageBonds();
   let a = s.friends[i],
@@ -285,7 +286,7 @@ function setupRoom(i, asset) {
   attempt(0);
 }
 function room(i, msg = "", mode = "", reaction = "") {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   const j = journals[i],
     h = heroes[i];
   const giftsMode = mode === "give";
@@ -333,20 +334,66 @@ function mood(i) {
   if (a.value >= 55 || a.run >= 2) return { name: "Inspired", attack: 1.06, hp: 1, text: "+6% attack" };
   return { name: "Steady", attack: 1, hp: 1, text: "Base stats" };
 }
+// Only completed matches advance absences. One roll per newly crossed
+// threshold, including when the fifth appeal and thirtieth match coincide.
+function updateAbsence(i, active) {
+  const a = s.friends[i];
+  if (isAway(i)) {
+    if (--a.away === 0) delete a.away;
+    return false;
+  }
+  if (active) {
+    a.absent = 0;
+    delete a.checkAfterCup;
+    delete a.appeals;
+    delete a.checkedAppeals;
+    return false;
+  }
+  a.absent = (a.absent ?? a.benched ?? 0) + 1;
+  const appeals = a.appeals || 0;
+  const missed = appeals >= (a.checkedAppeals || 0) + 5;
+  if (!missed && a.absent % 30 !== 0 && !a.checkAfterCup) return false;
+  // A pending Cup may be resumed between League games. Keep fielded
+  // fighters and already offered event picks valid.
+  const cup = s.war && !s.war.complete ? s.war : null;
+  const club = cup?.clubs?.[0];
+  if (s.team.includes(i) || club?.board?.includes(i) || club?.shop?.some(o=>o?.id===i) ||
+      cup?.carousel?.choices?.some(o=>o.id===i)) {
+    a.checkAfterCup = true;
+    return false;
+  }
+  delete a.checkAfterCup;
+  if (missed) a.checkedAppeals = appeals;
+  if (Math.random() >= .25) return false;
+  a.away = 2 + Math.floor(Math.random()*4);
+  a.absent = a.benched = a.run = 0;
+  delete a.appeals;
+  delete a.checkedAppeals;
+  if (s.request === i) {
+    delete s.request;
+    delete s.audienceAfter;
+  }
+  if (s.promised === i) delete s.promised;
+  return true;
+}
 function recordParticipation(party) {
+  const departed = [];
   ids.forEach((i) => {
     if (!s.lv[i]) return;
     const a = s.friends[i],
       active = party.includes(i);
-    if (active) delete a.appeals;
+    const absent = isAway(i);
+    if (updateAbsence(i, active)) departed.push(i);
+    if (absent || isAway(i)) return;
     a.benched = active ? 0 : (a.benched || 0) + 1;
     a.run = active ? (a.run || 0) + 1 : 0;
     bond(i, active ? 2 : -2);
   });
   considerRequest(party);
+  return departed;
 }
 function offerMemory(i) {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   const a = s.friends[i];
   if (a.memory != null || (a.heardToday && now() - a.heardToday < 3600000)) return;
   const k = a.records.findIndex((r) => r !== 3);
@@ -355,16 +402,16 @@ function offerMemory(i) {
 function prepareEncounter() {
   const choices = ids.filter(
     (i) =>
-      s.lv[i] &&
+      s.lv[i] && !isAway(i) &&
       s.friends[i].records.some((record) => record < 3) &&
       now() - (s.friends[i].heardToday || 0) >= 3600000,
   );
-  if (choices.length && !s.friends.some((a, i) => s.lv[i] && a.memory != null) && Math.random() < 0.48)
+  if (choices.length && !s.friends.some((a, i) => s.lv[i] && !isAway(i) && a.memory != null) && Math.random() < 0.48)
     offerMemory(pick(choices));
 }
 function encounterLink() {
   if (s.request != null) return requestLink();
-  const i = s.friends.findIndex((a, i) => s.lv[i] && a.memory != null);
+  const i = s.friends.findIndex((a, i) => s.lv[i] && !isAway(i) && a.memory != null);
   if (i < 0) return "";
   return `<button class="encounter" onclick="visit(${i})">${face(i)} ${rarityName(i)} wants to talk ${icon("chevron-right")}</button>`;
 }
@@ -401,7 +448,7 @@ function memoryLink(i) {
   );
 }
 function conversation(i, k) {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   const a = s.friends[i],
     story = journals[i].stories[k];
   if (a.memory !== k && a.records[k] !== 3) return;
@@ -422,7 +469,7 @@ function conversation(i, k) {
   playVoice(i, "story-" + (k + 1) + "-intro");
 }
 function replyTo(i, k, x) {
-  if (!s.lv[i]) return;
+  if (!s.lv[i] || isAway(i)) return;
   const a = s.friends[i],
     story = journals[i].stories[k];
   const fresh = a.memory === k && a.records[k] !== 3;
@@ -453,6 +500,7 @@ function replyTo(i, k, x) {
   playVoice(i, "story-" + (k + 1) + (x === 1 ? "-reply-a" : "-reply-b"));
 }
 function giftList(i) {
+  if (isAway(i)) return;
   const items = gifts
     .map(([name], j) =>
       !s.gifts[j]
@@ -465,13 +513,14 @@ function giftList(i) {
     : "<p>No gifts yet.</p>";
 }
 function giftNote(i, j) {
+  if (isAway(i)) return;
   if (i < 0) return "";
   const f = s.friends[i];
   if (f.favoriteKnown && friends[i][1] === j) return " · Favorite";
   return f.rejected?.includes(j) ? " · Disliked" : "";
 }
 function give(i, j) {
-  if (!s.lv[i] || match || inWar || !s.gifts[j] || !s.friends[i]) return;
+  if (!s.lv[i] || isAway(i) || match || inWar || !s.gifts[j] || !s.friends[i]) return;
   const f = s.friends[i],
     correct = j === friends[i][1];
   if (correct && f.favoriteKnown && f.value === 100) return toast("Bond is already full");
@@ -514,11 +563,6 @@ const requests = [
 ];
 function considerRequest(party) {
   const round = (s.played = (s.played || 0) + 1);
-  for (const i of ids) {
-    if (!s.lv[i]) continue;
-    const a = s.friends[i];
-    a.absent = party.includes(i) ? 0 : (a.absent ?? Math.max(0, a.benched - 1)) + 1;
-  }
   if (party.includes(s.request)) {
     delete s.request;
     delete s.audienceAfter;
@@ -526,7 +570,7 @@ function considerRequest(party) {
   if (party.includes(s.promised)) delete s.promised;
   if (s.request != null || s.promised != null || round < (s.requestAfter || 0)) return;
   const waiting = ids
-    .filter((i) => s.lv[i] && s.friends[i].absent >= 3 && round >= (s.friends[i].askAfter || 0))
+    .filter((i) => s.lv[i] && !isAway(i) && s.friends[i].absent >= 3 && round >= (s.friends[i].askAfter || 0))
     .sort((i, j) => s.friends[j].absent - s.friends[i].absent);
   if (waiting.length) {
     s.request = waiting[0];

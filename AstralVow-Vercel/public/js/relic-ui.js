@@ -37,7 +37,7 @@ function relicLink(i) {
 function openRelics(i = s.team[0], selected) {
   if (match) return;
   const active = inWar && war ? me().board : s.team;
-  const roster = [...new Set([...active, ...ids.filter((k) => relicUnlocked(k) || wornRelic(k) >= 0)])];
+  const roster = [...new Set([...active, ...ids.filter((k) => !isAway(k) && (relicUnlocked(k) || wornRelic(k) >= 0))])];
   if (!roster.includes(i)) i = roster[0];
   const worn = wornRelic(i);
   const first = relics.findIndex((_, k) => relicOwned(k) > 0);
