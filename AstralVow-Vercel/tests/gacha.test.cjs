@@ -44,7 +44,7 @@ test("guarantees resolve in order across batches, free draws and reloads", () =>
   pulls.push(...c.drawSummons(5), ...c.drawSummons(1, true));
   c = fixture(c.saved);
   const pack = c.drawSummons(5);
-  assert.equal(c.s.gems, 100000 - 40 * 160);
+  assert.equal(c.s.gems, 100000 - 40 * 160 + [...pulls,...pack].filter(r=>r.crystal).length);
   pulls.push(...pack);
   for (let i = 0; i < 3; i++) pulls.push(...c.drawSummons(50));
   assert.deepEqual(
@@ -99,7 +99,7 @@ test("all five pack sizes respect base rarities and ignore a saved wish", () => 
     const cards = c.drawSummons(n);
     assert.equal(cards.length, n === 50 ? 55 : n === 10 ? 11 : n);
     assert.equal(cards.filter((card) => card.bonus).length, cards.length - n);
-    assert.equal(c.s.gems, before - n * 160);
+    assert.equal(c.s.gems, before - n * 160 + cards.filter(r=>r.crystal).length);
     if (n > 1) assert.ok(new Set(cards.map((x) => x.id)).size > 1);
     assert.ok(cards.every(({ id, tier }) => tier >= c.units[id].stars - 3));
   }
@@ -121,7 +121,7 @@ test("pack odds and guaranteed Ultra Rare in every size survive reload without r
     assert.equal(rewards.length, count + Math.floor(count / 10));
     assert.equal(rewards.filter(card => card.tier === 2).length, 1);
     assert.equal(restored.drawSummons(1).length, 0);
-    assert.equal(restored.s.gems, 100000 - count * 160);
+    assert.equal(restored.s.gems, 100000 - count * 160 + rewards.filter(r=>r.crystal).length);
   }
 });
 
@@ -259,12 +259,12 @@ test("reveal pacing builds with rarity and finish, and the spotlight breaks ties
   assert.equal(bestReward([{tier:1, finish:6}, cards[2], winner, {...winner}]), winner);
 });
 
-test("duplicates award dust once at settlement, even across a pending pack reload", () => {
+test("duplicates award crystals once at settlement, even across a pending pack reload", () => {
   const c = fixture();
   c.drawSummons(10,false,true);
   const next = fixture(c.saved);
-  assert.equal(next.s.summons.dust,11);
-  assert.equal(next.s.pendingPack.rewards.filter(r=>r.dust).length,11);
+  assert.equal(next.s.gems,98410);
+  assert.equal(next.s.pendingPack.rewards.filter(r=>r.crystal).length,10);
   next.drawSummons(1);
   assert.equal(next.craftStar, undefined);
 });
@@ -285,14 +285,14 @@ test("one spare copy per paid ten recruits within the rolled tier, settled once"
   c.drawSummons(10, false, true);
   const restored = fixture(c.saved);
   const {pendingPack, summons, gems, shards} = restored.s;
-  assert.equal(gems, 98400);
+  assert.equal(gems, 98410);
   assert.equal(pendingPack.rewards.length, 11);
   assert.deepEqual(pendingPack.rewards.filter(r => r.protectedRecruit).map(r => r.id), [4]);
   assert.equal(pendingPack.rewards[0].tier, 0);
   assert.equal(pendingPack.rewards[0].fresh, true);
-  assert.equal(pendingPack.rewards[0].dust, undefined);
-  assert.equal(summons.dust, 10);
-  assert.equal(shards, 10);
+  assert.equal(pendingPack.rewards[0].crystal, false);
+  assert.equal(summons.history.filter(r=>r.crystal).length, 10);
+  assert.equal(shards, 0);
   assert.equal(summons.history.at(-1).protectedRecruit, true);
   assert.equal(restored.drawSummons(10).length, 0);
   assert.equal(JSON.stringify(restored.s), c.saved);
@@ -305,7 +305,7 @@ test("a 50 pack has five independent blocks and no protection on bonus cards", (
   assert.ok(cards[0].upgraded);
   assert.deepEqual(cards.flatMap((r,i) => r.protectedRecruit ? [i] : []), [1,10,20,30,40]);
   assert.deepEqual(cards.filter(r => r.protectedRecruit).map(r => r.id), [0,1,3,4,5]);
-  assert.ok(cards.slice(50).every(r => r.bonus && r.dust));
+  assert.ok(cards.slice(50).every(r => r.bonus && r.crystal));
 });
 
 test("protection preserves awakening copies and waits for an eligible tier", () => {
@@ -338,22 +338,15 @@ test("small packs, free draws and bonus cards cannot consume protection", () => 
   assert.equal(c.s.lv[1],0);
 });
 
-test("Star trail counts free and bonus cards once across pack boundaries and reloads", () => {
-  let c = fixture();
-  c.drawSummons(1,true);
-  assert.equal(c.s.summons.trail,1);
-  const dust = c.s.summons.dust;
-  c.drawSummons(10,false,true);
-  c = fixture(c.saved);
-  const book = c.s.summons;
-  assert.equal(book.trail,0);
-  assert.equal(book.dust,dust+11+2);
-  assert.equal(c.s.pendingPack.rewards[10].trailDust,2);
-  assert.equal(c.drawSummons(50).length,0);
-  assert.equal(book.dust,dust+13);
-  delete c.s.pendingPack;
-  const rewards = c.drawSummons(50);
-  assert.equal(book.trail,7);
-  assert.equal(rewards.filter(r=>r.trailDust).length,4);
-  assert.equal(book.dust,dust+13+55+8);
+test("duplicate stacks keep exact totals and separate rare discoveries", () => {
+  const c=fixture();
+  const cards=[{id:2,tier:0,crystal:true},{id:1,tier:1,crystal:true},
+    {id:6,tier:2,crystal:true},{id:2,tier:0,finish:3,crystal:true},{id:0,tier:1,upgraded:true}];
+  const pages=c.revealGroups(cards);
+  assert.equal(pages.length,4);
+  assert.equal(pages[0].stack.length,2);
+  assert.equal(c.openedCount({rewards:pages,opened:[0]}),"2 / 5 opened");
+  assert.match(c.packSummary(pages),/\+4 crystals/);
+  assert.ok(c.revealTime(pages[0]) < 200);
+  assert.ok(c.revealTime(pages[1]) > 1400);
 });

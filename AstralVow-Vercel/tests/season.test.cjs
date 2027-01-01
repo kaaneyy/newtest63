@@ -234,7 +234,7 @@ test("Quick Duel ignores Auto without disabling the saved preference", () => {
   vm.runInContext("inLeague=false;inWar=true", c);
   assert.equal(c.autoEnabled(), true);
 });
-test("the daily gift unlocks, upgrades that same fighter and converts capped copies", () => {
+test("daily duplicates pay crystals at any level", () => {
   const c = fixture(),
     s = c.player;
   vm.runInContext(
@@ -249,28 +249,28 @@ test("the daily gift unlocks, upgrades that same fighter and converts capped cop
   c.time++;
   s.friends[8].runes = 1;
   c.drawSummons(1, true);
-  assert.equal(s.lv[8], 2);
+  assert.equal(s.lv[8], 1);
   assert.equal(s.friends[8].runes, 1);
   assert.equal(s.shards, shards);
   s.lv[8] = 40;
   c.time += 86400000;
   c.drawSummons(1, true);
   assert.equal(s.lv[8], 40);
-  assert.equal(s.shards, shards + 1);
-  assert.equal(s.gems, gems);
+  assert.equal(s.shards, shards);
+  assert.equal(s.gems, gems + 2);
   assert.equal(c.dailyReady(), false);
 });
-test("crystal batches charge once and grant one rune for each duplicate, including repeats", () => {
+test("crystal batches charge once and grant one crystal for each duplicate, including repeats", () => {
   const c = fixture(),
     s = c.player;
   vm.runInContext("rollCard=()=> ({id:2,tier:0})", c);
   assert.equal(c.drawSummons(5).length, 5);
   assert.equal(s.lv[2], 1);
-  assert.equal(s.shards, 6);
-  assert.equal(s.gems, 480);
+  assert.equal(s.shards, 2);
+  assert.equal(s.gems, 484);
   assert.equal(c.drawSummons(5).length, 0);
   assert.equal(c.drawSummons(-1).length, 0);
-  assert.equal(s.gems, 480);
+  assert.equal(s.gems, 484);
   assert.ok(c.dailyReady());
 });
 test("training requires gold and cannot charge twice", () => {
@@ -980,14 +980,16 @@ test("runes grant fixed 10% XP without completing training or wasting a rune", (
   assert.equal(s.lv[0],2);
 });
 
-test("daily duplicates cover high-level prices without draining either rune balance", () => {
+test("daily duplicates preserve level and both rune balances", () => {
   const c = fixture(),
     s = c.player;
   s.lv[0] = 39;
   s.friends[0].runes = 4;
   s.shards = 12;
+  const gems = s.gems;
   c.summonReward(0, true);
-  assert.equal(s.lv[0], 40);
+  assert.equal(s.lv[0], 39);
+  assert.equal(s.gems,gems+1);
   assert.equal(s.friends[0].runes, 4);
   assert.equal(s.shards, 12);
 });
@@ -1154,7 +1156,7 @@ test("the fifth Ultra Rare awakens only its owner, including a daily draw, witho
   assert.equal(vm.runInContext("stats(11,1,true,false).atk", c), Math.round(c.units[11].atk * 1.07));
   const shards = s.shards;
   for (const tier of [0, 1, 2]) assert.equal(c.summonReward(11, false, tier).awakened, false);
-  assert.deepEqual([s.variants[11], s.ultraCopies[11], s.shards], [3, 5, shards + 3]);
+  assert.deepEqual([s.variants[11], s.ultraCopies[11], s.shards], [3, 5, shards]);
 });
 test("existing Ultra Rare collections migrate once without losing or double-counting the original", () => {
   const c = fixture();

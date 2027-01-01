@@ -50,6 +50,17 @@ function uiCue(key, value = 0) {
     case "land":
       playPhrase([62, 69, 74], 0.044, 0.29, 0.095);
       return;
+    case "fairy": {
+      // A soft fifth underneath two crossing trails of detuned glass bells.
+      playPhrase([62,69,78], .08, 1.15, .034);
+      const scale = [74,78,81,85,88,90,93,97,100];
+      scale.slice(0, 3+value*2).forEach((note,i) => {
+        const hz = noteHz(note);
+        tone(hz, .5, "sine", .038, hz*1.006, i*.049, -.7+i*.17);
+        tone(hz*1.5, .29, "sine", .013, hz*1.49, .54-i*.034, .7-i*.17);
+      });
+      return;
+    }
     case "rise":
       tone(147, value * 0.00055, "sine", 0.082, value >= 1200 ? 880 : 440);
       if (value >= 1200) playPhrase([50, 57, 62, 69], value * 0.0001, 0.46, 0.055);

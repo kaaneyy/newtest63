@@ -167,12 +167,9 @@ function summonReward(id, free, tier = baseTier(id)) {
     result = "Deadly awakened";
   } else if (upgraded) {
     result = summonTiers[previous].name + " → " + summonTiers[tier].name;
-  } else if (free && level < 40 && !globalThis.lessonFor?.(id)) {
-    advanceLevel(id);
-    result = "Daily level · Lv " + level + " → " + s.lv[id] + vaultLevelNotice(id);
   } else {
-    s.shards++;
-    result = "Duplicate · +1 shared rune";
+    s.gems++;
+    result = "Duplicate · +1 crystal";
   }
   if (progress && !awakened) result += " · Deadly " + copies[id] + "/" + deadlyCopies;
   s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
@@ -181,7 +178,7 @@ function summonReward(id, free, tier = baseTier(id)) {
   const collection = (s.finishes ??= {});
   if (finish > (collection[id] || 0)) collection[id] = finish;
 
-  return { id, tier, finish, result, upgraded, awakened, fresh: !level };
+  return { id, tier, finish, result, upgraded, awakened, fresh: !level, crystal: !!level && !upgraded };
 }
 // A useful repeat (variant upgrade or Deadly progress) always stays with its fighter.
 // Replace only a spare copy, and only inside the tier that was already rolled.
@@ -224,16 +221,6 @@ function drawSummons(count, free = false, animate = false) {
       protectionAvailable = false;
       reward.protectedRecruit = true;
     }
-    if (!reward.fresh) {
-      book.dust = (book.dust || 0) + 1;
-      reward.dust = true;
-    }
-    // Daily, purchased and bonus cards all advance the same saved track.
-    book.trail = ((book.trail || 0) + 1) % trailLength;
-    if (!book.trail) {
-      reward.trailDust = 2;
-      book.dust = (book.dust || 0) + reward.trailDust;
-    }
     if (index >= count) reward.bonus = true;
     book.epic = tier === 1 ? 0 : book.epic + 1;
     book.ultra = tier === 2 ? 0 : book.ultra + 1;
@@ -261,7 +248,7 @@ function summonHistory() {
     history.length
       ? `<small>${history.length} draws · Newest first</small>
     <div class="drawList">${history
-      .map(({ id, result, free, pack, bonus, awakened, finish, trailDust, tier = baseTier(id) }) => {
+      .map(({ id, result, free, pack, bonus, awakened, finish, tier = baseTier(id) }) => {
         // Keep the old receipt without displaying an impossible rarity or inventing a new draw.
         const legacy = tier < baseTier(id);
         const label = legacy ? "Legacy draw" : summonTiers[tier].name;
@@ -274,7 +261,7 @@ function summonHistory() {
     summonHistory,
   );
 }
-const trailLength = 12;
+
 function previewFinishes(active = 0) {
   if (match || inWar || !heroes[active]) return;
   const roster = ids.map(i => `<button onclick="previewFinishes(${i})" aria-pressed="${i===active}" aria-label="${heroes[i].name}">${face(i)}</button>`).join("");
@@ -357,27 +344,62 @@ function showPack() {
   seal.onclick = tear;
 }
 
+// Group only newly settled packs. Already opened legacy packs retain their original indices.
+function revealGroups(cards) {
+  const repeats = [], common = [], singles = [];
+  for (const card of cards) {
+    if (card.tier >= 2 || card.finish >= 2 || card.upgraded) singles.push(card);
+    else if (card.crystal) repeats.push(card);
+    else if (card.fresh && !card.tier) common.push(card);
+    else singles.push(card);
+  }
+  const group = list => list.length < 2 ? list : [{...bestReward(list), stack:list}];
+  return [...group(repeats), ...group(common), ...singles];
+}
 function cardFront(card) {
+  if (card.stack) {
+    const counts = new Map();
+    for (const {id} of card.stack) counts.set(id, (counts.get(id) || 0) + 1);
+    const portraits = Array.from(counts, ([id,n]) =>
+      `<span title="${heroes[id].name} ×${n}">${face(id,"",0)}<em>×${n}</em></span>`).join("");
+    return `<span class="cardFront crystalStack" data-tier="0" data-finish="0">
+      <b>${card.stack.length} ${card.crystal ? "duplicates" : "recruits"}</b>
+      <span class="stackFaces">${portraits}</span>
+      <strong>${card.crystal ? "+"+card.stack.length+" crystals" : "Joined the Coven"}</strong></span>`;
+  }
   const {id, tier, awakened, bonus, result} = card;
   const rarity = awakened ? deadlyTier : summonTiers[tier];
   return `<span class="cardFront" data-tier="${awakened ? 3 : tier}" data-finish="${card.finish || 0}" style="--foil:${rarity.color}">
     <small>${bonus ? "★ " : ""}${rarity.name}</small>${face(id, "", card.finish || 0)}${finishLabel(card.finish)}
     <b>${heroes[id].name}</b><small>${result}</small></span>`;
 }
+function magicRank(card) {
+  if (card.stack) return 0;
+  return Math.max(card.awakened ? 3 : card.tier, card.finish >= 5 ? 3 : card.finish >= 3 ? 2 : card.finish >= 2 ? 1 : 0);
+}
+function quickRepeat(card) {
+  return !!card.crystal && card.tier < 2 && (card.finish || 0) < 2;
+}
 function revealTime(card) {
+  if (quickRepeat(card)) return 175;
+  if (magicRank(card)) return 1150 + 250 * magicRank(card) + 55 * (card.finish || 0);
   return [440, 800, 1260, 1570][card.awakened ? 3 : card.tier] + 85 * (card.finish || 0);
 }
 function openedCount(pack) {
-  return pack.opened.length + " / " + pack.rewards.length + " opened";
+  const size = card => card.stack?.length || 1;
+  return pack.opened.reduce((n,i)=>n+size(pack.rewards[i]),0) + " / " +
+    pack.rewards.reduce((n,c)=>n+size(c),0) + " opened";
 }
 function packSummary(rewards) {
+  rewards = rewards.flatMap(c=>c.stack || c);
+  const crystals = rewards.filter(c=>c.crystal).length;
   const totals = { recruits: 0, upgrades: 0, duplicates: 0 };
   for (const card of rewards) {
     if (card.fresh) totals.recruits++;
     else if (card.upgraded || card.awakened || card.result?.startsWith("Daily level")) totals.upgrades++;
     else totals.duplicates++;
   }
-  return `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
+  return (crystals ? `<div class="trailPayout">+${crystals} ${crystals===1?"crystal":"crystals"}</div>` : "") + `<div class="packSummary" role="status">${Object.entries(totals).map(([label,count]) =>
     `<span><b>${count}</b>${count === 1 ? label.slice(0,-1) : label}</span>`).join("")}</div>`;
 }
 // Only stop auto for information the turned card itself has revealed.
@@ -394,6 +416,7 @@ function packHighlights(cards, selected) {
   const top = bestReward(cards);
   const foil = cards.reduce((a, b) => (b.finish || 0) > (a.finish || 0) ? b : a);
   const items = cards.map((card, i) => {
+    if (card.stack) return "";
     const label = highlightLabel(card) || (card === foil && foil.finish ? finishes[foil.finish].name :
       card === top ? "Top card" : "");
     if (!label) return "";
@@ -403,9 +426,14 @@ function packHighlights(cards, selected) {
       ${face(card.id, "", card.finish || 0)}
       <span><b>${label}</b>#${i + 1} · ${heroes[card.id].name}</span></button>`;
   }).join("");
+  if (!items) return "";
   return `<div class="packHighlights" role="group" aria-label="Pack highlights">${items}</div>`;
 }
 function showCards(pack) {
+  if (!pack.opened.length && !pack.rewards.some(c=>c.stack)) {
+    pack.rewards = revealGroups(pack.rewards);
+    save();
+  }
   const total = pack.rewards.length;
   const moving = s.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   panel("Your cards", `<section class="packTable ${moving ? 'flipMotion' : ''}">
@@ -413,7 +441,7 @@ function showCards(pack) {
     <span id="cardCount" role="status">${openedCount(pack)}</span></div>
     <div class="packGrid">${pack.rewards.map((card, i) => {
       const opened = pack.opened.includes(i);
-      return `<div class="sleeve"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
+      return `<div class="sleeve ${card.stack ? "stacked" : ""}"><button class="flipCard ${opened ? 'turned' : ''}" ${opened ? "" : `aria-label="Reveal card ${i+1}"`}>
         ${sleeveBack(i)}${opened ? cardFront(card) : ""}</button></div>`;
     }).join("")}</div>
     <div class="coverNav" ${total === 1 ? "hidden" : ""}><button aria-label="Previous card">‹</button>
@@ -511,7 +539,7 @@ function showCards(pack) {
       return;
     }
     if (running) {
-      readyAt += 640;
+      readyAt += quickRepeat(pack.rewards[index]) ? 90 : 640;
       timer = setTimeout(advance, Math.max(0, readyAt - performance.now()));
     }
   }
@@ -565,7 +593,7 @@ function showCards(pack) {
   position(current);
 }
 function bestReward(cards) {
-  const score = card => (card.awakened ? 3 : card.tier) * finishes.length + (card.finish || 0);
+  const score = card => card.stack ? -1 : quickRepeat(card) ? 0 : (card.awakened ? 3 : card.tier) * finishes.length + (card.finish || 0);
   return cards.reduce((a,b) => score(b) > score(a) ? b : a);
 }
 function playCardSound(card) {
@@ -586,9 +614,24 @@ function turnAllCards() {
 }
 // Only animate one spotlight per reveal, even in a 55-card pack.
 function lightReveal(sleeve, card, ms, delay) {
-  const rarity = card.awakened ? 3 : card.tier;
+  const rarity = quickRepeat(card) ? 0 : magicRank(card);
+  if (rarity && sleeve.closest) {
+    sleeve.classList.add("enchanted");
+    const table = sleeve.closest(".packTable");
+    table.querySelector(".fairySky")?.remove();
+    const sky = document.createElement("span");
+    sky.className = "fairySky";
+    sky.setAttribute("aria-hidden","true");
+    sky.style.setProperty("--aura", ["","#75d8ff","#ffd274","#d893ff"][rarity]);
+    sky.style.setProperty("--wait", (delay + ms - 850)+"ms");
+    sky.innerHTML = Array.from({length: 12 + rarity*8}, (_,i) =>
+      `<i style="left:${(i*37)%100}%;top:${(i*61)%100}%;--lag:${i%7*48}ms;--size:${9+i%5*4}px">✦</i>`).join("");
+    sky.onanimationend = e => { if (e.target===sky) sky.remove(); };
+    table.append(sky);
+    setTimeout(() => { if (sky.isConnected && modal==="packCards") uiCue("fairy",rarity); }, delay + ms - 850);
+  }
   const sparks = [0, 6, 12, 18][rarity];
-  sleeve.style.setProperty("--light", card.awakened ? deadlyTier.color : summonTiers[rarity].color);
+  sleeve.style.setProperty("--light", rarity === 3 ? deadlyTier.color : summonTiers[rarity].color);
   sleeve.style.setProperty("--burstTime", ms + "ms");
   sleeve.style.setProperty("--burstDelay", delay + "ms");
   sleeve.classList.add("burst");
@@ -615,7 +658,7 @@ function revealCards(entries, bulk = false) {
     pack.opened.push(i);
     button.removeAttribute("aria-label");
     if (motion) {
-      const ms = bulk ? 420 : revealTime(card);
+      const ms = bulk && card !== spotlight ? 260 : revealTime(card);
       // Let the carousel center the winner before its reveal begins.
       const delay = bulk && card === spotlight ? Math.max(360, n * stagger) : n * stagger;
       duration = Math.max(duration, ms + delay);
@@ -632,7 +675,7 @@ function revealCards(entries, bulk = false) {
     if (duration >= 800) uiCue("rise", duration);
     setTimeout(() => {
       if (button.isConnected && modal === "packCards" && !$("shade").hidden) playCardSound(manual);
-    }, duration * 0.53);
+    }, Math.max(75, duration - 500));
   } else if (manual) playCardSound(manual);
   else uiCue("reel", 0.8);
   if (pack.opened.length === pack.rewards.length) {
@@ -649,7 +692,7 @@ function revealCards(entries, bulk = false) {
       // A final hand flip can already have played the winning motif.
       if (!manual || best.finish !== manual.finish || (!best.finish && best.tier !== manual.tier))
         playCardSound(best);
-      playVoice(best.id, "summon");
+      if (!best.stack && !quickRepeat(best)) playVoice(best.id, "summon");
     }, duration || (manual && s.sound ? 320 : 0));
   }
   save();

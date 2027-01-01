@@ -44,7 +44,6 @@ Run `node tests/economy.test.cjs` to check payout scaling, promotion timing and 
 
 | Mechanic | Reference | Moonveil implementation |
 | --- | --- | --- |
-| Pack milestones | [MTG Arena wildcard track](https://magic.wizards.com/en/mtgarena/drop-rates) | Twelve cards fill one Star trail and award two stardust. All draw sizes share the same counter. |
 | Daily flexibility | [Hearthstone progression and quest rerolls](https://hearthstone.blizzard.com/en-us/news/23534414) | A single daily swap previews alternatives and keeps the original reward. |
 | Themed chest upgrades | [Clash Royale Frostfire Lucky Chest](https://supercell.com/en/games/clashroyale/blog/news/frostfire-lucky-chest/) | A Moonveil chest turns gilded every third claim. Players pick one visible prize and can bank their seals. |
 | Collectible cosmetics | [Hearthstone cosmetic rewards](https://hearthstone.blizzard.com/en-us/news/23534414) | Gold buys permanent card sleeves at a fixed price. They have no effect on combat or pack results. |
@@ -52,6 +51,5 @@ Run `node tests/economy.test.cjs` to check payout scaling, promotion timing and 
 The reference games informed the design. The amounts and timing above are specific to Astral Vow. The local save has no spending or retention telemetry. These checks measure progression and payout correctness only.
 
 - A player keeping one captain earns enough seals for three chests in 15 completed matches. Switching captains after each match takes eight. The third chest gives two units of the selected prize. Choosing crystals three times pays 96 crystals instead of the previous 72.
-- Twelve daily singles earn two extra stardust. A 50-card purchase with five bonus cards from an empty trail pays eight extra dust and leaves seven steps. Replays pay nothing.
-- Run `node scripts/simulate-summons.cjs 12345` from the game root. Over 1,000 fresh profiles the reference run gave 109,000 cards and 18,000 extra stardust. Each profile kept one step. The simulation checks that the final dust balance equals duplicate dust plus milestone payouts.
+- Run `node scripts/simulate-summons.cjs 12345` to check the crystal balance of each profile. The reference run produced 95,194 duplicate crystals from 109,000 cards across 1,000 profiles. Each duplicate pays once at settlement, even if a pack is reopened.
 - At 600 gold per Tactical League win, Lantern Row costs three wins, Emberwing seven and Sun Court twelve, before other income or spending. The player can preview the design before spending. No real-money payment is involved.

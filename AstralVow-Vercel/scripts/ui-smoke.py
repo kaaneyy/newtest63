@@ -74,7 +74,7 @@ def check_summons(page):
     gems = page.evaluate("s.gems")
     page.locator('button[onclick="guideSummon()"]').click()
     assert page.locator("#guideReward").is_visible()
-    assert page.evaluate("!dailyReady() && !s.pendingPack") and page.evaluate("s.gems") == gems
+    assert page.evaluate("!dailyReady() && !s.pendingPack") and page.evaluate("s.gems - s.summons.history.filter(c=>c.crystal).length") == gems
     page.evaluate("closePanel(); team()")
     missing = page.locator(".missingFighters button").first
     missing.click()
@@ -89,15 +89,19 @@ def check_summons(page):
     assert page.evaluate("s.gold === 0 && s.sleeves.active === 'harbor'")
     page.keyboard.press("Escape")
     # Open one ×10 pack, reload mid-reveal, and verify no second settlement.
-    page.evaluate("s.gems = 1600; save(); summon()")
+    page.evaluate("""s.gems = 1600; save(); summon();
+        let drawIndex=0;
+        rollFinish=()=>0;
+        rollCard=()=>++drawIndex===11 ? {id:1,tier:2} : {id:0,tier:1}""")
     page.locator('.drawButtons button[onclick="pull(10)"]').click()
     page.locator("#ripSeal").click()
-    assert page.locator('[data-sleeve="harbor"].cardBack').count() == 11
+    page.locator(".stacked").first.wait_for()
+    assert 2 <= page.locator('[data-sleeve="harbor"].cardBack').count() < 11
     page.locator("#pauseHighlights").check()
     page.locator(".flipCard").first.click()
     page.wait_for_function("s.pendingPack.opened.length === 1")
     before = page.evaluate("[s.gems, s.shards, s.summons, s.lv, s.ultraCopies]")
-    assert before[0] == 0
+    assert before[0] == sum(bool(card.get("crystal")) for card in before[2]["history"][:11])
     page.reload()
     page.evaluate("summon()")
     assert page.locator(".flipCard.turned").count() == 1
