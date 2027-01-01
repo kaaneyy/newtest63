@@ -61,47 +61,6 @@
   background: #71329d;
   width: var(--remaining);
 }
-.matchReport {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1em;
-  align-self: stretch;
-  text-align: left;
-}
-.reportRow {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  padding: 8px 0;
-  border-bottom: 1px solid #ffffff19;
-  font-size: 14px;
-}
-.reportRow .likeness {
-  width: 2.6em;
-  border-radius: 9px;
-}
-.reportRow div:first-of-type {
-  flex: 1;
-}
-.reportRow div:last-of-type {
-  text-align: right;
-  color: var(--accent);
-}
-.reportRow i,
-.reportRow small {
-  display: block;
-}
-.reportRow i {
-  height: 3px;
-  margin-top: 2px;
-  background: var(--accent);
-}
-.reportRow i + i {
-  background: #60edbc;
-}
-.reportRow div:last-of-type small {
-  color: #60edbc;
-}
 #panel .row .likeness.big {
   width: clamp(64px, 21vw, 138px);
   border-radius: 15px;

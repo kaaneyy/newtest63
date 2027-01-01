@@ -240,7 +240,6 @@ function settleBattle(win, quit) {
       (quit ? "" : `<div class="row item">${coin}+${gold} &nbsp; ${gem}+${gems}</div>`) +
       chestLink(m.seals) +
       encounterLink() +
-      matchReport(m) +
       '<div class="row">' +
       btn("Compare teams", "compare()") +
       btn("Next rival", "scout();closePanel()") +

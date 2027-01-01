@@ -17,7 +17,7 @@
          repeating-linear-gradient(-48deg,#ffc8930a 0 1px,transparent 1px 22px);
   --steel:repeating-linear-gradient(119deg,#fff4b309 0 2px,transparent 2px 42px);
 }
-#shade:is([data-area=summon],[data-area=rolling],[data-area=opening],[data-area=packCards],[data-area=summonHistory]) {
+#shade:is([data-area=summon],[data-area=packDeals],[data-area=rolling],[data-area=opening],[data-area=packCards],[data-area=summonHistory]) {
   --place:url(../assets/scenes/stage.webp);--sky:#55338ac9;--earth:#132854ef;--motif:var(--stars);
 }
 #shade[data-area=opening] {--sky:#915629c9;--motif:var(--rings)}
@@ -49,7 +49,7 @@
   --place:url(../assets/scenes/room.webp);--sky:#652455de;--earth:#220e2aef;--motif:var(--stars);
 }
 #shade[data-area=settings] {--sky:#274154dc;--motif:var(--rings)}
-#shade:is([data-area="Battle paused"],[data-area="Battle report"],[data-area="Last battle"],[data-area="War schedule"],[data-area="Tournament guide"],[data-area="Reserve"],[data-area="Formation advice"],[data-area="Formation"],[data-area="Team matchup"],[data-area="Replace a fighter"],[data-area=trait],[data-area=auto-swap]) {
+#shade:is([data-area="Battle paused"],[data-area="Last battle"],[data-area="War schedule"],[data-area="Tournament guide"],[data-area="Reserve"],[data-area="Formation advice"],[data-area="Formation"],[data-area="Team matchup"],[data-area="Replace a fighter"],[data-area=trait],[data-area=auto-swap]) {
   --place:url(../assets/scenes/battle.webp);--sky:#354572db;--earth:#141a33ed;--motif:var(--steel);
 }
 #shade[data-area="Victory!"] {--place:url(../assets/scenes/stage.webp);--sky:#985424cd;--motif:var(--stars)}

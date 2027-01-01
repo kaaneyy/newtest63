@@ -425,6 +425,3 @@
 .leagueNext {display:grid;grid-template-columns:1.4fr 1fr .85fr;gap:6px}
 #panel .leagueNext button {min-width:0;padding:8px 2px;font-size:clamp(12px,3.4vw,16px);min-height:42px}
 .leagueSummary {display:grid;gap:5px;font:14px body;color:#fff0ce}
-.leagueExtra {background:#11132b9e;border:1px solid #c6b8ef47;border-radius:12px;padding:0 10px}
-.leagueExtra summary {cursor:pointer;padding:12px 0;color:#ffdf9f;font:15px heavy}
-.leagueExtra[open] {padding-bottom:10px}

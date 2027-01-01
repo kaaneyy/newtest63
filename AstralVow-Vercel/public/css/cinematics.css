@@ -620,23 +620,9 @@
     padding: 3px 7px;
     max-width: 100%;
   }
-  .matchReport {
-    gap: 7px;
-  }
-  .reportRow {
-    font-size: 12px;
-    gap: 4px;
-  }
-  .reportRow small {
-    font-size: 10px;
-  }
-  .reportRow .likeness {
-    width: 2em;
-  }
 }
 @media (max-width: 380px) {
   .benchStrip small,
-  .reportRow .likeness,
   .wandReady {
     display: none;
   }

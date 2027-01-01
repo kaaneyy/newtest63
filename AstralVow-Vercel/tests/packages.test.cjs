@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const source = ["data/characters", "market"]
+const source = ["data/characters", "market", "bundles"]
   .map((file) => readFileSync(join(__dirname, "../public/js", file + ".js"), "utf8"))
   .join("\n");
 
@@ -24,6 +24,7 @@ function fixture(saved) {
           league: { marks: 0 },
         },
     date: 123,
+    drawPrice: 160,
     summonDay: () => c.date,
     fmt: String,
     $: () => ({ scrollTop: 0, querySelector: () => ({ dataset: { recipient: "-1" } }) }),

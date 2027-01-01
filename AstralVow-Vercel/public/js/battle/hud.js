@@ -350,27 +350,3 @@ function inspectArena(k) {
       btn("Resume", "closePanel()", true),
   );
 }
-function matchReport(m) {
-  const peak = Math.max(1, ...m.fighters.flatMap((u) => [u.damage || 0, u.healing || 0]));
-  return `<div class="matchReport">${[false, true]
-    .map(
-      (side) => `<section>
- <strong>${side ? "Rivals" : teamName()}</strong>
- ${m.fighters
-   .filter((u) => u.side === side)
-   .sort((a, b) => b.damage + b.healing - (a.damage + a.healing))
-   .map(
-     (u) => `
- <div class="reportRow" style="--accent:${side ? "#ff914d" : "#48ecff"}">${m === match ? battleFace(u) : face(u.id)}<div><b>${battleName(u)}</b><small>${u.powUsed ? "POW · " + powers[u.id][0] : arenaRole(u.id)}</small>
- <i style="width:${(100 * (u.damage || 0)) / peak}%"></i><i style="width:${(100 * (u.healing || 0)) / peak}%"></i></div>
- <div>${Math.round(u.damage || 0)} ${icon("sword")}<small>${Math.round(u.healing || 0)} ${icon("heart")}</small></div></div>`,
-   )
-   .join("")}</section>`,
-    )
-    .join("")}</div>`;
-}
-function openReport() {
-  if (!match || match.result) return;
-  match.paused = true;
-  panel("Battle report", matchReport(match) + btn("Resume", "closePanel()", true));
-}
