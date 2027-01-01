@@ -1,8 +1,9 @@
 // Free and crystal draws use the same packs. Settle rewards once before animating.
+const ultraRateDivisor = 10;
 const summonTiers = [
-  { name: "Common", rate: 70, color: "#ffffff" },
+  { name: "Common", rate: 75 - 5 / ultraRateDivisor, color: "#ffffff" },
   { name: "Epic", rate: 25, color: "#66bdff" },
-  { name: "Ultra rare", rate: 5, color: "#ffcf60" },
+  { name: "Ultra rare", rate: 5 / ultraRateDivisor, color: "#ffcf60" },
 ];
 // Deadly is an awakening, never a fourth result on the reel.
 const deadlyTier = { name: "Deadly", color: "#c7adff" };
@@ -60,9 +61,9 @@ function summonLedger() {
   return book;
 }
 const packTypes = [
-  { name: "Ember", rate: 79, cards: [75, 22, 3], foil: "#93dbc7" },
-  { name: "Moonveil", rate: 20, cards: [51, 37, 12], foil: "#a698ff" },
-  { name: "Eclipse", rate: 1, cards: [30, 45, 25], foil: "#ffbc54" },
+  { name: "Ember", rate: 79, baseWeights: [75, 22, 3], foil: "#93dbc7" },
+  { name: "Moonveil", rate: 20, baseWeights: [51, 37, 12], foil: "#a698ff" },
+  { name: "Eclipse", rate: 1, baseWeights: [30, 45, 25], foil: "#ffbc54" },
 ];
 // One cosmetic roll per card, in basis points. Index zero is an untreated card.
 const finishes = [
@@ -88,22 +89,22 @@ function weightedTier(rates, roll = Math.random()) {
   const value = roll * 100;
   return value < rates[0] ? 0 : value < rates[0] + rates[1] ? 1 : 2;
 }
-function summonRates(pack = 0) {
+function summonRates(pack = 0, exclude) {
   const { epic, ultra } = summonLedger();
   if (ultra >= ultraLimit - 1) return [0, 0, 100];
   // If both would be due on the following card, deliver Epic one card early.
   if (epic >= epicLimit - 1 || (epic === epicLimit - 2 && ultra === ultraLimit - 2)) return [0, 100, 0];
-  return packTypes[pack].cards;
+  // Apply the reduction after excluding a repeated tier on the last card.
+  // Common absorbs the difference unless the pack needs a non-Common card.
+  const weights = packTypes[pack].baseWeights;
+  const total = 100 - (weights[exclude] || 0);
+  const rare = exclude === 2 ? 0 : weights[2] * 100 / total / ultraRateDivisor;
+  if (exclude === 0) return [0, 100 - rare, rare];
+  const epicRate = exclude === 1 ? 0 : weights[1] * 100 / total;
+  return [100 - epicRate - rare, epicRate, rare];
 }
 function rollCard(pack, guaranteed, exclude) {
-  const rates = summonRates(pack);
-  let tier = guaranteed ? 2 : weightedTier(rates);
-  // If all earlier cards matched, sample the last from the other two tiers.
-  // A forced pity card cannot repeat here since the first card resets its counter.
-  if (!guaranteed && tier === exclude) {
-    const a = (tier + 1) % 3, b = (tier + 2) % 3;
-    tier = Math.random() * (rates[a] + rates[b]) < rates[a] ? a : b;
-  }
+  const tier = guaranteed ? 2 : weightedTier(summonRates(pack, exclude));
   return { tier, id: pick(summonPools[tier]) };
 }
 function spinStrip(count) {
