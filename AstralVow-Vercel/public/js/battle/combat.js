@@ -217,6 +217,7 @@ function settleBattle(win, quit) {
   if (!m.league) rateMatch(m.war ? bots.indexOf(opponent().name) : s.bot, m.war, win);
   if (win) s.wins++;
   else s.loss++;
+  if (!quit) globalThis.battleHonors?.(m, win);
   if (!m.war) uiCue(quit ? "leave" : win ? "victory" : "defeat");
   if (m.league) return leagueResult(win, quit, m, gold, gems);
   if (!quit) prepareEncounter();

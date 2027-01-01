@@ -227,6 +227,7 @@ function moreMenu() {
     ["Coven & help", [
       ["Energy", "zap", "energyHub()"],
       ["Royal Council", "crown", "royalCouncil()"],
+      ["Achievements", "trophy", "openAchievements()"],
       ["How to play", "circle-help", "guide()"],
       ["Settings", "settings", "settings()"],
     ]],

@@ -81,6 +81,10 @@ Open **Jobs → Royal Ledger** or tap Master Pip. The Ledger tracks 13 goals acr
 
 Playing a fighter resets her missed matches and requests. After every five unanswered requests or 30 missed matches, a reserve may leave for two to five completed matches. The check waits if she is deployed or already offered in a pending Cup draft. Master Pip announces departures once. Unavailable fighters appear in gray and return silently. Forfeits do not advance either counter.
 
+### Achievements
+
+Open **Menu → Achievements** or **Jobs → Achievements** for ten tracked goals and eight secret achievements. Earned titles survive New Game+. They grant bragging rights only.
+
 ### Daily jobs
 
 Open **Jobs** from Home or Town. Each UTC day, a recruited fighter sends a letter with one objective from each group. The rotation has 64 combinations. Progress counts before opening the board, including rereading a Vault record or using today’s free summon. Once per UTC day, expand **Swap one job** and choose a replacement in the same reward group. Completed and claimed jobs stay protected. The swap limit carries through New Game+.

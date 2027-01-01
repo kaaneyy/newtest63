@@ -191,6 +191,7 @@ function showBalance(id, label, amount) {
 }
 function save() {
   if (resettingSave) return;
+  globalThis.checkHonors?.();
   globalThis.refreshProgressBadges?.();
   $("streak").innerHTML = icon("flame") + s.streak;
   $("streak").title = streakText();
