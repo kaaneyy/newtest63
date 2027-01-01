@@ -377,7 +377,7 @@ function toggleMotion() {
 }
 
 function setArenaView(view) {
-  s.arenaView = view === "overhead" ? view : "classic";
+  s.arenaView = view === "3d" ? view : "classic";
   save();
   if (match?.ctx) {
     sizeScene();
@@ -397,10 +397,10 @@ function settings() {
     `<section class="settingsGroup"><h3>Difficulty</h3>${difficultyPicker()}</section>
     <section class="settingsGroup"><h3>Arena view</h3>
       <div class="row" role="group" aria-label="Arena view">
-        ${["classic", "overhead"].map(view => {
-          const selected = (s.arenaView === "overhead") === (view === "overhead");
+        ${["classic", "3d"].map(view => {
+          const selected = (s.arenaView === "3d") === (view === "3d");
           return `<button id="arena-${view}" class="btn${selected ? " gold" : ""}" aria-pressed="${selected}"
-            onclick="setArenaView('${view}')">${view === "classic" ? "Classic" : "2.5D overhead"}</button>`;
+            onclick="setArenaView('${view}')">${view === "classic" ? "Classic" : "3D Arena"}</button>`;
         }).join("")}
       </div>
     </section>

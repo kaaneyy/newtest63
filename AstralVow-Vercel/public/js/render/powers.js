@@ -25,7 +25,8 @@ function drawCaptainCast(shot) {
   // Charge at the weapon, then carry the spell through the strike.
   const pose = t < 0.4 ? "wind" : "strike";
   const size = 480 + wind * 45 + strike * 46;
-  const cell = sheetCell(u, pose);
+  const model = match?.in3D && arena3D.captain(shot, t, x, y, size);
+  const cell = model ? null : sheetCell(u, pose);
   if (cell) {
     c.save();
     c.translate(x, y);
