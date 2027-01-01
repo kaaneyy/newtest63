@@ -4,10 +4,10 @@ const vm = require("node:vm");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
 
-const scripts = ["data/characters", "battle/engine", "render/scene", "render/cinematics"]
+const scripts = ["data/characters", "battle/engine", "render/scene", "render/overhead", "render/cinematics"]
   .map(file => readFileSync(join(__dirname, "../public/js", file + ".js"), "utf8")).join("\n");
-const { heroes, initArena, arenaStep, arenaTick, actorsForFrame } = vm.runInNewContext(
-  scripts + "\n({heroes, initArena, arenaStep, arenaTick, actorsForFrame})", { s: { motion: true } },
+const { heroes, initArena, arenaStep, arenaTick, overheadCamera, overheadPoint, actorsForFrame } = vm.runInNewContext(
+  scripts + "\n({heroes, initArena, arenaStep, arenaTick, overheadCamera, overheadPoint, actorsForFrame})", { s: { motion: true } },
 );
 
 function crowd(phone) {
@@ -64,3 +64,33 @@ test("melee swings ignore recoil and animated screen coordinates", () => {
   actorsForFrame(m, arenaTick);
   assert.deepEqual([d.aimX, d.aimY], aim);
 });
+
+for (const phone of [true, false]) {
+  test("overhead camera keeps combat unchanged on " + (phone ? "phones" : "desktop"), () => {
+    const classic = crowd(phone);
+    const m = crowd(phone);
+    m.portrait = phone;
+    m.overhead = true;
+    m.camera = overheadCamera(m);
+    const { minX, maxX, top, bottom } = m.floorGeometry;
+    for (const x of [8, 92]) for (const y of [9, 51]) {
+      const [px, py] = overheadPoint(m, x, y);
+      assert.ok(px >= minX - 1e-8 && px <= maxX + 1e-8 && py >= top - 1e-8 && py <= bottom + 1e-8);
+    }
+    const { a, b, c, d, cx, cy, det } = m.camera;
+    assert.ok(a > 0 && b > 0 && c < 0 && d > 0 && det > 0);
+    const stats = arena => arena.fighters.map(u => [u.hp, u.x, u.y, u.action?.release]);
+    for (let i = 0; i < 540 && !m.result; i++) {
+      m.visualTime = m.t;
+      for (const actor of actorsForFrame(m, i ? arenaTick : null)) {
+        if (actor.u.jump || !actor.u.hp) continue;
+        const x = actor.tx - cx, y = actor.ty - cy;
+        assert.ok(Math.abs((d*x - c*y) / det) < 45);
+        assert.ok(Math.abs((a*y - b*x) / det) < 24);
+      }
+      arenaStep(m, arenaTick);
+      arenaStep(classic, arenaTick);
+      assert.deepEqual(stats(m), stats(classic));
+    }
+  });
+}

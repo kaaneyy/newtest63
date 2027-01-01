@@ -53,10 +53,20 @@ function sizeScene() {
     bottom: floorEnd,
   };
   m.lastDraw = null;
-  paintGardenLayer(canvas, w, h, ratio, m.portrait);
+  m.overhead = s.arenaView === "overhead";
+  if (m.overhead) {
+    m.actorSize *= m.portrait ? 0.86 : 0.77;
+    m.floorGeometry.top = m.hudEdge + m.actorSize + 30;
+    m.floorGeometry.bottom = h - Math.max(38, h * 0.115);
+    m.floorGeometry.top = Math.min(m.floorGeometry.top, m.floorGeometry.bottom - 48);
+    m.camera = overheadCamera(m);
+    m.flourish = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    paintObservatory($("gardenArt"), m, ratio);
+  } else paintGardenLayer(canvas, w, h, ratio, m.portrait);
   m.hasSky = !!pictures.battle.naturalWidth;
 }
 function projectWorld(m, x, y) {
+  if (m.overhead) return overheadPoint(m, x, y);
   const g = m.floorGeometry;
   const depth = (y - 9) / 42;
   const edge = g.x - depth * m.w * 0.04;
@@ -73,7 +83,9 @@ function actorsForFrame(m, dt) {
     const blend = clamp(m.acc / arenaTick);
     const [x, y] = projectWorld(m, mix(u.prevX, u.x, blend), mix(u.prevY, u.y, blend));
     const d = m.actors.get(u.k) || { u, x, y };
-    d.z = m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
+    d.z = m.overhead
+      ? m.actorSize * (0.9 + 0.2 * clamp(y / m.h))
+      : m.actorSize * (0.94 + 0.12 * clamp(u.y / 60));
     // Carry a little of the previous solution through the next frame. This
     // prevents adjacent fighters from exchanging places on tiny movements.
     const inertia = u.jump || dt === null ? 0 : Math.exp(-dt * 10);
@@ -127,6 +139,7 @@ function actorsForFrame(m, dt) {
         }
       }
     for (const d of alive) {
+      if (m.overhead) constrainFeet(m.camera, d);
       d.tx = Math.max(minX, Math.min(maxX, d.tx));
       d.ty = Math.max(minY, Math.min(maxY, d.ty));
     }
@@ -182,7 +195,8 @@ function drawScene() {
 
   c.save();
   c.clearRect(0, 0, w, h);
-  drawGardenLights(c, w, h, s.motion ? t : 0, m.portrait);
+  if (m.overhead) drawBeacons(c, m, s.motion && m.flourish ? t : 0);
+  else drawGardenLights(c, w, h, s.motion ? t : 0, m.portrait);
   drawFields(c, m);
   if (m.light && s.lighting !== false) {
     const { x, y, t: start, side, strength } = m.light;
@@ -203,7 +217,10 @@ function drawScene() {
 
   for (const d of all) shadowAndTell(c, m, d);
   for (const d of all) telegraphAction(c, m, d);
-  for (const d of all) paintActor(c, m, d);
+  for (const d of all) {
+    paintActor(c, m, d);
+    if (m.overhead && s.motion && m.flourish) attackFlourish(c, m, d);
+  }
   if (m.powScene && !m.pendingPower) drawCaptainImpact(c, m);
   for (const shot of m.shots) spellFlight(c, m, shot);
   for (const v of m.visuals) contactFx(c, m, v);
