@@ -17,18 +17,32 @@ function packDealsLink() {
     : btn(icon("gift") + " Pack deals " + icon("chevron-right"), "showPackDeals()");
 }
 
+function dealContents(deal) {
+  const random = deal.packs - Number(deal.eclipse);
+  const packs = Array.from({length:deal.packs}, (_,i)=>{
+    const offset = i - (deal.packs-1)/2;
+    const tilt = offset * Math.min(9, 36/deal.packs);
+    const art = i===random ? wrapper({count:5,tier:2}) :
+      `<div class="foil" style="--foil:${deal.eclipse ? "#a8a0e8" : "var(--tint)"};--angle:36deg">
+        <i></i><strong>Random</strong><div class="seal"><b>?</b></div><em>×5</em></div>`;
+    return `<div style="--x:${offset*Math.min(34,170/deal.packs)}px;--tilt:${tilt}deg;--y:${Math.abs(tilt)*0.45}px">${art}</div>`;
+  }).join("");
+  const loot = [[deal.gold,"Gold",coin],[deal.nectar,"Nectar",itemArt(0)],
+    [deal.runes,"Runes",itemArt(1)],[deal.charms,"Charms",itemArt(2)]];
+  return `<div class="dealFan" aria-hidden="true">${packs}</div>
+    <div class="dealCount">${random} random pack${random===1?"":"s"}${deal.eclipse?" <strong>+ 1 Eclipse</strong>":""} · ${deal.packs*5} cards</div>
+    <div class="dealLoot">${loot.filter(([n])=>n).map(([n,label,art])=>
+      `<span>${art}<b>${fmt(n)}</b><small>${label}</small></span>`).join("")}</div>`;
+}
+
 function showPackDeals() {
   if (s.pendingPack) return summon();
   panel("Pack deals", `<section class="dealShelf">
     <div class="dealHeading"><span>5 cards per pack</span><b>${gem} ${fmt(s.gems)}</b></div>
     ${packBundles.map((deal,i) => {
-      const extras = [fmt(deal.gold)+" gold", deal.nectar+" Nectar",
-        deal.runes && deal.runes+" "+(deal.runes===1?"rune":"runes"),
-        deal.charms && deal.charms+" "+(deal.charms===1?"charm":"charms")].filter(Boolean);
       return `<article style="--tint:${["#88ead7","#9ebeff","#d3a2ff","#ffcc73"][i]}">
         <h3>${icon(["moon","shield","crown","sparkles"][i])}${deal.name}<small>−${deal.discount}%</small></h3>
-        <b>${deal.eclipse ? "9 random packs + 1 Eclipse" : deal.packs+" random pack"+(deal.packs===1?"":"s")}</b>
-        <p>${extras.join(" · ")}</p>
+        ${dealContents(deal)}
         <button class="btn gold" aria-label="Buy ${deal.name} for ${deal.price} crystals" onclick="buyPackDeal('${deal.id}')" ${s.gems<deal.price?"disabled":""}>
           Buy ${gem} <s>${fmt(deal.retail)}</s> ${fmt(deal.price)}
         </button></article>`;

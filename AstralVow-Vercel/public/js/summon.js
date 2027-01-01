@@ -189,14 +189,15 @@ function missingRecruit(id, tier) {
   const missing = summonPools[tier].filter(other => !s.lv[other]);
   if (missing.length) return pick(missing);
 }
-const finishPremium = 10;
+const finishMultiplier = 10;
+const summonPrice = (count, finished) => drawPrice * count * (finished ? finishMultiplier : 1);
 function drawSummons(count, free = false, animate = false, finished = false) {
   if (match || inWar || s.pendingPack || !drawSizes.includes(count)) return [];
   if (free) {
     if (finished || count !== 1 || !dailyReady()) return [];
     s.lastFreeDay = summonDay();
   } else {
-    const price = drawPrice * count + (finished ? finishPremium : 0);
+    const price = summonPrice(count, finished);
     if (s.gems < price) return [];
     s.gems -= price;
   }
@@ -295,9 +296,9 @@ function summon(finished = false) {
  <div class="summonActions">
  <div class="drawStatus"><span aria-label="${s.gems} crystals">${gem}${fmt(s.gems)}</span>
  <button id="dailyPull" onclick="pull(1,true)" ${dailyReady() ? "" : "disabled"}>${dailyText()}</button></div>
- <button class="finishMode" aria-pressed="${finished}" onclick="summon(${!finished})">${icon("sparkles")} Finish on every card <span>+${finishPremium} ${gem} / pack</span><b>${finished?"On":"Off"}</b></button>
+ <button class="finishMode" aria-pressed="${finished}" onclick="summon(${!finished})">${icon("sparkles")} Finish on every card <span>${finishMultiplier}× price</span><b>${finished?"On":"Off"}</b></button>
  <div class="drawButtons" role="group" aria-label="Random fighter packs">${drawSizes.map(n => {
-   const price = drawPrice*n + (finished ? finishPremium : 0);
+   const price = summonPrice(n, finished);
    const bonus = packBonus(n);
    return `<button aria-label="Summon ${n+bonus} for ${price} crystals" onclick="pull(${n}${finished ? ",false,true" : ""})" ${s.gems < price ? "disabled" : ""}>
      <b>Pack ×${n}${bonus ? ` <em class="bonusCards">+${bonus}</em>` : ""}</b>

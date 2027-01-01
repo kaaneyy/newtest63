@@ -1288,12 +1288,29 @@ span.rarity3::after {
 .dealHeading, .dealShelf>small {grid-column:1/-1}
 .dealHeading b, .dealShelf h3 {color:var(--tint,var(--gold))}
 .dealShelf article {
-  display:grid; grid-template-rows:auto auto 1fr auto; gap:9px; padding:14px;
+  display:grid; grid-template-rows:auto auto auto 1fr auto; gap:9px; padding:14px;
   background:linear-gradient(130deg,color-mix(in srgb,var(--tint) 18%,#19132c),#100f23);
   border:1px solid color-mix(in srgb,var(--tint) 54%,transparent); border-radius:16px;
 }
 .dealShelf h3 {font:18px heavy; margin:0; justify-content:flex-start}
 .dealShelf h3 small {margin-left:auto; color:#16132a; background:var(--tint); padding:4px 7px; border-radius:9px; font:14px heavy}
-.dealShelf p {margin:0; font-size:14px; color:#e1dbf2}
+#panel:has(.dealShelf) {width:min(780px,100%)}
+.dealFan {height:92px; position:relative; background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--tint) 28%,transparent),transparent)}
+.dealFan>div {
+  position:absolute; width:54px; left:calc(50% - 27px); top:2px;
+  transform:translate(var(--x),var(--y)) rotate(var(--tilt));
+  filter:drop-shadow(-3px 4px 3px #09071ba8);
+}
+.dealFan .seal b {transform:rotate(-45deg);font:24cqw heavy;color:var(--foil)}
+.dealCount {font:14px heavy; text-align:center}
+.dealCount strong {color:var(--gold)}
+.dealLoot {display:flex; gap:5px}
+.dealLoot span {
+  flex:1; display:grid; justify-items:center; align-content:center; gap:2px;
+  background:#09092180; border-radius:10px; padding:5px 2px; font:14px heavy;
+}
+.dealLoot .treasure {width:32px}
+.dealLoot .currency {width:24px;height:24px;margin:4px}
+.dealLoot small {font:12px heavy;color:#dcd4f5}
 .dealShelf s {opacity:.75; font-size:.85em}
 .dealReceipt {justify-content:center; flex-wrap:wrap; gap:12px}

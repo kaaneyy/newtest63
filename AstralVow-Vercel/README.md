@@ -121,7 +121,7 @@ After formation, the guide offers the day's free summon and shows the result inl
 
 **Store → Pack deals** and **Summon → Pack deals** sell 1, 3, 5 or 10 five-card packs with gold and Moon Nectar. Larger bundles add runes and charms. Prices include 10%, 15%, 20% or 25% off the combined individual value. Eclipse Vault contains nine random packs and one guaranteed Eclipse. Packs roll independently and open together.
 
-**Finish on every card** adds 10 crystals to a paid Summon pack, including its bonus cards. The cosmetic roll uses the same relative finish weights with the plain result excluded. Free summons and bundle deals are separate.
+**Finish on every card** costs 10× the standard paid Summon price and covers bonus cards. The cosmetic roll uses the same relative finish weights with the plain result excluded. Free summons and bundle deals are separate.
 
 **Summon** and **Store → Sets → Star Summon** offer the same five sizes, ×1, ×3, ×5, ×10 and ×50. Each paid card costs 160 crystals. Packs of 10 include one extra card and packs of 50 include five extra cards. Every card rolls a variant, then picks a random eligible fighter. In each block of ten paid cards within a pack, the first spare duplicate with a missing fighter in the same rarity pool becomes a recruit. This preserves rarity upgrades and progress toward Deadly. Bonus cards do not use protection.
 
