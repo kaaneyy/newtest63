@@ -72,42 +72,6 @@ header .circle,
   color: white;
 }
 
-#town .landmark,
-#town .landmark.royal {
-  background: #111327f5;
-  box-shadow: 0 3px 12px #08051a70;
-  border: 1px solid #fff7;
-  border-radius: 100px;
-  padding: 0.27em 0.95em 0.27em 0.29em;
-  font: clamp(15px, 1.25vw, 23px) heavy;
-  letter-spacing: 0;
-  color: #fff;
-  gap: 0.46em;
-  min-height: 44px;
-}
-#town .landmark i {
-  position: static;
-  rotate: none;
-  box-shadow: none;
-  border-radius: 50%;
-  border: none;
-  color: white;
-  background: var(--tint);
-}
-#town .landmark svg {
-  rotate: none;
-  width: 1.15em;
-  height: 1.15em;
-}
-#town .landmark.royal {
-  color: #ffe1a2;
-  border-color: #ffdf95;
-}
-#town .landmark:after {
-  border-top-color: #151729;
-  top: 100%;
-  animation: none;
-}
 footer {
   padding-bottom: env(safe-area-inset-bottom);
   overflow: visible;
@@ -547,15 +511,6 @@ h3 {
   .pill {
     min-height: 28px;
     padding-left: 1px;
-  }
-  #town .landmark,
-  #town .landmark.royal {
-    font-size: clamp(13px, 3.65vw, 18px);
-    padding-right: 0.72em;
-    min-height: 39px;
-  }
-  #town .landmark.royal {
-    font-size: 16px;
   }
   footer button {
     font-size: 12px;

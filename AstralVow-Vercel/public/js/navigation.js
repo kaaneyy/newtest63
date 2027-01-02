@@ -50,45 +50,30 @@ function refreshLandmarks() {
   });
 }
 function townMap() {
-  let places = [
-    ["Castle", "crown", "castle()", 50, 29, 51, 26, "#bd7528"],
-    ["Arena", "swords", "arenaHub()", 19, 50, 21, 46, "#c0484c"],
-    ["Store", "store", "market()", 81, 51, 81, 49, "#268785"],
-    ["Training", "target", "training()", 25, 84, 25, 82, "#347676"],
-    ["Summon", "sparkles", "summon()", 76, 84, 79, 81, "#8046be"],
-    ["Whispers", "messages-square", "openWhispers()", 50, 62, 50, 61, "#4576ae"],
+  // Left, top, width and height in each painted map's own coordinates.
+  const places = [
+    ["Castle", "crown", "castle()", [36,1,33,30], [28,2,46,25]],
+    ["Arena", "swords", "arenaHub()", [7,25,26,26], [0,30,39,16]],
+    ["Store", "store", "market()", [69,21,24,32], [63,31,37,19]],
+    ["Training", "target", "training()", [4,54,41,37], [0,60,49,24]],
+    ["Summon", "sparkles", "summon()", [64,53,25,35], [57,59,43,24]],
+    ["Whispers", "messages-square", "openWhispers()", [41,44,17,21], [38,46,24,13]],
   ];
+  const bounds = (box,prefix) => box.map((value,i) =>
+    "--"+prefix+["x","y","w","h"][i]+":"+value+"%").join(";");
   $("town").innerHTML = `<canvas id="townLife" aria-hidden="true"></canvas>
     <div class="townSigns">
       <button onclick="openCodex()">${icon("book-open")} Encyclopaedia</button>
       <button onclick="openTrader()">${icon("shuffle")} Card Trader</button>
     </div>` + places
-    .map(
-      ([n, ic, fn, x, y, px, py, c], j) =>
-        '<button onclick="' +
-        fn +
-        '" class="landmark ' +
-        (!j ? "royal" : "") +
-        '" style="--x:' +
-        x +
-        "%;--y:" +
-        y +
-        "%;--px:" +
-        px +
-        "%;--py:" +
-        py +
-        "%;--tint:" +
-        c +
-        '"><i>' +
-        icon(ic) +
-        "</i>" +
-        n +
-        (j === 4
-          ? '<sup id="freeBadge" ' + (dailyReady() ? "" : "hidden") + ">FREE</sup>"
-          : `<sup class="placeTag" id="placeTag${j}" hidden></sup>`) +
-        "</button>",
-    )
-    .join("");
+    .map(([name, glyph, action, wide, tall], j) =>
+      `<button onclick="${action}" class="landmark" style="${bounds(wide,"")};${bounds(tall,"p")}">
+        <span class="townLabel">${icon(glyph)}${name}
+          ${j === 4
+            ? '<sup id="freeBadge" ' + (dailyReady() ? "" : "hidden") + '>Free</sup>'
+            : `<sup class="placeTag" id="placeTag${j}" hidden></sup>`}
+        </span>
+      </button>`).join("");
 }
 function guide() {
   const topics = [

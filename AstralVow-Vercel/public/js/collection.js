@@ -1,6 +1,8 @@
 // Each leaf shows one drawable rarity. Deadly is a separate awakening seal.
-function openCodex(id=s.team[0] ?? 0, tier, selected, replay=false) {
-  if (match || inWar || !ids.includes(id)) return;
+function openCodex(id, tier, selected, replay=false) {
+  const unlocked=ids.filter(i=>s.lv[i]>0);
+  id ??= unlocked.includes(s.team[0]) ? s.team[0] : unlocked[0];
+  if (match || inWar || !unlocked.includes(id)) return;
   const album=cardAlbum(), hero=heroes[id];
   const count=(t,f)=>album.counts[id+"/"+t+"/"+f] || 0;
   const found=t=>finishes.filter((_,f)=>count(t,f)).length;
@@ -18,7 +20,7 @@ function openCodex(id=s.team[0] ?? 0, tier, selected, replay=false) {
   const card=entries[index];
   if (!card || (replay && (!card.total || locked))) return;
   if (replay) playCardSound(card);
-  const marks=ids.map(i=>`<button id="leaf${i}" role="tab" aria-controls="folio" aria-selected="${i===id}"
+  const marks=unlocked.map(i=>`<button id="leaf${i}" role="tab" aria-controls="folio" aria-selected="${i===id}"
     aria-label="${heroes[i].name}" tabindex="${i===id?0:-1}" onclick="openCodex(${i})"
     style="--ribbon:${heroes[i].color}">${face(i,"",0)}<span>${heroes[i].name}</span></button>`).join("");
   const selector=tiers.map(t=>`<button id="tier${t}" aria-pressed="${t===tier}" onclick="openCodex(${id},${t})">
@@ -60,8 +62,9 @@ function openCodex(id=s.team[0] ?? 0, tier, selected, replay=false) {
   </section>`,"codex",()=>openCodex(id,tier,selected));
   const strip=$("panel").querySelector(".bookmarks");
   strip.onkeydown=e=>{
-    const next={ArrowLeft:(id+ids.length-1)%ids.length,ArrowRight:(id+1)%ids.length,
-      Home:0,End:ids.length-1}[e.key];
+    const pos=unlocked.indexOf(id), n=unlocked.length;
+    const next={ArrowLeft:unlocked[(pos+n-1)%n],ArrowRight:unlocked[(pos+1)%n],
+      Home:unlocked[0],End:unlocked[n-1]}[e.key];
     if (!Number.isInteger(next)) return;
     e.preventDefault();
     openCodex(next);
