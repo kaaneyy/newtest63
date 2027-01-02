@@ -106,3 +106,28 @@ test("promoted Common fighter can still draw a Godlike Common without demotion",
   assert.equal(c.s.album.counts["2/0/6"],1);
   assert.equal(c.s.album.spares[0],0);
 });
+test("bookmarks and keyboard navigation omit unrecruited heroes",()=>{
+  const c=fixture({lv:[1,0,0,0,1],team:[0],ultraCopies:[0,0,0,0,0],motion:false});
+  const tabs={};
+  let page="",focus;
+  Object.assign(c,{
+    face:()=>"",btn:()=>"",cardFront:()=>"",icon:()=>"",
+    panel:(title,body)=>{page=body;},
+    document:{getElementById:id=>id==="panel" ? {querySelector:()=>tabs} :
+      {focus:()=>{focus=id;}}}
+  });
+  c.openCodex();
+  assert.match(page,/id="leaf0"/);
+  assert.match(page,/id="leaf4"/);
+  assert.doesNotMatch(page,/leaf1|Kaia/);
+  const first=page;
+  c.openCodex(1);
+  assert.equal(page,first);
+  tabs.onkeydown({key:"ArrowRight",preventDefault(){}});
+  assert.equal(focus,"leaf4");
+  tabs.onkeydown({key:"ArrowRight",preventDefault(){}});
+  assert.equal(focus,"leaf0");
+  c.s.lv[1]=1;
+  c.openCodex();
+  assert.match(page,/id="leaf1"/);
+});
