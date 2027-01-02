@@ -478,6 +478,7 @@ function arenaContact(m, u, v, a) {
 
 function arenaRelease(m, u, a) {
   a.released = true;
+  m.onRelease?.(u,a);
   for (const v of a.targets) {
     if (!v.hp) continue;
     if ((a.kind === "melee" && v === a.target) || v === u) {
