@@ -1,0 +1,52 @@
+#shade[data-area=prologue] {
+  background:#100c21;
+  align-items:center;
+  isolation:isolate;
+  overflow:hidden;
+}
+#shade[data-area=prologue]::before {
+  content:""; position:absolute; inset:-40px; pointer-events:none; z-index:-1;
+  background:url("../assets/archive/arrival.webp") var(--arrival-position)/201% 201%;
+  opacity:.3; filter:blur(26px);
+}
+#shade[data-area=prologue] #panel {
+  width:min(94vw,1220px,calc((100dvh - 245px)*1.78));
+  min-width:min(94vw,320px); max-width:none; max-height:96dvh;
+  padding:0; border:1px solid #cca366; border-radius:16px;
+  background:linear-gradient(120deg,#2b1a43,#12142e);
+  box-shadow:0 14px 80px #0803139e;
+}
+#shade[data-area=prologue] #panel > .stack {gap:0;position:relative}
+#shade[data-area=prologue] #panel > .stack > .row:first-child {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0;
+}
+#shade[data-area=prologue] .row .circle {display:none}
+#shade[data-area=prologue] .returnBtn {margin-right:auto;color:#f7d9b0;background:none;border-color:#ffda9144}
+.arrivalArt {
+  width:100%;aspect-ratio:16/9; background-image:url("../assets/archive/arrival.webp");
+  background-size:200.5% 200.8%;background-repeat:no-repeat;
+}
+.arrivalText {padding:15px clamp(15px,3vw,32px) 18px;border-top:2px solid #e9bc78}
+.arrivalChapter {float:right;font:13px heavy;color:#eed3a6;margin:6px 0 3px 6px}
+#panel .arrival h3 {font:24px royal;color:var(--speaker)}
+#panel .arrival p {clear:both;color:#fff6eb;font:clamp(17px,1.6vw,21px)/1.38 Georgia,serif;min-height:2.76em;margin:6px 0 14px}
+.arrivalActions {display:flex;justify-content:flex-end;gap:8px}
+.arrivalActions button {min-height:44px;min-width:44px}
+@media(prefers-reduced-motion:no-preference) {
+  .turnPage .arrivalArt {animation:arrivalLight .45s ease-out}
+  @keyframes arrivalLight {from{opacity:.4}}
+}
+@media(max-width:540px) {
+  #panel .arrival h3 {font-size:20px}
+  .arrivalChapter {font-size:11px}
+  #panel .arrival p {min-height:6.9em}
+  #panel .arrivalActions button {font-size:13px;padding-inline:9px}
+}
+@media(max-height:510px) and (orientation:landscape) {
+  #shade[data-area=prologue] #panel {width:95vw}
+  .arrival {display:grid;grid-template-columns:50% 50%;align-items:center}
+  .arrivalText {padding:12px;border:0}
+  .arrivalChapter {font-size:11px}
+  #panel .arrival p {font-size:16px;min-height:0}
+  #panel .arrivalActions button {font-size:13px;padding-inline:8px}
+}

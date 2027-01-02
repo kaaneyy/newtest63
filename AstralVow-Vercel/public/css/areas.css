@@ -1,10 +1,10 @@
 /* The panel and the world behind it share a horizon and a palette. */
-#shade[data-area]:not([data-area=training]) {
+#shade[data-area]:not([data-area=training],[data-area=prologue]) {
   background: radial-gradient(ellipse at 50% 36%, transparent 10%, #070719b8 100%),
     linear-gradient(135deg,var(--sky,#30295399),transparent 62%,var(--earth,#161131c9)),
     var(--place,url(../assets/scenes/lobby.webp)) center/cover;
 }
-#shade[data-area]:not([data-area=training]) #panel {
+#shade[data-area]:not([data-area=training],[data-area=prologue]) #panel {
   background:var(--motif,linear-gradient(transparent,transparent)),
     linear-gradient(155deg,var(--sky,#382459) -20%,#141129e8 66%,var(--earth,#161131)),
     var(--place,url(../assets/scenes/lobby.webp)) center/cover;

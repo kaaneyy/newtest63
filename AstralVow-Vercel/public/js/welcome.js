@@ -88,3 +88,56 @@ function guideSummon() {
   welcome(2, rewards);
   $("guideReward")?.focus?.();
 }
+
+// A single locally bundled sheet keeps page turns instant during offline play.
+const arrivalScenes = [
+  {
+    speaker:1, title:"The last bridge",
+    alt:"Kaia catches Lyra by the hand as the bridge crumbles into the burning harbor.",
+    line:"Lyra, hold on! On three, we jump. One… two…",
+  },
+  {
+    speaker:0, title:"The road to Moonveil",
+    alt:"Lyra and Kaia run toward a white castle at sunrise.",
+    line:"You jumped on two! Another heartbeat and we’d have drowned. Look, Kaia. The King’s gates are open!",
+  },
+  {
+    speaker:1, title:"Before the throne",
+    alt:"Both survivors kneel before you in the palace.",
+    line:"Mighty King of Moonveil, the One Above All… we ran straight to you. Will you give us shelter until we find the others?",
+  },
+  {
+    speaker:0, title:"A spark of hope",
+    alt:"Lyra winks over a glowing crystal while Kaia hugs her, laughing.",
+    line:"See this crystal, Your Majesty? You can summon the others later. For now… we’re safe, Kaia! Oh, I missed that laugh.",
+  },
+];
+function prologue(step=0, replay=false) {
+  if (match || inWar || inLeague || !Number.isInteger(step) || !arrivalScenes[step]) return;
+  const scene=arrivalScenes[step], hero=heroes[scene.speaker];
+  const last=step===arrivalScenes.length-1;
+  const position=(step%2*100)+"% "+(step>1?100:0)+"%";
+  const exit=replay ? "gameBack()" : "welcome()";
+  const next=last ? exit : `prologue(${step+1},${replay})`;
+  panel("Astral Vow",`<article class="arrival ${s.motion?"turnPage":""}" aria-live="polite" aria-atomic="true">
+    <div class="arrivalArt" role="img" aria-label="${scene.alt}" style="background-position:${position}"></div>
+    <div class="arrivalText">
+      <div class="arrivalChapter">${step+1} / ${arrivalScenes.length} &nbsp; ✦ &nbsp; ${scene.title}</div>
+      <h3 style="--speaker:${hero.color}">${hero.name}</h3>
+      <p>${scene.line}</p>
+      <div class="arrivalActions">
+        <button class="btn" aria-label="Previous scene" onclick="prologue(${step-1},${replay})" ${step?"":"hidden"}>←</button>
+        <button class="btn gold" id="arrivalNext" onclick="${next}">${last?(replay?"Return":"Welcome them"):"Continue"} ${icon("chevron-right")}</button>
+      </div>
+    </div>
+  </article>`,"prologue");
+  $("shade").style.setProperty("--arrival-position",position);
+  const skip=$("panel").querySelector(".returnBtn");
+  skip.textContent="Skip";
+  skip.setAttribute("aria-label","Skip prologue");
+  skip.setAttribute("onclick",exit);
+  $("panel").querySelector(".arrivalActions").prepend(skip);
+  $("panel").scrollTop=0;
+  $("arrivalNext").focus({preventScroll:true});
+  if (last) uiCue("fairy",1);
+}

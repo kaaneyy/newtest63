@@ -6,10 +6,10 @@ const { join } = require("node:path");
 const { readFileSync } = require("node:fs");
 const offlineWorker = require("../../scripts/offline-worker.cjs");
 
-function worker(failPath) {
+function worker(failPath, options) {
   const events = {}, cached = new Map(), deleted = [];
   const origin = "https://game.example";
-  runInNewContext(offlineWorker(), {
+  runInNewContext(offlineWorker(options), {
     URL, Response,
     self: { location: { origin }, clients: { claim() {} },
       addEventListener: (name, fn) => events[name] = fn },
@@ -79,4 +79,17 @@ test("a private response prevents activation and removes the incomplete cache", 
   await assert.rejects(run("install"),/Cannot pre-cache/);
   assert.equal(deleted.length,1);
   assert.match(deleted[0],/^astral-vow-public-[a-f0-9]+$/);
+});
+
+test("demo caches its own configuration, opening and local media without intercepting accounts", async () => {
+  const { run, request, cached } = worker(null, {demo:true});
+  await run("install");
+  await run("activate");
+  for (const path of ["/online-config.js", "/assets/archive/arrival.webp", "/css/prologue.css"]) {
+    assert.equal(await (await request(path)).text(), path);
+  }
+  for (const extension of [".gif", ".mp3", ".glb"]) {
+    assert.ok([...cached.keys()].some(path => path.endsWith(extension)), extension);
+  }
+  assert.equal(request("/api/me"), undefined);
 });

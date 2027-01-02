@@ -401,8 +401,10 @@ function settings() {
       ${toggle("Arena lighting", s.lighting !== false, "s.lighting=s.lighting===false;save()")}
       ${toggle("Motion", s.motion, "toggleMotion()")}
     </section>
+    ${globalThis.ASTRAL_DEMO ? '<small id="demoStatus" role="status">'+demoStatus+'</small>' : ""}
     <div class="row">
       ${canRename && !inLeague ? btn(icon("play") + " Tutorial", "welcome()") : ""}
+      ${canRename && !inLeague ? btn(icon("book-open") + " Replay prologue", "prologue(0,true)") : ""}
       ${btn(icon("book-open") + " How to play", "guide()")}
     </div>` +
     (canRename ? `<form class="renameForm" onsubmit="event.preventDefault();submitName()">
