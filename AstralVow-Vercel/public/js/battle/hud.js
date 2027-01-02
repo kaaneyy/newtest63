@@ -47,6 +47,7 @@ function launchScene() {
     priority: 0,
     paused: false,
     emit: (e) => onArenaEvent(m, e),
+    onRelease: (u,a) => releaseFoley(m,u,a),
   });
   $("live").innerHTML =
     arenaFrame(m) + combatDeck();

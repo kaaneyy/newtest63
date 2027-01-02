@@ -1,11 +1,17 @@
+function unlockGameAudio() {
+  try {
+    ac ??= new AudioContext();
+    initSound();
+    if (ac.state === "suspended" || ac.state === "interrupted") ac.resume().catch(() => {});
+  } catch {}
+}
+document.addEventListener("keydown", e => {
+  if (e.isTrusted && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) unlockGameAudio();
+}, true);
 document.addEventListener(
   "pointerdown",
   (e) => {
-    try {
-      ac ??= new AudioContext();
-      initSound();
-      if (ac.state === "suspended") ac.resume();
-    } catch {}
+    if (e.isTrusted) unlockGameAudio();
     if (e.pointerType === "touch" && e.target.closest("#panel, .war-roster, .war-final")) return;
     tapFeedback(e);
   },
@@ -15,7 +21,7 @@ document.addEventListener(
 document.addEventListener(
   "pointerup",
   (e) => {
-    if (e.pointerType === "touch" && ac?.state === "suspended") ac.resume().catch(() => {});
+    if (e.isTrusted && e.pointerType === "touch") unlockGameAudio();
   },
   true,
 );

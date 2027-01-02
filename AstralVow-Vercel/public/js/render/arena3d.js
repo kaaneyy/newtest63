@@ -31,7 +31,7 @@ function battleGround(cam, x, y) {
 // One reusable context and a bounded set of instanced meshes across rounds.
 // Matrices are rebuilt from the combat clock, including after pause or resize.
 const arena3D = (() => {
-  let renderer, scene, camera, batches, color, local, sun, failed = false;
+  let lights, renderer, scene, camera, batches, color, local, sun, failed = false;
   const stack = [];
   let level = 0;
   const gold = "#ffca68", night = "#182044", white = "#fff4dd";
@@ -43,6 +43,7 @@ const arena3D = (() => {
       if (match?.in3D) { sizeScene(); drawScene(); }
     });
     scene = new THREE.Scene();
+    lights = faerieLights(scene);
     camera = new THREE.PerspectiveCamera();
     scene.add(new THREE.HemisphereLight(0xfff5ff, 0x9281ba, 1.3));
     sun = new THREE.DirectionalLight(0xffedd9, 1.6);
@@ -252,7 +253,8 @@ const arena3D = (() => {
     const out = a ? clamp((m.visualTime-a.release)/Math.max(0.01,a.end-a.release)) : 0;
     const draw = Math.sin(wind*pi);
     const pow = m.powScene?.u===u && !m.pendingPower;
-    const strike = pow ? 1 : clamp((wind-0.58)/0.42)*(1-out);
+    const drive = clamp((wind-0.58)/0.42);
+    const strike = pow ? 1 : motion ? drive**1.45*(1-out)**1.6 : drive*(1-out);
     const melee = a?.kind === "melee" || pow;
     const target = a?.target || u.mark;
     const dx = target && target!==u ? target.x-u.x : u.dir;
@@ -274,6 +276,7 @@ const arena3D = (() => {
       part("mist",frozen?"#80eaff":gold,0,0.56,0,0.49,0.63,0.49);
     if (arenaRigs[id]?.pose(scene,m,d,x,z,lift,wind,out)) {
       end();
+      lights.cast(m,d,x,z,lift,wind,out);
       if (id===6 && d.sunCharge>0.2 && s.lighting!==false) {
         const r = size*d.sunCharge*0.12;
         const orb = d.sunOrigin;
@@ -285,17 +288,11 @@ const arena3D = (() => {
       }
       return;
     }
-    const lunge = melee ? 0.26*strike : 0;
-    if (motion && melee && strike > 0.1) {
-      for (let i=0;i<12;i++) {
-        const a = (strike-0.5)*2.4 - i*0.095;
-        const radius = 0.68 + lunge;
-        const r = 0.04*(1-i/12);
-        part("light",i<3?white:tint,Math.sin(a)*radius,0.57-0.18*a,
-          Math.cos(a)*radius,0.078,r,r,0,a,-0.24);
-      }
-    }
-    joint(0,lift+0.025+Math.abs(step)*0.03,lunge,0,0,(1-fade)*1.45,Math.max(0.01,fade));
+    const gather = motion ? draw*(1-strike) : 0;
+    const lunge = melee ? 0.26*strike-0.055*gather : 0.045*strike;
+    // Compress before lunging. Casters float through the release instead.
+    const rise = melee ? -0.039*gather : motion ? 0.07*(draw+strike) : 0;
+    joint(0,lift+rise+0.025+Math.abs(step)*0.03,lunge,0,0,(1-fade)*1.45,Math.max(0.01,fade));
     for (const k of [-1,1]) {
       joint(k*0.087,0.32,0,step*k*0.78-k*lunge);
       part("drum",night,0,-0.1,0,0.061,0.2,0.061);
@@ -303,7 +300,7 @@ const arena3D = (() => {
       part("orb",armor,0,-0.235,0.026,0.081,0.091,0.113);
       end();
     }
-    joint(0,0.32+breath,0,d.angle+strike*0.19,melee?(draw-strike)*0.63:0);
+    joint(0,0.32+breath,0,d.angle+strike*0.19-gather*0.13,melee?(draw-strike)*0.63:0);
     part("skirt",armor,0,0.015,0,0.205,0.18,0.175);
     part("skirt",gold,0,-0.053,0,0.211,0.04,0.18);
     part("orb",armor,0,0.165,0,0.164,0.197,0.127);
@@ -314,7 +311,7 @@ const arena3D = (() => {
       if ([2,5,9,4].includes(id)) {
         for (let i=0;i<3;i++)
           part("gem",i===1?tint:white,k*(0.21+i*0.049),0.18+0.077*i,-0.18,
-            0.083,0.23,0.072,-0.54+breath*9,0,-k*(1.3-i*0.28));
+            0.083,0.23,0.072,-0.54+breath*9,0,-k*(1.3-i*0.28+gather*0.32-strike*0.23));
       } else {
         part("orb",hair,k*0.147,0.306,-0.17,0.105,0.26,0.108,0.32+breath*6);
       }
@@ -327,7 +324,10 @@ const arena3D = (() => {
       part("box",gold,0,0,0.066,0.088,0.088,0.13);
       part("orb",skin,0,0,0.154,0.061,0.061,0.061);
       joint(0,0,0.15,armed ? 0.62+strike*(melee?2.16:0.82)-draw*1.8 : 0,0,-k*0.33);
-      if (armed) weapon(type,tint,time,draw+strike);
+      if (armed) {
+        weapon(type,tint,time,draw+strike);
+        if (a) (d.weaponTip ??= new THREE.Vector3()).set(0,0.4,0).applyMatrix4(stack[level]);
+      }
       else if (id===5) {
         part("drum",gold,0,0,0,0.2,0.058,0.2,pi/2);
         part("gem",tint,0,0,0.061,0.14,0.17,0.06);
@@ -351,6 +351,7 @@ const arena3D = (() => {
     part("gem",tint,0,0.18,0.283,0.054,0.067,0.027);
     if (id===5 || u.captain) ring(gold,0,0.39,0,0.19);
     end(); end(); end(); end();
+    lights.cast(m,d,x,z,lift,wind,out);
   }
 
   // Tilt the arrow along its arc. The combat clock controls its arrival.
@@ -362,6 +363,7 @@ const arena3D = (() => {
     const start = shot.special ? 0.86 : 0.71;
     const height = mix(start,0.51,p)+0.54*p*(1-p);
     const pitch = -Math.atan2(size*(0.51-start+0.54*(1-2*p)),length-offset);
+    lights.flight(shot,mix(x,tx,q),height*size,mix(z,tz,q),p);
     joint(mix(x,tx,q),height*size,mix(z,tz,q),pitch,Math.atan2(tx-x,tz-z),0,size);
     const tint = shot.special ? "#63faff" : "#8bcaff";
     part("light",white,0,0,-0.15,0.023,0.023,0.26);
@@ -391,6 +393,7 @@ const arena3D = (() => {
     const r = m.actorSize, dy = r*0.5-start.y;
     const dx = tx-start.x, dz = tz-start.z;
     const pitch = -Math.atan2(dy,Math.hypot(dx,dz));
+    lights.flight(shot,start.x+p*dx,start.y+p*dy,start.z+p*dz,p);
     joint(start.x+p*dx,start.y+p*dy,start.z+p*dz,pitch,Math.atan2(dx,dz),0,r);
     const radius = shot.special ? 0.097 : 0.066;
     part("light","#ffb123",0,0,0,radius,radius,0.16);
@@ -423,6 +426,7 @@ const arena3D = (() => {
       if (p<0) break;
       const r = m.actorSize*(1-j/10)*(shot.special?0.13:0.085);
       const height = m.actorSize*(0.54+1.42*p*(1-p));
+      if (!j) lights.flight(shot,mix(x,tx,p),height,mix(z,tz,p),p);
       part("light",j?tint:white,mix(x,tx,p),height,mix(z,tz,p),r,r,r,p*6,p*9);
     }
   }
@@ -441,9 +445,14 @@ const arena3D = (() => {
     for (const batch of Object.values(batches)) batch.count = 0;
     const t = s.motion ? m.visualTime : 0;
     beginRigFrame();
+    lights.begin(m);
     citadel(m,t);
-    for (const d of all) hero(m,d,t);
+    for (const d of all) {
+      hero(m,d,t);
+      movementFoley(m,d);
+    }
     for (const shot of m.shots) projectile(m,shot);
+    lights.contacts(m);
     submit(renderer,camera);
   }
 
@@ -452,6 +461,7 @@ const arena3D = (() => {
       batch.instanceMatrix.needsUpdate = true;
       if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
     }
+    lights.submit();
     output.render(scene,view);
   }
   // POW freezes the board underneath the close-up. Keep that framebuffer
@@ -476,6 +486,7 @@ const arena3D = (() => {
       beginRigFrame();
       const stage = {closeup:true, camera:{cx:0,cy:0,distance:4,sin:1,cos:0}, actorSize:1, visualTime:t, t};
       const pose = {u,x:0,y:0,z:1,py:0,angle:0,fade:1,stride:0,yaw:0.45+t*0.42,turnTime:t};
+      lights.begin(stage);
       hero(stage,pose,t);
       submit(portrait,closeup);
       if (pose.sunOrigin) {

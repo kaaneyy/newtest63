@@ -297,6 +297,7 @@ function hitSound(a, weight, pan) {
 function arenaAudio(m, e) {
   crowdReaction(m, e);
   if (!ac || !s.sound) return;
+  if (m.in3D && (m.paused || document.hidden || ac.state !== "running" || s.fxVolume === 0)) return;
   const { type, from, to, kind, special, crit, volley } = e;
   const time = ac.currentTime,
     limits = m.soundTimes;
@@ -322,13 +323,15 @@ function arenaAudio(m, e) {
       for (let i = 0; i < volley; i++)
         tone(hz * (1 + i * 0.25), 0.22, "triangle", 0.083, hz * 1.5, 0.05 * i, (i - 1) * 0.5);
     }
-    if (ready(special ? "skill" : "wind", special ? 0.23 : 0.17))
-      windSound({
+    if (ready(special ? "skill" : "wind", special ? 0.23 : 0.17)) {
+      if (m.in3D && from.action) chargeFoley(from,special);
+      else windSound({
         f: from,
         heavy: special,
         melee: kind === "melee",
         support: kind === "heal" || kind === "shield",
       });
+    }
   } else if (type === "hit") {
     if (!e.amount) {
       if (ready("block", 0.25)) {
@@ -340,6 +343,12 @@ function arenaAudio(m, e) {
     const heavy = special || crit;
     if (!ready(heavy ? "crash" : "hit", heavy ? 0.24 : 0.122)) return;
     if (heavy) limits.hit = time + 0.14;
+    if (m.in3D) {
+      // A short initial crack locates contact ahead of the material tail.
+      m.impactUntil = time + (heavy ? .32 : .15);
+      air(heavy?3100:1950,310,.095,heavy ? .27 : .16,pan,0,.025);
+      if (from && heavy) fairyChime(from,pan,.74,true);
+    }
     hitSound(from ? { f: from } : null, heavy ? (crit && special ? 1.88 : 1.56) : 0.69, pan);
   } else if (type === "heal" && e.amount > 0 && ready("heal", 0.39)) {
     const hz = voiceOf(from?.id)[2];
@@ -414,3 +423,75 @@ function startGroundAudio() {
 document.addEventListener("visibilitychange", () => {
   if (modal === "training") startGroundAudio();
 });
+
+// Extra 3D layers use the shared stereo lanes and Effects compressor. Limit
+// by wall time, even when several combat ticks land in one display frame.
+function foleyReady(m, key, interval) {
+  if (!m.in3D || m.paused || document.hidden || !s.sound || s.fxVolume === 0 ||
+      !ac || ac.state !== "running" || m.soundTimes[key] > ac.currentTime) return false;
+  m.soundTimes[key] = ac.currentTime + interval;
+  return true;
+}
+
+function movementFoley(m,d) {
+  const {u} = d;
+  const landed = d.airborne && !u.jump;
+  const launch = !d.airborne && u.jump;
+  d.airborne = !!u.jump;
+  const step = Math.floor(d.runPhase ?? ((m.visualTime*14 + u.k)/Math.PI));
+  const footfall = d.lastFoot !== undefined && d.lastFoot !== step && d.walking && !u.action;
+  d.lastFoot = step;
+  if (m.result || m.powScene || u.ko != null || u.frozenUntil>m.t) return;
+  const pan = actorPan(u);
+  if (launch && foleyReady(m,"leap",.16)) {
+    air(640,3600,.24,.14,pan,0,.24);
+    air(2800,790,.18,.09,pan,.082,.18);
+    return;
+  }
+  if (u.jump || !(landed || footfall) || !foleyReady(m,"feet",.105)) return;
+  const armored = u.id===10 || u.id===5;
+  const gain = (landed ? 1.75 : armored ? 1.15 : .84) * (currentVoice?.source ? .42 : 1);
+  const pitch = (armored ? 135 : 183) * (step%2 ? 1.07 : .96);
+  // Heel weight, sole scuff and delayed fabric / armor movement.
+  tone(pitch,.092,"sine",.045*gain,64,0,pan);
+  air(1450,260,.085,.14*gain,pan,0,.045);
+  air(3300,830,.145,.048*gain,pan,.022,.22);
+  if (armored || landed) sample(armored?"steel":"slam",.085*gain,armored?1.78:1.26,.018,pan,.125);
+}
+
+function fairyChime(u, pan, level, rich) {
+  const [, ,hz] = voiceOf(u.id);
+  const root = hz * (hz<300 ? 4 : hz<600 ? 2 : 1);
+  // Bell body, inharmonic partial and a softer answering overtone.
+  tone(root,.32,"sine",.039*level,root*.997,0,pan);
+  tone(root*2.71,.115,"sine",.012*level,root*2.7,0,pan);
+  if (rich) {
+    tone(root*1.5,.41,"sine",.031*level,root*1.493,.056,pan*.65);
+    tone(root*2,.29,"sine",.017*level,root*1.997,.116,pan*.32);
+  }
+}
+
+function chargeFoley(u, special) {
+  const pan = actorPan(u), [, ,hz] = voiceOf(u.id);
+  const a = u.action;
+  const len = Math.min(.55,(a.release-a.start)/s.speed);
+  const gain = (special ? 1.2 : .72)*(currentVoice?.source ? .4 : 1);
+  air(980,3400,len,.085*gain,pan,0,.66);
+  tone(hz*.67,len,"sine",.045*gain,hz,0,pan);
+  if (u.id===9) sample("draw",.27*gain,1.3,0,pan,len);
+  if (special) fairyChime(u,pan,.7*gain,false);
+}
+
+// Called by the actual release, never a timer set during the windup.
+// A cancelled attack can't leave a stray bowstring or spell behind.
+function releaseFoley(m,u,a) {
+  if (!foleyReady(m,"release",.095)) return;
+  const pan = actorPan(u), melee = a.kind==="melee";
+  const gain = (a.special ? 1 : .68)*(currentVoice?.source ? .4 : 1);
+  air(melee?3700:640,melee?270:4400,.165,.18*gain,pan,0,.09);
+  if (u.id===9) {
+    sample("steel",.27*gain,2.24,0,pan,.13);
+    tone(480,.1,"triangle",.054*gain,152,0,pan);
+  }
+  fairyChime(u,pan,gain,a.special || a.kind==="heal" || a.kind==="shield");
+}

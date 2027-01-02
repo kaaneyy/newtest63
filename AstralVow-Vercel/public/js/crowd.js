@@ -73,7 +73,9 @@ function updateCrowd(m) {
   }
   if (mix.bed) {
     const tension = m.t >= 30 || m.fighters.filter(u => u.hp > 0).length <= 2;
-    mix.bed.gain.setTargetAtTime(0.09 + 0.14 * mix.energy + (tension ? 0.05 : 0), now, 0.25);
+    const duck = m.in3D && m.impactUntil > now;
+    const bedLevel = 0.09 + 0.14 * mix.energy + (tension ? 0.05 : 0);
+    mix.bed.gain.setTargetAtTime(duck ? bedLevel*.58 : bedLevel, now, duck ? .025 : .25);
   }
   if (m.result && !mix.finished) {
     mix.finished = true;
