@@ -9,6 +9,7 @@ const gltf = Function("globalThis",read("vendor/gltf.min.js")+"\nreturn AstralGL
 for (const [id,slug,clips] of [
   [0,"lyra",["Cast","Fall","Hurt","Idle","Nova","Run"]],
   [3,"vesper",["Fall","Hurt","Idle","Leap","Reap","Run","Slash"]],
+  [9,"neris",["Fall","Hurt","Idle","Run","Shoot","Stormseeker"]],
   [10,"bruna",["Fall","Hurt","Idle","Run","Smash","Stonehaven"]],
 ]) test(slug + " has one skinned draw and independent combat clips", async () => {
   const bytes = read(`assets/characters/${slug}/${slug}.glb`);
@@ -44,6 +45,28 @@ for (const [id,slug,clips] of [
   pose(d);
   assert.ok(!b.visible);
   assert.deepEqual(head.toArray(),a.getObjectByName("Head").quaternion.toArray());
+  if (slug === "neris") {
+    const bow = a.getObjectByName("Bow");
+    const nock = a.getObjectByName("Nock");
+    const arrow = a.getObjectByName("Arrow");
+    const wing = a.getObjectByName("WingL");
+    const folded = wing.quaternion.clone();
+    for (const special of [false,true]) {
+      const archer = {...d,u:{...d.u,action:{special}}};
+      model.begin();
+      model.pose(scene,m,archer,0,0,0,.46/.54,0);
+      scene.updateMatrixWorld(true);
+      for (const [bone,side] of [[bow,"L"],[nock,"R"]]) {
+        const grip = new THREE.Vector3(0,-.035,-.04).applyMatrix4(a.getObjectByName("Hand"+side).matrixWorld);
+        assert.ok(grip.distanceTo(bone.getWorldPosition(new THREE.Vector3())) < m.actorSize*.01);
+      }
+      assert.ok(arrow.scale.x>.95 && wing.quaternion.angleTo(folded)>.2);
+      assert.ok(nock.position.y>.48);
+      model.begin();
+      model.pose(scene,m,archer,0,0,0,1,.1);
+      assert.ok(arrow.scale.x<.01 && nock.position.y<.15);
+    }
+  }
   if (slug === "bruna") {
     // Each glTF bone retains Blender local axes. Compare the two grip points
     // against the handle in world space through the windup and follow-through.

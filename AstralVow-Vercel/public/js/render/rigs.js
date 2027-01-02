@@ -112,6 +112,7 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
 const arenaRigs = {
   0: characterRig("lyra", "Cast", "Nova", 0.51, 0.48),
   3: characterRig("vesper", "Slash", "Reap", 0.56, 0.56),
+  9: characterRig("neris", "Shoot", "Stormseeker", 0.54, 0.50, 2),
   10: characterRig("bruna", "Smash", "Stonehaven", 0.59, 0.50, 1),
 };
 
