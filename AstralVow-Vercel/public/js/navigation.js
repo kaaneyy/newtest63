@@ -58,7 +58,11 @@ function townMap() {
     ["Summon", "sparkles", "summon()", 76, 84, 79, 81, "#8046be"],
     ["Whispers", "messages-square", "openWhispers()", 50, 62, 50, 61, "#4576ae"],
   ];
-  $("town").innerHTML = places
+  $("town").innerHTML = `<canvas id="townLife" aria-hidden="true"></canvas>
+    <div class="townSigns">
+      <button onclick="openCodex()">${icon("book-open")} Encyclopaedia</button>
+      <button onclick="openTrader()">${icon("shuffle")} Card Trader</button>
+    </div>` + places
     .map(
       ([n, ic, fn, x, y, px, py, c], j) =>
         '<button onclick="' +
@@ -235,6 +239,8 @@ function moreMenu() {
       ["Store", "store", "market()"],
       ["Castle", "castle", "castle()"],
       ["Whispers", "messages-square", "openWhispers()"],
+      ["Encyclopaedia", "book-open", "openCodex()"],
+      ["Card Trader", "shuffle", "openTrader()"],
       ["Town map", "map-pin", "openMap()"],
     ]],
     ["Coven & help", [

@@ -152,9 +152,33 @@ function spinSummon(spin) {
 function stopSummon() {
   if (modal === "rolling" && s.pendingPack) showPack();
 }
+// Separate lifetime receipts from the rolling 55-card history. A finish at
+// another rarity is a discovery, so reserve its first copy independently.
+function recordEdition(album, id, tier, finish) {
+  const key = id + "/" + tier + "/" + finish;
+  if (album.counts[key]) album.spares[tier]++;
+  album.counts[key] = (album.counts[key] || 0) + 1;
+}
+function cardAlbum() {
+  if (s.album) return s.album;
+  const album = s.album = { counts:{}, spares:[0,0,0], legacy:{} };
+  for (const {id,tier,finish=0} of s.summons?.history || []) {
+    if (ids.includes(id) && Number.isInteger(tier) && summonTiers[tier] && tier>=baseTier(id)
+        && Number.isInteger(finish) && finishes[finish]) recordEdition(album,id,tier,finish);
+  }
+  // The equipped finish and highest tier may have come from different draws.
+  // Preserve unpaired finishes separately without inventing tradable copies.
+  for (const id of ids) {
+    const f=s.finishes?.[id];
+    if (f && finishes[f] && !summonTiers.some((_,tier)=>album.counts[id+"/"+tier+"/"+f]))
+      album.legacy[id]=f;
+  }
+  return album;
+}
 function summonReward(id, free, tier = baseTier(id), finished = false) {
   if (!Number.isInteger(tier) || !summonTiers[tier] || tier < baseTier(id))
     throw new RangeError("Invalid draw tier");
+  const album = cardAlbum();
   const level = s.lv[id];
   const previous = s.variants[id] ?? 0;
   const copies = (s.ultraCopies ??= ids.map((i) => (s.variants[i] === 2 ? 1 : 0)));
@@ -178,6 +202,7 @@ function summonReward(id, free, tier = baseTier(id), finished = false) {
   s.variants[id] = awakened ? 3 : level ? Math.max(previous, tier) : tier;
   if (s.energy) clampStamina(id);
   const finish = rollFinish(finished);
+  recordEdition(album,id,tier,finish);
   const collection = (s.finishes ??= {});
   const betterFinish = finish > (collection[id] || 0);
   const finishUpgraded = !!level && betterFinish;
@@ -309,6 +334,7 @@ function summon(finished = false) {
      <span>${gem}${fmt(price)}</span></button>`;
  }).join("")}</div>
  ${packDealsLink()}
+ ${btn("Encyclopaedia", "openCodex()")}
  ${btn("Preview finishes", "previewFinishes()")}
  ${globalThis.sleeveLink?.() || ""}
  ${globalThis.collectionMilestones?.() || ""}
