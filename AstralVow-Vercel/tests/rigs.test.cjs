@@ -9,6 +9,7 @@ const gltf = Function("globalThis",read("vendor/gltf.min.js")+"\nreturn AstralGL
 for (const [id,slug,clips] of [
   [0,"lyra",["Cast","Fall","Hurt","Idle","Nova","Run"]],
   [3,"vesper",["Fall","Hurt","Idle","Leap","Reap","Run","Slash"]],
+  [10,"bruna",["Fall","Hurt","Idle","Run","Smash","Stonehaven"]],
 ]) test(slug + " has one skinned draw and independent combat clips", async () => {
   const bytes = read(`assets/characters/${slug}/${slug}.glb`);
   const buffer = bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
@@ -43,6 +44,23 @@ for (const [id,slug,clips] of [
   pose(d);
   assert.ok(!b.visible);
   assert.deepEqual(head.toArray(),a.getObjectByName("Head").quaternion.toArray());
+  if (slug === "bruna") {
+    // Each glTF bone retains Blender local axes. Compare the two grip points
+    // against the handle in world space through the windup and follow-through.
+    const hammer = a.getObjectByName("Hammer");
+    for (const special of [false,true]) for (let i=0; i<=60; i++) {
+      const t = i/60;
+      model.begin();
+      model.pose(scene,m,{...d,u:{...d.u,action:{special}}},0,0,0,
+        Math.min(1,t/.54), Math.max(0,(t-.54)/.46));
+      scene.updateMatrixWorld(true);
+      for (const [side,k] of [["R",-1],["L",1]]) {
+        const grip = new THREE.Vector3(0,-.035,-.04).applyMatrix4(a.getObjectByName("Hand"+side).matrixWorld);
+        const shaft = new THREE.Vector3(k*.32,0,0).applyMatrix4(hammer.matrixWorld);
+        assert.ok(grip.distanceTo(shaft)<m.actorSize*.012, "lost grip at "+t);
+      }
+    }
+  }
   if (slug === "vesper") {
     assert.ok(a.getObjectByName("BladeR") && a.getObjectByName("BladeL"));
     const leg = a.getObjectByName("ThighR");

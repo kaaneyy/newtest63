@@ -1,5 +1,5 @@
 // A shared mesh with a separate skeleton and animation clock for each fighter.
-function characterRig(slug, attack, special, scale, closeScale) {
+function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) {
   const pool = [];
   let asset, loading, used = 0;
   function load() {
@@ -101,7 +101,7 @@ function characterRig(slug, attack, special, scale, closeScale) {
 
     model.visible = true;
     model.position.set(x,m.actorSize*(0.02+lift),z);
-    model.rotation.y = captain ? -0.25-0.19*t : d.yaw;
+    model.rotation.y = captain ? closeSide*(0.25+0.19*t) : d.yaw;
     model.scale.setScalar(m.actorSize*(captain ? closeScale : scale));
     return true;
   }
@@ -112,6 +112,7 @@ function characterRig(slug, attack, special, scale, closeScale) {
 const arenaRigs = {
   0: characterRig("lyra", "Cast", "Nova", 0.51, 0.48),
   3: characterRig("vesper", "Slash", "Reap", 0.56, 0.56),
+  10: characterRig("bruna", "Smash", "Stonehaven", 0.59, 0.50, 1),
 };
 
 function beginRigFrame() {

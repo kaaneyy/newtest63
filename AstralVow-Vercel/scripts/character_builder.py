@@ -12,7 +12,7 @@ slug = character.lower()
 dest = folder.parents[1] / 'public/assets/characters' / slug
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.fps = 30
+scene.render.fps = globals().get("animation_fps", 30)
 vertices, faces, colors, smoothing = [], [], [], []
 weights = defaultdict(list)
 
