@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
       request.headers.has("range")) return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.search) return;
-  if (url.pathname === "/online-config.js") {
+  if (!manifest.demo && url.pathname === "/online-config.js") {
     // Never store host configuration. Keep linked Story slots addressable
     // when reloading offline, without spoofing login or any server result.
     event.respondWith(fetch(request).catch(() => new Response("window.ASTRAL_ONLINE=true;", {

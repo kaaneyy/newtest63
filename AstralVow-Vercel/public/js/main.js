@@ -138,5 +138,5 @@ ageBonds();
 initFX();
 checkEnergy();
 render();
-if (s === initial) welcome();
+if (s === initial) prologue();
 requestAnimationFrame(frame);

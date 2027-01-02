@@ -2,6 +2,8 @@
 
 Moonveil Arena is a browser game with animated 2D battles, a seven-round tournament, and character stories. All assets, fonts, and Three.js are included.
 
+[Offline demo setup and ten-minute recording guide](docs/DEMO.md)
+
 [Voice recording status and next takes](docs/VOICE_STATUS.md) · [Three proposed fight designs](docs/FIGHT_CONCEPTS.md)
 
 ## Offline story and optional multiplayer
