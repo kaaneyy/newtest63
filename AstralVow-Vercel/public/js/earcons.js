@@ -23,7 +23,7 @@ function uiPress(b) {
   if (!s.sound || !ac || b?.disabled || ac.currentTime - lastUiPress < 0.045) return;
   lastUiPress = ac.currentTime;
   if (!b) return tone(610, 0.058, "sine", 0.025, 390);
-  if (b.matches(".flipCard,.skillPreview,#audio,[onclick*='sound()']")) return;
+  if (b.matches(".flipCard,.plates button,#featuredPrint,.skillPreview,#audio,[onclick*='sound()']")) return;
   // A short tactile attack under each melodic response.
   tone(305, 0.075, "triangle", 0.105, 91);
   if (b.matches(".landmark")) {

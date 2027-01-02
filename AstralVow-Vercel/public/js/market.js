@@ -201,6 +201,7 @@ function showBoutique(isGift, i = -1, sets = false) {
  <div class="storeTop"><div class="shelfTabs" role="group" aria-label="Store categories"><button aria-pressed="${tab === "supplies"}" onclick="showBoutique(false,${i})">Supplies</button><button aria-pressed="${sets}" onclick="showBoutique(false,${i},true)">Sets</button><button aria-pressed="${isGift}" onclick="shopGifts(${i})">Gifts</button></div>
  <span aria-label="${s.gold} gold">${coin}${fmt(s.gold)}</span></div>
  ${recipient}
+ ${!isGift && !sets ? btn(icon("shuffle")+" Card Trader", "openTrader()") : ""}
  ${!isGift ? packDealsLink() : ""}
  ${!isGift && !sets && s.nectar ? btn("Use Moon Nectar · " + s.nectar, "energyHub()") : ""}
  ${sets ? globalThis.sleeveLink?.() || "" : ""}

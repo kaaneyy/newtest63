@@ -53,3 +53,19 @@ The reference games informed the design. The amounts and timing above are specif
 - A player keeping one captain earns enough seals for three chests in 15 completed matches. Switching captains after each match takes eight. The third chest gives two units of the selected prize. Choosing crystals three times pays 96 crystals instead of the previous 72.
 - Run `node scripts/simulate-summons.cjs 12345` to check the crystal balance of each profile. The reference run produced 95,194 duplicate crystals from 109,000 cards across 1,000 profiles. Each duplicate pays once at settlement, even if a pack is reopened.
 - At 600 gold per Tactical League win, Lantern Row costs three wins, Emberwing seven and Sun Court twelve, before other income or spending. The player can preview the design before spending. No real-money payment is involved.
+
+## Encyclopaedia and Card Trader
+
+Summon settlement records one lifetime count per character, rarity and finish in the player's story save. Each exact repeat adds one spare of that rarity. The existing crystal reward and progress toward Deadly still apply separately. Reopening a pack or looking at a card cannot mint spares.
+
+Older saves can recover up to 55 recent receipts. An equipped finish with no matching receipt appears as an archive card because the original rarity is unknown. The trader accepts only documented repeats. Trading deducts from the pooled spare balance and preserves the illustrated collection, lifetime counts, equipped finishes and awakening progress.
+
+| Spare cost | Reward |
+| --- | --- |
+| 3 Common | 1 Moon Nectar |
+| 8 Common | 1 Enhancement Rune |
+| 2 Epic | 1 Battle Charm |
+| 4 Epic | 80 crystals |
+| 1 Ultra rare | 320 crystals |
+
+The crystal offers pay half a regular draw for four Epic repeats or two draws for one Ultra rare repeat. The first Common exchange covers a single point of stamina, so a small stack can fund another visit to the arena.

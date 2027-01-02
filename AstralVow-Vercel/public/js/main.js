@@ -82,6 +82,7 @@ function frame(now) {
     if (match) { drawScene(); match.trackRelic?.(); }
   } else if (!match) {
     if ($("draftArt")) drawPlanningBoard(now);
+    if ($("game").classList.contains("map") && $("shade").hidden) paintTown(now);
     tickAuto(dt);
   }
   effects(dt);
