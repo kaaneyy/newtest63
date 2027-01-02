@@ -344,6 +344,31 @@ const arena3D = (() => {
     end(); end(); end(); end();
   }
 
+  // Tilt the arrow along its arc. The combat clock controls its arrival.
+  function stormArrow(m, shot, x, z, tx, tz, p) {
+    const size = m.actorSize;
+    const length = Math.hypot(tx-x,tz-z);
+    const offset = Math.min(length*0.33, size*0.41);
+    const q = p + (1-p)*offset/(length || 1);
+    const start = shot.special ? 0.86 : 0.71;
+    const height = mix(start,0.51,p)+0.54*p*(1-p);
+    const pitch = -Math.atan2(size*(0.51-start+0.54*(1-2*p)),length-offset);
+    joint(mix(x,tx,q),height*size,mix(z,tz,q),pitch,Math.atan2(tx-x,tz-z),0,size);
+    const tint = shot.special ? "#63faff" : "#8bcaff";
+    part("light",white,0,0,-0.15,0.023,0.023,0.26);
+    for (const side of [-1,1]) {
+      part("light",tint,side*0.038,0,-0.042,0.026,0.031,0.098,0,-side*0.47);
+      if (shot.special && s.motion) {
+        for (let j=0; j<5; j++) {
+          const a = side*(j%2 ? -1 : 1);
+          part("light",tint,0,side*0.047,-0.13-j*0.091,0.016,0.013,0.073,
+            a*0.58,Math.sin(28*p+j)*0.44);
+        }
+      }
+    }
+    end();
+  }
+
   function projectile(m,shot) {
     const {from,to,start,end} = shot;
     const target = m.actors.get(to.k);
@@ -352,6 +377,7 @@ const arena3D = (() => {
     const [x,z] = battleGround(m.camera,...origin);
     const [tx,tz] = battleGround(m.camera,target.x,target.y);
     const progress = clamp((m.visualTime-start)/(end-start));
+    if (from.id===9) return stormArrow(m,shot,x,z,tx,tz,progress);
     const tint = shot.kind==="heal" ? "#58ff97" : from.h.color;
     for (let j=0;j<9;j++) {
       const p = progress-j*0.029;
