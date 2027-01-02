@@ -120,3 +120,16 @@
   .townSigns button {margin-top:6px;min-height:35px;padding:4px 9px;font-size:12px}
   #town .landmark, #town .landmark.royal {min-height:36px;font-size:12px}
 }
+.tradeLots {
+  grid-column:1/-1;display:grid;align-items:center;gap:6px;
+  grid-template-columns:minmax(0,1fr) auto auto;
+}
+.tradeLots label {display:flex;align-items:center;gap:7px;font:14px heavy}
+.tradeLots input {
+  width:100%;min-width:0;max-width:110px;min-height:44px;padding:5px;
+  color:white;background:#12132c;border:1px solid #989ec8;border-radius:8px;
+  text-align:center;font:16px heavy;user-select:text
+}
+.tradeLots input:invalid {border-color:#ff929d}
+.tradeLots output {grid-column:1/-1;color:var(--ui-mint);font:14px heavy;text-align:center}
+.tradeCounter article > strong {color:var(--gold);font:14px heavy}
