@@ -12,10 +12,10 @@ The Python sources regenerate both files from scratch, overwriting manual edits.
 
 ```sh
 blender -b -t 2 --python-exit-code 1 -P scripts/lyra/build.py
-node --test tests/lyra.test.cjs
+node --test tests/rigs.test.cjs
 ```
 
-Head and hat geometry are in `head.py`, outfit and limbs in `body.py`, and local animation keys in `motion.py`. The staff, mesh helpers and rest skeleton live in `build.py`. Blender uses Z up and negative Y forward. Keep the Head and Hat bone names for camera compensation. Cast and Nova release at 54% of their clip, mapped onto the combat clock by `public/js/render/lyra.js`.
+Head and hat geometry are in `head.py`, outfit and limbs in `body.py`, and local animation keys in `motion.py`. The staff lives in `weapon.py`. Shared mesh helpers and the rest skeleton live in `../character_builder.py`. Blender uses Z up and negative Y forward. Keep the Head and Hat bone names for camera compensation. Cast and Nova release at 54% of their clip, mapped onto the combat clock by `public/js/render/rigs.js`.
 
 The game ships the matching Three.js r160 GLTFLoader and SkeletonUtils clone helper. To rebuild the browser bundle independently of the model run
 
