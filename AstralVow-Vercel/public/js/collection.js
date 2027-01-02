@@ -82,6 +82,29 @@ const cardTrades=[
   {tier:1,cost:4,item:3,field:"gems",amount:80},
   {tier:2,cost:1,item:3,field:"gems",amount:320},
 ];
+const tradeCardLimit=1000;
+// spares contains only repeats of a specific hero / rarity / finish.
+// Never derive the spendable balance from lifetime counts after a trade.
+function tradeLimit(offer,spares) {
+  const available=spares[offer.tier];
+  if (!Number.isSafeInteger(available) || available<offer.cost) return 0;
+  return Math.floor(Math.min(available,tradeCardLimit)/offer.cost);
+}
+function tradeReward(item,quantity) {
+  const name=item===3 ? "Crystals" : supplies[item][0]+(quantity===1?"":"s");
+  return fmt(quantity)+" "+name;
+}
+function quoteTrade(i,maximum=false) {
+  const offer=cardTrades[i], input=$("lots"+i);
+  const limit=tradeLimit(offer,cardAlbum().spares);
+  if (maximum) input.value=limit;
+  const lots=input.valueAsNumber;
+  const valid=Number.isSafeInteger(lots) && lots>0 && lots<=limit;
+  $("trade"+i).disabled=!valid;
+  $("quote"+i).textContent=valid
+    ? fmt(lots*offer.cost)+" "+summonTiers[offer.tier].name+" → "+tradeReward(offer.item,lots*offer.amount)
+    : "Choose 1–"+fmt(limit)+" sets";
+}
 function openTrader(receipt="") {
   if (match || inWar) return;
   const {spares}=cardAlbum();
@@ -90,25 +113,38 @@ function openTrader(receipt="") {
   const offers=cardTrades.map(({tier,cost,item,field,amount},i)=>{
     const name=item===3 ? amount+" Crystals" : supplies[item][0];
     const price=cost+" "+summonTiers[tier].name;
+    const limit=tradeLimit(cardTrades[i],spares);
+    const bulk=limit>1 ? `<div class="tradeLots">
+      <label>Sets <input id="lots${i}" type="number" inputmode="numeric" aria-label="Sets of ${name}"
+        min="1" max="${limit}" step="1" value="1" oninput="quoteTrade(${i})"></label>
+      <button type="button" class="btn" onclick="quoteTrade(${i},true)">Max</button>
+      <button id="trade${i}" class="btn gold" aria-describedby="quote${i}"
+        onclick="tradeCopies(${i},$('lots${i}').valueAsNumber)">Trade</button>
+      <output id="quote${i}" for="lots${i}">${price} → ${tradeReward(item,amount)}</output>
+    </div>` : "";
     return `<article>${itemArt(item)}<div><h3>${name}</h3>
       <small>${fmt(s[field] || 0)} owned</small></div>
-      <button class="btn gold" aria-label="Trade ${price} duplicates for ${name}"
-        onclick="tradeCopies(${i})" ${spares[tier]>=cost?"":"disabled"}>${icon("shuffle")}${price}</button></article>`;
+      ${bulk ? `<strong>${price}</strong>` : `<button class="btn gold" aria-label="Trade ${price} duplicates for ${name}"
+        onclick="tradeCopies(${i})" ${limit?"":"disabled"}>${icon("shuffle")}${price}</button>`}
+      ${bulk}</article>`;
   }).join("");
   panel("Card Trader",`<section class="tradeCounter">
     <h3>Spare copies</h3><div class="copyPurse">${purse}</div>
-    <p role="status">${receipt || "Your first copy of each edition stays in the book."}</p>
+    <p role="status">${receipt || "One of each edition stays in the book. Up to 1,000 cards per trade."}</p>
     ${offers}${btn(icon("book-open")+" Encyclopaedia","openCodex()")}
   </section>`,"trader",()=>openTrader());
 }
-function tradeCopies(i) {
+function tradeCopies(i,lots=1) {
   if (match || inWar || modal!=="trader" || !Number.isInteger(i) || !cardTrades[i]) return;
   const {tier,cost,field,item,amount}=cardTrades[i];
   const {spares}=cardAlbum();
-  if (!Number.isSafeInteger(spares[tier]) || spares[tier]<cost) return;
-  spares[tier]-=cost;
-  s[field]=(s[field] || 0)+amount;
+  if (!Number.isSafeInteger(lots) || lots<1 || lots>tradeLimit(cardTrades[i],spares)) return;
+  const spent=cost*lots, payout=amount*lots;
+  const balance=(s[field] ?? 0)+payout;
+  if (!Number.isSafeInteger(balance)) return;
+  spares[tier]-=spent;
+  s[field]=balance;
   save();
   uiCue("coin");
-  openTrader("−"+cost+" "+summonTiers[tier].name+" · +"+amount+" "+(item===3?"Crystals":supplies[item][0]));
+  openTrader("−"+fmt(spent)+" "+summonTiers[tier].name+" · +"+tradeReward(item,payout));
 }

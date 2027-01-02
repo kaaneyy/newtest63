@@ -68,4 +68,6 @@ Older saves can recover up to 55 recent receipts. An equipped finish with no mat
 | 4 Epic | 80 crystals |
 | 1 Ultra rare | 320 crystals |
 
+Each offer supports whole sets up to 1,000 spare cards per transaction. Max rounds down to complete sets, so 1,000 spare Common cards buy 333 Moon Nectars with one spare left. Promotion never removes a fighter from the original draw pool. A Common recruit promoted to Epic can still unlock a Common Godlike edition.
+
 The crystal offers pay half a regular draw for four Epic repeats or two draws for one Ultra rare repeat. The first Common exchange covers a single point of stamina, so a small stack can fund another visit to the arena.

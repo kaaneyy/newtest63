@@ -60,3 +60,49 @@ test("only exact repeats can be spent, trades never erase totals or grant a seco
   loaded.tradeCopies(0);
   assert.equal(loaded.s.nectar,1);
 });
+test("bulk trades reserve one per hero, rarity and finish, even after reload",()=>{
+  const c=fixture(), a=c.cardAlbum();
+  for(const id of [2,4]) for(const tier of [0,1]) for(const finish of [0,6])
+    for(let n=0;n<=250;n++) c.recordEdition(a,id,tier,finish);
+  const counts={...a.counts};
+  c.tradeCopies(1,126); // 1,008 cards
+  assert.equal(a.spares[0],1000);
+  c.tradeCopies(0,333);
+  assert.equal(c.s.nectar,333);
+  assert.equal(a.spares[0],1);
+  c.tradeCopies(3,250);
+  assert.equal(c.s.gems,20000);
+  assert.equal(a.spares[1],0);
+  assert.deepEqual({...a.counts},counts);
+  const loaded=fixture(JSON.parse(JSON.stringify(c.s)));
+  loaded.tradeCopies(3,250);
+  assert.equal(loaded.s.gems,20000);
+  assert.deepEqual({...loaded.s.album.counts},counts);
+});
+test("bulk limit counts cards, validates input and rechecks available repeats",()=>{
+  const c=fixture(), a=c.cardAlbum();
+  for(let n=0;n<=1001;n++) c.recordEdition(a,2,2,6);
+  for(const bad of [0,-1,2.5,NaN,Infinity,"2",null,1001]) c.tradeCopies(4,bad);
+  assert.equal(c.s.gems,0);
+  c.tradeCopies(4,1000);
+  assert.equal(c.s.gems,320000);
+  assert.equal(a.spares[2],1);
+  c.tradeCopies(4,2);
+  assert.equal(a.spares[2],1);
+  c.tradeCopies(4);
+  assert.equal(a.spares[2],0);
+  assert.equal(a.counts["2/2/6"],1002);
+});
+test("promoted Common fighter can still draw a Godlike Common without demotion",()=>{
+  const c=fixture();
+  c.summonReward(2,false,1);
+  assert.equal(c.s.variants[2],1);
+  // Common tier, first Common fighter, final finish ticket.
+  const rolls=[0,0,.99999];
+  c.Math={random:()=>rolls.shift(),floor:Math.floor,max:Math.max};
+  const [draw]=c.settlePack(1,0);
+  assert.deepEqual([draw.id,draw.tier,draw.finish],[2,0,6]);
+  assert.equal(c.s.variants[2],1);
+  assert.equal(c.s.album.counts["2/0/6"],1);
+  assert.equal(c.s.album.spares[0],0);
+});
