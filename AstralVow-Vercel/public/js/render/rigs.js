@@ -5,6 +5,7 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
   const [bone, ...offset] = {
     lyra:["Staff",0,0,.7], vesper:["BladeR",.04,0,.49], bruna:["Hammer",.697,0,0],
     neris:["Bow",0,0,.06], zahra:["Corona",0,0,0],
+    kaia:["BladeR",0,0,.95],
   }[slug];
   let asset, loading, used = 0;
   function load() {
@@ -138,6 +139,7 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
 
 const arenaRigs = {
   0: characterRig("lyra", "Cast", "Nova", 0.51, 0.48),
+  1: characterRig("kaia", "Slash", "EmberSlash", 0.54, 0.49),
   3: characterRig("vesper", "Slash", "Reap", 0.56, 0.56),
   6: characterRig("zahra", "SunLance", "SolarFlare", 0.51, 0.46, 1),
   9: characterRig("neris", "Shoot", "Stormseeker", 0.54, 0.50, 2),
