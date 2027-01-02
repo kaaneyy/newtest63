@@ -1,6 +1,5 @@
 """Bruna drives both wrists from the hammer, with elbows solved in spine space."""
-from math import cos, sin, pi, degrees, radians
-from mathutils import Euler, Vector
+from math import cos, sin, pi, radians
 
 
 def animate(clip):
@@ -9,43 +8,7 @@ def animate(clip):
         count = round(duration * animation_fps)
         for frame in range(count + 1):
             channels, height, reach, tilt, sweep = pose(frame/count)
-            # Keep the lower hand above the belt as the massive head rises.
-            rotation = Euler((0, radians(tilt), radians(sweep))).to_matrix()
-            center = Vector((0, -reach, height))
-            arms = []
-            for side,k in [('R',-1), ('L',1)]:
-                shoulder = Vector((k*.184,0,1.28))
-                upper = Vector((k*.11,-.025,-.275))
-                lower = Vector((k*.026,-.235,-.115))
-                wrist = rotation @ Vector((k*.32,.035,.04))
-                arms.append((side,k,shoulder,upper,lower,wrist))
-            for _ in range(4):
-                for side,k,shoulder,upper,lower,wrist in arms:
-                    v = center + wrist - shoulder
-                    excess = v.length - (upper.length+lower.length-.008)
-                    if excess > 0:
-                        center -= v.normalized()*excess
-
-            def angles(key, matrix):
-                euler = matrix.to_euler('XYZ',previous.get(key,Euler()))
-                previous[key] = euler
-                return tuple(map(degrees,euler))
-
-            channels['Hammer'] = (angles('Hammer',rotation),tuple(center-Vector((0,-.295,.85))))
-            for side,k,shoulder,upper,lower,wrist in arms:
-                arm = center + wrist - shoulder
-                axis = arm.normalized()
-                pole = Vector((k*.56, .42, -.75))
-                pole = (pole-axis*pole.dot(axis)).normalized()
-                along = (upper.length_squared-lower.length_squared+arm.length_squared)/(2*arm.length)
-                elbow = axis*along + pole*max(0,upper.length_squared-along**2)**.5
-                bicep = upper.rotation_difference(elbow).to_matrix()
-                forearm = lower.rotation_difference(arm-elbow).to_matrix()
-                for label,transform in [('UpperArm',bicep),
-                                        ('Forearm',bicep.transposed() @ forearm),
-                                        ('Hand',forearm.transposed() @ rotation)]:
-                    key = label+side
-                    channels[key] = angles(key,transform)
+            two_handed_pose(channels, previous, 'Hammer', height, reach, tilt, sweep)
             for bone, value in channels.items():
                 data = value if isinstance(value[0],tuple) else (value,)
                 tracks.setdefault(bone,[]).append((frame/animation_fps,*data))

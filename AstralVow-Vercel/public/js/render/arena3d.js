@@ -274,6 +274,15 @@ const arena3D = (() => {
       part("mist",frozen?"#80eaff":gold,0,0.56,0,0.49,0.63,0.49);
     if (arenaRigs[id]?.pose(scene,m,d,x,z,lift,wind,out)) {
       end();
+      if (id===6 && d.sunCharge>0.2 && s.lighting!==false) {
+        const r = size*d.sunCharge*0.12;
+        const orb = d.sunOrigin;
+        part("mist","#ffbe39",orb.x,orb.y,orb.z,r,r,r);
+        part("light",white,orb.x,orb.y,orb.z,r*0.46,r*0.46,r*0.46);
+        for (const spark of d.sunRays) {
+          part("light",white,spark.x,spark.y,spark.z,r*.08,r*.17,r*.08);
+        }
+      }
       return;
     }
     const lunge = melee ? 0.26*strike : 0;
@@ -369,6 +378,35 @@ const arena3D = (() => {
     end();
   }
 
+  // Freeze the launch point for each shot. Reproject after a resize and
+  // keep the projectile independent of the caster's subsequent movement.
+  const sunOrigins = new WeakMap();
+  function solarLance(m,shot,tip,tx,tz,p) {
+    let start = sunOrigins.get(shot);
+    if (!start || start.camera!==m.camera) {
+      if (!tip) return false;
+      start = {camera:m.camera,x:tip.x,y:tip.y,z:tip.z};
+      sunOrigins.set(shot,start);
+    }
+    const r = m.actorSize, dy = r*0.5-start.y;
+    const dx = tx-start.x, dz = tz-start.z;
+    const pitch = -Math.atan2(dy,Math.hypot(dx,dz));
+    joint(start.x+p*dx,start.y+p*dy,start.z+p*dz,pitch,Math.atan2(dx,dz),0,r);
+    const radius = shot.special ? 0.097 : 0.066;
+    part("light","#ffb123",0,0,0,radius,radius,0.16);
+    part("light",white,0,0,0,radius*.72,radius*.72,.23);
+    if (shot.special) {
+      for (let i=0;i<6;i++) {
+        const a=i*pi/3+(s.motion ? p*3 : 0);
+        part("light",gold,Math.cos(a)*.087,Math.sin(a)*.087,0,.071,.014,.017,0,0,a);
+      }
+    }
+    const tail = Math.min(.6, p*Math.hypot(dx,dy,dz)/r);
+    if (tail>0) part("light",gold,0,0,-tail/2,.026,.026,tail/2);
+    end();
+    return true;
+  }
+
   function projectile(m,shot) {
     const {from,to,start,end} = shot;
     const target = m.actors.get(to.k);
@@ -377,6 +415,7 @@ const arena3D = (() => {
     const [x,z] = battleGround(m.camera,...origin);
     const [tx,tz] = battleGround(m.camera,target.x,target.y);
     const progress = clamp((m.visualTime-start)/(end-start));
+    if (from.id===6 && solarLance(m,shot,m.actors.get(from.k)?.sunOrigin,tx,tz,progress)) return;
     if (from.id===9) return stormArrow(m,shot,x,z,tx,tz,progress);
     const tint = shot.kind==="heal" ? "#58ff97" : from.h.color;
     for (let j=0;j<9;j++) {
@@ -439,6 +478,10 @@ const arena3D = (() => {
       const pose = {u,x:0,y:0,z:1,py:0,angle:0,fade:1,stride:0,yaw:0.45+t*0.42,turnTime:t};
       hero(stage,pose,t);
       submit(portrait,closeup);
+      if (pose.sunOrigin) {
+        const tip = pose.sunOrigin.project(closeup);
+        shot.solarTip = [x+size*.82*.87*tip.x, y-size*.82*(.56+.87*tip.y)];
+      }
       shot.last3DTime=t;
     }
     size *= 0.82;
