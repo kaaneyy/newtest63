@@ -38,8 +38,10 @@ function drawCaptainCast(shot) {
     c.drawImage(...cell, -size / 2, -size, size, size);
     c.restore();
   }
-  const sx = x + size * (pose === "wind" ? 0.14 : 0.39);
-  const sy = y - size * (pose === "wind" ? 0.7 : 0.51);
+  const [sx, sy] = model && shot.solarTip ? shot.solarTip : [
+    x + size * (pose === "wind" ? 0.14 : 0.39),
+    y - size * (pose === "wind" ? 0.7 : 0.51),
+  ];
   glow(c, sx, sy, 40 + 68 * wind + release * 39, color, 0.9);
   c.save();
   c.globalCompositeOperation = "lighter";

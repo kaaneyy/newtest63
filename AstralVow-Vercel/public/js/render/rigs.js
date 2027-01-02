@@ -36,6 +36,7 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
     }
     return {
       model, mixer, actions,
+      corona:model.getObjectByName("Corona"), halo:model.getObjectByName("Halo"),
       head:model.getObjectByName("Head"), hat:model.getObjectByName("Hat"),
       restHead:new THREE.Quaternion(), restHat:new THREE.Quaternion(),
     };
@@ -103,6 +104,18 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
     model.position.set(x,m.actorSize*(0.02+lift),z);
     model.rotation.y = captain ? closeSide*(0.25+0.19*t) : d.yaw;
     model.scale.setScalar(m.actorSize*(captain ? closeScale : scale));
+    if (actor.corona) {
+      actor.corona.getWorldPosition(d.sunOrigin ??= new THREE.Vector3());
+      d.sunCharge = actor.corona.scale.x;
+      if (d.sunCharge>0.2) {
+        actor.halo.updateWorldMatrix(true,false);
+        d.sunRays ??= Array.from({length:12},()=>new THREE.Vector3());
+        d.sunRays.forEach((v,i)=>{
+          const a = i*Math.PI/6;
+          v.set(.48*Math.sin(a),0,.48*Math.cos(a)).applyMatrix4(actor.halo.matrixWorld);
+        });
+      }
+    }
     return true;
   }
 
@@ -112,6 +125,7 @@ function characterRig(slug, attack, special, scale, closeScale, closeSide = -1) 
 const arenaRigs = {
   0: characterRig("lyra", "Cast", "Nova", 0.51, 0.48),
   3: characterRig("vesper", "Slash", "Reap", 0.56, 0.56),
+  6: characterRig("zahra", "SunLance", "SolarFlare", 0.51, 0.46, 1),
   9: characterRig("neris", "Shoot", "Stormseeker", 0.54, 0.50, 2),
   10: characterRig("bruna", "Smash", "Stonehaven", 0.59, 0.50, 1),
 };

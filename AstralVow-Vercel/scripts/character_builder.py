@@ -116,6 +116,47 @@ arm.display_type = 'STICK'
 rig.animation_data_create()
 
 
+def two_handed_pose(channels, previous, bone, height, reach, tilt, sweep, offset=0):
+    """Place the weapon in spine space, then solve both wrists from its grip points."""
+    from math import radians, degrees
+    rotation = Euler((0, radians(tilt), radians(sweep))).to_matrix()
+    center = Vector((offset, -reach, height))
+    arms = []
+    for side,k in [('R',-1), ('L',1)]:
+        shoulder = Vector((k*.184,0,1.28))
+        upper = Vector((k*.11,-.025,-.275))
+        lower = Vector((k*.026,-.235,-.115))
+        wrist = rotation @ Vector((k*.32,.035,.04))
+        arms.append((side,k,shoulder,upper,lower,wrist))
+    for _ in range(4):
+        for side,k,shoulder,upper,lower,wrist in arms:
+            v = center + wrist - shoulder
+            excess = v.length - (upper.length+lower.length-.008)
+            if excess > 0:
+                center -= v.normalized()*excess
+
+    def angles(key, matrix):
+        euler = matrix.to_euler('XYZ',previous.get(key,Euler()))
+        previous[key] = euler
+        return tuple(map(degrees,euler))
+
+    channels[bone] = (angles(bone,rotation),tuple(center-Vector((0,-.295,.85))))
+    for side,k,shoulder,upper,lower,wrist in arms:
+        arm = center + wrist - shoulder
+        axis = arm.normalized()
+        pole = Vector((k*.56, .42, -.75))
+        pole = (pole-axis*pole.dot(axis)).normalized()
+        along = (upper.length_squared-lower.length_squared+arm.length_squared)/(2*arm.length)
+        elbow = axis*along + pole*max(0,upper.length_squared-along**2)**.5
+        bicep = upper.rotation_difference(elbow).to_matrix()
+        forearm = lower.rotation_difference(arm-elbow).to_matrix()
+        for label,transform in [('UpperArm',bicep),
+                                ('Forearm',bicep.transposed() @ forearm),
+                                ('Hand',forearm.transposed() @ rotation)]:
+            key = label+side
+            channels[key] = angles(key,transform)
+
+
 def clip(name,duration,tracks):
     action = bpy.data.actions.new(name)
     action.use_fake_user = True
