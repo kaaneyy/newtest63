@@ -272,7 +272,7 @@ const arena3D = (() => {
     if (rarity) ring(rarity.color,0,0.024,0,0.335);
     if (u.shield>0 || frozen)
       part("mist",frozen?"#80eaff":gold,0,0.56,0,0.49,0.63,0.49);
-    if (id === 0 && lyraModel.pose(scene,m,d,x,z,lift,wind,out)) {
+    if (arenaRigs[id]?.pose(scene,m,d,x,z,lift,wind,out)) {
       end();
       return;
     }
@@ -375,7 +375,7 @@ const arena3D = (() => {
     sun.intensity = s.lighting === false ? 0.7 : 1.6;
     for (const batch of Object.values(batches)) batch.count = 0;
     const t = s.motion ? m.visualTime : 0;
-    lyraModel.begin();
+    beginRigFrame();
     citadel(m,t);
     for (const d of all) hero(m,d,t);
     for (const shot of m.shots) projectile(m,shot);
@@ -408,7 +408,7 @@ const arena3D = (() => {
       for (const batch of Object.values(batches)) batch.count = 0;
       const u = {...shot.u, mark:null, dir:-1, shield:0, frozenUntil:0,
         action:{start:0,release:0.54,end:1.25,kind:"melee"}};
-      lyraModel.begin();
+      beginRigFrame();
       const stage = {closeup:true, camera:{cx:0,cy:0,distance:4,sin:1,cos:0}, actorSize:1, visualTime:t, t};
       const pose = {u,x:0,y:0,z:1,py:0,angle:0,fade:1,stride:0,yaw:0.45+t*0.42,turnTime:t};
       hero(stage,pose,t);

@@ -6,11 +6,14 @@ const THREE = require("../public/vendor/three.min.js");
 const read = path => readFileSync(join(__dirname,"../public",path));
 const gltf = Function("globalThis",read("vendor/gltf.min.js")+"\nreturn AstralGLTF;")({ THREE });
 
-test("the shipped Lyra model has one skinned draw and six independent combat clips", async () => {
-  const bytes = read("assets/characters/lyra/lyra.glb");
+for (const [id,slug,clips] of [
+  [0,"lyra",["Cast","Fall","Hurt","Idle","Nova","Run"]],
+  [3,"vesper",["Fall","Hurt","Idle","Leap","Reap","Run","Slash"]],
+]) test(slug + " has one skinned draw and independent combat clips", async () => {
+  const bytes = read(`assets/characters/${slug}/${slug}.glb`);
   const buffer = bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
   const asset = await new gltf.GLTFLoader().parseAsync(buffer, "");
-  assert.deepEqual(asset.animations.map(a=>a.name).sort(),["Cast","Fall","Hurt","Idle","Nova","Run"]);
+  assert.deepEqual(asset.animations.map(a=>a.name).sort(),clips);
   const meshes = [];
   asset.scene.traverse(node => { if (node.isMesh) meshes.push(node); });
   assert.equal(meshes.length,1);
@@ -18,12 +21,11 @@ test("the shipped Lyra model has one skinned draw and six independent combat cli
 
   let loads = 0;
   const model = Function("THREE","AstralGLTF","s","match","clamp",
-    read("js/render/lyra.js")+"\nreturn lyraModel;")(THREE,{
+    read("js/render/rigs.js")+"\nreturn arenaRigs["+id+"]; ")(THREE,{
       ...gltf, GLTFLoader:class {async loadAsync(){loads++; return asset;}}
     },{motion:true},null,x=>Math.max(0,Math.min(1,x)));
   const scene = new THREE.Scene();
-  const m = {visualTime:0.6,camera:{sin:0.6}};
-  m.actorSize = 120;
+  const m = {visualTime:0.6,camera:{sin:0.6},actorSize:120};
   const d = {u:{k:1,frozenUntil:0},yaw:0,fade:1};
   const pose = actor => model.pose(scene,m,actor,0,0,0,1,0);
   assert.equal(pose(d),false);
@@ -34,10 +36,19 @@ test("the shipped Lyra model has one skinned draw and six independent combat cli
   assert.equal(loads,1);
   const [a,b] = scene.children;
   const hand = a.getObjectByName("HandR");
-  assert.notDeepEqual(hand.quaternion.toArray(),b.getObjectByName("HandR").quaternion.toArray());
+  scene.updateMatrixWorld(true);
+  assert.notDeepEqual(hand.matrixWorld.elements,b.getObjectByName("HandR").matrixWorld.elements);
   const head = a.getObjectByName("Head").quaternion.clone();
   model.begin();
   pose(d);
   assert.ok(!b.visible);
   assert.deepEqual(head.toArray(),a.getObjectByName("Head").quaternion.toArray());
+  if (slug === "vesper") {
+    assert.ok(a.getObjectByName("BladeR") && a.getObjectByName("BladeL"));
+    const leg = a.getObjectByName("ThighR");
+    const idle = leg.quaternion.clone();
+    model.begin();
+    assert.ok(pose({...d,u:{...d.u,jump:{start:0.3,end:0.9}}}));
+    assert.ok(leg.quaternion.angleTo(idle)>0.1);
+  }
 });
